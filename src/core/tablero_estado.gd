@@ -13,6 +13,7 @@ extends RefCounted
 
 signal pieza_movida(desde: Vector2i, hasta: Vector2i)
 signal pieza_capturada(casilla: Vector2i, pieza: Pieza)
+signal pieza_puesta(casilla: Vector2i, pieza: Pieza)
 # Quitada sin captura: la tormenta, una explosion... (para que la vista la borre)
 signal pieza_retirada(casilla: Vector2i, pieza: Pieza)
 
@@ -54,6 +55,7 @@ func hay_pieza(c: Vector2i) -> bool:
 func poner(c: Vector2i, pieza: Pieza) -> void:
 	assert(dentro(c), "casilla fuera del tablero: %s" % c)
 	_piezas[c] = pieza
+	pieza_puesta.emit(c, pieza)
 
 
 # Atajo para pruebas y montajes: poner(c, Pieza.new(tipo, bando))

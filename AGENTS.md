@@ -30,18 +30,28 @@ pregunta antes de inventarla.
 | Clase | Fichero | Qué hace |
 |---|---|---|
 | `Bando` | `src/core/bando.gd` | `BLANCAS`/`NEGRAS`, `contrario()`, `adelante()`. Blancas = jugador, suben (y menor) |
-| `Pieza` | `src/core/pieza.gd` | tipo, bando, `se_ha_movido` |
+| `Pieza` | `src/core/pieza.gd` | tipo, bando, `se_ha_movido`, `recien_desplegada` |
 | `TableroEstado` | `src/core/tablero_estado.gd` | piezas por casilla, casillas bloqueadas, `mover()`, `rey_de()`, `copiar()` para simular |
 | `Movimientos` | `src/core/movimientos.gd` | movimientos de peón, caballo, alfil, torre, reina y rey; jaque; legalidad; coronación |
 | `Turno` | `src/core/turno.gd` | de quién es, movimiento normal, infantería y extras |
 | `Tormenta` | `src/core/tormenta.gd` | la muerte súbita: anillos desde la ronda 30, uno cada 3 rondas |
-| `Combate` | `src/core/combate.gd` | lo junta todo: `jugadas()`, `jugar()`, `terminar_turno()`, fin de partida |
+| `Combate` | `src/core/combate.gd` | lo junta todo: `empezar()`, `jugadas()`, `jugar()`, `desplegar()`, `terminar_turno()`, fin de partida |
+| `Economia` | `src/core/economia.gd` | oro, inventario (6 huecos), vender (mitad del precio), despliegue alrededor del rey |
+| `Tienda` | `src/core/tienda.gd` | 3 huecos por rareza según la ronda, sin repetidas; reroll de 10 que dobla y vuelve a 10 cada turno |
 
 Reglas propias que ya están (y tienen prueba): el peón avanza solo una
 casilla y no hay captura al paso ni enroque; el rey rival no se captura; las
 piezas comunes solo se mueven con la infantería; dar jaque cierra el turno de
 las blancas; el ahogado pierde el turno (tablas solo si nadie puede mover); la
 tormenta avisa una ronda y luego traga un anillo cada 3, rey incluido.
+
+Economía: oro inicial e ingreso por turno del rey (estándar 15/15, rival
+8/8); el primer turno propio no cobra. Se despliega en las 8 casillas
+alrededor del rey: vacías, sin tormenta y no amenazadas; el peón solo en su
+mitad. Como mucho 2 despliegues por turno, y la pieza desplegada no se mueve
+ese turno. La tienda se renueva al empezar cada turno de las blancas y solo
+ofrece piezas que `Movimientos` sabe mover (`Movimientos.TIPOS`; las
+especiales llegan en la fase 6).
 
 ### Los datos
 
@@ -73,10 +83,12 @@ las pruebas headless sin montar nada.
 
 | Fichero | Qué hace |
 |---|---|
-| `combate_escena.gd` | monta un `Combate`, conecta señales y saca mensajes. Rival provisional: `rival_al_azar` (jugada legal al azar hasta la IA de la fase 5); a `false` se juega a dos con el ratón |
+| `combate_escena.gd` | monta un `Combate`, conecta señales y saca mensajes. Rival provisional: `rival_al_azar` (compra y despliega al azar con su oro y juega una jugada legal al azar, hasta la IA de la fase 5); a `false` se juega a dos con el ratón |
 | `tablero_vista.gd` | `TableroVista`: casillas, marcas y tormenta en `_draw`; piezas como `Sprite2D` con y_sort; `pulsar(casilla)` es el clic (público para las pruebas) |
 | `hud_combate.gd` | `HudCombate`: panel izquierdo, mensajes y cartel final. Los nodos están en la escena, el script solo los rellena |
-| `montajes.gd` | posiciones de salida. Provisional: ejército clásico hasta que haya tienda e inventario |
+| `panel_tienda.gd` | `PanelTienda`: oro, los 3 huecos y CAMBIAR (panel derecho) |
+| `panel_inventario.gd` | `PanelInventario`: 6 huecos, VENDER y despliegues; elegir un hueco pone el tablero en modo despliegue (`TableroVista.preparar_despliegue`) |
+| `montajes.gd` | posiciones de salida: `inicio()` (los reyes solos, la de RogChess) y `clasico()` (para pruebas) |
 
 Arte: `assets/arte/piezas/<tipo>_<bando>.png` (72×120, misma caja para todos
 para que apoyen igual) y `assets/arte/tablero/`. Fuente: `assets/fuentes/`.
@@ -123,6 +135,6 @@ arreglo y mírala fallar.
 
 ## Estado
 
-Fases 1 (esqueleto), 2 (reglas base), 3 (datos) y 4a (tablero en pantalla)
-hechas. Siguiente: fase 4b, tienda e inventario en la misma pantalla.
+Fases 1 (esqueleto), 2 (reglas base), 3 (datos) y 4 (tablero, tienda e
+inventario en pantalla) hechas. Siguiente: fase 5, la IA del rival.
 El plan por fases está en `docs/PLAN.md`.

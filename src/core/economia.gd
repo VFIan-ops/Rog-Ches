@@ -1,0 +1,141 @@
+class_name Economia
+extends RefCounted
+
+# =========================================================
+#  ECONOMIA de un combate: oro, inventario y despliegue de los dos bandos.
+#
+#  Reglas:
+#  - Empiezas con el oro inicial de tu rey y cobras su ingreso al empezar
+#    cada turno tuyo, MENOS el primero: si no, el oro inicial dejaria de ser
+#    el que dice su tabla.
+#  - Inventario de 6 huecos. Vender devuelve la mitad del precio (minimo 1).
+#  - Despliegas en las 8 casillas alrededor de tu rey: vacias, pisables y NO
+#    amenazadas por el rival. El peon solo en tu mitad del tablero (si no,
+#    con el rey adelantado nacian peones a un paso de coronar).
+#  - Como mucho 2 despliegues por turno. La pieza desplegada no se mueve ese
+#    turno.
+# =========================================================
+
+signal oro_cambiado(bando: String, oro: int)
+signal inventario_cambiado(bando: String)
+
+const HUECOS := 6
+const PARTE_VENTA := 0.5
+
+var oro: Dictionary = {Bando.BLANCAS: 15, Bando.NEGRAS: 8}
+var ingreso: Dictionary = {Bando.BLANCAS: 15, Bando.NEGRAS: 8}
+var inventario: Dictionary = {Bando.BLANCAS: [], Bando.NEGRAS: []}   # bando -> Array de ids
+var limite_despliegues: int = 2
+var despliegues: Dictionary = {Bando.BLANCAS: 0, Bando.NEGRAS: 0}
+var _turnos_empezados: Dictionary = {Bando.BLANCAS: 0, Bando.NEGRAS: 0}
+
+
+# Oro del rey (ReyDef). El rival, si es jefe, usa el suyo.
+func con_rey(bando: String, rey: ReyDef) -> Economia:
+	if rey != null:
+		oro[bando] = rey.oro_inicial
+		ingreso[bando] = rey.oro_turno
+	return self
+
+
+func al_empezar_turno(bando: String) -> void:
+	_turnos_empezados[bando] = int(_turnos_empezados[bando]) + 1
+	despliegues[bando] = 0
+	if int(_turnos_empezados[bando]) > 1:
+		ganar(bando, int(ingreso[bando]))
+
+
+func ganar(bando: String, n: int) -> void:
+	oro[bando] = int(oro[bando]) + n
+	oro_cambiado.emit(bando, int(oro[bando]))
+
+
+func pagar(bando: String, n: int) -> bool:
+	if int(oro[bando]) < n:
+		return false
+	oro[bando] = int(oro[bando]) - n
+	oro_cambiado.emit(bando, int(oro[bando]))
+	return true
+
+
+func items(bando: String) -> Array:
+	return inventario[bando]
+
+
+func hay_hueco(bando: String) -> bool:
+	return items(bando).size() < HUECOS
+
+
+func guardar(bando: String, id: String) -> bool:
+	if not hay_hueco(bando):
+		return false
+	items(bando).append(id)
+	inventario_cambiado.emit(bando)
+	return true
+
+
+func comprar(bando: String, id: String, precio: int) -> bool:
+	if not hay_hueco(bando) or int(oro[bando]) < precio:
+		return false
+	pagar(bando, precio)
+	return guardar(bando, id)
+
+
+static func precio_venta(id: String) -> int:
+	var p: PiezaDef = Catalogo.pieza(id)
+	return maxi(1, roundi((p.precio if p != null else 0) * PARTE_VENTA))
+
+
+func vender(bando: String, indice: int) -> int:
+	if indice < 0 or indice >= items(bando).size():
+		return 0
+	var id: String = items(bando)[indice]
+	items(bando).remove_at(indice)
+	var cobro: int = precio_venta(id)
+	ganar(bando, cobro)
+	inventario_cambiado.emit(bando)
+	return cobro
+
+
+func puede_desplegar_mas(bando: String) -> bool:
+	return int(despliegues[bando]) < limite_despliegues
+
+
+# Donde podria ir una pieza de ese tipo ahora mismo.
+static func casillas_despliegue(t: TableroEstado, bando: String, tipo: String) -> Array[Vector2i]:
+	var out: Array[Vector2i] = []
+	var rey: Vector2i = t.rey_de(bando)
+	if rey == Vector2i(-1, -1):
+		return out
+	var rival: String = Bando.contrario(bando)
+	for dy: int in [-1, 0, 1]:
+		for dx: int in [-1, 0, 1]:
+			var c: Vector2i = rey + Vector2i(dx, dy)
+			if (dx == 0 and dy == 0) or not t.transitable(c) or t.hay_pieza(c):
+				continue
+			if tipo == "peon" and not _en_su_mitad(t, bando, c):
+				continue
+			if Movimientos.casilla_amenazada(t, c, rival):
+				continue
+			out.append(c)
+	return out
+
+
+static func _en_su_mitad(t: TableroEstado, bando: String, c: Vector2i) -> bool:
+	return c.y >= t.alto / 2 if bando == Bando.BLANCAS else c.y < t.alto / 2
+
+
+# Saca la pieza 'indice' del inventario y la pone en 'casilla'. No mira de
+# quien es el turno: eso lo hace Combate.desplegar.
+func desplegar(t: TableroEstado, bando: String, indice: int, casilla: Vector2i) -> bool:
+	if indice < 0 or indice >= items(bando).size() or not puede_desplegar_mas(bando):
+		return false
+	var id: String = items(bando)[indice]
+	if not casilla in casillas_despliegue(t, bando, id):
+		return false
+	items(bando).remove_at(indice)
+	despliegues[bando] = int(despliegues[bando]) + 1
+	var p: Pieza = t.colocar(casilla, id, bando)
+	p.recien_desplegada = true
+	inventario_cambiado.emit(bando)
+	return true

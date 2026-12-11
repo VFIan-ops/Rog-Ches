@@ -8,6 +8,8 @@ extends RefCounted
 var tipo: String
 var bando: String
 var se_ha_movido: bool = false
+# Desplegada este turno: no se mueve hasta el siguiente.
+var recien_desplegada: bool = false
 
 
 func _init(p_tipo: String, p_bando: String) -> void:

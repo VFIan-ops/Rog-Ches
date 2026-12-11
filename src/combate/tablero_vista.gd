@@ -12,6 +12,7 @@ extends Node2D
 # =========================================================
 
 signal pieza_seleccionada(casilla: Vector2i)
+signal despliegue_cancelado   # clic fuera de las casillas marcadas
 
 const LADO := 64
 const ESCALA_PIEZA := 0.55          # tamano del sprite dentro de la casilla
@@ -28,6 +29,7 @@ const COLOR_BLOQUEADA := Color(0.16, 0.08, 0.22, 1.0)   # tormenta: morado oscur
 const COLOR_AVISO := Color(0.72, 0.45, 1.0)              # el morado de la tormenta
 const COLOR_SELECCION := Color(1.0, 0.85, 0.3)
 const COLOR_ULTIMA := Color(1.0, 0.95, 0.6, 0.18)
+const COLOR_DESPLIEGUE := Color(0.45, 1.0, 0.55)
 
 ## Quien puede tocar piezas con el raton. Vacio = nadie (turno de la IA).
 var bandos_humanos: Array[String] = [Bando.BLANCAS]
@@ -36,6 +38,9 @@ var combate: Combate
 var seleccion: Vector2i = SIN_CASILLA
 var _jugadas: Array[Vector2i] = []
 var _ultima: Array[Vector2i] = []
+## Hueco del inventario que se va a desplegar (-1 = ninguno).
+var despliegue: int = -1
+var _casillas_despliegue: Array[Vector2i] = []
 var _sprites: Dictionary = {}       # Vector2i -> Sprite2D
 var _capa_piezas: Node2D
 
@@ -52,7 +57,10 @@ func montar(c: Combate) -> void:
 	seleccion = SIN_CASILLA
 	_jugadas.clear()
 	_ultima.clear()
+	despliegue = -1
+	_casillas_despliegue.clear()
 	for s: Node in _capa_piezas.get_children():
+		_capa_piezas.remove_child(s)
 		s.queue_free()
 	_sprites.clear()
 	var t: TableroEstado = c.tablero
@@ -61,6 +69,7 @@ func montar(c: Combate) -> void:
 			_crear_sprite(casilla, t.pieza_en(casilla))
 	t.pieza_movida.connect(_al_mover)
 	t.pieza_retirada.connect(_al_retirar)
+	t.pieza_puesta.connect(_al_poner)
 	c.coronada.connect(_al_coronar)
 	c.turno_cambiado.connect(func(_n: int, _b: String) -> void: _deseleccionar())
 	c.tormenta.anillo_caido.connect(func(_a: int, _cs: Array[Vector2i]) -> void: queue_redraw())
@@ -85,11 +94,33 @@ func sprite_en(c: Vector2i) -> Sprite2D:
 	return _sprites.get(c, null) as Sprite2D
 
 
+# Modo despliegue: marca donde puede ir la pieza del hueco 'indice' del
+# inventario. -1 lo apaga.
+func preparar_despliegue(indice: int) -> void:
+	despliegue = indice
+	_casillas_despliegue = combate.casillas_despliegue(indice) if (indice >= 0 and combate != null) else ([] as Array[Vector2i])
+	if indice >= 0:
+		seleccion = SIN_CASILLA
+		_jugadas.clear()
+	queue_redraw()
+
+
+func casillas_despliegue() -> Array[Vector2i]:
+	return _casillas_despliegue
+
+
 # Lo que hace un clic en esa casilla. Publico para las pruebas.
 func pulsar(c: Vector2i) -> void:
 	if combate == null or combate.acabado:
 		return
 	if not combate.turno.bando in bandos_humanos:
+		return
+	if despliegue >= 0:
+		var indice: int = despliegue
+		var validas: Array[Vector2i] = _casillas_despliegue
+		preparar_despliegue(-1)
+		if not (c in validas and combate.desplegar(indice, c)):
+			despliegue_cancelado.emit()
 		return
 	if seleccion != SIN_CASILLA and c in _jugadas:
 		var desde: Vector2i = seleccion
@@ -112,6 +143,9 @@ func _unhandled_input(e: InputEvent) -> void:
 		return
 	if b.button_index == MOUSE_BUTTON_RIGHT:
 		_deseleccionar()
+		if despliegue >= 0:
+			preparar_despliegue(-1)
+			despliegue_cancelado.emit()
 		return
 	if b.button_index != MOUSE_BUTTON_LEFT or combate == null:
 		return
@@ -152,6 +186,10 @@ func _draw() -> void:
 		draw_rect(Rect2(origen(c), Vector2(LADO, LADO)), COLOR_ULTIMA)
 	if seleccion != SIN_CASILLA:
 		draw_rect(Rect2(origen(seleccion) + Vector2(2, 2), Vector2(LADO - 4, LADO - 4)), COLOR_SELECCION, false, 3.0)
+	for c: Vector2i in _casillas_despliegue:
+		var r := Rect2(origen(c), Vector2(LADO, LADO))
+		draw_rect(r, Color(COLOR_DESPLIEGUE, 0.22 + latido * 0.3))
+		draw_rect(r.grow(-3), COLOR_DESPLIEGUE, false, 2.0)
 	for c: Vector2i in _jugadas:
 		var tex: Texture2D = TEX_COMER if t.hay_pieza(c) else TEX_MOVER
 		draw_texture_rect(tex, Rect2(origen(c) + Vector2(16, 16), Vector2(32, 32)), false, Color(1, 1, 1, 0.75))
@@ -208,6 +246,19 @@ func _al_retirar(c: Vector2i, _p: Pieza) -> void:
 	var tw := s.create_tween()
 	tw.tween_property(s, "modulate", Color(COLOR_AVISO, 0.0), 0.4)
 	tw.tween_callback(s.queue_free)
+
+
+func _al_poner(c: Vector2i, p: Pieza) -> void:
+	if _sprites.has(c):
+		(_sprites[c] as Sprite2D).queue_free()
+	_crear_sprite(c, p)
+	var s: Sprite2D = _sprites[c]
+	s.modulate.a = 0.0
+	s.position.y -= 12
+	var tw := s.create_tween().set_parallel()
+	tw.tween_property(s, "modulate:a", 1.0, DURACION_JUGADA)
+	tw.tween_property(s, "position", _pos_pieza(c), DURACION_JUGADA).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	queue_redraw()
 
 
 func _al_coronar(c: Vector2i, p: Pieza) -> void:

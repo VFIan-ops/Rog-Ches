@@ -1,8 +1,10 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://src/combate/combate_escena.gd" id="1_esc"]
 [ext_resource type="Script" path="res://src/combate/tablero_vista.gd" id="2_tab"]
 [ext_resource type="Script" path="res://src/combate/hud_combate.gd" id="3_hud"]
+[ext_resource type="Script" path="res://src/combate/panel_inventario.gd" id="4_inv"]
+[ext_resource type="Script" path="res://src/combate/panel_tienda.gd" id="5_tie"]
 
 [node name="Combate" type="Node2D"]
 script = ExtResource("1_esc")
@@ -14,17 +16,17 @@ mouse_filter = 2
 color = Color(0.231, 0.102, 0.122, 1)
 
 [node name="Tablero" type="Node2D" parent="."]
-position = Vector2(400, 64)
+position = Vector2(330, 64)
 script = ExtResource("2_tab")
 
 [node name="HUD" type="CanvasLayer" parent="."]
 script = ExtResource("3_hud")
 
 [node name="Panel" type="PanelContainer" parent="HUD"]
-offset_left = 40.0
-offset_top = 64.0
-offset_right = 320.0
-offset_bottom = 576.0
+offset_left = 16.0
+offset_top = 16.0
+offset_right = 314.0
+offset_bottom = 624.0
 mouse_filter = 1
 
 [node name="Margen" type="MarginContainer" parent="HUD/Panel"]
@@ -36,7 +38,7 @@ theme_override_constants/margin_bottom = 16
 
 [node name="Columna" type="VBoxContainer" parent="HUD/Panel/Margen"]
 layout_mode = 2
-theme_override_constants/separation = 18
+theme_override_constants/separation = 12
 
 [node name="Ronda" type="Label" parent="HUD/Panel/Margen/Columna"]
 unique_name_in_owner = true
@@ -57,6 +59,82 @@ text = "NORMAL: 1
 INFANTERÍA: 1
 EXTRA: 0"
 
+[node name="Inventario" type="VBoxContainer" parent="HUD/Panel/Margen/Columna"]
+layout_mode = 2
+theme_override_constants/separation = 8
+script = ExtResource("4_inv")
+
+[node name="Titulo" type="Label" parent="HUD/Panel/Margen/Columna/Inventario"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.85, 0.3, 1)
+text = "INVENTARIO"
+
+[node name="Rejilla" type="GridContainer" parent="HUD/Panel/Margen/Columna/Inventario"]
+layout_mode = 2
+theme_override_constants/h_separation = 6
+theme_override_constants/v_separation = 6
+columns = 3
+
+[node name="Inv0" type="Button" parent="HUD/Panel/Margen/Columna/Inventario/Rejilla"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(80, 80)
+layout_mode = 2
+focus_mode = 0
+icon_alignment = 1
+expand_icon = true
+
+[node name="Inv1" type="Button" parent="HUD/Panel/Margen/Columna/Inventario/Rejilla"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(80, 80)
+layout_mode = 2
+focus_mode = 0
+icon_alignment = 1
+expand_icon = true
+
+[node name="Inv2" type="Button" parent="HUD/Panel/Margen/Columna/Inventario/Rejilla"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(80, 80)
+layout_mode = 2
+focus_mode = 0
+icon_alignment = 1
+expand_icon = true
+
+[node name="Inv3" type="Button" parent="HUD/Panel/Margen/Columna/Inventario/Rejilla"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(80, 80)
+layout_mode = 2
+focus_mode = 0
+icon_alignment = 1
+expand_icon = true
+
+[node name="Inv4" type="Button" parent="HUD/Panel/Margen/Columna/Inventario/Rejilla"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(80, 80)
+layout_mode = 2
+focus_mode = 0
+icon_alignment = 1
+expand_icon = true
+
+[node name="Inv5" type="Button" parent="HUD/Panel/Margen/Columna/Inventario/Rejilla"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(80, 80)
+layout_mode = 2
+focus_mode = 0
+icon_alignment = 1
+expand_icon = true
+
+[node name="Vender" type="Button" parent="HUD/Panel/Margen/Columna/Inventario"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 36)
+layout_mode = 2
+focus_mode = 0
+text = "VENDER"
+
+[node name="Despliegues" type="Label" parent="HUD/Panel/Margen/Columna/Inventario"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "DESPLIEGUES: 0/2"
+
 [node name="Hueco" type="Control" parent="HUD/Panel/Margen/Columna"]
 layout_mode = 2
 size_flags_vertical = 3
@@ -68,11 +146,83 @@ custom_minimum_size = Vector2(0, 48)
 layout_mode = 2
 text = "FIN DE TURNO"
 
+[node name="Tienda" type="PanelContainer" parent="HUD"]
+offset_left = 858.0
+offset_top = 16.0
+offset_right = 1136.0
+offset_bottom = 624.0
+mouse_filter = 1
+script = ExtResource("5_tie")
+
+[node name="Margen" type="MarginContainer" parent="HUD/Tienda"]
+layout_mode = 2
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 16
+
+[node name="Columna" type="VBoxContainer" parent="HUD/Tienda/Margen"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Titulo" type="Label" parent="HUD/Tienda/Margen/Columna"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "TIENDA"
+
+[node name="Oro" type="Label" parent="HUD/Tienda/Margen/Columna"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.85, 0.3, 1)
+text = "ORO: 15"
+
+[node name="Hueco0" type="Button" parent="HUD/Tienda/Margen/Columna"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 96)
+layout_mode = 2
+focus_mode = 0
+theme_override_constants/icon_max_width = 44
+alignment = 0
+text = "PIEZA
+10"
+
+[node name="Hueco1" type="Button" parent="HUD/Tienda/Margen/Columna"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 96)
+layout_mode = 2
+focus_mode = 0
+theme_override_constants/icon_max_width = 44
+alignment = 0
+text = "PIEZA
+10"
+
+[node name="Hueco2" type="Button" parent="HUD/Tienda/Margen/Columna"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 96)
+layout_mode = 2
+focus_mode = 0
+theme_override_constants/icon_max_width = 44
+alignment = 0
+text = "PIEZA
+10"
+
+[node name="Hueco" type="Control" parent="HUD/Tienda/Margen/Columna"]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+
+[node name="Reroll" type="Button" parent="HUD/Tienda/Margen/Columna"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+focus_mode = 0
+text = "CAMBIAR (10)"
+
 [node name="Mensaje" type="Label" parent="HUD"]
 unique_name_in_owner = true
-offset_left = 400.0
+offset_left = 330.0
 offset_top = 260.0
-offset_right = 912.0
+offset_right = 842.0
 offset_bottom = 380.0
 mouse_filter = 2
 theme_override_colors/font_color = Color(1, 0.95, 0.8, 1)

@@ -13,8 +13,14 @@ func _montar() -> Node:
 	return esc
 
 
-func prueba_salen_las_32_piezas() -> String:
+func _montar_clasico() -> Node:
 	var esc: Node = _montar()
+	esc.call("nueva_partida", Montajes.clasico())
+	return esc
+
+
+func prueba_salen_las_32_piezas() -> String:
+	var esc: Node = _montar_clasico()
 	var tab: TableroVista = esc.get_node("Tablero")
 	var n: int = tab.get_node("Piezas").get_child_count()
 	esc.free()
@@ -22,7 +28,7 @@ func prueba_salen_las_32_piezas() -> String:
 
 
 func prueba_clic_selecciona_y_mueve() -> String:
-	var esc: Node = _montar()
+	var esc: Node = _montar_clasico()
 	var tab: TableroVista = esc.get_node("Tablero")
 	var c: Combate = esc.get("combate")
 	tab.pulsar(Vector2i(6, 7))                       # caballo blanco
@@ -40,7 +46,7 @@ func prueba_clic_selecciona_y_mueve() -> String:
 
 
 func prueba_no_se_tocan_las_piezas_rivales() -> String:
-	var esc: Node = _montar()
+	var esc: Node = _montar_clasico()
 	var tab: TableroVista = esc.get_node("Tablero")
 	tab.pulsar(Vector2i(1, 0))                       # caballo negro en turno blanco
 	var ok: bool = tab.seleccion == TableroVista.SIN_CASILLA
@@ -79,3 +85,90 @@ func prueba_la_tormenta_retira_sprites() -> String:
 	var queda: bool = tab.sprite_en(Vector2i(0, 0)) != null
 	esc.free()
 	return "bien" if not queda else "el sprite de la torre sigue tras caer el borde"
+
+
+# ------------------------------------------------------------ fase 4b
+
+func prueba_se_empieza_con_los_reyes_solos() -> String:
+	var esc: Node = _montar()
+	var tab: TableroVista = esc.get_node("Tablero")
+	var n: int = tab.get_node("Piezas").get_child_count()
+	var c: Combate = esc.get("combate")
+	var ok_rey: bool = c.tablero.rey_de(Bando.BLANCAS) == Vector2i(3, 7)
+	esc.free()
+	if n != 2:
+		return "hay %d sprites al empezar" % n
+	return "bien" if ok_rey else "el rey blanco no esta en (3, 7)"
+
+
+func prueba_comprar_y_desplegar_con_el_raton() -> String:
+	var esc: Node = _montar()
+	var c: Combate = esc.get("combate")
+	var tab: TableroVista = esc.get_node("Tablero")
+	var inv: PanelInventario = esc.get("inventario")
+	c.tienda.huecos[0] = "caballo"
+	c.economia.oro[Bando.BLANCAS] = 50
+	(esc.get_node("%Hueco0") as Button).pressed.emit()
+	if c.economia.items(Bando.BLANCAS) != ["caballo"]:
+		esc.free()
+		return "el boton de la tienda no ha comprado"
+	(esc.get_node("%Inv0") as Button).pressed.emit()
+	var sitios: Array[Vector2i] = tab.casillas_despliegue()
+	if inv.seleccion != 0 or sitios.is_empty():
+		esc.free()
+		return "elegir el hueco no ha marcado casillas"
+	var donde: Vector2i = sitios[0]
+	tab.pulsar(donde)
+	var motivo: String = "bien"
+	var p: Pieza = c.tablero.pieza_en(donde)
+	if p == null or p.tipo != "caballo":
+		motivo = "el caballo no ha llegado al tablero"
+	elif tab.sprite_en(donde) == null:
+		motivo = "no hay sprite del caballo desplegado"
+	elif not c.economia.items(Bando.BLANCAS).is_empty():
+		motivo = "el caballo sigue en el inventario"
+	elif inv.seleccion != -1 or not tab.casillas_despliegue().is_empty():
+		motivo = "el modo despliegue no se ha apagado"
+	elif not c.jugadas(donde).is_empty():
+		motivo = "la pieza recien desplegada se puede mover"
+	esc.free()
+	return motivo
+
+
+func prueba_clic_fuera_cancela_el_despliegue() -> String:
+	var esc: Node = _montar()
+	var c: Combate = esc.get("combate")
+	var tab: TableroVista = esc.get_node("Tablero")
+	var inv: PanelInventario = esc.get("inventario")
+	c.economia.guardar(Bando.BLANCAS, "torre")
+	(esc.get_node("%Inv0") as Button).pressed.emit()
+	tab.pulsar(Vector2i(0, 0))
+	var ok: bool = inv.seleccion == -1 and c.economia.items(Bando.BLANCAS).size() == 1 and c.tablero.pieza_en(Vector2i(0, 0)) == null
+	esc.free()
+	return "bien" if ok else "el clic fuera no ha cancelado sin desplegar"
+
+
+func prueba_vender_desde_el_panel() -> String:
+	var esc: Node = _montar()
+	var c: Combate = esc.get("combate")
+	c.economia.guardar(Bando.BLANCAS, "torre")
+	var antes: int = c.economia.oro[Bando.BLANCAS]
+	(esc.get_node("%Inv0") as Button).pressed.emit()
+	(esc.get_node("%Vender") as Button).pressed.emit()
+	var gana: int = int(c.economia.oro[Bando.BLANCAS]) - antes
+	var vacio: bool = c.economia.items(Bando.BLANCAS).is_empty()
+	esc.free()
+	if not vacio:
+		return "la torre sigue en el inventario"
+	return "bien" if gana == Economia.precio_venta("torre") else "ha cobrado %d" % gana
+
+
+func prueba_el_rival_provisional_compra_y_despliega() -> String:
+	var esc: Node = _montar()
+	var c: Combate = esc.get("combate")
+	c.terminar_turno()                     # turno de las negras
+	c.economia.oro[Bando.NEGRAS] = 40
+	esc.call("_comprar_y_desplegar_rival", c)
+	var n: int = c.tablero.casillas_de(Bando.NEGRAS).size()
+	esc.free()
+	return "bien" if n == 3 else "las negras tienen %d piezas (esperaba rey + 2)" % n

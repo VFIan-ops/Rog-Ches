@@ -15,6 +15,10 @@ extends RefCounted
 #  de movimiento, o el jaque se calcula mal (ojo con los reyes especiales).
 # =========================================================
 
+# Tipos que ya tienen movimiento aqui. La tienda solo ofrece estos hasta que
+# lleguen las piezas especiales (fase 6).
+const TIPOS: Array[String] = ["peon", "caballo", "alfil", "torre", "reina", "rey"]
+
 const RECTAS: Array[Vector2i] = [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]
 const DIAGONALES: Array[Vector2i] = [Vector2i(1, 1), Vector2i(1, -1), Vector2i(-1, 1), Vector2i(-1, -1)]
 const SALTOS_CABALLO: Array[Vector2i] = [

@@ -23,6 +23,7 @@ signal coronada(casilla: Vector2i, pieza: Pieza)
 signal turno_cambiado(numero: int, bando: String)
 signal ahogado(bando: String)
 signal terminado(ganador: String, motivo: String)
+signal desplegada(casilla: Vector2i, pieza: Pieza)
 
 const MOTIVO_MATE := "mate"
 const MOTIVO_REY_CAIDO := "rey_caido"
@@ -32,6 +33,8 @@ const MOTIVO_TABLAS := "tablas"
 var tablero: TableroEstado
 var turno: Turno
 var tormenta: Tormenta = Tormenta.new()
+var economia: Economia = Economia.new()
+var tienda: Tienda = Tienda.new()
 var jaque_cierra_turno_de: Array[String] = [Bando.BLANCAS]
 # En que se convierte un peon al coronar (la carta Promocion Exclusiva lo
 # cambia a arconte).
@@ -47,12 +50,19 @@ func _init(p_tablero: TableroEstado, p_turno: Turno = null) -> void:
 	turno = p_turno if p_turno != null else Turno.new()
 
 
+# Arranca el primer turno: oro, despliegues y escaparate. Llamarlo una vez,
+# despues de configurar economia y tienda (el rey de cada bando, semillas...).
+func empezar() -> void:
+	_al_empezar_turno()
+	turno_cambiado.emit(turno.numero, turno.bando)
+
+
 # Casillas a las que puede ir ahora la pieza de 'desde' (vacio si no le toca).
 func jugadas(desde: Vector2i) -> Array[Vector2i]:
 	if acabado:
 		return []
 	var p: Pieza = tablero.pieza_en(desde)
-	if p == null or p.bando != turno.bando or not turno.puede_mover_tipo(p.tipo):
+	if p == null or p.bando != turno.bando or p.recien_desplegada or not turno.puede_mover_tipo(p.tipo):
 		return []
 	return Movimientos.legales(tablero, desde)
 
@@ -79,11 +89,33 @@ func jugar(desde: Vector2i, hasta: Vector2i) -> bool:
 	return true
 
 
+# Pieza del inventario al tablero. No gasta movimiento, pero cuenta para el
+# tope de despliegues del turno, y la pieza no se mueve hasta el siguiente.
+func desplegar(indice: int, casilla: Vector2i) -> bool:
+	if acabado:
+		return false
+	var bando: String = turno.bando
+	if not economia.desplegar(tablero, bando, indice, casilla):
+		return false
+	desplegada.emit(casilla, tablero.pieza_en(casilla))
+	_revisar_fin(Bando.contrario(bando))
+	return true
+
+
+func casillas_despliegue(indice: int) -> Array[Vector2i]:
+	var bando: String = turno.bando
+	var inv: Array = economia.items(bando)
+	if acabado or indice < 0 or indice >= inv.size() or not economia.puede_desplegar_mas(bando):
+		return []
+	return Economia.casillas_despliegue(tablero, bando, String(inv[indice]))
+
+
 # El boton de fin de turno, y lo que usan el jaque, el ahogado y el paso solo.
 func terminar_turno() -> void:
 	if acabado:
 		return
 	turno.pasar()
+	_al_empezar_turno()
 	if turno.bando == Bando.BLANCAS and tormenta.al_empezar_ronda(tablero, turno.numero):
 		if _revisar_reyes():
 			return
@@ -125,6 +157,15 @@ func _revisar_reyes() -> bool:
 	else:
 		_acabar("", MOTIVO_TABLAS)
 	return true
+
+
+func _al_empezar_turno() -> void:
+	var bando: String = turno.bando
+	for c: Vector2i in tablero.casillas_de(bando):
+		tablero.pieza_en(c).recien_desplegada = false
+	economia.al_empezar_turno(bando)
+	if bando == Bando.BLANCAS:
+		tienda.al_empezar_turno_jugador(turno.numero)
 
 
 func _acabar(p_ganador: String, p_motivo: String) -> void:
