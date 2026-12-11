@@ -91,7 +91,13 @@ las pruebas headless sin montar nada.
 | `montajes.gd` | posiciones de salida: `inicio()` (los reyes solos, la de RogChess) y `clasico()` (para pruebas) |
 
 Arte: `assets/arte/piezas/<tipo>_<bando>.png` (72×120, misma caja para todos
-para que apoyen igual) y `assets/arte/tablero/`. Fuente: `assets/fuentes/`.
+para que apoyen igual) y `assets/arte/tablero/`.
+
+Fuente: `assets/fuentes/rogchess_jersey.ttf` ("RogChess Jersey"), la única
+del juego; va en `gui/theme/custom_font`. Es Jersey 10 (The Soft Type
+Project, licencia SIL OFL 1.1 en `assets/fuentes/OFL.txt`) escalada al
+115 % y con la familia renombrada; los contornos son los originales. Se
+importa **sin antialiasing**, para que se vea nítida como el pixel art.
 
 ### Idioma
 

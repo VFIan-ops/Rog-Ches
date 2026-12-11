@@ -34,7 +34,7 @@ window/stretch/mode="canvas_items"
 
 [gui]
 
-theme/custom_font="res://assets/fuentes/pixelmix.ttf"
+theme/custom_font="res://assets/fuentes/rogchess_jersey.ttf"
 
 [internationalization]
 
