@@ -73,7 +73,7 @@ func jugar(desde: Vector2i, hasta: Vector2i) -> bool:
 	var p: Pieza = tablero.pieza_en(desde)
 	var quien: String = p.bando
 	turno.gastar(p.tipo)
-	var capturada: Pieza = tablero.mover(desde, hasta)
+	var capturada: Pieza = Movimientos.aplicar(tablero, desde, hasta)
 	jugada_hecha.emit(desde, hasta, capturada)
 	if p.tipo == "peon" and Movimientos.corona_en(tablero, quien, hasta):
 		p.tipo = corona_a

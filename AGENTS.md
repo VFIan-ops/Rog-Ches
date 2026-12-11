@@ -32,7 +32,7 @@ pregunta antes de inventarla.
 | `Bando` | `src/core/bando.gd` | `BLANCAS`/`NEGRAS`, `contrario()`, `adelante()`. Blancas = jugador, suben (y menor) |
 | `Pieza` | `src/core/pieza.gd` | tipo, bando, `se_ha_movido`, `recien_desplegada` |
 | `TableroEstado` | `src/core/tablero_estado.gd` | piezas por casilla, casillas bloqueadas, `mover()`, `rey_de()`, `copiar()` para simular |
-| `Movimientos` | `src/core/movimientos.gd` | movimientos de peón, caballo, alfil, torre, reina y rey; jaque; legalidad; coronación |
+| `Movimientos` | `src/core/movimientos.gd` | movimiento y ataque de todas las piezas (`pseudo`, `ataca`); jaque; legalidad; coronación; `aplicar()` para hacer una jugada (también la captura saltando del peón chino) |
 | `Turno` | `src/core/turno.gd` | de quién es, movimiento normal, infantería y extras |
 | `Tormenta` | `src/core/tormenta.gd` | la muerte súbita: anillos desde la ronda 30, uno cada 3 rondas |
 | `Combate` | `src/core/combate.gd` | lo junta todo: `empezar()`, `jugadas()`, `jugar()`, `desplegar()`, `terminar_turno()`, fin de partida |
@@ -62,8 +62,34 @@ acercarse a tu rey, no emparedar al suyo y la tormenta; si puede dar mate,
 lo da. Antes de puntuar le deja sitio al rey cuando va justo y lo saca de la
 tormenta. Tiene su propia `Tienda`: compra una pieza por turno (la de más
 `PiezaDef.valor`, en escala x2) o ahorra, y despliega mirando al frente sin
-tapar la última salida de su rey. `IARival.protegida()` existe porque
-`Movimientos.ataca` no cuenta las casillas con pieza propia.
+tapar la última salida de su rey.
+
+Piezas especiales (movimiento, todavía sin habilidades):
+- **asesino**: anda 1 en diagonal; come justo delante o justo detrás.
+- **peón chino**: anda 1 en diagonal; come saltando en diagonal por encima.
+- **abanderado**: anda 1 en las 8 direcciones; no come ni amenaza.
+- **lobo**: anda 1 en recto; con 2 lobos en el tablero, en las 8; con 4,
+  salta además 2 en diagonal.
+- **baby alfil**: diagonal de 2 como mucho.
+- **torre ornamentada**: hacia delante sin tope; a los lados y atrás, 2.
+- **araña**: 1 en las 8 y salto de 2 en diagonal.
+- **pegaso**: la L y un vuelo de exactamente 2 en recto.
+- **arconte**: reina y una L que no salta (necesita uno de sus dos caminos
+  libre).
+- **rosa de los vientos**: 2 en las 8. Las piezas de `Movimientos.ROSA_GIRA`
+  que tiene al lado (de cualquier bando) se giran: lo recto pasa a diagonal
+  y al revés.
+- **bruja** y **marionetista** como el rey; **emperador** como el alfil;
+  **torre bastión** como la torre; los caballos evolucionados con la L (el
+  caballo alfil y el caballo torre suman la diagonal o la recta).
+- **grillete**: solo se mueve con su cadena (fase 6b), así que no sale en la
+  tienda hasta entonces.
+
+Solo corona el peón. `ataca()` no es `pseudo()`: peón, asesino, peón chino y
+abanderado andan a un sitio y amenazan otro. Para hacer una jugada usa
+siempre `Movimientos.aplicar()`, no `TableroEstado.mover()`.
+`TableroEstado` avisa la captura antes que el movimiento, para que la vista
+aún vea a la víctima en su casilla.
 
 ### Los datos
 
@@ -103,7 +129,9 @@ las pruebas headless sin montar nada.
 | `montajes.gd` | posiciones de salida: `inicio()` (los reyes solos, la de RogChess) y `clasico()` (para pruebas) |
 
 Arte: `assets/arte/piezas/<tipo>_<bando>.png` (72×120, misma caja para todos
-para que apoyen igual) y `assets/arte/tablero/`.
+para que apoyen igual; la araña, 100×120, y la rosa de los vientos, 76×120,
+son más anchas y tienen la caja ensanchada por igual a los dos lados) y
+`assets/arte/tablero/`.
 
 Fuente: `assets/fuentes/rogchess_jersey.ttf` ("RogChess Jersey"), la única
 del juego; va en `gui/theme/custom_font`. Es Jersey 10 (The Soft Type
@@ -154,6 +182,7 @@ arreglo y mírala fallar.
 ## Estado
 
 Fases 1 (esqueleto), 2 (reglas base), 3 (datos), 4 (tablero, tienda e
-inventario en pantalla) y 5 (IA del rival) hechas. Siguiente: fase 6,
-reyes, piezas especiales, cartas y gambits.
+inventario en pantalla), 5 (IA del rival) y 6a (movimiento de las piezas
+especiales) hechas. Siguiente: fase 6b, habilidades de las piezas; luego
+reyes, cartas y gambits.
 El plan por fases está en `docs/PLAN.md`.

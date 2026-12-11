@@ -222,12 +222,12 @@ func puntuar(c: Combate, desde: Vector2i, hasta: Vector2i) -> float:
 	var p: Pieza = t.pieza_en(desde)
 	var es_rey: bool = p.es_rey()
 	var mi_val: float = valor(p.tipo)
-	var victima: Pieza = t.pieza_en(hasta)
+	var victima: Pieza = t.pieza_en(Movimientos.casilla_comida(t, desde, hasta))
 	var comida: float = valor(victima.tipo) if victima != null else 0.0
 	var rival: String = Bando.contrario(bando)
 
 	var sim: TableroEstado = t.copiar()
-	sim.mover(desde, hasta)
+	Movimientos.aplicar(sim, desde, hasta)
 	var corona: bool = p.tipo == "peon" and Movimientos.corona_en(sim, bando, hasta)
 	if corona:
 		sim.pieza_en(hasta).tipo = c.corona_a
@@ -257,7 +257,8 @@ func puntuar(c: Combate, desde: Vector2i, hasta: Vector2i) -> float:
 	# Amenazar: lo mejor que apunta desde ahi (si esta defendido, vale el cambio)
 	var amenaza: float = 0.0
 	if not es_rey:
-		for objetivo: Vector2i in Movimientos.pseudo(sim, hasta):
+		for destino: Vector2i in Movimientos.pseudo(sim, hasta):
+			var objetivo: Vector2i = Movimientos.casilla_comida(sim, hasta, destino)
 			var o: Pieza = sim.pieza_en(objetivo)
 			if o == null or o.bando != rival or o.es_rey():
 				continue
@@ -311,7 +312,8 @@ static func mejor_captura_de(t: TableroEstado, quien: String) -> float:
 	var mejor: float = 0.0
 	for desde: Vector2i in t.casillas_de(quien):
 		var atacante: float = valor(t.pieza_en(desde).tipo)
-		for c: Vector2i in Movimientos.pseudo(t, desde):
+		for hasta: Vector2i in Movimientos.pseudo(t, desde):
+			var c: Vector2i = Movimientos.casilla_comida(t, desde, hasta)
 			var v: Pieza = t.pieza_en(c)
 			if v == null or v.bando != otro or v.es_rey():
 				continue
@@ -325,13 +327,8 @@ static func mejor_captura_de(t: TableroEstado, quien: String) -> float:
 
 
 # ¿Alguna pieza de 'bando_def' cubre la casilla c (ocupada por una suya)?
-# Movimientos.ataca no cuenta casillas con pieza propia, asi que se pone ahi
-# una pieza rival de mentira y se pregunta si esta amenazada.
 static func protegida(t: TableroEstado, c: Vector2i, bando_def: String) -> bool:
-	var sim: TableroEstado = t.copiar()
-	sim.quitar(c)
-	sim.colocar(c, "peon", Bando.contrario(bando_def))
-	return Movimientos.casilla_amenazada(sim, c, bando_def)
+	return Movimientos.casilla_amenazada(t, c, bando_def)
 
 
 static func vecinas(a: Vector2i, b: Vector2i) -> bool:

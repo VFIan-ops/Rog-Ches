@@ -83,10 +83,21 @@ func mover(desde: Vector2i, hasta: Vector2i) -> Pieza:
 	_piezas.erase(desde)
 	_piezas[hasta] = p
 	p.se_ha_movido = true
-	pieza_movida.emit(desde, hasta)
+	# La captura se avisa antes que el movimiento: quien escuche aun ve a la
+	# victima en su casilla.
 	if capturada != null:
 		pieza_capturada.emit(hasta, capturada)
+	pieza_movida.emit(desde, hasta)
 	return capturada
+
+
+# Una captura que no es en el destino (el peon chino come saltando).
+func capturar(c: Vector2i) -> Pieza:
+	var p: Pieza = pieza_en(c)
+	if p != null:
+		_piezas.erase(c)
+		pieza_capturada.emit(c, p)
+	return p
 
 
 func casillas_de(bando: String) -> Array[Vector2i]:

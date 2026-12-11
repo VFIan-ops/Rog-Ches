@@ -67,6 +67,7 @@ func montar(c: Combate) -> void:
 	for bando: String in [Bando.BLANCAS, Bando.NEGRAS]:
 		for casilla: Vector2i in t.casillas_de(bando):
 			_crear_sprite(casilla, t.pieza_en(casilla))
+	t.pieza_capturada.connect(_al_capturar)
 	t.pieza_movida.connect(_al_mover)
 	t.pieza_retirada.connect(_al_retirar)
 	t.pieza_puesta.connect(_al_poner)
@@ -221,13 +222,18 @@ func _crear_sprite(c: Vector2i, p: Pieza) -> void:
 	_sprites[c] = s
 
 
+# Llega antes que _al_mover: el sprite de 'c' aun es el de la victima.
+func _al_capturar(c: Vector2i, _p: Pieza) -> void:
+	var comida: Sprite2D = _sprites.get(c, null) as Sprite2D
+	if comida == null:
+		return
+	_sprites.erase(c)
+	var tw_c := comida.create_tween()
+	tw_c.tween_property(comida, "modulate:a", 0.0, DURACION_JUGADA)
+	tw_c.tween_callback(comida.queue_free)
+
+
 func _al_mover(desde: Vector2i, hasta: Vector2i) -> void:
-	var comida: Sprite2D = _sprites.get(hasta, null) as Sprite2D
-	if comida != null:
-		_sprites.erase(hasta)
-		var tw_c := comida.create_tween()
-		tw_c.tween_property(comida, "modulate:a", 0.0, DURACION_JUGADA)
-		tw_c.tween_callback(comida.queue_free)
 	var s: Sprite2D = _sprites.get(desde, null) as Sprite2D
 	_sprites.erase(desde)
 	if s != null:

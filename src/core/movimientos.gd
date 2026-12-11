@@ -2,7 +2,7 @@ class_name Movimientos
 extends RefCounted
 
 # =========================================================
-#  MOVIMIENTOS de las piezas base, sin nodos.
+#  MOVIMIENTOS de todas las piezas, sin nodos.
 #  Reglas propias:
 #  - El peon avanza UNA casilla, tambien en su primera jugada (el salto de dos
 #    solo lo da la carta Peon Rapido). Sin captura al paso.
@@ -15,12 +15,30 @@ extends RefCounted
 #  de movimiento, o el jaque se calcula mal (ojo con los reyes especiales).
 # =========================================================
 
-# Tipos que ya tienen movimiento aqui. La tienda solo ofrece estos hasta que
-# lleguen las piezas especiales (fase 6).
-const TIPOS: Array[String] = ["peon", "caballo", "alfil", "torre", "reina", "rey"]
+# Tipos que ya se pueden jugar. La tienda solo ofrece estos. Falta el
+# grillete: sin su cadena (una habilidad, fase 6b) no se mueve nunca.
+const TIPOS: Array[String] = [
+	"peon", "caballo", "alfil", "torre", "reina", "rey",
+	"peon_chino", "asesino", "abanderado", "lobo", "baby_alfil", "bruja",
+	"torre_ornamentada", "arana", "rosa_de_los_vientos", "emperador",
+	"torre_bastion", "marionetista", "pegaso", "arconte",
+	"caballo_guerrero", "caballo_arquero", "caballo_alfil", "caballo_torre",
+]
+
+# Las que se giran junto a una rosa de los vientos (de cualquier bando): lo
+# recto pasa a diagonal y al reves.
+const ROSA_GIRA: Array[String] = [
+	"alfil", "emperador", "torre", "torre_bastion", "baby_alfil",
+	"caballo_torre", "caballo_alfil", "peon", "asesino", "arana", "pegaso",
+	"torre_ornamentada",
+]
 
 const RECTAS: Array[Vector2i] = [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]
 const DIAGONALES: Array[Vector2i] = [Vector2i(1, 1), Vector2i(1, -1), Vector2i(-1, 1), Vector2i(-1, -1)]
+const OCHO: Array[Vector2i] = [
+	Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1),
+	Vector2i(1, 1), Vector2i(1, -1), Vector2i(-1, 1), Vector2i(-1, -1),
+]
 const SALTOS_CABALLO: Array[Vector2i] = [
 	Vector2i(1, 2), Vector2i(2, 1), Vector2i(2, -1), Vector2i(1, -2),
 	Vector2i(-1, -2), Vector2i(-2, -1), Vector2i(-2, 1), Vector2i(-1, 2),
@@ -34,7 +52,7 @@ static func legales(t: TableroEstado, desde: Vector2i) -> Array[Vector2i]:
 		return []
 	var out: Array[Vector2i] = []
 	for m: Vector2i in pseudo(t, desde):
-		var victima: Pieza = t.pieza_en(m)
+		var victima: Pieza = t.pieza_en(casilla_comida(t, desde, m))
 		if victima != null and victima.es_rey():
 			continue  # el rey rival no se captura
 		if deja_rey_a_salvo(t, desde, m):
@@ -47,36 +65,139 @@ static func pseudo(t: TableroEstado, desde: Vector2i) -> Array[Vector2i]:
 	var p: Pieza = t.pieza_en(desde)
 	if p == null:
 		return []
+	var b: String = p.bando
+	if p.tipo in ROSA_GIRA and junto_a_rosa(t, desde):
+		return _girada(t, desde, p)
 	match p.tipo:
 		"peon":
-			return _peon(t, desde, p.bando)
-		"caballo":
-			return _saltos(t, desde, p.bando, SALTOS_CABALLO)
-		"alfil":
-			return _deslizar(t, desde, p.bando, DIAGONALES)
-		"torre":
-			return _deslizar(t, desde, p.bando, RECTAS)
+			return _peon(t, desde, b)
+		"caballo", "caballo_guerrero", "caballo_arquero":
+			return _saltos(t, desde, b, SALTOS_CABALLO)
+		"alfil", "emperador":
+			return _deslizar(t, desde, b, DIAGONALES)
+		"torre", "torre_bastion":
+			return _deslizar(t, desde, b, RECTAS)
 		"reina":
-			return _deslizar(t, desde, p.bando, RECTAS + DIAGONALES)
-		"rey":
-			return _saltos(t, desde, p.bando, RECTAS + DIAGONALES)
-	push_warning("Movimientos: tipo sin movimiento todavia: %s" % p.tipo)
+			return _deslizar(t, desde, b, OCHO)
+		"rey", "bruja", "marionetista":
+			return _saltos(t, desde, b, OCHO)
+		"baby_alfil":
+			return _deslizar(t, desde, b, DIAGONALES, 2)
+		"rosa_de_los_vientos":
+			return _deslizar(t, desde, b, OCHO, 2)
+		"caballo_alfil":
+			return _unir(_saltos(t, desde, b, SALTOS_CABALLO), _deslizar(t, desde, b, DIAGONALES))
+		"caballo_torre":
+			return _unir(_saltos(t, desde, b, SALTOS_CABALLO), _deslizar(t, desde, b, RECTAS))
+		"torre_ornamentada":
+			var f: Vector2i = Bando.adelante(b)
+			return _unir(_deslizar(t, desde, b, [f]), _deslizar(t, desde, b, [Vector2i(1, 0), Vector2i(-1, 0), -f], 2))
+		"pegaso":
+			# la L y un vuelo de exactamente 2 en recto, por encima de lo que haya
+			return _unir(_saltos(t, desde, b, SALTOS_CABALLO), _saltos(t, desde, b, _por(RECTAS, 2)))
+		"arana":
+			return _unir(_saltos(t, desde, b, OCHO), _saltos(t, desde, b, _por(DIAGONALES, 2)))
+		"arconte":
+			return _arconte(t, desde, b)
+		"lobo":
+			var n: int = manada(t, b)
+			var out: Array[Vector2i] = _saltos(t, desde, b, OCHO if n >= 2 else RECTAS)
+			if n >= 4:
+				out = _unir(out, _saltos(t, desde, b, _por(DIAGONALES, 2)))
+			return out
+		"asesino":
+			# anda 1 en diagonal a vacia; come justo delante o justo detras
+			var f2: Vector2i = Bando.adelante(b)
+			return _unir(_a_vacias(t, desde, DIAGONALES), _solo_comer(t, desde, b, [f2, -f2]))
+		"peon_chino":
+			# anda 1 en diagonal a vacia; come saltando en diagonal por encima
+			var out2: Array[Vector2i] = _a_vacias(t, desde, DIAGONALES)
+			for d: Vector2i in DIAGONALES:
+				if _salto_chino(t, desde, desde + d * 2, b):
+					out2.append(desde + d * 2)
+			return out2
+		"abanderado":
+			return _a_vacias(t, desde, OCHO)   # no come
+		"grillete":
+			return []                          # solo por su cadena (fase 6b)
+	push_warning("Movimientos: tipo sin movimiento: %s" % p.tipo)
 	return []
 
 
-# ¿La pieza de 'desde' amenaza 'objetivo'? Para el jaque. El peon amenaza en
-# diagonal aunque no haya nada que comer; por eso no vale reutilizar pseudo().
+# ¿La pieza de 'desde' amenaza 'objetivo'? Para el jaque y para saber que
+# casillas pisa el rival. Ojo: no es lo mismo que pseudo() en las piezas que
+# andan a un sitio y comen en otro (peon, asesino, peon chino, abanderado).
 static func ataca(t: TableroEstado, desde: Vector2i, objetivo: Vector2i) -> bool:
 	var p: Pieza = t.pieza_en(desde)
 	if p == null:
 		return false
-	if p.tipo == "peon":
-		var d: Vector2i = objetivo - desde
-		return d.y == Bando.adelante(p.bando).y and absi(d.x) == 1
-	# Para las demas, el ataque es su movimiento con una pieza rival en destino.
-	# pseudo() ya incluye las capturas, y el objetivo siempre es una pieza
-	# rival (el rey), asi que basta con mirar si esta en la lista.
+	var d: Vector2i = objetivo - desde
+	var f: Vector2i = Bando.adelante(p.bando)
+	var girada: bool = p.tipo in ROSA_GIRA and junto_a_rosa(t, desde)
+	match p.tipo:
+		"peon":
+			if girada:
+				return d == f
+			return d.y == f.y and absi(d.x) == 1
+		"asesino":
+			if girada:
+				return absi(d.x) == 1 and absi(d.y) == 1
+			return d == f or d == -f
+		"peon_chino":
+			if absi(d.x) != 1 or absi(d.y) != 1:
+				return false
+			var aterriza: Vector2i = objetivo + d
+			return t.transitable(objetivo) and t.transitable(aterriza) and not t.hay_pieza(aterriza)
+		"abanderado", "grillete":
+			return false
+	# Las demas comen donde andan. Si en 'objetivo' hay una pieza suya, pseudo
+	# no lo incluiria: se pregunta con una pieza rival de mentira.
+	var o: Pieza = t.pieza_en(objetivo)
+	if o != null and o.bando == p.bando:
+		var sim: TableroEstado = t.copiar()
+		sim.quitar(objetivo)
+		sim.colocar(objetivo, "peon", Bando.contrario(p.bando))
+		return objetivo in pseudo(sim, desde)
 	return objetivo in pseudo(t, desde)
+
+
+static func junto_a_rosa(t: TableroEstado, c: Vector2i) -> bool:
+	for d: Vector2i in OCHO:
+		var p: Pieza = t.pieza_en(c + d)
+		if p != null and p.tipo == "rosa_de_los_vientos":
+			return true
+	return false
+
+
+# Lobos de ese bando en el tablero: con 2 se mueven tambien en diagonal, con
+# 4 saltan 2 en diagonal.
+static func manada(t: TableroEstado, bando: String) -> int:
+	var n: int = 0
+	for c: Vector2i in t.casillas_de(bando):
+		if t.pieza_en(c).tipo == "lobo":
+			n += 1
+	return n
+
+
+# Donde esta la pieza que se come con desde->hasta (el peon chino come la de
+# en medio; las demas, la del destino).
+static func casilla_comida(t: TableroEstado, desde: Vector2i, hasta: Vector2i) -> Vector2i:
+	var p: Pieza = t.pieza_en(desde)
+	var d: Vector2i = hasta - desde
+	if p != null and p.tipo == "peon_chino" and absi(d.x) == 2 and absi(d.y) == 2:
+		return desde + d / 2
+	return hasta
+
+
+# Hace la jugada en el tablero (tambien la captura del peon chino). Devuelve
+# la pieza comida o null.
+static func aplicar(t: TableroEstado, desde: Vector2i, hasta: Vector2i) -> Pieza:
+	var comida: Vector2i = casilla_comida(t, desde, hasta)
+	if comida != hasta:
+		var victima: Pieza = t.capturar(comida)
+		t.mover(desde, hasta)
+		return victima
+	return t.mover(desde, hasta)
 
 
 static func casilla_amenazada(t: TableroEstado, c: Vector2i, por_bando: String) -> bool:
@@ -96,7 +217,7 @@ static func en_jaque(t: TableroEstado, bando: String) -> bool:
 static func deja_rey_a_salvo(t: TableroEstado, desde: Vector2i, hasta: Vector2i) -> bool:
 	var bando: String = t.pieza_en(desde).bando
 	var sim: TableroEstado = t.copiar()
-	sim.mover(desde, hasta)
+	aplicar(sim, desde, hasta)
 	return not en_jaque(sim, bando)
 
 
@@ -152,6 +273,103 @@ static func _deslizar(t: TableroEstado, desde: Vector2i, bando: String, dirs: Ar
 			c += d
 			pasos += 1
 	return out
+
+
+static func _unir(a: Array[Vector2i], b: Array[Vector2i]) -> Array[Vector2i]:
+	for c: Vector2i in b:
+		if not c in a:
+			a.append(c)
+	return a
+
+
+static func _por(dirs: Array[Vector2i], n: int) -> Array[Vector2i]:
+	var out: Array[Vector2i] = []
+	for d: Vector2i in dirs:
+		out.append(d * n)
+	return out
+
+
+static func _a_vacias(t: TableroEstado, desde: Vector2i, dirs: Array[Vector2i]) -> Array[Vector2i]:
+	var out: Array[Vector2i] = []
+	for d: Vector2i in dirs:
+		if t.transitable(desde + d) and not t.hay_pieza(desde + d):
+			out.append(desde + d)
+	return out
+
+
+static func _solo_comer(t: TableroEstado, desde: Vector2i, bando: String, dirs: Array[Vector2i]) -> Array[Vector2i]:
+	var out: Array[Vector2i] = []
+	for d: Vector2i in dirs:
+		var p: Pieza = t.pieza_en(desde + d)
+		if p != null and p.bando != bando and t.transitable(desde + d):
+			out.append(desde + d)
+	return out
+
+
+static func _salto_chino(t: TableroEstado, desde: Vector2i, hasta: Vector2i, bando: String) -> bool:
+	var medio: Vector2i = desde + (hasta - desde) / 2
+	if not t.transitable(hasta) or t.hay_pieza(hasta) or not t.transitable(medio):
+		return false
+	var p: Pieza = t.pieza_en(medio)
+	return p != null and p.bando != bando
+
+
+# Reina + caballo que NO salta: la L necesita uno de sus dos caminos libre.
+static func _arconte(t: TableroEstado, desde: Vector2i, bando: String) -> Array[Vector2i]:
+	var out: Array[Vector2i] = _deslizar(t, desde, bando, OCHO)
+	for s: Vector2i in SALTOS_CABALLO:
+		var hasta: Vector2i = desde + s
+		if not _puede_pisar(t, hasta, bando) or hasta in out:
+			continue
+		var sx: int = signi(s.x)
+		var sy: int = signi(s.y)
+		var caminos: Array
+		if absi(s.x) == 2:
+			caminos = [[Vector2i(sx, 0), Vector2i(2 * sx, 0)], [Vector2i(0, sy), Vector2i(sx, sy)]]
+		else:
+			caminos = [[Vector2i(0, sy), Vector2i(0, 2 * sy)], [Vector2i(sx, 0), Vector2i(sx, sy)]]
+		for camino: Array in caminos:
+			var libre: bool = true
+			for paso: Vector2i in camino:
+				var c: Vector2i = desde + paso
+				if not t.transitable(c) or t.hay_pieza(c):
+					libre = false
+					break
+			if libre:
+				out.append(hasta)
+				break
+	return out
+
+
+# Junto a una rosa: lo recto en diagonal y al reves.
+static func _girada(t: TableroEstado, desde: Vector2i, p: Pieza) -> Array[Vector2i]:
+	var b: String = p.bando
+	var f: Vector2i = Bando.adelante(b)
+	match p.tipo:
+		"alfil", "emperador":
+			return _deslizar(t, desde, b, RECTAS)
+		"torre", "torre_bastion":
+			return _deslizar(t, desde, b, DIAGONALES)
+		"baby_alfil":
+			return _deslizar(t, desde, b, RECTAS, 2)
+		"caballo_torre":
+			return _unir(_saltos(t, desde, b, SALTOS_CABALLO), _deslizar(t, desde, b, DIAGONALES))
+		"caballo_alfil":
+			return _unir(_saltos(t, desde, b, SALTOS_CABALLO), _deslizar(t, desde, b, RECTAS))
+		"peon":
+			# anda 1 en diagonal hacia delante a vacia y come 1 recto delante
+			return _unir(_a_vacias(t, desde, [f + Vector2i(1, 0), f + Vector2i(-1, 0)]), _solo_comer(t, desde, b, [f]))
+		"asesino":
+			return _unir(_a_vacias(t, desde, RECTAS), _solo_comer(t, desde, b, DIAGONALES))
+		"arana":
+			return _unir(_saltos(t, desde, b, OCHO), _saltos(t, desde, b, _por(RECTAS, 2)))
+		"pegaso":
+			return _unir(_saltos(t, desde, b, SALTOS_CABALLO), _saltos(t, desde, b, _por(DIAGONALES, 2)))
+		"torre_ornamentada":
+			var lados_f: Array[Vector2i] = [f + Vector2i(1, 0), f + Vector2i(-1, 0)]
+			var lados_a: Array[Vector2i] = [-f + Vector2i(1, 0), -f + Vector2i(-1, 0)]
+			return _unir(_deslizar(t, desde, b, lados_f), _deslizar(t, desde, b, lados_a, 2))
+	return []
 
 
 static func _peon(t: TableroEstado, desde: Vector2i, bando: String) -> Array[Vector2i]:
