@@ -1,7 +1,25 @@
-# Godot 4+ specific ignores
+# Godot
 .godot/
-/android/
+.import/
+*.translation
+export.cfg
+export_credentials.cfg
+*.tmp
 
-# Exports
-/build/
-/export/
+# Builds: se exportan FUERA del proyecto (../rogchess-builds/)
+*.exe
+*.pck
+*.zip
+builds/
+
+# Herramientas
+__pycache__/
+*.pyc
+.claude/
+.vscode/
+output/
+
+# Sistema
+.DS_Store
+Thumbs.db
+desktop.ini

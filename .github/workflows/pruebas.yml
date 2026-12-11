@@ -1,0 +1,22 @@
+name: pruebas
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  unitarias:
+    runs-on: ubuntu-latest
+    env:
+      GODOT_VERSION: 4.5.1-stable
+    steps:
+      - uses: actions/checkout@v4
+      - name: Descargar Godot
+        run: |
+          curl -sSLo godot.zip "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_linux.x86_64.zip"
+          unzip -q godot.zip
+          mv "Godot_v${GODOT_VERSION}_linux.x86_64" godot
+      - name: Importar
+        run: ./godot --headless --path . --import || true
+      - name: Pruebas unitarias
+        run: ./godot --headless --path . --script tests/correr_pruebas.gd
