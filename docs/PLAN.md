@@ -1,7 +1,7 @@
 # Plan de desarrollo
 
-1. **Esqueleto** (hecho): carpetas, `.gitignore`, `Debug`, pruebas headless y CI.
-2. Core de reglas: tablero, movimientos base, jaque/mate/ahogado, turnos, infantería, destrucción.
+1. ✅ **Esqueleto**: carpetas, `.gitignore`, `Debug`, pruebas headless y CI.
+2. ✅ **Core de reglas**: tablero, movimientos base, jaque/mate/ahogado, turnos, infantería, destrucción.
 3. Datos: `PiezaDef`, `ReyDef`, `CartaDef`, `GambitDef`, `SobreDef` y script que genera los `.tres`.
 4. Combate jugable: tablero, piezas, ratón; luego tienda e inventario en la misma pantalla.
 5. IA rival sobre el core.

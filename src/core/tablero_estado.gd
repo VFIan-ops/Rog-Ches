@@ -6,14 +6,18 @@ extends RefCounted
 #  Las reglas trabajan sobre esto y la vista solo lo dibuja. Asi se puede
 #  probar en headless, sin montar escenas, y un futuro servidor 1 contra 1
 #  podra arbitrar con el mismo codigo.
+#
+#  Una casilla "bloqueada" existe pero no se puede pisar ni atravesar: la que
+#  se ha tragado la tormenta, terreno, etc.
 # =========================================================
 
 signal pieza_movida(desde: Vector2i, hasta: Vector2i)
+signal pieza_capturada(casilla: Vector2i, pieza: Pieza)
 
 var ancho: int
 var alto: int
-# casilla -> datos de la pieza ({"tipo": "PEON", "bando": "blancas", ...})
-var _piezas: Dictionary = {}
+var _piezas: Dictionary = {}      # Vector2i -> Pieza
+var _bloqueadas: Dictionary = {}  # Vector2i -> true
 
 
 func _init(p_ancho: int = 8, p_alto: int = 8) -> void:
@@ -25,18 +29,81 @@ func dentro(c: Vector2i) -> bool:
 	return c.x >= 0 and c.y >= 0 and c.x < ancho and c.y < alto
 
 
-func pieza_en(c: Vector2i) -> Dictionary:
-	return _piezas.get(c, {})
+func transitable(c: Vector2i) -> bool:
+	return dentro(c) and not _bloqueadas.has(c)
 
 
-func poner(c: Vector2i, pieza: Dictionary) -> void:
+func bloquear(c: Vector2i) -> void:
+	_bloqueadas[c] = true
+
+
+func esta_bloqueada(c: Vector2i) -> bool:
+	return _bloqueadas.has(c)
+
+
+func pieza_en(c: Vector2i) -> Pieza:
+	return _piezas.get(c, null) as Pieza
+
+
+func hay_pieza(c: Vector2i) -> bool:
+	return _piezas.has(c)
+
+
+func poner(c: Vector2i, pieza: Pieza) -> void:
 	assert(dentro(c), "casilla fuera del tablero: %s" % c)
 	_piezas[c] = pieza
 
 
-func mover(desde: Vector2i, hasta: Vector2i) -> void:
-	var p: Dictionary = _piezas.get(desde, {})
-	assert(not p.is_empty(), "no hay pieza en %s" % desde)
+# Atajo para pruebas y montajes: poner(c, Pieza.new(tipo, bando))
+func colocar(c: Vector2i, tipo: String, bando: String) -> Pieza:
+	var p := Pieza.new(tipo, bando)
+	poner(c, p)
+	return p
+
+
+func quitar(c: Vector2i) -> Pieza:
+	var p: Pieza = pieza_en(c)
+	_piezas.erase(c)
+	return p
+
+
+# Mueve y devuelve la pieza capturada (o null). No comprueba reglas: eso es
+# cosa de Movimientos y Combate.
+func mover(desde: Vector2i, hasta: Vector2i) -> Pieza:
+	var p: Pieza = pieza_en(desde)
+	assert(p != null, "no hay pieza en %s" % desde)
+	var capturada: Pieza = quitar(hasta)
 	_piezas.erase(desde)
 	_piezas[hasta] = p
+	p.se_ha_movido = true
 	pieza_movida.emit(desde, hasta)
+	if capturada != null:
+		pieza_capturada.emit(hasta, capturada)
+	return capturada
+
+
+func casillas_de(bando: String) -> Array[Vector2i]:
+	var out: Array[Vector2i] = []
+	for c: Vector2i in _piezas:
+		if (_piezas[c] as Pieza).bando == bando:
+			out.append(c)
+	return out
+
+
+# La casilla del rey de ese bando, o (-1, -1) si ha caido.
+func rey_de(bando: String) -> Vector2i:
+	for c: Vector2i in _piezas:
+		var p: Pieza = _piezas[c]
+		if p.bando == bando and p.es_rey():
+			return c
+	return Vector2i(-1, -1)
+
+
+# Copia independiente para simular jugadas (legalidad, IA) sin tocar la real.
+# Las senales no se copian: una simulacion no debe avisar a la vista.
+func copiar() -> TableroEstado:
+	var t := TableroEstado.new(ancho, alto)
+	for c: Vector2i in _piezas:
+		t._piezas[c] = (_piezas[c] as Pieza).copiar()
+	t._bloqueadas = _bloqueadas.duplicate()
+	return t

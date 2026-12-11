@@ -25,6 +25,24 @@ pregunta antes de inventarla.
 | `assets/` | solo arte y audio **finales y a tamaño de juego** |
 | `tests/unit/` | pruebas headless; `tests/escena/` las que necesitan ventana |
 
+### El core
+
+| Clase | Fichero | Qué hace |
+|---|---|---|
+| `Bando` | `src/core/bando.gd` | `BLANCAS`/`NEGRAS`, `contrario()`, `adelante()`. Blancas = jugador, suben (y menor) |
+| `Pieza` | `src/core/pieza.gd` | tipo, bando, `se_ha_movido` |
+| `TableroEstado` | `src/core/tablero_estado.gd` | piezas por casilla, casillas bloqueadas, `mover()`, `rey_de()`, `copiar()` para simular |
+| `Movimientos` | `src/core/movimientos.gd` | movimientos de peón, caballo, alfil, torre, reina y rey; jaque; legalidad; coronación |
+| `Turno` | `src/core/turno.gd` | de quién es, movimiento normal, infantería y extras |
+| `Tormenta` | `src/core/tormenta.gd` | la muerte súbita: anillos desde la ronda 30, uno cada 3 rondas |
+| `Combate` | `src/core/combate.gd` | lo junta todo: `jugadas()`, `jugar()`, `terminar_turno()`, fin de partida |
+
+Reglas propias que ya están (y tienen prueba): el peón avanza solo una
+casilla y no hay captura al paso ni enroque; el rey rival no se captura; las
+piezas comunes solo se mueven con la infantería; dar jaque cierra el turno de
+las blancas; el ahogado pierde el turno (tablas solo si nadie puede mover); la
+tormenta avisa una ronda y luego traga un anillo cada 3, rey incluido.
+
 **Regla de oro:** el core no conoce nodos ni escenas. La vista lee el core y
 escucha sus señales; nunca al revés.
 
@@ -55,4 +73,5 @@ arreglo y mírala fallar.
 
 ## Estado
 
-Fase 1 (esqueleto). El plan por fases está en `docs/PLAN.md`.
+Fases 1 (esqueleto) y 2 (reglas base) hechas. Siguiente: fase 3, los datos.
+El plan por fases está en `docs/PLAN.md`.
