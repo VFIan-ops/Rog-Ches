@@ -9,3 +9,4 @@ nombre = "Reina"
 descripcion = "Se desliza en línea recta y en diagonal."
 rareza = "legendaria"
 precio = 105
+valor = 18

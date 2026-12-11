@@ -8,4 +8,5 @@ id = "caballo_torre"
 nombre = "Caballo Torre"
 rareza = "epica"
 precio = 60
+valor = 15
 en_tienda = false

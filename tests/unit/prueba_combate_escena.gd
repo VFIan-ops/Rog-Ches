@@ -163,12 +163,12 @@ func prueba_vender_desde_el_panel() -> String:
 	return "bien" if gana == Economia.precio_venta("torre") else "ha cobrado %d" % gana
 
 
-func prueba_el_rival_provisional_compra_y_despliega() -> String:
+func prueba_la_escena_monta_la_ia_con_su_oro() -> String:
 	var esc: Node = _montar()
 	var c: Combate = esc.get("combate")
-	c.terminar_turno()                     # turno de las negras
-	c.economia.oro[Bando.NEGRAS] = 40
-	esc.call("_comprar_y_desplegar_rival", c)
-	var n: int = c.tablero.casillas_de(Bando.NEGRAS).size()
+	var ia: IARival = esc.get("ia")
+	var oro: int = c.economia.oro[Bando.NEGRAS]
 	esc.free()
-	return "bien" if n == 3 else "las negras tienen %d piezas (esperaba rey + 2)" % n
+	if ia == null:
+		return "la escena no tiene IA"
+	return "bien" if oro == int(IARival.ECONOMIA[IARival.Dificultad.NORMAL][0]) else "las negras empiezan con %d de oro" % oro

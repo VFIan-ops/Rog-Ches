@@ -7,16 +7,17 @@ extends Node2D
 #  Se empieza con los reyes solos: lo demas se compra en la tienda (derecha)
 #  y se despliega desde el inventario (izquierda) junto al rey.
 #
-#  RIVAL PROVISIONAL: hasta la IA (fase 5) las negras compran y despliegan al
-#  azar lo que les llega con su oro y luego juegan una jugada legal al azar.
-#  Con rival_al_azar = false se juega a dos (los dos bandos con el raton),
-#  util para probar reglas a mano.
+#  EL RIVAL: las negras las juega IARival (src/core/ia_rival.gd), con pausas
+#  para que se vea lo que hace. Con rival_al_azar = false no juega nadie por
+#  ellas: se juega a dos con el raton, util para probar reglas a mano.
 # =========================================================
 
 @export var rival_al_azar: bool = true
 @export var pausa_rival: float = 0.45
+@export var dificultad: IARival.Dificultad = IARival.Dificultad.NORMAL
 
 var combate: Combate
+var ia: IARival
 
 @onready var tablero: TableroVista = $Tablero
 @onready var hud: HudCombate = $HUD
@@ -39,6 +40,8 @@ func nueva_partida(montaje: TableroEstado = null) -> void:
 	if not rival_al_azar:
 		humanos.append(Bando.NEGRAS)
 	combate = Combate.new(montaje if montaje != null else Montajes.inicio())
+	ia = IARival.new(dificultad)
+	ia.preparar(combate)
 	tablero.bandos_humanos = humanos
 	hud.bandos_humanos = humanos
 	tablero.montar(combate)
@@ -100,48 +103,26 @@ func _al_ahogarse(bando: String) -> void:
 
 func _mover_rival() -> void:
 	var este: Combate = combate
-	await get_tree().create_timer(pausa_rival).timeout
-	if este != combate or este.acabado:
+	if not await _esperar(este):
 		return
-	_comprar_y_desplegar_rival(este)
+	ia.comprar(este)
+	if ia.desplegar(este) > 0 and not await _esperar(este):
+		return
 	while not este.acabado and not este.turno.bando in tablero.bandos_humanos:
-		await get_tree().create_timer(pausa_rival).timeout
-		if este != combate or este.acabado:
-			return   # se empezo otra partida mientras esperaba
-		var opciones: Array = []
-		for desde: Vector2i in este.tablero.casillas_de(este.turno.bando):
-			for hasta: Vector2i in este.jugadas(desde):
-				opciones.append([desde, hasta])
-		if opciones.is_empty():
+		if not await _esperar(este):
+			return
+		var j: Array = ia.elegir_jugada(este)
+		if j.is_empty():
 			este.terminar_turno()
 		else:
-			var j: Array = opciones.pick_random()
 			este.jugar(j[0], j[1])
 
 
-# Provisional (la IA de verdad llega en la fase 5): compra piezas al azar que
-# pueda pagar y despliega lo que quepa.
-func _comprar_y_desplegar_rival(c: Combate) -> void:
-	var bando: String = c.turno.bando
-	var eco: Economia = c.economia
-	var opciones: Array[String] = []
-	for r: String in Rareza.ORDEN:
-		opciones.append_array(Tienda.ofertables(r))
-	for _i: int in 4:
-		var pagables: Array[String] = opciones.filter(func(id: String) -> bool: return Catalogo.pieza(id).precio <= int(eco.oro[bando]))
-		if pagables.is_empty() or not eco.hay_hueco(bando):
-			break
-		var id: String = pagables.pick_random()
-		eco.comprar(bando, id, Catalogo.pieza(id).precio)
-	while eco.puede_desplegar_mas(bando) and not eco.items(bando).is_empty():
-		var hecho: bool = false
-		for i: int in eco.items(bando).size():
-			var sitios: Array[Vector2i] = c.casillas_despliegue(i)
-			if not sitios.is_empty():
-				hecho = c.desplegar(i, sitios.pick_random())
-				break
-		if not hecho or c.acabado:
-			break
+# Pausa para que se vea al rival. false si mientras tanto se acabo la
+# partida o se empezo otra.
+func _esperar(este: Combate) -> bool:
+	await get_tree().create_timer(pausa_rival).timeout
+	return este == combate and not este.acabado
 
 
 func _al_terminar(ganador: String, motivo: String) -> void:

@@ -9,3 +9,4 @@ nombre = "Alfil"
 descripcion = "Se desliza en diagonal."
 rareza = "epica"
 precio = 45
+valor = 7

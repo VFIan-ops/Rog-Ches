@@ -9,3 +9,4 @@ nombre = "Marionetista"
 descripcion = "Se mueve 1 casilla en cualquier dirección. Hilos: cada 3 turnos, en vez de moverse, puede mover una pieza rival a 2 casillas o menos (nunca el rey) como si fuera tuya, incluso para que se coma a una de las suyas."
 rareza = "legendaria"
 precio = 95
+valor = 13

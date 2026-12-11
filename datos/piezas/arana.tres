@@ -9,3 +9,4 @@ nombre = "Araña"
 descripcion = "Se mueve a las casillas adyacentes o a 2 casillas en diagonal. Envenena a las piezas rivales que entran en las casillas que amenaza."
 rareza = "epica"
 precio = 60
+valor = 9

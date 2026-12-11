@@ -8,3 +8,4 @@ id = "asesino"
 nombre = "Asesino"
 descripcion = "Se mueve 1 casilla en diagonal. Captura a la pieza rival que tenga justo delante o detrás. Ejecutor: elimina sin moverse a una pieza rival de al lado envenenada, sangrando, congelada o maldita."
 precio = 10
+valor = 3

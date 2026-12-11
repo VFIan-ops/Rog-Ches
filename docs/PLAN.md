@@ -6,7 +6,7 @@
 4. ✅ **Combate jugable**:
     - ✅ **4a**: tablero, piezas, ratón, turno, tormenta y fin de partida en pantalla.
     - ✅ **4b**: tienda e inventario en la misma pantalla, desplegar alrededor del rey.
-5. IA rival sobre el core.
+5. ✅ **IA rival** sobre el core.
 6. Reyes, piezas especiales, cartas y gambits, por tandas y con su prueba.
 7. La run: Encrucijada, draft, recompensas, jefes, tienda de medallas, Progreso y guardado.
 8. Menús, colección, tutorial y opciones.

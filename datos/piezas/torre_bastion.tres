@@ -9,3 +9,4 @@ nombre = "Torre Bastión"
 descripcion = "Se desliza en línea recta. Al moverse, empuja 1 casilla a las piezas adyacentes."
 rareza = "legendaria"
 precio = 90
+valor = 12

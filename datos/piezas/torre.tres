@@ -9,3 +9,4 @@ nombre = "Torre"
 descripcion = "Se desliza en línea recta."
 rareza = "epica"
 precio = 60
+valor = 10

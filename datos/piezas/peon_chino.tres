@@ -8,3 +8,4 @@ id = "peon_chino"
 nombre = "Peón Chino"
 descripcion = "Se mueve 1 casilla en diagonal. Captura saltando en diagonal sobre una pieza rival, si la casilla de detrás está libre, y puede encadenar saltos en la misma jugada."
 precio = 9
+valor = 3

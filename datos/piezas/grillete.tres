@@ -9,3 +9,4 @@ nombre = "Grillete"
 descripcion = "No se mueve por su cuenta. Encadena a una pieza rival que vea en recto o en diagonal (nunca al rey): esa pieza no puede moverse. Luego avanza por la cadena hasta 3 casillas hacia ella y, si llega, se la come."
 rareza = "rara"
 precio = 35
+valor = 7

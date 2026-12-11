@@ -37,6 +37,7 @@ pregunta antes de inventarla.
 | `Tormenta` | `src/core/tormenta.gd` | la muerte súbita: anillos desde la ronda 30, uno cada 3 rondas |
 | `Combate` | `src/core/combate.gd` | lo junta todo: `empezar()`, `jugadas()`, `jugar()`, `desplegar()`, `terminar_turno()`, fin de partida |
 | `Economia` | `src/core/economia.gd` | oro, inventario (6 huecos), vender (mitad del precio), despliegue alrededor del rey |
+| `IARival` | `src/core/ia_rival.gd` | la IA de las negras: `comprar()`, `desplegar()`, `elegir_jugada()`, `puntuar()`; dificultad FACIL, NORMAL o DIFICIL |
 | `Tienda` | `src/core/tienda.gd` | 3 huecos por rareza según la ronda, sin repetidas; reroll de 10 que dobla y vuelve a 10 cada turno |
 
 Reglas propias que ya están (y tienen prueba): el peón avanza solo una
@@ -45,13 +46,24 @@ piezas comunes solo se mueven con la infantería; dar jaque cierra el turno de
 las blancas; el ahogado pierde el turno (tablas solo si nadie puede mover); la
 tormenta avisa una ronda y luego traga un anillo cada 3, rey incluido.
 
-Economía: oro inicial e ingreso por turno del rey (estándar 15/15, rival
-8/8); el primer turno propio no cobra. Se despliega en las 8 casillas
+Economía: oro inicial e ingreso por turno del rey (estándar 15/15); el del
+rival lo pone `IARival.preparar()` según la dificultad (10/10, 14/14 o
+15/18); el primer turno propio no cobra. Se despliega en las 8 casillas
 alrededor del rey: vacías, sin tormenta y no amenazadas; el peón solo en su
 mitad. Como mucho 2 despliegues por turno, y la pieza desplegada no se mueve
 ese turno. La tienda se renueva al empezar cada turno de las blancas y solo
 ofrece piezas que `Movimientos` sabe mover (`Movimientos.TIPOS`; las
 especiales llegan en la fase 6).
+
+IA, todavía sin cartas ni rasgos: FACIL juega al azar; NORMAL mira el cambio
+en la casilla de destino; DIFICIL resta además la mejor captura que te deja.
+Puntúa lo que come (x5), lo que amenaza (x2.5), el jaque (+25), avanzar,
+acercarse a tu rey, no emparedar al suyo y la tormenta; si puede dar mate,
+lo da. Antes de puntuar le deja sitio al rey cuando va justo y lo saca de la
+tormenta. Tiene su propia `Tienda`: compra una pieza por turno (la de más
+`PiezaDef.valor`, en escala x2) o ahorra, y despliega mirando al frente sin
+tapar la última salida de su rey. `IARival.protegida()` existe porque
+`Movimientos.ataca` no cuenta las casillas con pieza propia.
 
 ### Los datos
 
@@ -83,7 +95,7 @@ las pruebas headless sin montar nada.
 
 | Fichero | Qué hace |
 |---|---|
-| `combate_escena.gd` | monta un `Combate`, conecta señales y saca mensajes. Rival provisional: `rival_al_azar` (compra y despliega al azar con su oro y juega una jugada legal al azar, hasta la IA de la fase 5); a `false` se juega a dos con el ratón |
+| `combate_escena.gd` | monta un `Combate`, conecta señales y saca mensajes. El rival lo juega `IARival` con pausas (`dificultad` exportada, NORMAL por defecto); con `rival_al_azar = false` se juega a dos con el ratón |
 | `tablero_vista.gd` | `TableroVista`: casillas, marcas y tormenta en `_draw`; piezas como `Sprite2D` con y_sort; `pulsar(casilla)` es el clic (público para las pruebas) |
 | `hud_combate.gd` | `HudCombate`: panel izquierdo, mensajes y cartel final. Los nodos están en la escena, el script solo los rellena |
 | `panel_tienda.gd` | `PanelTienda`: oro, los 3 huecos y CAMBIAR (panel derecho) |
@@ -141,6 +153,7 @@ arreglo y mírala fallar.
 
 ## Estado
 
-Fases 1 (esqueleto), 2 (reglas base), 3 (datos) y 4 (tablero, tienda e
-inventario en pantalla) hechas. Siguiente: fase 5, la IA del rival.
+Fases 1 (esqueleto), 2 (reglas base), 3 (datos), 4 (tablero, tienda e
+inventario en pantalla) y 5 (IA del rival) hechas. Siguiente: fase 6,
+reyes, piezas especiales, cartas y gambits.
 El plan por fases está en `docs/PLAN.md`.

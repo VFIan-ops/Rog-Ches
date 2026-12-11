@@ -9,3 +9,4 @@ nombre = "Caballo"
 descripcion = "Salta en L por encima de cualquier pieza."
 rareza = "rara"
 precio = 30
+valor = 6

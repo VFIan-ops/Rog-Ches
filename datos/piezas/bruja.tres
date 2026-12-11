@@ -9,3 +9,4 @@ nombre = "Bruja"
 descripcion = "Se mueve 1 casilla en cualquier dirección. Al capturar, genera un peón en la casilla que deja."
 rareza = "rara"
 precio = 38
+valor = 7

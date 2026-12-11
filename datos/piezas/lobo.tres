@@ -8,3 +8,4 @@ id = "lobo"
 nombre = "Lobo"
 descripcion = "Mejora con cada lobo tuyo en el tablero. 1: se mueve y captura 1 casilla en recto. 2: también en diagonal. 3: al moverse, los enemigos de alrededor sangran. 4: además salta 2 en diagonal."
 precio = 10
+valor = 4

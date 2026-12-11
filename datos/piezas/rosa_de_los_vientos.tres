@@ -9,3 +9,4 @@ nombre = "Rosa de los Vientos"
 descripcion = "Se mueve hasta 2 casillas en cualquier dirección. Las piezas a su lado, tuyas y rivales, cambian recto por diagonal."
 rareza = "epica"
 precio = 60
+valor = 10

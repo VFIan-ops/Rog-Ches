@@ -9,3 +9,4 @@ nombre = "Baby Alfil"
 descripcion = "Se mueve hasta 2 casillas en diagonal. Aprendiz: tras 3 capturas se convierte en alfil."
 rareza = "rara"
 precio = 21
+valor = 4

@@ -9,3 +9,4 @@ nombre = "Torre Ornamentada"
 descripcion = "Se desliza sin límite hacia delante; hacia los lados y hacia atrás, hasta 2. Aprendiz: tras 3 capturas se convierte en torre."
 rareza = "rara"
 precio = 35
+valor = 7

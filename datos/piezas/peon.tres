@@ -8,3 +8,4 @@ id = "peon"
 nombre = "Peón"
 descripcion = "Avanza 1 casilla y captura en diagonal. Promociona al llegar al final del tablero. Solo puede desplegarse en tu mitad."
 precio = 6
+valor = 2

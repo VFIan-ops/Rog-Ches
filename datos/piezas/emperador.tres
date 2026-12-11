@@ -9,3 +9,4 @@ nombre = "Emperador"
 descripcion = "Se desliza en diagonal. Al moverse, congela las casillas adyacentes."
 rareza = "legendaria"
 precio = 80
+valor = 11

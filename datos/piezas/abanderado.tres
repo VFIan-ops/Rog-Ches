@@ -8,3 +8,4 @@ id = "abanderado"
 nombre = "Abanderado"
 descripcion = "Se mueve 1 casilla en cualquier dirección, pero no captura. Puedes desplegar en las 8 casillas de su alrededor, como en las del rey."
 precio = 8
+valor = 3

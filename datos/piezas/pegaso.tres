@@ -9,3 +9,4 @@ nombre = "Pegaso"
 descripcion = "Salta en L o vuela 2 casillas en línea recta. Al capturar, obtiene un movimiento adicional y puede encadenar capturas."
 rareza = "legendaria"
 precio = 90
+valor = 14
