@@ -2,14 +2,25 @@ extends SceneTree
 
 # Lanza todas las pruebas de tests/unit en headless.
 #   godot --headless --path . --script tests/correr_pruebas.gd
-# Cada prueba es un .gd con funciones prueba_*() que devuelven "" si va bien
-# o el motivo del fallo. Salida: lineas ">>" y al final
+# Cada prueba es un .gd con funciones prueba_*() que devuelven "bien" si va
+# bien o el motivo del fallo. "bien" y no "": una funcion -> String que se
+# rompe a mitad (error de script) devuelve "" sin avisar, y con "" como
+# exito una prueba rota saldria en verde. Salida: lineas ">>" y al final
 # ">> RESULTADO: bien" o ">> RESULTADO: MAL en N".
 
 const CARPETA := "res://tests/unit"
 
 
-func _init() -> void:
+# En _initialize y no en _init: en _init el SceneTree aun no es el bucle
+# principal (Engine.get_main_loop() es null) y las pruebas que montan escenas
+# no tienen raiz donde colgarlas.
+# Y tras un fotograma: antes, la raiz aun no esta dentro del arbol y una
+# escena colgada de ella no recibe _ready.
+func _initialize() -> void:
+	await process_frame
+	# Con --script no hay autoloads: se pone a mano el idioma por defecto del
+	# juego (Ajustes.IDIOMA_DEFECTO), o saldria el del sistema.
+	TranslationServer.set_locale("es")
 	var fallos: int = 0
 	var total: int = 0
 	for fichero: String in DirAccess.get_files_at(CARPETA):
@@ -22,8 +33,11 @@ func _init() -> void:
 			if not nombre.begins_with("prueba_"):
 				continue
 			total += 1
-			var motivo: String = prueba.call(nombre)
+			var r: Variant = prueba.call(nombre)
+			var motivo: String = r if r is String else ""
 			if motivo == "":
+				motivo = "la prueba se ha roto (mira los SCRIPT ERROR de arriba)"
+			if motivo == "bien":
 				print(">> bien  %s.%s" % [fichero, nombre])
 			else:
 				fallos += 1

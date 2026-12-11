@@ -12,13 +12,14 @@ config_version=5
 
 config/name="RogChess"
 config/version="0.3.0"
-run/main_scene="uid://dlw4db58pohc"
+run/main_scene="res://src/combate/combate.tscn"
 config/features=PackedStringArray("4.5", "GL Compatibility")
 run/max_fps=60
 
 [autoload]
 
 Debug="*res://src/autoload/debug.gd"
+Ajustes="*res://src/autoload/ajustes.gd"
 
 [debug]
 
@@ -31,9 +32,14 @@ window/size/mode=3
 window/size/resizable=false
 window/stretch/mode="canvas_items"
 
+[gui]
+
+theme/custom_font="res://assets/fuentes/pixelmix.ttf"
+
 [internationalization]
 
 locale/translations=PackedStringArray("res://i18n/textos.en.translation")
+locale/fallback="es"
 
 [rendering]
 

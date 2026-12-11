@@ -9,7 +9,7 @@ static func _iguales(a: Array[Vector2i], b: Array) -> String:
 	var y: Array = b.duplicate()
 	x.sort()
 	y.sort()
-	return "" if x == y else "esperaba %s y salio %s" % [y, x]
+	return "bien" if x == y else "esperaba %s y salio %s" % [y, x]
 
 
 func prueba_peon_avanza_una_aunque_no_se_haya_movido() -> String:
@@ -58,7 +58,7 @@ func prueba_reina_en_el_centro_tiene_27() -> String:
 	var t := TableroEstado.new()
 	t.colocar(Vector2i(3, 3), "reina", B)
 	var n: int = Movimientos.pseudo(t, Vector2i(3, 3)).size()
-	return "" if n == 27 else "tiene %d" % n
+	return "bien" if n == 27 else "tiene %d" % n
 
 
 func prueba_el_rey_rival_no_se_captura() -> String:
@@ -68,7 +68,7 @@ func prueba_el_rey_rival_no_se_captura() -> String:
 	t.colocar(Vector2i(0, 3), "rey", N)
 	if Vector2i(0, 3) in Movimientos.legales(t, Vector2i(0, 0)):
 		return "la torre puede comerse al rey"
-	return ""
+	return "bien"
 
 
 func prueba_pieza_clavada_no_se_mueve() -> String:
@@ -85,14 +85,14 @@ func prueba_el_rey_no_se_mete_en_jaque() -> String:
 	t.colocar(Vector2i(3, 0), "torre", N)
 	if Vector2i(3, 7) in Movimientos.legales(t, Vector2i(4, 7)):
 		return "el rey puede pisar una casilla atacada"
-	return ""
+	return "bien"
 
 
 func prueba_peon_da_jaque_en_diagonal() -> String:
 	var t := TableroEstado.new()
 	t.colocar(Vector2i(4, 4), "rey", N)
 	t.colocar(Vector2i(3, 5), "peon", B)
-	return "" if Movimientos.en_jaque(t, N) else "no ve el jaque del peon"
+	return "bien" if Movimientos.en_jaque(t, N) else "no ve el jaque del peon"
 
 
 func prueba_corona_al_final_de_su_columna() -> String:
@@ -103,7 +103,7 @@ func prueba_corona_al_final_de_su_columna() -> String:
 		return "corona antes de tiempo"
 	if not Movimientos.corona_en(t, N, Vector2i(2, 7)):
 		return "las negras no coronan en la fila 7"
-	return ""
+	return "bien"
 
 
 func prueba_simular_no_toca_el_tablero_real() -> String:
@@ -113,4 +113,4 @@ func prueba_simular_no_toca_el_tablero_real() -> String:
 	Movimientos.legales(t, Vector2i(4, 6))
 	if t.pieza_en(Vector2i(4, 6)) == null or t.pieza_en(Vector2i(4, 6)).se_ha_movido:
 		return "la simulacion ha movido la torre de verdad"
-	return ""
+	return "bien"

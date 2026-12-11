@@ -67,6 +67,28 @@ las pruebas headless sin montar nada.
   solo a `textos.en.translation`, que no se sube al repo. Para traducir un
   texto nuevo, añade una fila al CSV con el texto en castellano exacto.
 
+### El combate en pantalla
+
+`src/combate/combate.tscn` es la escena principal por ahora.
+
+| Fichero | Qué hace |
+|---|---|
+| `combate_escena.gd` | monta un `Combate`, conecta señales y saca mensajes. Rival provisional: `rival_al_azar` (jugada legal al azar hasta la IA de la fase 5); a `false` se juega a dos con el ratón |
+| `tablero_vista.gd` | `TableroVista`: casillas, marcas y tormenta en `_draw`; piezas como `Sprite2D` con y_sort; `pulsar(casilla)` es el clic (público para las pruebas) |
+| `hud_combate.gd` | `HudCombate`: panel izquierdo, mensajes y cartel final. Los nodos están en la escena, el script solo los rellena |
+| `montajes.gd` | posiciones de salida. Provisional: ejército clásico hasta que haya tienda e inventario |
+
+Arte: `assets/arte/piezas/<tipo>_<bando>.png` (72×120, misma caja para todos
+para que apoyen igual) y `assets/arte/tablero/`. Fuente: `assets/fuentes/`.
+
+### Idioma
+
+- Por defecto castellano (`Ajustes.IDIOMA_DEFECTO`), aunque el sistema esté en
+  inglés. `project.godot` tiene `locale/fallback="es"`: con el `"en"` por
+  defecto de Godot, cualquier texto saldría en inglés en una máquina inglesa.
+- Texto nuevo en pantalla: escríbelo en castellano con `tr()` y añade su fila
+  a `i18n/textos.csv`.
+
 **Regla de oro:** el core no conoce nodos ni escenas. La vista lee el core y
 escucha sus señales; nunca al revés.
 
@@ -90,13 +112,17 @@ escucha sus señales; nunca al revés.
 godot --headless --path . --script tests/correr_pruebas.gd
 ```
 
-Cada fichero de `tests/unit/` tiene funciones `prueba_*()` que devuelven `""`
-si va bien o el motivo del fallo. Salida: líneas `>>` y al final
+Cada fichero de `tests/unit/` tiene funciones `prueba_*()` que devuelven
+`"bien"` si va bien o el motivo del fallo. **`"bien"` y no `""`**: una función
+`-> String` que se rompe a mitad devuelve `""` sin avisar, y con `""` como
+éxito una prueba rota saldría en verde. Las pruebas pueden montar escenas
+(`prueba_combate_escena.gd`): el lanzador espera un fotograma antes de
+empezar para que tengan raíz. Salida: líneas `>>` y al final
 `>> RESULTADO: bien` o `>> RESULTADO: MAL en N`. Escribe la prueba antes del
 arreglo y mírala fallar.
 
 ## Estado
 
-Fases 1 (esqueleto), 2 (reglas base) y 3 (datos) hechas. Siguiente: fase 4,
-el combate jugable en pantalla.
+Fases 1 (esqueleto), 2 (reglas base), 3 (datos) y 4a (tablero en pantalla)
+hechas. Siguiente: fase 4b, tienda e inventario en la misma pantalla.
 El plan por fases está en `docs/PLAN.md`.

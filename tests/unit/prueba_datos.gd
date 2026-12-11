@@ -7,14 +7,14 @@ func prueba_el_catalogo_carga_todo() -> String:
 		var n: int = Catalogo.todos(tipo).size()
 		if n != esperado[tipo]:
 			return "%s: %d y se esperaban %d" % [tipo, n, esperado[tipo]]
-	return "" if Catalogo.tienda() != null else "falta datos/tienda.tres"
+	return "bien" if Catalogo.tienda() != null else "falta datos/tienda.tres"
 
 
 func prueba_las_piezas_comunes() -> String:
 	var ids: Array = Catalogo.de_rareza("piezas", Rareza.COMUN).map(func(p: PiezaDef) -> String: return p.id)
 	ids.sort()
 	var esperado: Array = ["abanderado", "asesino", "lobo", "peon", "peon_chino"]
-	return "" if ids == esperado else "comunes: %s" % [ids]
+	return "bien" if ids == esperado else "comunes: %s" % [ids]
 
 
 func prueba_precios_de_piezas() -> String:
@@ -22,7 +22,7 @@ func prueba_precios_de_piezas() -> String:
 		return "reina %d, peon %d" % [Catalogo.pieza("reina").precio, Catalogo.pieza("peon").precio]
 	if Catalogo.pieza("arconte").en_tienda:
 		return "el arconte no deberia salir en la tienda"
-	return ""
+	return "bien"
 
 
 func prueba_cartas_completas() -> String:
@@ -34,7 +34,7 @@ func prueba_cartas_completas() -> String:
 			return "%s tiene rareza rara: %s" % [id, c.rareza]
 		if "%d" in c.duracion and c.turnos <= 0:
 			return "%s dice '%s' pero no tiene turnos" % [id, c.duracion]
-	return ""
+	return "bien"
 
 
 func prueba_sinergias_apuntan_a_cartas_que_existen() -> String:
@@ -43,7 +43,7 @@ func prueba_sinergias_apuntan_a_cartas_que_existen() -> String:
 		for carta: String in r.sinergia_cartas:
 			if Catalogo.carta(carta) == null:
 				return "%s mejora %s, que no existe" % [id, carta]
-	return ""
+	return "bien"
 
 
 func prueba_sobres() -> String:
@@ -59,7 +59,7 @@ func prueba_sobres() -> String:
 		return "Crown of Legends no garantiza legendaria"
 	if not Catalogo.sobre("chaos_pack").tematico:
 		return "Chaos no es tematico"
-	return ""
+	return "bien"
 
 
 func prueba_traduccion_inglesa() -> String:
@@ -70,4 +70,4 @@ func prueba_traduccion_inglesa() -> String:
 	TranslationServer.set_locale(antes)
 	if t != "Royal Treasure":
 		return "Tesoro Real en ingles sale '%s'" % t
-	return "" if n == "Pawn" else "Peon en ingles sale '%s'" % n
+	return "bien" if n == "Pawn" else "Peon en ingles sale '%s'" % n

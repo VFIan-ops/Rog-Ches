@@ -1,0 +1,124 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://src/combate/combate_escena.gd" id="1_esc"]
+[ext_resource type="Script" path="res://src/combate/tablero_vista.gd" id="2_tab"]
+[ext_resource type="Script" path="res://src/combate/hud_combate.gd" id="3_hud"]
+
+[node name="Combate" type="Node2D"]
+script = ExtResource("1_esc")
+
+[node name="Fondo" type="ColorRect" parent="."]
+offset_right = 1152.0
+offset_bottom = 640.0
+mouse_filter = 2
+color = Color(0.231, 0.102, 0.122, 1)
+
+[node name="Tablero" type="Node2D" parent="."]
+position = Vector2(400, 64)
+script = ExtResource("2_tab")
+
+[node name="HUD" type="CanvasLayer" parent="."]
+script = ExtResource("3_hud")
+
+[node name="Panel" type="PanelContainer" parent="HUD"]
+offset_left = 40.0
+offset_top = 64.0
+offset_right = 320.0
+offset_bottom = 576.0
+mouse_filter = 1
+
+[node name="Margen" type="MarginContainer" parent="HUD/Panel"]
+layout_mode = 2
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 16
+
+[node name="Columna" type="VBoxContainer" parent="HUD/Panel/Margen"]
+layout_mode = 2
+theme_override_constants/separation = 18
+
+[node name="Ronda" type="Label" parent="HUD/Panel/Margen/Columna"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "RONDA 1"
+
+[node name="Quien" type="Label" parent="HUD/Panel/Margen/Columna"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.85, 0.3, 1)
+text = "TU TURNO"
+
+[node name="Movimientos" type="Label" parent="HUD/Panel/Margen/Columna"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "NORMAL: 1
+INFANTERÍA: 1
+EXTRA: 0"
+
+[node name="Hueco" type="Control" parent="HUD/Panel/Margen/Columna"]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+
+[node name="FinTurno" type="Button" parent="HUD/Panel/Margen/Columna"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+text = "FIN DE TURNO"
+
+[node name="Mensaje" type="Label" parent="HUD"]
+unique_name_in_owner = true
+offset_left = 400.0
+offset_top = 260.0
+offset_right = 912.0
+offset_bottom = 380.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.95, 0.8, 1)
+theme_override_colors/font_outline_color = Color(0.1, 0.03, 0.05, 1)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 28
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 2
+
+[node name="Final" type="ColorRect" parent="HUD"]
+unique_name_in_owner = true
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.05, 0.02, 0.03, 0.72)
+
+[node name="Centro" type="VBoxContainer" parent="HUD/Final"]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -200.0
+offset_top = -90.0
+offset_right = 200.0
+offset_bottom = 90.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 24
+alignment = 1
+
+[node name="FinalTexto" type="Label" parent="HUD/Final/Centro"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.85, 0.3, 1)
+theme_override_font_sizes/font_size = 36
+text = "HAS GANADO"
+horizontal_alignment = 1
+
+[node name="OtraPartida" type="Button" parent="HUD/Final/Centro"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(240, 52)
+layout_mode = 2
+size_flags_horizontal = 4
+text = "OTRA PARTIDA"

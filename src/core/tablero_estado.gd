@@ -13,6 +13,8 @@ extends RefCounted
 
 signal pieza_movida(desde: Vector2i, hasta: Vector2i)
 signal pieza_capturada(casilla: Vector2i, pieza: Pieza)
+# Quitada sin captura: la tormenta, una explosion... (para que la vista la borre)
+signal pieza_retirada(casilla: Vector2i, pieza: Pieza)
 
 var ancho: int
 var alto: int
@@ -64,6 +66,8 @@ func colocar(c: Vector2i, tipo: String, bando: String) -> Pieza:
 func quitar(c: Vector2i) -> Pieza:
 	var p: Pieza = pieza_en(c)
 	_piezas.erase(c)
+	if p != null:
+		pieza_retirada.emit(c, p)
 	return p
 
 
@@ -72,7 +76,8 @@ func quitar(c: Vector2i) -> Pieza:
 func mover(desde: Vector2i, hasta: Vector2i) -> Pieza:
 	var p: Pieza = pieza_en(desde)
 	assert(p != null, "no hay pieza en %s" % desde)
-	var capturada: Pieza = quitar(hasta)
+	var capturada: Pieza = pieza_en(hasta)
+	_piezas.erase(hasta)
 	_piezas.erase(desde)
 	_piezas[hasta] = p
 	p.se_ha_movido = true

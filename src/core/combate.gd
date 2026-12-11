@@ -19,6 +19,7 @@ extends RefCounted
 # =========================================================
 
 signal jugada_hecha(desde: Vector2i, hasta: Vector2i, capturada: Pieza)
+signal coronada(casilla: Vector2i, pieza: Pieza)
 signal turno_cambiado(numero: int, bando: String)
 signal ahogado(bando: String)
 signal terminado(ganador: String, motivo: String)
@@ -32,6 +33,9 @@ var tablero: TableroEstado
 var turno: Turno
 var tormenta: Tormenta = Tormenta.new()
 var jaque_cierra_turno_de: Array[String] = [Bando.BLANCAS]
+# En que se convierte un peon al coronar (la carta Promocion Exclusiva lo
+# cambia a arconte).
+var corona_a: String = "reina"
 
 var acabado: bool = false
 var ganador: String = ""   # "" con tablas
@@ -61,6 +65,9 @@ func jugar(desde: Vector2i, hasta: Vector2i) -> bool:
 	turno.gastar(p.tipo)
 	var capturada: Pieza = tablero.mover(desde, hasta)
 	jugada_hecha.emit(desde, hasta, capturada)
+	if p.tipo == "peon" and Movimientos.corona_en(tablero, quien, hasta):
+		p.tipo = corona_a
+		coronada.emit(hasta, p)
 
 	var rival: String = Bando.contrario(quien)
 	if _revisar_fin(rival):
