@@ -1,8 +1,6 @@
 # RogChess
 
-Ajedrez roguelike en pixel art, Godot 4.5.1 (GDScript). Este repo es la
-reescritura ordenada del proyecto original (`VFIan-ops/rogchess`, que queda
-como referencia de cómo debe comportarse cada cosa).
+Ajedrez roguelike en pixel art, Godot 4.5.1 (GDScript).
 
 ## Abrir y probar
 

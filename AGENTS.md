@@ -1,4 +1,4 @@
-# RogChess v2: guía para agentes
+# RogChess: guía para agentes
 
 Fichero común para cualquier agente (Claude Code, Codex...). Corto a propósito:
 lo que manda va aquí; el historial y los planes van en `docs/`. Si cambias algo
@@ -8,9 +8,8 @@ que contradiga esto, actualízalo en el mismo cambio. Objetivo: menos de 30 KB.
 
 Ajedrez roguelike: una run es una cadena de combates con tienda dentro de la
 partida, tablero que se destruye desde el turno 30, reyes con pasiva, cartas,
-gambits y jefes. El proyecto original (`VFIan-ops/rogchess`, rama
-`claude/pensive-gates-hwumkx`) es la especificación: ante la duda, se porta
-su comportamiento.
+gambits y jefes. Ante la duda sobre cómo debe comportarse una regla,
+pregunta antes de inventarla.
 
 ## Arquitectura
 

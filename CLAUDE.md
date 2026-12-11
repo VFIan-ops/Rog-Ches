@@ -1,4 +1,4 @@
-# RogChess v2
+# RogChess
 
 Lee **[AGENTS.md](AGENTS.md)** antes de tocar nada.
 

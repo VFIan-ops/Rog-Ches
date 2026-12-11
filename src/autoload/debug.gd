@@ -3,9 +3,9 @@ extends Node
 # =========================================================
 #  DEBUG (autoload)
 #  Todos los interruptores de prueba viven aqui y NO como @export en las
-#  escenas. En el proyecto viejo eran @export en Partida.tscn, no se veian
-#  jugando y se colaron dos veces en betas repartidas. Aqui, en una build
-#  exportada (OS.is_debug_build() == false) se apagan todos solos.
+#  escenas: un @export no se ve jugando y es facil que se cuele activado
+#  en una build. Aqui, en una build exportada (OS.is_debug_build() == false)
+#  se apagan todos solos.
 # =========================================================
 
 var activo: bool = OS.is_debug_build()

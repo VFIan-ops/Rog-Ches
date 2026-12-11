@@ -4,8 +4,8 @@ extends RefCounted
 # =========================================================
 #  Estado del tablero SIN nodos.
 #  Las reglas trabajan sobre esto y la vista solo lo dibuja. Asi se puede
-#  probar en headless (en el proyecto viejo montar Partida.tscn sin ventana
-#  daba segfault) y el servidor 1 contra 1 podra arbitrar con el mismo codigo.
+#  probar en headless, sin montar escenas, y un futuro servidor 1 contra 1
+#  podra arbitrar con el mismo codigo.
 # =========================================================
 
 signal pieza_movida(desde: Vector2i, hasta: Vector2i)

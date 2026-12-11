@@ -3,8 +3,8 @@ extends SceneTree
 # Lanza todas las pruebas de tests/unit en headless.
 #   godot --headless --path . --script tests/correr_pruebas.gd
 # Cada prueba es un .gd con funciones prueba_*() que devuelven "" si va bien
-# o el motivo del fallo. Mantiene el formato de salida del proyecto viejo:
-# lineas ">>" y al final ">> RESULTADO: bien" o ">> RESULTADO: MAL en N".
+# o el motivo del fallo. Salida: lineas ">>" y al final
+# ">> RESULTADO: bien" o ">> RESULTADO: MAL en N".
 
 const CARPETA := "res://tests/unit"
 
