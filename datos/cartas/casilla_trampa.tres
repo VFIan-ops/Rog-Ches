@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="CartaDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/carta_def.gd" id="1_20u5b"]
+
+[resource]
+script = ExtResource("1_20u5b")
+id = "casilla_trampa"
+nombre = "Veneno Lento"
+rareza = "rara"
+duracion = "%d turnos"
+turnos = 5
+texto = "Envenena una pieza rival: muere pasados 5 turnos si no la curan."
+etiquetas = PackedStringArray("tablero")

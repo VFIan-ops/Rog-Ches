@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="SobreDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/sobre_def.gd" id="1_4lry8"]
+
+[resource]
+script = ExtResource("1_4lry8")
+id = "stargazer"
+precio = 80
+probabilidades = {
+"comun": 35.0,
+"epica": 9.0,
+"legendaria": 1.0,
+"rara": 55.0
+}
+garantia = "rara"
+pesos_etiqueta = {
+"torre_ornamentada": 1.8
+}

@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="CartaDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/carta_def.gd" id="1_jihhe"]
+
+[resource]
+script = ExtResource("1_jihhe")
+id = "asalto_coordinado"
+nombre = "Asalto Coordinado"
+rareza = "epica"
+duracion = "Este turno"
+texto = "Este turno mueves dos piezas distintas."
+etiquetas = PackedStringArray("movimiento")

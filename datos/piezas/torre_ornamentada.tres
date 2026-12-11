@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="PiezaDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/pieza_def.gd" id="1_tbend"]
+
+[resource]
+script = ExtResource("1_tbend")
+id = "torre_ornamentada"
+nombre = "Torre Ornamentada"
+descripcion = "Se desliza sin límite hacia delante; hacia los lados y hacia atrás, hasta 2. Aprendiz: tras 3 capturas se convierte en torre."
+rareza = "rara"
+precio = 35

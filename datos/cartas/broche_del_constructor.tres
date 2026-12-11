@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="CartaDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/carta_def.gd" id="1_gamnh"]
+
+[resource]
+script = ExtResource("1_gamnh")
+id = "broche_del_constructor"
+nombre = "Broche del Constructor"
+rareza = "epica"
+duracion = "Permanente"
+texto = "Todo en la tienda cuesta 3 de oro menos el resto del combate. Se acumula."
+etiquetas = PackedStringArray("economia")

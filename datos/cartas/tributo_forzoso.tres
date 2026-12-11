@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="CartaDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/carta_def.gd" id="1_yihk8"]
+
+[resource]
+script = ExtResource("1_yihk8")
+id = "tributo_forzoso"
+nombre = "Tributo Forzoso"
+duracion = "%d turnos"
+turnos = 2
+texto = "Te prestan 25 de oro. En 2 turnos devuelves 30."
+etiquetas = PackedStringArray("economia")

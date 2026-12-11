@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="SobreDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/sobre_def.gd" id="1_33y3n"]
+
+[resource]
+script = ExtResource("1_33y3n")
+id = "defense_pack"
+precio = 40
+probabilidades = {
+"comun": 60.0,
+"epica": 10.0,
+"legendaria": 2.0,
+"rara": 28.0
+}
+tematico = true
+pesos_etiqueta = {
+"proteccion": 3.0,
+"rey": 3.0
+}

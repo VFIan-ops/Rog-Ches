@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="ReyDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/rey_def.gd" id="1_dvpdt"]
+
+[resource]
+script = ExtResource("1_dvpdt")
+id = "avaro"
+nombre = "Rey Avaro"
+nivel = 1
+coleccion = "avaricia"
+movimiento_txt = "Una casilla en las 8 direcciones."
+pasiva = "interes"
+pasiva_txt = "Interés: al empezar tu turno, +1 de oro por cada 10 que tengas (máximo +8)."
+sinergia_nombre = "Negocio"
+sinergia_activa = true
+sinergia_cartas = {
+"buen_regateador": "Dura un turno más.",
+"gran_regateador": "Dura un turno más.",
+"moneda_antigua": "Ganas el doble.",
+"regateador_magistral": "Dura un turno más.",
+"saqueo": "Si falla, no pierdes oro.",
+"tributo_forzoso": "Devuelves lo mismo que te dio: 25."
+}

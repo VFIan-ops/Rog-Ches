@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="CartaDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/carta_def.gd" id="1_81vqj"]
+
+[resource]
+script = ExtResource("1_81vqj")
+id = "ascenso_en_campana"
+nombre = "Ascenso en Campaña"
+rareza = "epica"
+duracion = "Hasta la captura"
+texto = "Tu próxima común que capture se convierte en el tipo de pieza que capturó."
+etiquetas = PackedStringArray("modificador")

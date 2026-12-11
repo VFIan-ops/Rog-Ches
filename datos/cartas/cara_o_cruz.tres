@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="CartaDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/carta_def.gd" id="1_ut523"]
+
+[resource]
+script = ExtResource("1_ut523")
+id = "cara_o_cruz"
+nombre = "Cara o Cruz"
+duracion = "Instantáneo"
+texto = "Moneda. Cara: mueves 2 veces más. Cruz: se acaba tu turno."
+etiquetas = PackedStringArray("suerte")

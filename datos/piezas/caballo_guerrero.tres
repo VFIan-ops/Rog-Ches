@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="PiezaDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/pieza_def.gd" id="1_igeu3"]
+
+[resource]
+script = ExtResource("1_igeu3")
+id = "caballo_guerrero"
+nombre = "Caballo Guerrero"
+rareza = "epica"
+precio = 60
+en_tienda = false

@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="CartaDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/carta_def.gd" id="1_6p7k5"]
+
+[resource]
+script = ExtResource("1_6p7k5")
+id = "rosas_con_espinas"
+nombre = "Rosas con Espinas"
+rareza = "rara"
+duracion = "%d turnos"
+turnos = 4
+texto = "Durante 4 turnos, quien capture a tu Rosa de los Vientos muere."
+etiquetas = PackedStringArray("modificador", "rosa_de_los_vientos")

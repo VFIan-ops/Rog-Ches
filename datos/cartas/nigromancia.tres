@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="CartaDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/carta_def.gd" id="1_v206e"]
+
+[resource]
+script = ExtResource("1_v206e")
+id = "nigromancia"
+nombre = "Nigromancia"
+rareza = "rara"
+duracion = "%d turnos"
+turnos = 3
+texto = "Durante 3 turnos, cada vez que tu bruja captura, revives una pieza tuya."
+etiquetas = PackedStringArray("modificador", "bruja")

@@ -43,6 +43,30 @@ piezas comunes solo se mueven con la infantería; dar jaque cierra el turno de
 las blancas; el ahogado pierde el turno (tablas solo si nadie puede mover); la
 tormenta avisa una ronda y luego traga un anillo cada 3, rey incluido.
 
+### Los datos
+
+Todo lo que es balance vive en `datos/` como `.tres`, uno por cosa:
+`datos/piezas/` (24), `datos/cartas/` (92), `datos/gambits/` (20),
+`datos/reyes/` (15), `datos/sobres/` (12) y `datos/tienda.tres`. Los tipos
+están en `src/data/` (`PiezaDef`, `CartaDef`, `GambitDef`, `ReyDef`,
+`SobreDef`, `ReglasTienda`, `Rareza`). Se leen con `Catalogo`
+(`Catalogo.pieza("reina").precio`), que es estático: vale en el core y en
+las pruebas headless sin montar nada.
+
+- **Balancear:** se editan los `.tres` en el Inspector de Godot. No hay
+  generador: los `.tres` son la fuente de verdad.
+- **Ids:** minúsculas, sin tildes ni eñes, `+` como `_mas`, gambits en
+  snake_case (`arana`, `cura_mas`, `rex_moritur`). El id de una pieza es el
+  tipo que usa el core.
+- **Rarezas:** `comun`, `rara`, `epica`, `legendaria`. Usa siempre las
+  constantes de `Rareza`, nunca el texto a mano.
+- **Comunes:** son las piezas de rareza común en los datos. `Turno` lo
+  pregunta a `Catalogo`; no hay otra lista.
+- **Textos:** en castellano dentro de los datos; son la clave de traducción.
+  El inglés está en `i18n/textos.csv` (columnas `keys,en`). Godot lo importa
+  solo a `textos.en.translation`, que no se sube al repo. Para traducir un
+  texto nuevo, añade una fila al CSV con el texto en castellano exacto.
+
 **Regla de oro:** el core no conoce nodos ni escenas. La vista lee el core y
 escucha sus señales; nunca al revés.
 
@@ -73,5 +97,6 @@ arreglo y mírala fallar.
 
 ## Estado
 
-Fases 1 (esqueleto) y 2 (reglas base) hechas. Siguiente: fase 3, los datos.
+Fases 1 (esqueleto), 2 (reglas base) y 3 (datos) hechas. Siguiente: fase 4,
+el combate jugable en pantalla.
 El plan por fases está en `docs/PLAN.md`.

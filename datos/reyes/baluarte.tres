@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="ReyDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/rey_def.gd" id="1_e1fjh"]
+
+[resource]
+script = ExtResource("1_e1fjh")
+id = "baluarte"
+nombre = "Rey del Baluarte"
+nivel = 4
+coleccion = "fortaleza"
+movimiento = "torre3"
+movimiento_txt = "Hasta 3 casillas en recta."
+pasiva = "torres_guardia"
+pasiva_txt = "Tus torres quedan protegidas 1 turno despues de moverse."
+oro_inicial = 10
+oro_turno = 12
+sinergia_nombre = "Murallas"
+sinergia_activa = true
+sinergia_cartas = {
+"caballo_torre": "El caballo torre cuenta como torre para tu pasiva.",
+"cura_mas_mas": "La protección dura 3 turnos.",
+"torre_inamovible": "Dura 2 turnos."
+}

@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="CartaDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/carta_def.gd" id="1_b4dci"]
+
+[resource]
+script = ExtResource("1_b4dci")
+id = "campo_encantado"
+nombre = "Campo Encantado"
+rareza = "epica"
+duracion = "%d turnos"
+turnos = 3
+texto = "Durante 3 turnos, las piezas rivales no pueden moverse en diagonal."
+etiquetas = PackedStringArray("enemigo")

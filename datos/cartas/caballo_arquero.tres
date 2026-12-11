@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="CartaDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/carta_def.gd" id="1_dyfjd"]
+
+[resource]
+script = ExtResource("1_dyfjd")
+id = "caballo_arquero"
+nombre = "Caballo Arquero"
+rareza = "epica"
+duracion = "Instantáneo"
+texto = "Uno de tus caballos se convierte en caballo arquero."
+etiquetas = PackedStringArray("modificador", "caballo")

@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="ReyDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/rey_def.gd" id="1_la3wa"]
+
+[resource]
+script = ExtResource("1_la3wa")
+id = "horda"
+nombre = "Rey de la Horda"
+nivel = 1
+coleccion = "horda"
+movimiento_txt = "Una casilla en las 8 direcciones."
+pasiva = "tres_despliegues"
+pasiva_txt = "Despliegas 3 piezas por turno en vez de 2."
+oro_inicial = 13
+oro_turno = 13
+sinergia_nombre = "Refuerzos"
+sinergia_activa = true
+sinergia_cartas = {
+"hermandad": "Un asesino más.",
+"mercenarios": "Hasta 4 asesinos.",
+"peloton_peon": "Pone 4 peones.",
+"peon_rapido": "Dura 5 turnos.",
+"refuerzos_inesperados": "Nunca sale a 0."
+}

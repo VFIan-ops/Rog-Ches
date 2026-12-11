@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="ReyDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/rey_def.gd" id="1_ddi4e"]
+
+[resource]
+script = ExtResource("1_ddi4e")
+id = "heresiarca"
+nombre = "Rey Hereje"
+nivel = 4
+coleccion = "videncia"
+movimiento = "alfil3"
+movimiento_txt = "Hasta 3 casillas en diagonal."
+pasiva = "alfiles_fantasma"
+pasiva_txt = "Tus alfiles atraviesan piezas."
+oro_inicial = 10
+oro_turno = 12
+sinergia_nombre = "Herejía"
+sinergia_activa = true
+sinergia_cartas = {
+"infiltracion_del_alfil": "También atraviesan baby alfiles y emperadores.",
+"silencio_de_guerra": "Dura 3 turnos."
+}

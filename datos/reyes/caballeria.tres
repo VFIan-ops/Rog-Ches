@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="ReyDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/rey_def.gd" id="1_i3wxc"]
+
+[resource]
+script = ExtResource("1_i3wxc")
+id = "caballeria"
+nombre = "Rey Caballero"
+nivel = 3
+coleccion = "caballeria"
+movimiento = "caballo"
+movimiento_txt = "Salto en L, como el caballo."
+pasiva = "carga"
+pasiva_txt = "Tus caballos se mueven dos veces cada 3 turnos."
+oro_inicial = 8
+oro_turno = 10
+sinergia_nombre = "Jinetes"
+sinergia_activa = true
+sinergia_cartas = {
+"carga_de_caballeria": "Un movimiento extra más.",
+"mejora_de_caballo": "Eliges tú el caballo."
+}

@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="CartaDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/carta_def.gd" id="1_h7x8i"]
+
+[resource]
+script = ExtResource("1_h7x8i")
+id = "ventisca"
+nombre = "Ventisca"
+rareza = "epica"
+duracion = "%d turnos"
+turnos = 2
+texto = "Elige una fila. Congela a las piezas rivales de esa fila, salvo el rey."
+etiquetas = PackedStringArray("tablero")

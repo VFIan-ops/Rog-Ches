@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="CartaDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/carta_def.gd" id="1_7weqj"]
+
+[resource]
+script = ExtResource("1_7weqj")
+id = "cazarrecompensas"
+nombre = "Cazarrecompensas"
+rareza = "rara"
+duracion = "%d turnos"
+turnos = 3
+texto = "Marca una rival al azar, salvo el rey. Si la capturas, ganas su precio de tienda."
+etiquetas = PackedStringArray("economia")

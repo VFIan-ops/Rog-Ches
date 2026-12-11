@@ -16,10 +16,6 @@ extends RefCounted
 
 signal turno_cambiado(numero: int, bando: String)
 
-# Piezas comunes. En la fase 3 saldra de los datos (PiezaDef.rareza). Las
-# previstas: peon, peon_chino, asesino, abanderado, lobo.
-static var comunes: Array[String] = ["peon"]
-
 var numero: int = 1
 var bando: String = Bando.BLANCAS
 var normales_por_turno: int = 1
@@ -35,8 +31,10 @@ func _init(p_numero: int = 1, p_bando: String = Bando.BLANCAS) -> void:
 	_reponer()
 
 
+# Comun = rareza comun en los datos (datos/piezas). No hay otra lista que
+# mantener a mano.
 static func es_comun(tipo: String) -> bool:
-	return tipo in comunes
+	return Catalogo.es_comun(tipo)
 
 
 # ¿Le queda algo con lo que mover una pieza de ese tipo?

@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="CartaDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/carta_def.gd" id="1_6tcc1"]
+
+[resource]
+script = ExtResource("1_6tcc1")
+id = "congelacion_absoluta"
+nombre = "Congelación Absoluta"
+rareza = "rara"
+duracion = "Próximo turno rival"
+texto = "Congela una pieza rival durante su próximo turno."
+etiquetas = PackedStringArray("tablero")

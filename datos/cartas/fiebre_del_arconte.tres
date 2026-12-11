@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="CartaDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/carta_def.gd" id="1_ruace"]
+
+[resource]
+script = ExtResource("1_ruace")
+id = "fiebre_del_arconte"
+nombre = "Fiebre del Arconte"
+rareza = "legendaria"
+duracion = "Permanente"
+texto = "Tus reinas se convierten en arcontes."
+etiquetas = PackedStringArray("modificador", "reina")

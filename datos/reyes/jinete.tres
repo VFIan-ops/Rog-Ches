@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="ReyDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/rey_def.gd" id="1_ihp15"]
+
+[resource]
+script = ExtResource("1_ihp15")
+id = "jinete"
+nombre = "Rey Jinete"
+nivel = 4
+coleccion = "caballeria"
+movimiento = "pegaso"
+movimiento_txt = "Una casilla en las 8 direcciones.
+Si captura, gana un movimiento."
+pasiva = "caballos_evolucionados"
+pasiva_txt = "Tus caballos salen ya evolucionados."
+oro_inicial = 10
+oro_turno = 12
+sinergia_nombre = "Galope"
+sinergia_activa = true
+sinergia_cartas = {
+"pocion_de_velocidad": "Dura 3 turnos.",
+"rebote": "Sin el 1/5 de morir."
+}

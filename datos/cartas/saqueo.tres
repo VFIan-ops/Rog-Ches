@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="CartaDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/carta_def.gd" id="1_e3j17"]
+
+[resource]
+script = ExtResource("1_e3j17")
+id = "saqueo"
+nombre = "Saqueo"
+duracion = "Instantáneo"
+texto = "Moneda: o robas de 10 a 20 de oro al rival, o pierdes de 1 a 5."
+etiquetas = PackedStringArray("economia")

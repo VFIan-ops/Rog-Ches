@@ -2,7 +2,7 @@
 
 1. ✅ **Esqueleto**: carpetas, `.gitignore`, `Debug`, pruebas headless y CI.
 2. ✅ **Core de reglas**: tablero, movimientos base, jaque/mate/ahogado, turnos, infantería, destrucción.
-3. Datos: `PiezaDef`, `ReyDef`, `CartaDef`, `GambitDef`, `SobreDef` y script que genera los `.tres`.
+3. ✅ **Datos**: `PiezaDef`, `ReyDef`, `CartaDef`, `GambitDef`, `SobreDef`, `Catalogo` y traducción inglesa.
 4. Combate jugable: tablero, piezas, ratón; luego tienda e inventario en la misma pantalla.
 5. IA rival sobre el core.
 6. Reyes, piezas especiales, cartas y gambits, por tandas y con su prueba.

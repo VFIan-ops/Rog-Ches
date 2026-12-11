@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="PiezaDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/pieza_def.gd" id="1_c052u"]
+
+[resource]
+script = ExtResource("1_c052u")
+id = "arana"
+nombre = "Araña"
+descripcion = "Se mueve a las casillas adyacentes o a 2 casillas en diagonal. Envenena a las piezas rivales que entran en las casillas que amenaza."
+rareza = "epica"
+precio = 60

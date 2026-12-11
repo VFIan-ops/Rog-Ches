@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="GambitDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/gambit_def.gd" id="1_md0mo"]
+
+[resource]
+script = ExtResource("1_md0mo")
+id = "sanguis"
+nombre = "Sanguis"
+descripcion = "Al capturar, las piezas rivales adyacentes a la casilla de captura sangran."
+precio = 50

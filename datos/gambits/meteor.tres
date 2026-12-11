@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="GambitDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/gambit_def.gd" id="1_nrpna"]
+
+[resource]
+script = ExtResource("1_nrpna")
+id = "meteor"
+nombre = "Meteor"
+descripcion = "Cada 5 turnos cae un meteorito en una casilla al azar y la destruye. Nunca cae sobre tus piezas."
+precio = 45

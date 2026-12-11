@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="CartaDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/carta_def.gd" id="1_7qh0v"]
+
+[resource]
+script = ExtResource("1_7qh0v")
+id = "ultima_defensa"
+nombre = "Última Defensa"
+rareza = "legendaria"
+duracion = "Próximo turno rival"
+texto = "Si el rival da jaque en su próximo turno, pierde esa pieza y su turno termina."
+etiquetas = PackedStringArray("proteccion", "rey")

@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="CartaDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/carta_def.gd" id="1_n1pdb"]
+
+[resource]
+script = ExtResource("1_n1pdb")
+id = "totem_protector"
+nombre = "Tótem Protector"
+rareza = "legendaria"
+duracion = "Hasta destruirse"
+texto = "Pon un tótem en tu zona de despliegue. Protege a tus piezas adyacentes hasta que el rival lo capture."
+etiquetas = PackedStringArray("proteccion")

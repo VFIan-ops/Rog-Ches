@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="CartaDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/carta_def.gd" id="1_0vwx8"]
+
+[resource]
+script = ExtResource("1_0vwx8")
+id = "marcha_forzada"
+nombre = "Marcha Forzada"
+duracion = "Instantáneo"
+texto = "Tus peones avanzan 1 casilla si tienen paso libre."
+etiquetas = PackedStringArray("movimiento", "peon")

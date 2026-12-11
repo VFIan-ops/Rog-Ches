@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="CartaDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/carta_def.gd" id="1_ql37m"]
+
+[resource]
+script = ExtResource("1_ql37m")
+id = "lobo_alfa"
+nombre = "Lobo Alfa"
+rareza = "rara"
+duracion = "Permanente"
+texto = "Un lobo tuyo puede andar 2 casillas donde antes andaba 1. Conserva su salto."
+etiquetas = PackedStringArray("modificador", "lobo")

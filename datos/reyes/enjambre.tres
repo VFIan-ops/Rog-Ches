@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="ReyDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/rey_def.gd" id="1_7o62h"]
+
+[resource]
+script = ExtResource("1_7o62h")
+id = "enjambre"
+nombre = "Rey del Enjambre"
+nivel = 2
+coleccion = "enjambre"
+movimiento = "arana"
+movimiento_txt = "Una casilla en las 8 direcciones,
+mas 2 en diagonal."
+pasiva = "amenaza_venenosa"
+pasiva_txt = "Las casillas que amenazan tu rey y tus arañas envenenan al rival que las pise."
+oro_inicial = 10
+oro_turno = 12
+sinergia_nombre = "Telaraña"
+sinergia_activa = true
+sinergia_cartas = {
+"pulso_telurico": "Las piezas que empuja quedan envenenadas.",
+"rosas_con_espinas": "También protege a tus arañas.",
+"sentido_aracnido": "Tu rey también salta como tus arañas."
+}

@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="PiezaDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/pieza_def.gd" id="1_2ey0p"]
+
+[resource]
+script = ExtResource("1_2ey0p")
+id = "grillete"
+nombre = "Grillete"
+descripcion = "No se mueve por su cuenta. Encadena a una pieza rival que vea en recto o en diagonal (nunca al rey): esa pieza no puede moverse. Luego avanza por la cadena hasta 3 casillas hacia ella y, si llega, se la come."
+rareza = "rara"
+precio = 35

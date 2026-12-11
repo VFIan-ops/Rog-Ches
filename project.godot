@@ -31,6 +31,10 @@ window/size/mode=3
 window/size/resizable=false
 window/stretch/mode="canvas_items"
 
+[internationalization]
+
+locale/translations=PackedStringArray("res://i18n/textos.en.translation")
+
 [rendering]
 
 textures/canvas_textures/default_texture_filter=0

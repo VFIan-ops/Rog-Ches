@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="GambitDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/gambit_def.gd" id="1_w5peo"]
+
+[resource]
+script = ExtResource("1_w5peo")
+id = "gelu"
+nombre = "Gelu"
+descripcion = "Cada 3 turnos congela 4 casillas al azar, nunca sobre tus piezas."
+precio = 30

@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="PiezaDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/pieza_def.gd" id="1_88kd0"]
+
+[resource]
+script = ExtResource("1_88kd0")
+id = "torre_bastion"
+nombre = "Torre Bastión"
+descripcion = "Se desliza en línea recta. Al moverse, empuja 1 casilla a las piezas adyacentes."
+rareza = "legendaria"
+precio = 90

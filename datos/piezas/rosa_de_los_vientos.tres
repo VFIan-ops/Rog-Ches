@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="PiezaDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/pieza_def.gd" id="1_hbhbn"]
+
+[resource]
+script = ExtResource("1_hbhbn")
+id = "rosa_de_los_vientos"
+nombre = "Rosa de los Vientos"
+descripcion = "Se mueve hasta 2 casillas en cualquier dirección. Las piezas a su lado, tuyas y rivales, cambian recto por diagonal."
+rareza = "epica"
+precio = 60

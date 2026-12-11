@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="SobreDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/sobre_def.gd" id="1_3rm8x"]
+
+[resource]
+script = ExtResource("1_3rm8x")
+id = "blessed_ascencion"
+precio = 10
+probabilidades = {
+"comun": 20.0,
+"epica": 35.0,
+"legendaria": 5.0,
+"rara": 40.0
+}
+garantia = "epica"
+pesos_etiqueta = {
+"alfil": 1.8,
+"bby_alfil": 1.8
+}

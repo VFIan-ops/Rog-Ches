@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="CartaDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/carta_def.gd" id="1_gix21"]
+
+[resource]
+script = ExtResource("1_gix21")
+id = "muralla_china"
+nombre = "Guardia de Jade"
+duracion = "Instantáneo"
+texto = "Aparecen 2 peones chinos junto a tu rey."
+etiquetas = PackedStringArray("ejercito", "peon_chino")

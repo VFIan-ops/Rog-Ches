@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="CartaDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/carta_def.gd" id="1_kwuo4"]
+
+[resource]
+script = ExtResource("1_kwuo4")
+id = "golpe_fortuito"
+nombre = "Golpe Fortuito"
+rareza = "rara"
+duracion = "Instantáneo"
+texto = "Explota una pieza al azar (nunca un rey): 2 de cada 3 veces del rival, 1 de cada 3 tuya."
+etiquetas = PackedStringArray("suerte")

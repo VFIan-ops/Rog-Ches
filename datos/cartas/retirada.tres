@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="CartaDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/carta_def.gd" id="1_0dw7v"]
+
+[resource]
+script = ExtResource("1_0dw7v")
+id = "retirada"
+nombre = "Retirada"
+duracion = "Instantáneo"
+texto = "Una pieza tuya vuelve a tu inventario, salvo el rey."
+etiquetas = PackedStringArray("movimiento")

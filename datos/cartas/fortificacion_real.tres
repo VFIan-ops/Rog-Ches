@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="CartaDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/carta_def.gd" id="1_dr1lu"]
+
+[resource]
+script = ExtResource("1_dr1lu")
+id = "fortificacion_real"
+nombre = "Fortificación Real"
+duracion = "Próximo turno rival"
+texto = "En el próximo turno del rival, tu rey no puede ser atacado."
+etiquetas = PackedStringArray("proteccion", "rey")

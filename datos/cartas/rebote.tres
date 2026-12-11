@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="CartaDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/carta_def.gd" id="1_6y5lj"]
+
+[resource]
+script = ExtResource("1_6y5lj")
+id = "rebote"
+nombre = "Rebote"
+rareza = "rara"
+duracion = "%d turnos"
+turnos = 3
+texto = "Durante 3 turnos, al capturar: 1 de cada 3 veces mueves otra vez y 1 de cada 5 tu pieza muere."
+etiquetas = PackedStringArray("suerte")

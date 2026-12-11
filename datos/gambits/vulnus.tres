@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="GambitDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/gambit_def.gd" id="1_pc2yh"]
+
+[resource]
+script = ExtResource("1_pc2yh")
+id = "vulnus"
+nombre = "Vulnus"
+descripcion = "El sangrado que causas no se puede curar."
+precio = 40

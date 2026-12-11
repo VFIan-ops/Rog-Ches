@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="CartaDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/carta_def.gd" id="1_anl0k"]
+
+[resource]
+script = ExtResource("1_anl0k")
+id = "mejora_de_torre_bastion"
+nombre = "Mejora de Torre Bastión"
+rareza = "legendaria"
+duracion = "Permanente"
+texto = "Si tu torre bastión empuja una pieza contra algo, la pieza muere."
+etiquetas = PackedStringArray("modificador", "torre_bastion")

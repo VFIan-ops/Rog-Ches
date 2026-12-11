@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="PiezaDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/pieza_def.gd" id="1_f8d08"]
+
+[resource]
+script = ExtResource("1_f8d08")
+id = "pegaso"
+nombre = "Pegaso"
+descripcion = "Salta en L o vuela 2 casillas en línea recta. Al capturar, obtiene un movimiento adicional y puede encadenar capturas."
+rareza = "legendaria"
+precio = 90

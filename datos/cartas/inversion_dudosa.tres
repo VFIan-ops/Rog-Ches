@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="CartaDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/carta_def.gd" id="1_4nb0q"]
+
+[resource]
+script = ExtResource("1_4nb0q")
+id = "inversion_dudosa"
+nombre = "Inversión Dudosa"
+rareza = "rara"
+duracion = "Instantáneo"
+texto = "Recibes una pieza al azar, de peón a legendaria."
+etiquetas = PackedStringArray("economia")

@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="PiezaDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/pieza_def.gd" id="1_2kfvc"]
+
+[resource]
+script = ExtResource("1_2kfvc")
+id = "abanderado"
+nombre = "Abanderado"
+descripcion = "Se mueve 1 casilla en cualquier dirección, pero no captura. Puedes desplegar en las 8 casillas de su alrededor, como en las del rey."
+precio = 8

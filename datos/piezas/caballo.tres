@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="PiezaDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/pieza_def.gd" id="1_31cac"]
+
+[resource]
+script = ExtResource("1_31cac")
+id = "caballo"
+nombre = "Caballo"
+descripcion = "Salta en L por encima de cualquier pieza."
+rareza = "rara"
+precio = 30

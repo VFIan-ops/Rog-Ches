@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="SobreDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/sobre_def.gd" id="1_t0b3p"]
+
+[resource]
+script = ExtResource("1_t0b3p")
+id = "starter_pack"
+precio = 10
+num_cartas = 2
+probabilidades = {
+"comun": 72.0,
+"epica": 6.0,
+"legendaria": 1.0,
+"rara": 21.0
+}
+pesos_etiqueta = {
+"asesino": 1.8,
+"peon_chino": 1.8
+}

@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="CartaDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/carta_def.gd" id="1_cpsep"]
+
+[resource]
+script = ExtResource("1_cpsep")
+id = "mal_de_ojo"
+nombre = "Mal de Ojo"
+rareza = "rara"
+duracion = "%d turnos"
+turnos = 3
+texto = "Maldice una pieza rival durante 3 turnos: 1 de cada 3 veces, falla al moverse."
+etiquetas = PackedStringArray("suerte")

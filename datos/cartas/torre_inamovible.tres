@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="CartaDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/carta_def.gd" id="1_ojwcv"]
+
+[resource]
+script = ExtResource("1_ojwcv")
+id = "torre_inamovible"
+nombre = "Torre Inamovible"
+rareza = "rara"
+duracion = "Próximo turno rival"
+texto = "Una torre tuya no puede ser comida en el próximo turno del rival."
+etiquetas = PackedStringArray("proteccion", "torre")

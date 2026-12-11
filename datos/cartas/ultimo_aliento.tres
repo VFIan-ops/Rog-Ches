@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="CartaDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/carta_def.gd" id="1_yqe60"]
+
+[resource]
+script = ExtResource("1_yqe60")
+id = "ultimo_aliento"
+nombre = "Último Aliento"
+rareza = "epica"
+duracion = "%d turnos"
+turnos = 3
+texto = "Durante 3 turnos, tu primera baja vuelve al inventario o explota (mitad y mitad)."
+etiquetas = PackedStringArray("suerte")

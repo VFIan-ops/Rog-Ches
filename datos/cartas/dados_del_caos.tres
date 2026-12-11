@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="CartaDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/carta_def.gd" id="1_brspq"]
+
+[resource]
+script = ExtResource("1_brspq")
+id = "dados_del_caos"
+nombre = "Dados del Caos"
+duracion = "Instantáneo"
+texto = "Tira un dado: ganas 10 de oro, pierdes 5, congelas una pieza rival, mueves 1 vez más, mueves 2 veces más o pierdes el turno."
+etiquetas = PackedStringArray("suerte")

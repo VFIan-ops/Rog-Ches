@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="ReyDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/rey_def.gd" id="1_ggssv"]
+
+[resource]
+script = ExtResource("1_ggssv")
+id = "vidente"
+nombre = "Rey Vidente"
+nivel = 2
+coleccion = "videncia"
+movimiento = "arquero"
+movimiento_txt = "Una casilla en las 8 direcciones.
+Dispara a 2 casillas de distancia."
+pasiva = "anular_gambit"
+pasiva_txt = "Anula un gambit del rival y el primer reroll de cada turno es gratis."
+oro_inicial = 11
+oro_turno = 12
+sinergia_nombre = "Visión"
+sinergia_activa = true
+sinergia_cartas = {
+"campo_encantado": "Dura 2 turnos más.",
+"prioridad_alterada": "Dura un turno más."
+}

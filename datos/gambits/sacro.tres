@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="GambitDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/gambit_def.gd" id="1_ec5m5"]
+
+[resource]
+script = ExtResource("1_ec5m5")
+id = "sacro"
+nombre = "Sacro"
+descripcion = "Donde capturas una pieza, el rival no puede pisar esa casilla el turno siguiente."
+precio = 50

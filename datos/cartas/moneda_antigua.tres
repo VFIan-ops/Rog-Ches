@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="CartaDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/carta_def.gd" id="1_vx682"]
+
+[resource]
+script = ExtResource("1_vx682")
+id = "moneda_antigua"
+nombre = "Moneda Antigua"
+duracion = "Instantáneo"
+texto = "Ganas de 7 a 14 de oro."
+etiquetas = PackedStringArray("suerte")

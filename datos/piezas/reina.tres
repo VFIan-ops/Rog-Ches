@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="PiezaDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/pieza_def.gd" id="1_m0ova"]
+
+[resource]
+script = ExtResource("1_m0ova")
+id = "reina"
+nombre = "Reina"
+descripcion = "Se desliza en línea recta y en diagonal."
+rareza = "legendaria"
+precio = 105

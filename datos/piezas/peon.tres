@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="PiezaDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/pieza_def.gd" id="1_p242w"]
+
+[resource]
+script = ExtResource("1_p242w")
+id = "peon"
+nombre = "Peón"
+descripcion = "Avanza 1 casilla y captura en diagonal. Promociona al llegar al final del tablero. Solo puede desplegarse en tu mitad."
+precio = 6

@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="GambitDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/gambit_def.gd" id="1_an8b4"]
+
+[resource]
+script = ExtResource("1_an8b4")
+id = "alea"
+nombre = "Alea"
+descripcion = "Al empezar tu turno, lanza una moneda. Cara: +1 movimiento. Cruz: pierdes 5 de oro."
+precio = 35

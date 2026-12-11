@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="CartaDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/carta_def.gd" id="1_bc74u"]
+
+[resource]
+script = ExtResource("1_bc74u")
+id = "peloton_peon"
+nombre = "Pelotón Peón"
+duracion = "Instantáneo"
+texto = "Aparecen 3 peones en fila, en tu fila de salida."
+etiquetas = PackedStringArray("ejercito", "peon")

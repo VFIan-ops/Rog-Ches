@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="GambitDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/gambit_def.gd" id="1_52277"]
+
+[resource]
+script = ExtResource("1_52277")
+id = "candidum"
+nombre = "Candidum"
+descripcion = "Obtienes 1 de oro por cada pieza que termine el turno en una casilla blanca."
+precio = 20

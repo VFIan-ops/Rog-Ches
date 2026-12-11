@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="PiezaDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/pieza_def.gd" id="1_o5k30"]
+
+[resource]
+script = ExtResource("1_o5k30")
+id = "peon_chino"
+nombre = "Peón Chino"
+descripcion = "Se mueve 1 casilla en diagonal. Captura saltando en diagonal sobre una pieza rival, si la casilla de detrás está libre, y puede encadenar saltos en la misma jugada."
+precio = 9

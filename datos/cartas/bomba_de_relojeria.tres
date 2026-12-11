@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="CartaDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/carta_def.gd" id="1_h4d4i"]
+
+[resource]
+script = ExtResource("1_h4d4i")
+id = "bomba_de_relojeria"
+nombre = "Bomba de Relojería"
+rareza = "rara"
+duracion = "%d turnos"
+turnos = 3
+texto = "Pega una bomba a una pieza de tu zona de despliegue. Mueren ella y las adyacentes, salvo reyes."
+etiquetas = PackedStringArray("enemigo")

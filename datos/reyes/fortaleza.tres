@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="ReyDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/rey_def.gd" id="1_hs508"]
+
+[resource]
+script = ExtResource("1_hs508")
+id = "fortaleza"
+nombre = "Rey de la Fortaleza"
+nivel = 2
+coleccion = "fortaleza"
+movimiento = "bastion"
+movimiento_txt = "Una casilla en las 8 direcciones.
+Al moverse empuja a los adyacentes."
+pasiva = "proteger_aleatoria"
+pasiva_txt = "Cada turno protege a una pieza tuya al azar (nunca la misma dos turnos seguidos)."
+oro_inicial = 10
+oro_turno = 12
+sinergia_nombre = "Obras"
+sinergia_activa = true
+sinergia_cartas = {
+"broche_del_constructor": "Todo cuesta 5 de oro menos, no 3.",
+"casilla_trampa": "Envenena las 9 casillas de alrededor (3x3).",
+"muralla_china": "Aparecen 3 peones chinos.",
+"ultima_defensa": "Dura los 2 próximos turnos del rival."
+}

@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="CartaDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/carta_def.gd" id="1_btt3n"]
+
+[resource]
+script = ExtResource("1_btt3n")
+id = "hilos_tensos"
+nombre = "Hilos Tensos"
+rareza = "rara"
+duracion = "Hasta usar los hilos"
+texto = "Un marionetista tuyo carga sus hilos al instante."
+etiquetas = PackedStringArray("modificador", "marionetista")

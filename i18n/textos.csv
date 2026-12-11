@@ -1,0 +1,1974 @@
+keys,en
+%d CAEN DEL TABLERO,%d FALL OFF THE BOARD
+%d PIEZAS,%d PIECES
+%d PIEZAS ENVENENADAS,%d PIECES POISONED
+%d al empezar   +%d por turno,%d to start   +%d per turn
+%d cartas,%d cards
+%d de oro   +%d por turno,%d gold   +%d per turn
+%d objetos,%d items
+%d turnos,%d turns
+%s HA APRENDIDO: AHORA ES %s,%s HAS LEARNED: IT IS NOW A %s
+%s RIVAL GANA UN MOVIMIENTO,RIVAL %s GAINS A MOVE
+%s RIVAL HA APRENDIDO: AHORA ES %s,RIVAL %s HAS LEARNED: IT IS NOW A %s
+%s derrotado,%s defeated
+"%s, a mitad de precio","%s, at half price"
+%s: %d/%d CAPTURAS PARA MEJORAR,%s: %d/%d CAPTURES TO UPGRADE
+%s: +1 MOVIMIENTO EXTRA,%s: +1 EXTRA MOVE
+%s: -%d%% EL PROXIMO TURNO,%s: -%d%% NEXT TURN
+%s: -%d%% LOS DOS PROXIMOS TURNOS,%s: -%d%% FOR THE NEXT TWO TURNS
++%d DE ORO,+%d GOLD
++%d oro,+%d gold
++1 INFANTERIA,+1 INFANTRY
++1 MOVIMIENTO,+1 MOVE
++1 movimiento si te capturaron una pieza.,+1 move if you lost a piece last turn.
+"+1 movimiento, no puede capturar","+1 move, cannot capture"
++1 oro por pieza en casilla blanca,+1 gold per piece on a light square
++1 oro por pieza en casilla blanca al acabar el turno.,+1 gold per piece on a light square at turn end.
++1 oro por pieza en casilla negra,+1 gold per piece on a dark square
++1 oro por pieza en casilla negra al acabar el turno.,+1 gold per piece on a dark square at turn end.
++10 ORO,+10 GOLD
++15 DE ORO,+15 GOLD
+"+15 DE ORO
+EN 2 TURNOS PAGAS 20","+15 GOLD
+IN 2 TURNS YOU PAY 20"
++15 oro por cada pieza que pierdes.,+15 gold for every piece you lose.
++2 MOVIMIENTOS,+2 MOVES
++20 de oro,+20 gold
++20 oro por cada captura.,+20 gold for every capture.
+"+25 DE ORO
+EN 2 TURNOS PAGAS %d","+25 GOLD
+IN 2 TURNS YOU PAY %d"
++30 DE ORO,+30 GOLD
++40 de oro,+40 gold
+"+5 de oro por turno. Las piezas un 5% mas baratas, los sobres un 35% mas caros.","+5 gold per turn. Pieces 5% cheaper, packs 35% pricier."
+-5 ORO,-5 GOLD
+...y compras otro sobre. Compralo y cortalo.,...and you buy another pack. Buy it and cut it.
+1 PIEZA,1 PIECE
+2 movimientos (2 piezas distintas),2 moves (2 different pieces)
+"2 movimientos con 3 piezas o menos, incluido el rey.","2 moves with 3 pieces or fewer, including the king."
+25% de descuento en tienda,25% shop discount
+40% de descuento en tienda,40% shop discount
+50% de descuento en toda la tienda,50% discount on the whole shop
+ABRIR CARPETA DE REGISTROS,OPEN LOGS FOLDER
+ABRIR O RECOGER LA BANDEJA DE CARTAS,OPEN OR PUT AWAY THE CARD TRAY
+ABRIR Y CERRAR LOS AJUSTES,OPEN AND CLOSE THE SETTINGS
+ACTIVADA,ON
+"AHOGADO
+EL RIVAL NO PUEDE MOVER","STALEMATE
+THE RIVAL CAN'T MOVE"
+"AHOGADO
+NO PUEDES MOVER: PASA EL TURNO","STALEMATE
+YOU CAN'T MOVE: END YOUR TURN"
+AL RIVAL LE VUELVE UNA PIEZA,THE RIVAL GETS A PIECE BACK
+ALFIL,BISHOP
+ALFIL APRENDIZ ACTIVADO,APPRENTICE BISHOP ACTIVATED
+"ALFIL APRENDIZ: mientras dura, se desliza en diagonal sin límite.","APPRENTICE BISHOP: while it lasts, slides diagonally without limit."
+ARAÑAS INOFENSIVAS,HARMLESS SPIDERS
+ARRASTRAR,DRAG
+ASALTO COORDINADO,COORDINATED ASSAULT
+ATRAS,BACK
+Abanderado,Standard-bearer
+Abandonar la run,Abandon the run
+Abre la pestana REYES.,Open the KINGS tab.
+Abre la pestaña CARTAS.,Open the CARDS tab.
+Abre la pestaña PIEZAS.,Open the PIECES tab.
+Abre la pestaña REYES.,Open the KINGS tab.
+Abres un sobre gratis.,Open a free pack.
+Abriendo...,Opening...
+Abrir caja de cartas,Open card box
+"Acabar en un portal te lleva a su gemelo, si está libre. Los movimientos en línea que cruzan un portal siguen desde su gemelo.","Ending on a portal takes you to its twin, if it is free. Moves in a line that cross a portal carry on from its twin."
+Acabar un movimiento en el pantano envenena.,Ending a move in the swamp poisons.
+Acabar un movimiento en el templo quita los estados negativos.,Ending a move in the temple removes negative effects.
+"Ademas de piezas, la tienda vende SOBRES de CARTAS: efectos que usas en el momento.
+
+Compra este sobre.","Besides pieces, the shop sells card PACKS: effects you use on the spot.
+
+Buy this pack."
+"Ademas ganas MEDALLAS, que se guardan entre partidas.
+Con ellas desbloqueas piezas, cartas y gambits nuevos
+en la META-TIENDA del menu principal.","You also earn MEDALS, and those carry over between runs.
+Spend them to unlock new pieces, cards and gambits
+in the META-SHOP on the main menu."
+"Además alza una pieza del cementerio rival, para ti.",Also raise a piece from the enemy graveyard for your side.
+Además revives tu última pieza destruida.,You also revive your last destroyed piece.
+Agrupa sus piezas para proteger a su rey.,Keeps its pieces together to shield its king.
+Aguanta 5 turnos sin perder piezas,Survive 5 turns without losing a piece
+"Ahora completa una: ""Captura tu primera pieza"". Come ese peon con la torre.","Now complete one: ""Capture your first piece"". Take that pawn with the rook."
+Ahora la pestana CARTAS.,Now the CARDS tab.
+Ahora la pestana PIEZAS.,Now the PIECES tab.
+Ahora usa la carta que guardaste. Abre la pestana CARTAS ({inventario}).,Now use the card you kept. Open the CARDS tab ({inventario}).
+Ahorra oro para comprar piezas caras.,Saves gold to buy expensive pieces.
+Ajedrezado,Checkered
+"Al capturar, 1/2 de ganar un movimiento extra; 1/4 para el siguiente (limite 2).","On a capture, 1/2 chance of an extra move; 1/4 for the next one (max 2)."
+"Al capturar, las piezas rivales adyacentes a la casilla de captura sangran.","When you capture, enemies adjacent to the capture square bleed."
+"Al capturar: 1/3 mov. extra, 1/5 morir","On capture: 1/3 extra move, 1/5 death"
+Al capturar: 50% de movimiento extra; 25% el siguiente.,On capture: 50% extra move chance; 25% for the next.
+"Al empezar tu turno, lanza una moneda. Cara: +1 movimiento. Cruz: pierdes 5 de oro.","At the start of your turn, flip a coin. Heads: +1 move. Tails: lose 5 gold."
+Al final del camino espera el jefe. Véncelo para abrir el siguiente tramo.,The boss waits at the end of the road. Beat it to open the next leg.
+Al perder una pieza: 1/3 de explotar y llevarse a la captora.,When a piece is lost: 1/3 chance to explode and take its captor.
+"Alea: cada turno, +1 movimiento o pierdes 5 de oro","Alea: each turn, +1 move or lose 5 gold"
+Alfil,Bishop
+Altar mayor,High altar
+Altares del centro,Central altars
+Amenaza %d,Threat %d
+Amenaza %d de %d,Threat %d of %d
+Amenaza -,Threat -
+Ancho,Wide
+Anillo,Ring
+Anillo de fuego,Ring of fire
+"Antes de empezar, VER COLECCION te deja cambiar tu rey, tus favoritas, tu mazo y tus gambits.","Before starting, VIEW COLLECTION lets you change your king, your favorites, your deck and your gambits."
+Anula un gambit del rival y el primer reroll de cada turno es gratis.,"Cancels a rival gambit, and the first reroll each turn is free."
+Aparece una pieza legendaria gratis en la tienda.,A free legendary piece appears in the shop.
+Aparecen 2 asesinos junto a tu rey.,2 assassins appear beside your king.
+Aparecen 2 peones chinos junto a tu rey.,2 Chinese pawns appear beside your king.
+"Aparecen 2 piezas al azar, de peón a legendaria.","Spawn 2 random pieces, from pawns to legendaries."
+"Aparecen 2 piezas al azar, de rara a legendaria.","2 random pieces appear, from rare to legendary."
+"Aparecen 2 piezas al azar, raras o mejores.","Spawn 2 random pieces, rare or better."
+Aparecen 3 asesinos junto a tu rey.,3 assassins appear beside your king.
+Aparecen 3 peones chinos junto a tu rey.,3 Chinese pawns appear next to your king.
+Aparecen 3 peones chinos.,3 Chinese pawns appear.
+"Aparecen 3 peones en fila, en tu fila de salida.",3 pawns appear side by side on your starting rank.
+"Aparecen 4 peones en fila, en tu fila de salida.","4 pawns appear in a row, on your starting rank."
+"Aparecen 4 piezas al azar, raras o mejores.","Spawn 4 random pieces, rare or better."
+Aparecen de 0 a 5 piezas comunes al azar.,Spawn 0 to 5 random common pieces.
+Aparecen de 1 a 5 piezas comunes al azar.,1 to 5 random common pieces appear.
+Aparecen hasta 4 lobos junto a tu rey.,Up to 4 wolves appear next to your king.
+Aparta 1 casilla las piezas que rodean al rey rival y las envenena.,Push the pieces around the enemy king 1 square away and poison them.
+Aparta 1 casilla las piezas que rodean al rey rival.,Push pieces around the enemy king 1 square away.
+"Aqui eliges a tu proximo RIVAL. Cada carta es un rival distinto: las piezas y cartas que mas usa, sus gambits y, abajo, el PREMIO que te llevas si le ganas.
+
+Pasa el raton por encima para ver los detalles.","Here you pick your next RIVAL. Each card is a different rival: the pieces and cards it uses most, its gambits and, at the bottom, the PRIZE you get if you beat it.
+
+Hover over them to see the details."
+"Aqui eliges el REY de tu proxima partida. Cada uno tiene su propio movimiento y su habilidad, y cambian la partida entera. Pasa el raton por encima para ver su ficha.
+
+Los que tienen candado se desbloquean venciendo a los JEFES.","Here you pick the KING for your next match. Each one has its own movement and ability, and they change the whole match. Hover over them to see their card.
+
+The locked ones are unlocked by beating BOSSES."
+"Aqui eliges tu CAMINO. Cada parada es un rival distinto con su tablero: la forma, el campo y donde salen los reyes. Abajo, el PREMIO que te llevas si le ganas.
+
+Pasa el raton por una parada para ver su ficha a la derecha.","Here you choose your PATH. Each stop is a different rival with its own board: the shape, the field and where the kings start. Below, the PRIZE you get if you beat it.
+
+Hover over a stop to see its sheet on the right."
+"Aqui tienes el resumen: favoritas, cartas del mazo y gambits. Si te faltan cartas, te lo avisa (y al salir, te ofrece completarlo al azar).","Here is the summary: favorites, deck cards and gambits. If you are missing cards it warns you (and when you leave, it offers to fill the deck at random)."
+"Aquí eliges tu CAMINO. Cada parada es un rival distinto: cómo juega, el tablero donde lucha y, abajo, el PREMIO que te llevas si le ganas.
+
+Pasa el ratón por una parada para ver más detalles.","Here you choose your PATH. Each stop is a different rival: how it plays, the board it fights on and, below, the PRIZE you get if you beat it.
+
+Hover over a stop to see more details."
+"Aquí se elige el REY con el que jugarás. Cada rey tiene su propio movimiento y una habilidad que cambia la forma de jugar la partida. Pasa el ratón por encima de un rey para ver su ficha.
+
+Los reyes con candado se desbloquean venciendo a los jefes.","Here you choose the KING you will play with. Each king has its own movement and an ability that changes how the game is played. Hover over a king to see its card.
+
+Locked kings are unlocked by defeating bosses."
+Araña,Spider
+Araña+,Spider+
+Arconte,Archon
+"Arriba tienes el TURNO en el que vas, el TIEMPO de partida
+y tu ORO. Ahi apareceran tambien los BENEFICIOS activos:
+los efectos que haya en juego.
+
+El boton rojo (X) salta tu turno sin mover.","Up top you have the TURN you are on, the game TIME
+and your GOLD. Active BENEFITS show up there too:
+every effect currently in play.
+
+The red button (X) skips your turn without moving."
+"Arriba tienes lo que te queda en este turno: «mov» son tus movimientos e «infantería», el gratis de las comunes. La acabas de gastar.",Up here is what you have left this turn: «mov» are your moves and «infantry» is the free one for common pieces. You just used it.
+Asalto Coordinado,Coordinated Assault
+Ascenso en Campaña,Field Promotion
+Asesino,Assassin
+Ataca sin pausa: busca jaques y ataques dobles.,Attacks nonstop: looks for checks and double attacks.
+Atajo largo,Long shortcut
+Atras,Back
+"Avalancha de peones: compra siempre que puede, lo barato primero, y lanza sus peones contra tu rey.","Pawn storm: buys whenever it can, cheapest first, and throws its pawns at your king."
+Avanza 1 casilla y captura en diagonal. Promociona al llegar al final del tablero. Solo puede desplegarse en tu mitad.,Moves forward 1 square and captures diagonally. Promotes on reaching the far end of the board. Can only be deployed on your half.
+Avanza en línea recta y captura en diagonal.,Moves straight forward and captures diagonally.
+Avanza en masa con peones y piezas baratas.,Advances en masse with pawns and cheap pieces.
+Azar,Chance
+BABY ALFIL,BABY BISHOP
+BANDEJA,TRAY
+BORRAR,ERASE
+BORRAR PROGRESO,ERASE PROGRESS
+BOSS DE LA RUN:  %s,RUN BOSS:  %s
+"BROCHE DEL CONSTRUCTOR:
+LAS PIEZAS CUESTAN %d MENOS","BUILDER'S BROOCH:
+PIECES COST %d LESS"
+BUEN REGATEADOR,GOOD HAGGLER
+Baby Alfil,Baby Bishop
+Baby Alfil+,Baby Bishop+
+Banco central,Central bank
+Bandas,Bands
+Bastiones,Bastions
+"Bienvenido a ROG.
+¿Quieres jugar el tutorial?","Welcome to ROG.
+Do you want to play the tutorial?"
+Bomba de Relojería,Time Bomb
+Bordes,Edges
+Brazo cortado,Cut-off branch
+Broche del Constructor,Builder's Brooch
+Bruja,Witch
+Bruma del río,River mist
+Buen Regateador,Good Haggler
+Básica,Basic
+CABALLO ALFIL ACTIVADO,BISHOP KNIGHT ACTIVATED
+CABALLO ARQUERO ACTIVADO,ARCHER KNIGHT ACTIVATED
+CABALLO GUERRERO ACTIVADO,WARRIOR KNIGHT ACTIVATED
+CABALLO MEJORADO,KNIGHT UPGRADED
+CABALLO TORRE ACTIVADO,ROOK KNIGHT ACTIVATED
+CADENA ROTA,CHAIN BROKEN
+CAMBIAR ENTRE PIEZAS Y CARTAS,SWITCH BETWEEN PIECES AND CARDS
+CAMBIAR UNA MISION (PAGANDO),CHANGE A MISSION (FOR GOLD)
+CAMPO ENCANTADO,ENCHANTED FIELD
+CANCELAR,CANCEL
+CARA: GANAS 2 MOVIMIENTOS EXTRA,HEADS: YOU GAIN 2 EXTRA MOVES
+CARGA,CHARGE
+CARGA DE CABALLERIA: +%d MOVIMIENTOS DE CABALLO,CAVALRY CHARGE: +%d KNIGHT MOVES
+CARGANDO,LOADING
+CARTA DEVUELTA AL INVENTARIO,CARD RETURNED TO YOUR INVENTORY
+CASILLA BLOQUEADA,SQUARE BLOCKED
+CASILLAS BLOQUEADAS,SQUARES BLOCKED
+CAÍDO,FALLEN
+CAÍDO EN COMBATE,FALLEN IN BATTLE
+CERRAR EL AVISO DEL JEFE,CLOSE THE BOSS NOTICE
+CLIC,CLICK
+CLIC DERECHO,RIGHT CLICK
+CLIC IZQUIERDO,LEFT CLICK
+CLICA DONDE VA LA PUERTA,CLICK WHERE THE GATE GOES
+CLICA LA FILA DEL MURO,CLICK THE ROW FOR THE WALL
+COLECCIÓN,COLLECTION
+COLOCA %d PEONES CHINOS,PLACE %d CHINESE PAWNS
+COLOCA 2 ASESINOS JUNTO AL REY,PLACE 2 ASSASSINS NEXT TO THE KING
+COLOCA 2 PEONES CHINOS,PLACE 2 CHINESE PAWNS
+COLOCA 3 ASESINOS JUNTO AL REY,PLACE 3 ASSASSINS NEXT TO THE KING
+COLOCA 3 PEONES CHINOS,PLACE 3 CHINESE PAWNS
+COLOCA EL SEGUNDO PEON CHINO,PLACE THE SECOND CHINESE PAWN
+COLUMNA MARCADA,COLUMN MARKED
+"COMBATE CONTRA UN JEFE
+
+El jefe lleva su propio rey, con su movimiento y una habilidad especial. Pasa el raton por encima para ver su ficha.
+
+Si lo vences, ese rey se desbloquea para ti.","BOSS BATTLE
+
+The boss has its own king, with its own movement and a special ability. Hover over it to see its card.
+
+Beat it and that king is unlocked for you."
+COMPLETAR AL AZAR Y VOLVER,FILL AT RANDOM AND GO BACK
+CONGELACION,FREEZE
+CONGELAS UNA PIEZA,YOU FREEZE A PIECE
+CONTINUAR,CONTINUE
+CONTROLES,CONTROLS
+CORTAR UN SOBRE (UN CLIC LO CORTA POR ARRIBA),CUT A PACK OPEN (A CLICK CUTS ALONG THE TOP)
+CRUZ: TU TURNO TERMINA,TAILS: YOUR TURN ENDS
+CUENTA QUE HACIAS CUANDO FALLO,TELL WHAT YOU WERE DOING WHEN IT FAILED
+CURA,HEAL
+CURA++,HEAL++
+"CURA++
+INMUNES 2 TURNOS","HEAL++
+IMMUNE FOR 2 TURNS"
+Caballo,Knight
+Caballo Alfil,Bishop Knight
+Caballo Arquero,Archer Knight
+Caballo Guerrero,Warrior Knight
+Caballo Torre,Rook Knight
+Cada 3 capturas ganas un movimiento extra.,Every 3 captures you gain an extra move.
+"Cada 3 turnos congela 4 casillas al azar, nunca sobre tus piezas.","Every 3 turns, freezes 4 random squares, never on your pieces."
+"Cada 3 turnos devora, bloquea o revive una pieza.","Every 3 turns: devours, blocks, or revives a piece."
+Cada 4 turnos se calientan 4 casillas; al turno siguiente arde lo que haya encima (los reyes no).,"Every 4 turns, 4 squares heat up; next turn whatever is on them burns (kings don't)."
+Cada 5 turnos baraja entre si las posiciones de las piezas del rival.,Every 5 turns it shuffles the rival's pieces among their own positions.
+Cada 5 turnos baraja las piezas del rival.,Shuffles enemy pieces every 5 turns.
+Cada 5 turnos cae un meteorito en una casilla al azar y la destruye. Nunca cae sobre tus piezas.,Every 5 turns a meteor falls on a random square and destroys it. It never falls on your pieces.
+"Cada 5 turnos cae un meteorito, nunca sobre tus piezas.","A meteor falls every 5 turns, never on your pieces."
+Cada 5 turnos envenena las piezas rivales en 6 casillas al azar.,"Every 5 turns, poisons enemy pieces on 6 random squares."
+Cada 5 turnos sortea 6 casillas sin piezas tuyas y envenena a las rivales que estén en ellas.,"Every 5 turns, picks 6 random squares without your pieces and poisons any enemy pieces on them."
+Cada bando solo ve alrededor de sus piezas y lo que las amenaza.,Each side only sees around its own pieces and whatever threatens them.
+Cada pieza en una casilla de oro da 2 de oro a su dueño al empezar su turno.,Each piece on a gold square gives its owner 2 gold at the start of their turn.
+Cada segunda pieza que pierdes vuelve como peón.,Every second piece you lose returns as a pawn.
+"Cada turno aparece una pieza tuya al azar, el resto de la partida.",A random allied piece appears each turn for the rest of the battle.
+Cada turno protege a una pieza tuya al azar (nunca la misma dos turnos seguidos).,Each turn it protects a random piece of yours (never the same one twice in a row).
+"Cada turno puedes desplegar 2 piezas y usar 2 cartas.
+Lo tienes en los contadores de arriba.","Each turn you can deploy 2 pieces and play 2 cards.
+The counters up top keep track."
+Cada turno puedes usar hasta 2 cartas. Ya has gastado las 2 de este turno.,Each turn you can use up to 2 cards. You have already used both this turn.
+Cambia de sitio dos piezas tuyas.,Swap two of your pieces.
+Cambia de sitio una pieza rival con una tuya de igual o mayor rareza.,Swap an enemy piece with one of your pieces of equal or higher rarity.
+"Cambia de sitio una pieza rival con una tuya de su rareza, una menos o mayor.","Swap an enemy piece with one of yours of its rarity, one lower or higher."
+"Cambian las reglas: te dan oro por captura, congelan
+casillas, cubren el tablero de niebla, hacen que tus
+piezas parezcan otras... El rival tambien tiene los suyos.","They change the rules: gold per capture, frozen
+squares, fog over the board, your pieces disguised
+as others... The enemy has their own too."
+Campo,Field
+Campo Encantado,Enchanted Field
+Candidum: +1 oro por pieza en casilla blanca,Candidum: +1 gold per piece on a white square
+Capillas,Chapels
+Captura 2 piezas en un mismo turno,Capture 2 pieces in a single turn
+Captura 5 piezas enemigas,Capture 5 enemy pieces
+Captura tu primera pieza,Capture your first piece
+Captura una pieza epica o legendaria,Capture an epic or legendary piece
+Cara o Cruz,Heads or Tails
+Carga de Caballería,Cavalry Charge
+Cargando,Loading
+Carroñero,Scavenger
+Carroñero: 8 de oro por baja rival por veneno o sangrado,Scavenger: 8 gold per enemy lost to poison or bleeding
+Carta,Card
+Cartas,Cards
+Cartas favoritas,Favourite cards
+Cartas jugadas,Cards played
+Cazarrecompensas,Bounty Hunter
+Cementerio,Graveyard
+Centro y bordes,Centre and edges
+Charcos,Puddles
+Cinco piezas para tu tienda y 20 cartas para preparar tu mazo.,Five pieces for your shop and 20 cards to build your deck.
+Cinco piezas para tu tienda y 20 cartas para tus sobres.,Five pieces for your shop and 20 cards for your packs.
+Ciénaga central,Central marsh
+Clase inicial,Starting class
+Claustro,Cloister
+Cofre,Chest
+Cofre + 30 de oro,Chest + 30 gold
+Cofre: pieza o carta rara,Chest: rare piece or card
+Coladas,Lava flows
+Coleccion %s,%s collection
+Coleccion: %s,Collection: %s
+Columna,Column
+Columna central,Central column
+Combate %d de %d antes del jefe.,Battle %d of %d before the boss.
+Combates ganados,Battles won
+Combina los movimientos de la reina y del caballo.,Combines the moves of the queen and the knight.
+Combina los movimientos del caballo y de la torre.,Combines the moves of the knight and the rook.
+Combina los movimientos del caballo y del alfil.,Combines the moves of the knight and the bishop.
+Compra 3 piezas en la tienda,Buy 3 pieces in the shop
+Compra el Abanderado. Su ficha explica cómo mueve y permite desplegar.,Buy the Standard-bearer. Its panel explains how it moves and how to deploy around it.
+"Compra un sobre y córtalo arrastrando el ratón. Puedes usar, guardar o vender las cartas.","Buy a pack and drag across it to cut it open. You can use, keep or sell the cards."
+Compralo.,Buy it.
+Comun,Common
+Común,Common
+"Con cada carta del sobre puedes hacer tres cosas: USARLA ahora, GUARDARLA en el inventario o VENDERLA por oro.
+
+Vende el SAQUEO: haz clic en el y pulsa VENDER (o la tecla {vender}).","With each card in a pack you can do three things: USE it now, KEEP it in your inventory or SELL it for gold.
+
+Sell the PLUNDER: click it and press SELL (or the {vender} key)."
+"Con cada carta puedes hacer tres cosas: USARLA ahora, GUARDARLA en el inventario o VENDERLA por oro. Haz clic en una para ver sus botones.","With each card you can do three things: USE it now, KEEP it in your inventory or SELL it for gold. Click one to see its buttons."
+"Con el ORO compras piezas y sobres de cartas en la TIENDA.
+Si algo no te convence, RECARGA la tienda por unas monedas.
+
+Compra una pieza para continuar.","With GOLD you buy pieces and card packs in the SHOP.
+If you don't like what's there, REROLL it for a few coins.
+
+Buy a piece to continue."
+Configurar mi mazo,Build my deck
+Confirma el cambio.,Confirm the change.
+Confirma.,Confirm.
+Confirmar,Confirm
+Confirmar  %d/%d,Confirm  %d/%d
+Congela 3 piezas con el emperador,Freeze 3 pieces with the emperor
+Congela las casillas adyacentes al moverse.,Freezes the adjacent squares when it moves.
+Congela una pieza rival durante su próximo turno.,Freeze an enemy piece during its next turn.
+Congela una pieza rival durante sus 3 próximos turnos.,Freeze an enemy piece for its next 3 turns.
+Congelación Absoluta,Absolute Freeze
+"Consigues ORO de dos formas:
+- 15 por cada turno que pasa
+- completando MISIONES
+
+Capturar piezas NO da oro por si solo.","You earn GOLD in two ways:
+- 15 for every turn that passes
+- by completing MISSIONS
+
+Capturing pieces does NOT give gold on its own."
+Contagio,Contagion
+Continuar,Continue
+Controla las 4 casillas centrales,Control the 4 central squares
+Coro,Choir
+Corona,Crown
+Cruce de orillas,Bank crossing
+Cruz,Cross
+Cruzados,Crossed
+Cráter,Crater
+Cuadrado,Square
+Cualquier pieza común puede usar la infantería,Any common piece can use the infantry move
+"Cuando lo tengas, CONFIRMA.","When you're done, CONFIRM."
+"Cuando te capturan una pieza, 1/3 de explotar y destruir a la captora y las piezas rivales adyacentes.","When one of your pieces is captured, 1/3 chance it explodes and destroys the captor and the adjacent rival pieces."
+Cuatro pilares,Four pillars
+Cuatro vados,Four fords
+Cuida su mejor pieza y empuja peones a coronar.,Guards its best piece and pushes pawns to promote.
+"Cumple sus objetivos y el oro entra solo. Si una no te gusta, haz clic en ella para cambiarla pagando un poco.","Complete their goals and the gold comes in by itself. If you don't like one, click it to swap it for a small fee."
+Cura,Heal
+"Cura a tus piezas y protégelas de veneno, hielo y maldición durante 2 turnos.","Heal your pieces and protect them from poison, freezing and curses for 2 turns."
+"Cura a tus piezas y protégelas de veneno, hielo y maldición durante 3 turnos.","Heal your pieces and protect them from poison, ice and curses for 3 turns."
+Cura+,Heal+
+Cura++,Heal++
+DADOS: +1 MOVIMIENTO,DICE: +1 MOVE
+DADOS: +10 ORO,DICE: +10 GOLD
+DADOS: +2 MOVIMIENTOS,DICE: +2 MOVES
+DADOS: -5 ORO,DICE: -5 GOLD
+DADOS: FIN DE TURNO,DICE: TURN OVER
+DERROTA,DEFEAT
+DESACTIVADA,OFF
+DESBLOQUEAR,UNLOCK
+DESERTOR,DESERTER
+DESPLIEGA EL SEGUNDO ASESINO,DEPLOY THE SECOND ASSASSIN
+DOMINIO IMPERIAL,IMPERIAL DOMAIN
+Da +6 de oro por turno.,Gives +6 gold per turn.
+Dados del Caos,Chaos Dice
+"Dale una ESTRELLA a una pieza que tengas desbloqueada: haz clic en ella.
+
+Tus FAVORITAS salen MAS a menudo en la tienda de las partidas. Puedes tener una por rareza.","Give a STAR to a piece you have unlocked: click it.
+
+Your FAVORITES show up MORE often in the match shop. You can have one per rarity."
+Dar mi opinión,Give feedback
+"Defensa cerrada: mantiene sus piezas defendidas y pegadas a su rey, y casi nunca cruza a tu mitad. Para ganarle tendrás que romper su muralla.","Closed defence: keeps its pieces protected and close to its king, and almost never crosses into your half. To beat it you'll have to break its wall."
+Delta,Delta
+Desbloquear %s,Unlock %s
+Desbloqueos permanentes,Permanent unlocks
+Desertor: el peón capturado se une a ti a mitad de precio. Cómpralo.,Deserter: the captured pawn joins your side at half price. Buy it.
+Desplaza tu torre hacia el peón.,Move your rook onto the pawn.
+Despliegas 3 piezas por turno en vez de 2.,You deploy 3 pieces per turn instead of 2.
+Devuelves lo mismo que te dio: 25.,Repay only what you borrowed: 25.
+Diagonal,Diagonal
+Diagonales,Diagonals
+Dispersos,Scattered
+Dominio Imperial,Imperial Dominion
+"Donde capturas una pieza, el rival no puede pisar esa casilla el turno siguiente.","Where you capture a piece, the rival cannot step on that square next turn."
+"Donde capturas, el rival no puede pisar el turno siguiente.","After a capture, enemies cannot enter that square next turn."
+Dos altares,Two altars
+Dos charcas,Two ponds
+Dos parejas,Two pairs
+Dos plazas,Two squares
+Draft de %s,Draft of %s
+Draft de 2 gambits,Draft of 2 gambits
+Draft de 4 gambits,Draft of 4 gambits
+Draft · %s%s · %d/%d,Draft · %s%s · %d/%d
+Duelo,Duel
+Dura 2 turnos más.,Lasts 2 extra turns.
+Dura 2 turnos.,Lasts 2 turns.
+Dura 3 turnos.,Lasts 3 turns.
+Dura 5 turnos.,Lasts 5 turns.
+Dura 6 turnos.,Lasts 6 turns.
+Dura los 2 próximos turnos del rival.,Lasts the rival's next 2 turns.
+Dura un turno más.,Lasts one extra turn.
+"Durante 2 turnos, tus piezas avanzan 1 casilla más hacia delante.","For 2 turns, your pieces can move 1 extra square forward."
+"Durante 2 turnos, tus piezas también pueden moverse como el rey.","For 2 turns, your pieces can also move like a king."
+"Durante 3 turnos, al capturar: 1 de cada 3 veces mueves otra vez y 1 de cada 5 tu pieza muere.","For 3 turns, capturing has a 1 in 3 chance to grant another move and a 1 in 5 chance to kill your piece."
+"Durante 3 turnos, al capturar: 1 de cada 3 veces mueves otra vez.","For 3 turns, when you capture: 1 in 3 times you move again."
+"Durante 3 turnos, cada vez que tu bruja captura, revives una pieza tuya.","For 3 turns, revive one of your pieces each time your witch captures."
+"Durante 3 turnos, la tienda cuesta la mitad.",The shop costs half as much for 3 turns.
+"Durante 3 turnos, las piezas rivales no pueden moverse en diagonal.",Enemy pieces cannot move diagonally for 3 turns.
+"Durante 3 turnos, tu primera baja vuelve al inventario o explota (mitad y mitad).","For 3 turns, your first fallen piece returns to inventory or explodes, with equal odds."
+"Durante 3 turnos, tus peones pueden avanzar 2 casillas.","For 3 turns, your pawns can advance 2 squares."
+"Durante 3 turnos, tus piezas avanzan 1 casilla más hacia delante.","For 3 turns, your pieces advance 1 extra square forward."
+"Durante 4 turnos, la tienda cuesta la mitad.",The shop costs half as much for 4 turns.
+"Durante 4 turnos, quien capture a tu Rosa de los Vientos muere.","For 4 turns, any piece that captures your Wind Rose dies."
+"Durante 4 turnos, quien capture a tu Rosa de los Vientos o a una de tus arañas muere.","For 4 turns, whoever captures your Compass Rose or one of your spiders dies."
+"Durante 4 turnos, tu emperador congela lo que tenga a 2 casillas.","For 4 turns, your emperor freezes targets within 2 squares."
+"Durante 5 turnos, cada vez que tu bruja captura, revives una pieza tuya.","For 5 turns, revive one of your pieces each time your witch captures."
+"Durante 5 turnos, las piezas rivales no pueden moverse en diagonal.","For 5 turns, enemy pieces cannot move diagonally."
+"Durante 5 turnos, tu primera baja vuelve al inventario o explota (mitad y mitad).","For 5 turns, your first fallen piece returns to inventory or explodes, with equal odds."
+"Durante 5 turnos, tus peones pueden avanzar 2 casillas.","For 5 turns, your pawns can advance 2 squares."
+"Durante un turno de cada bando, nadie puede capturar.",Neither side can capture for one turn each.
+EFECTOS,SOUND
+EFECTOS DEL RIVAL,RIVAL EFFECTS
+EJERCITO ALEATORIO,RANDOM ARMY
+EL EJÉRCITO SIGUE,THE ARMY FIGHTS ON
+EL GRILLETE NO TIENE NINGUNA PIEZA A LA VISTA,THE SHACKLE HAS NO PIECE IN SIGHT
+EL GRILLETE RIVAL ENCADENA UNA DE TUS PIEZAS,THE RIVAL SHACKLE CHAINS ONE OF YOUR PIECES
+EL HIELO HACE RESBALAR,THE ICE MAKES YOU SLIDE
+EL JINETE,THE RIDER
+EL JINETE RIVAL SACA UN CABALLO EVOLUCIONADO,THE RIVAL RIDER DEPLOYS AN EVOLVED KNIGHT
+EL JINETE: CABALLO EVOLUCIONADO,THE RIDER: EVOLVED KNIGHT
+EL JUEGO SE HA ACTUALIZADO: ESTE COMBATE EMPIEZA DE NUEVO,THE GAME HAS BEEN UPDATED: THIS FIGHT STARTS OVER
+EL MARIONETISTA RIVAL MUEVE UNA DE TUS PIEZAS,THE RIVAL PUPPETEER MOVES ONE OF YOUR PIECES
+EL PANTANO ENVENENA,THE SWAMP POISONS
+EL PEÓN CHINO RIVAL ENCADENA SALTOS,THE RIVAL CHINESE PAWN CHAINS JUMPS
+EL PORTAL TE LLEVA AL OTRO LADO,THE PORTAL TAKES YOU ACROSS
+EL RIVAL AUN NO HA MOVIDO NINGUNA PIEZA,THE RIVAL HAS NOT MOVED ANY PIECE YET
+EL RIVAL ENCADENA CAPTURA,THE RIVAL CHAINS A CAPTURE
+"EL RIVAL HA USADO UNA CARTA
+
+El rival juega como tu: compra piezas, las despliega y usa cartas. Cuando use una, te la ensena.","THE RIVAL USED A CARD
+
+The rival plays like you: it buys pieces, deploys them and uses cards. When it uses one, it shows you."
+EL RIVAL NO JUEGA,THE RIVAL DOES NOT PLAY
+EL RIVAL PIERDE EL TURNO,THE RIVAL LOSES THEIR TURN
+EL RIVAL ROMPE TU MALDICION,THE RIVAL BREAKS YOUR CURSE
+EL RIVAL USA UNA CARTA,YOUR OPPONENT PLAYS A CARD
+"EL RIVAL USA:
+%s","THE RIVAL PLAYS:
+%s"
+"EL TABLERO ESTA ENFADADO
+SE HA TRAGADO UNA PIEZA","THE BOARD IS ANGRY
+IT SWALLOWED A PIECE"
+"EL TABLERO ESTA HAMBRIENTO
+HA BLOQUEADO CASILLAS","THE BOARD IS HUNGRY
+IT BLOCKED SOME SQUARES"
+"EL TABLERO ESTA ROTO
+TE DEVUELVE UNA PIEZA","THE BOARD IS BROKEN
+IT GIVES YOU A PIECE BACK"
+EL TABLERO SE CIERRA,THE BOARD IS CLOSING IN
+EL TEMPLO PURIFICA,THE TEMPLE PURIFIES
+EL VIDENTE ANULA %s,THE SEER CANCELS %s
+EL VIDENTE ANULA UN GAMBIT DEL RIVAL,THE SEER CANCELS A RIVAL GAMBIT
+EL VIDENTE RIVAL TE ANULA UN GAMBIT,THE RIVAL SEER CANCELS ONE OF YOUR GAMBITS
+EL VOLCAN ENTRA EN ERUPCION,THE VOLCANO ERUPTS
+EL VOLCAN RUGE: ESAS CASILLAS ARDERAN,THE VOLCANO RUMBLES: THOSE SQUARES WILL BURN
+ELEGIR UN HUECO DEL INVENTARIO,PICK AN INVENTORY SLOT
+ELEGIR YO,LET ME PICK
+ELIGE DÓNDE PONER EL TÓTEM,CHOOSE WHERE TO PLACE THE TOTEM
+ELIGE DÓNDE PONER LA FUENTE,CHOOSE WHERE TO PLACE THE FOUNTAIN
+ELIGE EL CABALLO QUE MEJORA,CHOOSE THE KNIGHT TO UPGRADE
+ELIGE EL DESTINO DEL SENUELO,CHOOSE WHERE THE DECOY GOES
+ELIGE LA CASILLA A BLOQUEAR,CHOOSE THE SQUARE TO BLOCK
+ELIGE LA ENEMIGA A DESTRUIR,CHOOSE THE ENEMY PIECE TO DESTROY
+ELIGE LA PIEZA QUE EVOLUCIONA,CHOOSE THE PIECE THAT EVOLVES
+ELIGE LA PIEZA QUE LLEVARÁ LA BOMBA,CHOOSE THE PIECE TO BOMB
+ELIGE LA PIEZA QUE MEJORA,CHOOSE THE PIECE TO UPGRADE
+ELIGE LA PIEZA RIVAL PARA EL DUELO,CHOOSE THE ENEMY PIECE FOR THE DUEL
+ELIGE OTRA CASILLA A BLOQUEAR,CHOOSE ANOTHER SQUARE TO BLOCK
+ELIGE TU PIEZA A INTERCAMBIAR,CHOOSE YOUR PIECE TO SWAP
+ELIGE TU PIEZA PARA EL DUELO,CHOOSE YOUR PIECE FOR THE DUEL
+ELIGE TU PRIMER GAMBIT,CHOOSE YOUR FIRST GAMBIT
+ELIGE TU RECOMPENSA,CHOOSE YOUR REWARD
+ELIGE UN GRILLETE CON PRESA,CHOOSE A SHACKLE WITH A PRISONER
+ELIGE UN LOBO TUYO,CHOOSE ONE OF YOUR WOLVES
+ELIGE UN MARIONETISTA TUYO,CHOOSE ONE OF YOUR PUPPETEERS
+ELIGE UNA CASILLA LIBRE,CHOOSE A FREE SQUARE
+ELIGE UNA FILA RIVAL,CHOOSE AN ENEMY RANK
+ELIGE UNA PIEZA A CURAR,CHOOSE A PIECE TO HEAL
+ELIGE UNA PIEZA CLAVE,CHOOSE A KEY PIECE
+ELIGE UNA PIEZA ENEMIGA,CHOOSE AN ENEMY PIECE
+ELIGE UNA PIEZA PARA EL SENUELO,CHOOSE A PIECE FOR THE DECOY
+ELIGE UNA PIEZA RIVAL,CHOOSE A RIVAL PIECE
+ELIGE UNA PIEZA TUYA,CHOOSE ONE OF YOUR PIECES
+ELIGE UNA PIEZA TUYA A SACRIFICAR,CHOOSE ONE OF YOUR PIECES TO SACRIFICE
+EMPALIZADA MÓVIL,PORTABLE PALISADE
+EN EL MOVIMIENTO EXTRA NO SE PUEDE CAPTURAR,YOU CANNOT CAPTURE ON THE EXTRA MOVE
+ENFRENTAR AL BOSS,FACE THE BOSS
+ENTENDIDO,GOT IT
+ESA CASILLA NO VALE,THAT SQUARE DOES NOT WORK
+ESA PIEZA ES INMUNE,THAT PIECE IS IMMUNE
+ESA PIEZA ESTA PROTEGIDA,THAT PIECE IS PROTECTED
+"ESA PIEZA ESTA PROTEGIDA:
+NO SE PUEDE CAPTURAR ESTE TURNO","THAT PIECE IS PROTECTED:
+IT CAN'T BE CAPTURED THIS TURN"
+ESA PIEZA NO TIENE MOVIMIENTOS FALSOS,THAT PIECE HAS NO FAKE MOVES
+ESA TORRE NO PUEDE SER CAPTURADA,THAT ROOK CANNOT BE CAPTURED
+ESAS CARTAS SE PIERDEN. LAS DEL INVENTARIO NO SE TOCAN,THOSE CARDS ARE LOST. YOUR INVENTORY IS NOT TOUCHED
+ESC / ESPACIO,ESC / SPACE
+ESPACIO,SPACE
+ESTA PIEZA ESTÁ CONGELADA,THIS PIECE IS FROZEN
+ESTA PIEZA ESTÁ ENCADENADA,THIS PIECE IS CHAINED
+ESTA PIEZA NO PUEDE MOVERSE EL MISMO TURNO EN QUE SE DESPLIEGA,THIS PIECE CANNOT MOVE ON THE TURN IT IS DEPLOYED
+ESTO NO SE PUEDE DESHACER,THIS CANNOT BE UNDONE
+EVOLUCION,EVOLUTION
+EVOLUCIÓN,EVOLUTION
+Economia,Economy
+Efecto de tablero,Board effect
+Ejecución,Execution
+Ejército Aleatorio,Random Army
+"El ASESINO se mueve UNA casilla en diagonal, y captura a la pieza que tenga justo delante o detras.
+
+Muevelo.","The ASSASSIN moves ONE square diagonally, and captures the piece right in front of it or right behind it.
+
+Move it."
+El Alquimista,The Alchemist
+El Avaro,The Miser
+El Baluarte,The Bulwark
+El Emperador,The Emperor
+El Enjambre,The Swarm
+El Heresiarca,The Heresiarch
+El Jinete,The Rider
+El Monarca,The Monarch
+El Nigromante,The Necromancer
+El Verdugo,The Executioner
+El Vidente,The Seer
+El caballo torre cuenta como torre para tu pasiva.,The rook knight counts as a rook for your passive.
+El centro,The centre
+El centro es agua: solo se cruza por los puentes.,The centre is water: it can only be crossed at the bridges.
+El cuadro se cierra al quitar el raton. Para FIJARLO: clic derecho en el icono (o la tecla {misiones}).,The panel closes when you move the mouse away. To PIN it: right click the icon (or the {misiones} key).
+El emperador congela a 2 casillas,The emperor freezes 2 squares away
+El inventario tiene 6 huecos de cartas. Imagina que ya los tienes llenos...,The inventory has 6 card slots. Imagine they are already full...
+El jefe,The boss
+El jefe lleva dos gambits que se activan solos. Pasa el ratón por sus emblemas para ver sus efectos.,The boss has two gambits that trigger on their own. Hover over their emblems to see what they do.
+El jefe te espera en el proximo combate.,The boss awaits you in the next battle.
+El movimiento extra puede capturar.,The extra move can capture.
+El pegaso gana un salto en L de 3,The pegasus gains a 3-square L jump
+"El peon avanza 1 casilla, captura en diagonal y se promociona al final del tablero.","The pawn advances 1 square, captures diagonally and promotes at the end of the board."
+"El rey rival NO se puede capturar: se gana dandole JAQUE MATE.
+
+Da JAQUE con tu torre.","The rival king can NOT be captured: you win by CHECKMATE.
+
+Give CHECK with your rook."
+"El rey rival NO se puede capturar: se gana por JAQUE MATE.
+
+Y cuando das JAQUE tu turno termina, para que el rival
+pueda responder (aunque te quedaran movimientos extra).","The enemy king CANNOT be captured: you win by CHECKMATE.
+
+And when you give CHECK your turn ends, so the enemy
+can answer (even if you had extra moves left)."
+El rival cobra impuesto en la columna %s,The rival charges a toll on column %s
+El rival ha bloqueado dos casillas,The rival blocked two squares
+El rival ha bloqueado una casilla,The rival blocked a square
+El rival ha congelado tu pieza,The rival froze your piece
+El rival ha envenenado tu pieza,The rival poisoned your piece
+El rival ha maldecido tu pieza,The rival cursed your piece
+El rival invoca 1 tropa cada turno,The rival summons 1 troop each turn
+El rival no puede moverse en diagonal,The rival cannot move diagonally
+El rival no puede usar cartas,The rival cannot use cards
+El rival no puede usar cartas en sus 2 próximos turnos.,The enemy cannot play cards for their next 2 turns.
+El rival no puede usar cartas en sus 3 próximos turnos.,The rival cannot use cards during its next 3 turns.
+El rival se aparta...,The rival steps aside...
+El rival solo puede mover su ultima pieza,The rival can only move their last piece
+El rival solo ve al alcance de sus piezas.,Enemies only see within reach of their pieces.
+"El rival tambien compra, despliega piezas y USA CARTAS. Cuando juega una, te la ensena asi.","The rival also buys, deploys pieces and USES CARDS. When it plays one, it shows you like this."
+El sangrado que causas no se puede curar.,Bleeding you inflict cannot be cured.
+El sobre trae 4 cartas.,The pack holds 4 cards.
+"El tablero se pone de tu lado: cada 3 turnos devora una pieza rival, bloquea casillas al rival o revive una pieza tuya en el tablero.","The board takes your side: every 3 turns it devours a rival piece, blocks squares for the rival, or revives one of your pieces on the board."
+El turno espera: mueve una comun o pasa,The turn is waiting: move a common piece or end it
+Elige %d de %d,Choose %d of %d
+Elige %d de %d cartas,Choose %d of %d cards
+Elige %d de %d gambits,Choose %d of %d gambits
+Elige %d de %d piezas,Choose %d of %d pieces
+"Elige al azar entre sus mejores jugadas, así que no repite planes, y roba y juega más cartas que los demás.","Picks at random among its best moves, so it never repeats a plan, and draws and plays more cards than the others."
+"Elige con cuidado: los GAMBITS duran toda la partida
+y cambian las reglas a tu favor.","Choose carefully: GAMBITS last the whole game
+and bend the rules in your favour."
+Elige tu camino,Choose your path
+Elige tu rival,Choose your rival
+Elige tus gambits,Choose your gambits
+Elige un rival y CONFIRMA para empezar el combate.,Pick a rival and CONFIRM to start the battle.
+"Elige una fila. Congela a las piezas rivales de esa fila, salvo el rey.",Choose a rank. Freeze enemy pieces on it except the king.
+Elige una pieza del inventario y despliégala en una casilla marcada.,Choose a piece from your inventory and deploy it on a highlighted square.
+"Elige una pieza tuya y una rival adyacente, salvo reyes. Moneda: muere una.","Choose one of your pieces and an adjacent enemy, excluding kings. Flip a coin to destroy one."
+Elige una pieza tuya. Las rivales adyacentes sangran.,Choose one of your pieces. Adjacent enemy pieces bleed.
+Eliges tú el caballo.,You choose the knight.
+Eliges tú la pieza.,You choose the piece.
+Eliges una pieza tuya y evoluciona.,Choose one of your pieces: it evolves.
+Eliges uno de tus caballos y evoluciona.,Choose one of your knights: it evolves.
+Empalizada en %s,Palisade on %s
+Emperador,Emperor
+"Empezar
+combate","Start
+battle"
+Empezar combate,Start combat
+"En AJUSTES (o ESC) puedes guardar la partida, ver todos los CONTROLES, bajar el volumen y salir. La partida se guarda sola al empezar cada turno.","In SETTINGS (or ESC) you can save the match, see all the CONTROLS, lower the volume and quit. The match also saves itself at the start of every turn."
+"En RogChess hay piezas con funciones nuevas. El ABANDERADO mueve una casilla y no captura. Puedes desplegar otras piezas a su alrededor.
+
+Pasa el ratón por una pieza para ver en este recuadro cómo se mueve y qué hace.","RogChess has pieces with new roles. The STANDARD-BEARER moves one square and cannot capture. You can deploy other pieces around it.
+
+Hover over a piece to see how it moves and what it does in this panel."
+"En el Mercado Negro, entrega las piezas que pide el trueque para recibir la que se muestra.","At the Black Market, trade the requested pieces to get the one on offer."
+"En el próximo turno del rival, tu rey no puede ser atacado.",Your king cannot be attacked on the enemy's next turn.
+En la Colección preparas tu equipo. Abre Gambits.,Prepare your loadout in the Collection. Open Gambits.
+"En los 2 próximos turnos del rival, tu rey no puede ser atacado.","During the rival's next 2 turns, your king cannot be attacked."
+"En su próximo turno, el rival solo puede mover su última pieza movida, salvo para salvar al rey.","Next turn, the enemy can only move the piece they last moved, except to save their king."
+"En sus 2 próximos turnos, el rival solo puede mover su última pieza movida, salvo para salvar al rey.","For its next 2 turns, the rival can only move its last moved piece, unless saving its king."
+"En tus 2 próximos turnos, la tienda cuesta un 25 % menos.",The shop costs 25% less on your next 2 turns.
+"En tus 2 próximos turnos, la tienda cuesta un 40 % menos.",The shop costs 40% less on your next 2 turns.
+Enfrentamiento final,Final showdown
+Enfrentarlo,Face it
+Entendido,Got it
+Envenena 2 piezas con tus aranas,Poison 2 pieces with your spiders
+Envenena el doble.,Poisons twice as much.
+Envenena las 9 casillas de alrededor (3x3).,Poisons the 9 surrounding squares (3x3).
+Envenena las piezas rivales de 3x3 casillas: mueren pasados 5 turnos si no las curan.,Poison the enemy pieces in a 3x3 area: they die after 5 turns unless healed.
+Envenena una pieza rival: muere pasados 5 turnos si no la curan.,Poison an enemy piece. It dies after 5 turns unless cured.
+Epica,Epic
+Equipa el gambit que elegiste.,Equip the gambit you chose.
+Ermita,Hermitage
+Escalera,Staircase
+Escalones,Steps
+Escaques,Checkers
+Escarcha,Frost
+Eso es todo. Lo que elijas aqui se guarda para la run: puedes volver a cambiarlo entre combate y combate.,That's it. Whatever you pick here is kept for the run: you can change it again between battles.
+"Eso es todo. ¡Suerte!
+Da jaque mate al rey rival.","That's it. Good luck!
+Checkmate the enemy king."
+Esquinas,Corners
+Esquinas y centro,Corners and centre
+"Esta es tu COLECCION. Aqui preparas cada combate: tu rey, tus piezas favoritas, tu mazo de cartas y tus gambits.
+
+Vamos a verla pestana a pestana.","This is your COLLECTION. Here you prepare each battle: your king, your favorite pieces, your card deck and your gambits.
+
+Let's go tab by tab."
+"Esta es tu COLECCIÓN. Aquí se prepara la run con lo que te ha tocado: el rey, las piezas favoritas, el mazo de cartas y los gambits. Podrás volver a ella antes de cada combate.","This is your COLLECTION. Here you prepare the run with what you have been given: your king, your favourite pieces, your card deck and your gambits. You can return to it before every combat."
+Estas seguro de que quieres cambiar de mision por:,Are you sure you want to change mission for:
+Estas seguro de que quieres vender esta carta por:,Are you sure you want to sell this card for:
+Estas seguro de que quieres vender esta pieza por:,Are you sure you want to sell this piece for:
+Estas seguro de que quieres vender este gambit por:,Are you sure you want to sell this gambit for:
+Estas seguro de que quieres vender las %d cartas de la bandeja por:,Are you sure you want to sell the %d cards in the tray for:
+"Este es tu MAZO. SOLO las cartas que elijas aqui pueden salir en los sobres de tus partidas: 8 comunes, 6 raras, 4 épicas y 2 legendarias: 20 en total.
+
+Haz clic en una carta para sacarla o meterla en el mazo.","This is your DECK. ONLY the cards you pick here can come out of the packs in your matches: 8 common, 6 rare, 4 epic and 2 legendary: 20 in total.
+
+Click a card to take it out of the deck or put it in."
+"Este es tu MAZO. Solo las cartas seleccionadas aquí pueden aparecer en tus sobres durante la run: 8 comunes, 6 raras, 4 épicas y 2 legendarias: 20 en total.
+
+Haz clic en una carta para quitarla del mazo o añadirla. Así decides qué cartas te pueden tocar.","This is your DECK. Only the cards selected here can appear in your packs during the run: 8 common, 6 rare, 4 epic and 2 legendary: 20 in total.
+
+Click a card to remove it from the deck or add it. This is how you decide which cards you can get."
+"Este es tu ORO. Cada turno ganas un poco, y las MISIONES dan mas.
+
+Capturar piezas NO da oro por si solo.","This is your GOLD. You earn a little every turn, and MISSIONS give more.
+
+Capturing pieces does NOT give gold on its own."
+Este es tu ORO. Ganas un poco cada turno y lo gastas en la tienda.,This is your GOLD. You earn some each turn and spend it in the shop.
+Este turno,This turn
+Este turno mueves 3 veces.,Move 3 times this turn.
+Este turno mueves dos piezas distintas.,Move two different pieces this turn.
+"Este turno, cada caballo tuyo mueve dos veces y ganas un movimiento más.","This turn, each of your knights moves twice and you gain one more move."
+"Este turno, cada caballo tuyo mueve dos veces.",Each of your knights can move twice this turn.
+"Este turno, tus alfiles atraviesan piezas.",Your bishops can move through pieces this turn.
+"Este turno, tus alfiles, baby alfiles y emperadores atraviesan piezas.","This turn, your bishops, baby bishops and emperors pass through pieces."
+"Este turno, tus piezas también pueden moverse como el rey.",Your pieces can also move like a king this turn.
+"Esto es ajedrez... pero con tienda, cartas, piezas nuevas
+y GAMBITS que cambian las reglas.
+
+Tu objetivo sigue siendo dar JAQUE MATE al rey rival.","This is chess... but with a shop, cards, new pieces
+and GAMBITS that change the rules.
+
+Your goal is still to CHECKMATE the enemy king."
+Estrecho,Narrow
+Evoluciona una pieza,Evolve a piece
+Evolución,Evolution
+Exitum: 1/3 de explotar al perder una pieza y llevarse a la captora,Exitum: 1/3 to explode when you lose a piece and take the captor with it
+"Explota una pieza al azar (nunca un rey): 2 de cada 3 veces del rival, 1 de cada 3 tuya.","Blow up a random piece (never a king): 2 in 3 times an enemy one, 1 in 3 one of yours."
+"Explota una pieza al azar (nunca un rey): 2 de cada 3 veces del rival. Si sale una tuya, se repite.","A random piece explodes (never a king): 2 in 3 times an enemy one. If it's yours, it's rerolled."
+FICHA,INFO
+FIEBRE DEL ARCONTE ACTIVADA,ARCHON FEVER ACTIVATED
+FIJAR EL CUADRO DE MISIONES,PIN THE MISSIONS PANEL
+FIJAR EL CUADRO DE MISIONES (EN SU ICONO),PIN THE MISSIONS PANEL (ON ITS ICON)
+FIN DE LA RUN,RUN OVER
+FIN DE TURNO,END OF TURN
+FIN DEL COMBATE,BATTLE ENDED
+FORMULARIO,FORM
+FORTIFICACION REAL: REY INMUNE AL JAQUE,ROYAL FORTIFICATION: KING IMMUNE TO CHECK
+"FULGUR: EL MOVIMIENTO EXTRA ES
+SOLO PARA LA PIEZA QUE CAPTURO","FULGUR: THE EXTRA MOVE IS
+ONLY FOR THE PIECE THAT CAPTURED"
+Fallo Crítico,Critical Failure
+Faltan %d cartas por elegir,%d cards still to choose
+Favoritos,Favourites
+Fiebre del Arconte,Archon Fever
+Fila de fuego,Row of fire
+Fin de la run,Run over
+Flancos,Flanks
+Fortaleza abandonada,Abandoned Fortress
+Fortificación Real,Royal Fortification
+Fortuna,Fortune
+Franja,Strip
+Fuente Sagrada,Sacred Fountain
+"Fulgur: al capturar, 1/2 de +1 movimiento (1/4 el siguiente, limite 2)","Fulgur: on a capture, 1/2 for +1 move (1/4 the next one, max 2)"
+GAMBITS ACTIVOS,ACTIVE GAMBITS
+GAMBITS DEL RIVAL,OPPONENT GAMBITS
+"GAMBITS EN JUEGO
+
+Son reglas que duran toda la partida y se disparan solas. Los tuyos, a la izquierda; los del rival, a la derecha. Pasa el raton por encima de cada uno para ver lo que hace.","GAMBITS IN PLAY
+
+They are rules that last the whole match and trigger on their own. Yours on the left; the rival's on the right. Hover over each one to see what it does."
+"GESTIONA LAS CARTAS DEL SOBRE
+ANTES DE ABRIR OTRO","DEAL WITH THE CARDS FROM THE PACK
+BEFORE OPENING ANOTHER"
+GOLPE FORTUITO: EXPLOTA UNA PIEZA RIVAL,LUCKY STRIKE: A RIVAL PIECE EXPLODES
+GOLPE FORTUITO: EXPLOTA UNA PIEZA TUYA,LUCKY STRIKE: ONE OF YOUR PIECES EXPLODES
+GRAN REGATEADOR,GREAT HAGGLER
+GRAN REGATEADOR ACTIVADO,GREAT HAGGLER ACTIVATED
+GUARDAR,STORE
+GUARDAR PARTIDA,SAVE GAME
+Galope,Gallop
+Gambit,Gambit
+Gambits,Gambits
+Ganas 30 de oro.,Gain 30 gold.
+Ganas 8 de oro por cada pieza rival que muera por veneno o sangrado.,Gain 8 gold for each enemy piece that dies from poison or bleeding.
+Ganas de 14 a 28 de oro.,You gain 14 to 28 gold.
+"Ganas de 40 a 80 de oro. Cada turno, moneda: lo doblas o pierdes todo tu oro.","Gain 40 to 80 gold. Each turn, flip a coin to double your gold or lose it all."
+"Ganas de 40 a 80 de oro. Cada turno, moneda: lo doblas o pierdes todo tu oro. Si sale perder, se repite.","Gain 40 to 80 gold. Each turn, flip a coin: double it or lose all your gold. Losing is reflipped."
+Ganas de 7 a 14 de oro.,Gain 7 to 14 gold.
+Ganas el doble.,You gain double.
+Ganas un movimiento de infantería. Tus comunes recién desplegadas pueden moverse.,Gain an infantry move. Your newly deployed commons can move this turn.
+"Gelu: cada 3 turnos congela 4 casillas al azar, nunca sobre tus piezas","Gelu: every 3 turns, freezes 4 random squares, never on your pieces"
+Girando...,Spinning...
+Girar la máquina,Spin the reels
+Glaciar,Glacier
+Golpe Fortuito,Lucky Strike
+Gran Regateador,Great Haggler
+Grillete,Shackle
+Guarda la MONEDA ANTIGUA en el inventario para mas tarde: clic en ella y GUARDAR (o la tecla {guardar}).,Keep the ANCIENT COIN in your inventory for later: click it and KEEP (or the {guardar} key).
+Guardia de Jade,Jade Guard
+HAS INVOCADO %d MERCENARIOS,YOU SUMMONED %d MERCENARIES
+HAS PERDIDO,YOU LOSE
+"HAZ SITIO PARA %d CARTA%s
+ANTES DE USAR ESTA","MAKE ROOM FOR %d CARD%s
+BEFORE USING THIS ONE"
+HAZLO PARA SEGUIR,DO IT TO CONTINUE
+HERENCIA MALDITA +%d,CURSED INHERITANCE +%d
+"HERENCIA MALDITA +%d
+LA MALDICION SE ROMPE","CURSED INHERITANCE +%d
+THE CURSE IS BROKEN"
+"HERENCIA MALDITA:
+PIERDES TODO TU ORO","CURSED INHERITANCE:
+YOU LOSE ALL YOUR GOLD"
+Has abandonado. Esto es lo que llegaste a hacer.,You gave up. Here is how far you got.
+"Has perdido tu rey: la RUN se acaba.
+
+No lo pierdes todo: lo que DESBLOQUEASTE (reyes, piezas, cartas, medallas) se queda. La siguiente run empieza de cero, pero con mas cosas a tu alcance.","You lost your king: the RUN is over.
+
+You don't lose everything: what you UNLOCKED (kings, pieces, cards, medals) stays. The next run starts from scratch, but with more things within reach."
+Has vencido a %s   +%d medallas,You defeated %s   +%d medals
+Hasta 2 casillas en diagonal.,Up to 2 squares diagonally.
+Hasta 2 casillas en las 8 direcciones.,Up to 2 squares in all 8 directions.
+"Hasta 3 asesinos a 1 de oro, durante 4 turnos. Por cada captura de uno, ganas 5 de oro.","Hire up to 3 assassins for 1 gold each, for 4 turns. Gain 5 gold for each capture they make."
+Hasta 3 casillas en diagonal.,Up to 3 squares diagonally.
+Hasta 3 casillas en recta.,Up to 3 squares in a straight line.
+"Hasta 4 asesinos a 1 de oro, durante 4 turnos. Por cada captura de uno, ganas 5 de oro.","Hire up to 4 assassins for 1 gold each, for 4 turns. Gain 5 gold for each capture they make."
+Hasta 4 asesinos.,Up to 4 assassins.
+Hasta destruirse,Until destroyed
+Hasta la captura,Until a capture
+Hasta la compra,Until purchased
+Hasta que pierdas,Until you lose
+Hasta usar los hilos,Until strings are used
+"Hay piezas que no existen en el ajedrez. Pasa el raton por encima de tu ASESINO para ver su FICHA: rareza, habilidad y su mapa de movimiento.","Some pieces don't exist in chess. Hover over your ASSASSIN to see its CARD: rarity, ability and its movement map."
+Haz clic en la MONEDA ANTIGUA para verla en grande.,Click the ANCIENT COIN to see it big.
+"Haz clic en la carta grande para seleccionarla, y pulsa USAR (o {usar}).","Click the big card to select it, and press USE (or {usar})."
+Haz clic en la pieza que has comprado para sacarla al tablero.,Click the piece you bought to bring it onto the board.
+"Haz clic en una de tus piezas para ver sus movimientos.
+Las casillas VERDES son movimientos; las ROJAS, capturas.
+
+Mueve una pieza para continuar.","Click one of your pieces to see its moves.
+GREEN squares are moves; RED ones are captures.
+
+Move a piece to continue."
+"Haz clic en una pieza para marcarla como FAVORITA con una estrella. Las piezas favoritas aparecen con más frecuencia en la tienda durante la run.
+
+Puedes tener una favorita por cada rareza.","Click a piece to mark it as a FAVOURITE with a star. Favourite pieces appear more often in the shop during the run.
+
+You can have one favourite per rarity."
+Herejía,Heresy
+Herencia Maldita,Cursed Inheritance
+Herencia maldita del rival,Rival cursed inheritance
+Herencia maldita: el oro se multiplica o se pierde,Cursed inheritance: gold doubles or is lost
+Hermandad,Brotherhood
+Hilos Tensos,Taut Strings
+Hypnosis: las piezas muestran una apariencia falsa,Hypnosis: pieces show a False appearance
+IDIOMA,LANGUAGE
+INFANTERÍA: MUEVE UNA PIEZA COMÚN O PASA TURNO,INFANTRY: MOVE A COMMON PIECE OR END YOUR TURN
+INFILTRACION DEL ALFIL ACTIVADA,BISHOP INFILTRATION ACTIVATED
+"INFLACION FORZADA:
+SU TIENDA CUESTA EL DOBLE","FORCED INFLATION:
+THEIR SHOP COSTS DOUBLE"
+"INFLACION FORZADA:
+TU TIENDA COSTARA EL DOBLE","FORCED INFLATION:
+YOUR SHOP WILL COST DOUBLE"
+INFORMACION FALSA: SENUELO CREADO,FALSE INFORMATION: DECOY CREATED
+INFORMAR DE UN FALLO,REPORT A BUG
+INTERCAMBIO FORZADO,FORCED SWAP
+INTERES: +%d DE ORO,INTEREST: +%d GOLD
+INVENTARIO DE GAMBITS LLENO,GAMBIT INVENTORY FULL
+INVENTARIO DE PIEZAS LLENO,PIECE INVENTORY FULL
+INVENTARIO LLENO,INVENTORY FULL
+Imprevisible: varía sus jugadas y usa más cartas.,Plays unpredictably and uses more cards.
+Impulso Táctico,Tactical Boost
+"Infanteria: +1 gratis,","Infantry: +1 free,"
+"Infanteria: +2 gratis,","Infantry: +2 free,"
+"Infantería: tus piezas comunes solo se mueven con ella, una por turno. El movimiento normal es para las demás.","Infantry: your common pieces only move with it, one per turn. The normal move is for the rest."
+Infantería: un movimiento gratis por turno para cualquier pieza común.,Infantry: one free move per turn for any common piece.
+Infantería: un movimiento gratis por turno para cualquier pieza común. Mueve la que desplegaste.,Infantry: one free move per turn for any common piece. Move the piece you deployed.
+Infiltración del Alfil,Bishop Infiltration
+Instabilis: las piezas rivales tienen 1/3 de morir al capturar,Instabilis: rival pieces have a 1/3 chance of dying when they capture
+Instantáneo,Instant
+"Instinto de caza: se mueve y captura 1 casilla en cualquier dirección. Con 3 lobos, al moverse hará sangrar a los enemigos de alrededor.","Hunting instinct: moves and captures 1 square in any direction. With 3 wolves, moving makes adjacent enemies bleed."
+Intercambio Forzado,Forced Swap
+"Interés: al empezar tu turno, +1 de oro por cada 10 que tengas (máximo +8).","Interest: at the start of your turn, +1 gold for every 10 you hold (max +8)."
+Inventario,Inventory
+Inversión Dudosa,Dubious Investment
+Invocas 1 tropa aleatoria cada turno,You summon 1 random troop each turn
+Islas,Islands
+Islotes,Islets
+JAQUE,CHECK
+JAQUE MATE,CHECKMATE
+"JAQUE MATE
+HAS GANADO","CHECKMATE
+YOU WIN"
+"JAQUE MATE
+HAS PERDIDO","CHECKMATE
+YOU LOSE"
+JAQUE RIVAL,RIVAL IN CHECK
+JAQUE: TERMINA TU TURNO,CHECK: YOUR TURN ENDS
+JUGAR,PLAY
+Jefe,Boss
+Jefe vencido: %s,Boss defeated: %s
+Jefes vencidos,Bosses defeated
+Jinetes,Riders
+Jirones,Wisps
+Juega 3 cartas,Play 3 cards
+"Juego de iniciativa: busca jaques y horquillas (atacar dos piezas a la vez) y avanza rápido. Si tiene varios movimientos, guarda el jaque para el último.","Initiative play: looks for checks and forks (attacking two pieces at once) and advances quickly. With several moves, it saves the check for the last one."
+"Juego de sacrificio: cuando ataca no le importa perder piezas, y repone las bajas con piezas baratas.","Sacrificial play: when it attacks it doesn't mind losing pieces, and replaces its losses with cheap ones."
+Jugaras con el desde el proximo combate,You will play with it from the next battle
+LA MARCHA DE LOS CAÍDOS,THE MARCH OF THE FALLEN
+LA PARTIDA SE GUARDA,THE GAME IS SAVED
+LA PARTIDA SE GUARDA SOLA AL EMPEZAR CADA TURNO,THE GAME SAVES ITSELF AT THE START OF EACH TURN
+LA TORMENTA AVANZA,THE STORM CLOSES IN
+LA ÚLTIMA LEGIÓN,THE LAST LEGION
+"LANZAMIENTO DE CARTAS
+
+Lo mismo ocurre con las cartas: esta caja reparte las 20 cartas que podrán aparecer en los sobres durante la run. Cada run tendrá un mazo distinto.","CARD DRAW
+
+The same applies to cards: this box deals the 20 cards that can appear in packs during the run. Every run will have a different deck."
+"LANZAMIENTO DE PIEZAS
+
+En el tutorial tenías todas las piezas. En una run no: la máquina sortea las que podrás comprar en la tienda. Cada run trae un ejército distinto, y conforme avance la run vas a poder ir ampliando tu equipo.","PIECE DRAW
+
+In the tutorial you had every piece. In a run you don't: the machine draws the ones you can buy in the shop. Every run brings a different army, and as the run goes on you'll be able to expand your team."
+LAS PIEZAS COMUNES SOLO SE MUEVEN CON LA INFANTERÍA,COMMON PIECES ONLY MOVE WITH THE INFANTRY MOVE
+LAZARO,LAZARUS
+LIMITE DE CARTAS POR TURNO,CARD LIMIT PER TURN
+LIMITE DE PIEZAS POR TURNO,PIECE LIMIT PER TURN
+LIMPIAR,CLEAR
+LIMPIAR MESA,CLEAR TABLE
+La Alquimia,Alchemy
+La Avaricia,Greed
+La Bruja revive del cementerio al matar,The Witch revives from the graveyard on a kill
+La Caballería,The Cavalry
+La Fortaleza,The Fortress
+La Horda,The Horde
+La Marcha de los Caídos,March of the Fallen
+La Monarquía,Monarchy
+La Videncia,Clairvoyance
+La calle,The street
+La fortuna decide...,Fortune decides...
+"La máquina sortea las 5 piezas que podrás comprar en la tienda durante esta run.
+Después recibirás 20 cartas para preparar tu mazo.","The machine draws the 5 pieces you can buy in the shop during this run.
+Then you'll get 20 cards to build your deck."
+"La máquina sortea las 5 piezas que podrás comprar en la tienda durante esta run.
+Después recibirás 20 cartas: son las que te pueden tocar en los sobres.","The machine draws the 5 pieces you can buy in the shop during this run.
+Then you'll get 20 cards: the ones your packs can give you."
+"La niebla tapa parte del tablero: dentro, cada bando solo ve alrededor de sus piezas.","The fog covers part of the board: inside it, each side only sees around its own pieces."
+La primera carta es legendaria. Mayor probabilidad de cartas de emperador.,The first card is legendary. Emperor cards are more likely.
+La primera carta es rara o superior. Mayor probabilidad de cartas de torre ornamentada.,The first card is rare or better. Ornate rook cards are more likely.
+La primera carta es épica o superior. Mayor probabilidad de cartas de alfil y alfil bebé.,The first card is epic or better. Bishop and baby bishop cards are more likely.
+La protección dura 3 turnos.,The protection lasts 3 turns.
+La puerta,The gate
+La rival puede ser un escalón más rara.,The enemy piece can be one rarity higher.
+La tienda también vende SOBRES de CARTAS: efectos que usas en el momento. Compra uno.,The shop also sells card PACKS: effects you use on the spot. Buy one.
+La víctima puede ser un escalón más rara.,The victim can be one rarity higher.
+La Última Legión,The Last Legion
+Laberinto,Maze
+Laderas,Slopes
+Lago central,Central lake
+Lago helado,Frozen Lake
+Las MISIONES te dan oro extra. Pasa el raton por su icono.,MISSIONS give you extra gold. Hover over their icon.
+Las MISIONES te dan oro extra. Pasa el ratón por su icono.,MISSIONS give you extra gold. Hover over their icon.
+Las arañas rivales no envenenan,Rival spiders do not poison
+"Las cartas que duran (permanentes o por turnos) dejan un BENEFICIO activo. Lo ves en estos iconos.
+
+Pasa el raton por encima.","Cards that last (permanent or for some turns) leave an active BENEFIT. You see it in these icons.
+
+Hover over it."
+"Las cartas que no caben van a la bandeja. Pulsa la pila o {bandeja} para sacarlas, o véndelas juntas. Vacíala para abrir otro sobre.","Cards that don't fit go to the tray. Click the stack or press {bandeja} to bring them out, or sell them all. Empty it to open another pack."
+Las casillas que amenazan tu rey y tus arañas envenenan al rival que las pise.,The squares your king and your spiders threaten poison any rival piece that steps on them.
+"Las casillas que van a caer TITILAN un par de turnos
+como aviso. Lo que quede dentro muere... incluido tu rey.
+
+No te quedes fuera.","The squares about to fall FLICKER for a couple of turns
+as a warning. Whatever is left inside dies... your king
+included.
+
+Don't get caught out there."
+Las esquinas del medio,Middle corners
+"Las piezas compradas van a tu INVENTARIO.
+Haz clic en una para desplegarla junto a tu rey.
+
+Despliega una pieza para continuar.","Pieces you buy go to your INVENTORY.
+Click one to deploy it next to your king.
+
+Deploy a piece to continue."
+Las piezas comunes solo se mueven con la infantería (o con un movimiento extra),Common pieces only move with the infantry move (or an extra move)
+Las piezas muestran una apariencia falsa.,Pieces show a False appearance.
+Las piezas que empuja quedan envenenadas.,Pushed pieces are poisoned.
+Las piezas rivales tienen 1/3 de morir al capturar.,Rival pieces have a 1/3 chance of dying when they capture.
+"Las piezas se DESPLIEGAN junto a tu rey, en las casillas marcadas. Nunca en una casilla amenazada por el rival.
+
+Elige una.","Pieces are DEPLOYED next to your king, on the marked squares. Never on a square the rival threatens.
+
+Pick one."
+Las rivales envenenadas o sangrando contagian a las que tengan al lado.,Poisoned or bleeding enemy pieces spread it to adjacent enemies.
+Laterales,Side altars
+Legendaria,Legendary
+Lengua,Tongue
+Llamada de la Manada,Call of the Pack
+Llanura,Plains
+Llevas 3 gambits en vez de 2.,You carry 3 gambits instead of 2.
+"Lo que compras va al INVENTARIO. Tiene dos pestanas: PIEZAS y CARTAS.
+
+Abre la de CARTAS.","Whatever you buy goes to the INVENTORY. It has two tabs: PIECES and CARDS.
+
+Open CARDS."
+"Lo ultimo: un JAQUE MATE. El rey rival esta arrinconado y tu torre de la fila 2 le corta la salida.
+
+Sube la otra torre a la fila de arriba.","One last thing: a CHECKMATE. The rival king is cornered and your rook on row 2 cuts off its escape.
+
+Move the other rook up to the top row."
+Lobo,Wolf
+Lobo Alfa,Alpha Wolf
+"Lobo solitario: se mueve y captura 1 casilla en recto. Con 2 lobos, también en diagonal.","Lone wolf: moves and captures 1 square orthogonally. With 2 wolves, diagonally too."
+"Los GAMBITS son efectos que duran TODA la partida.
+Los ves arriba a la derecha, junto al tablero.","GAMBITS are effects that last the WHOLE game.
+You can see them top right, next to the board."
+"Los GAMBITS son reglas que duran TODA la partida y se disparan solas: oro extra, hielo, niebla...
+
+Se ganan venciendo combates. Puedes llevar 2: haz clic en los que quieras equipar.","GAMBITS are rules that last the WHOLE match and trigger on their own: extra gold, ice, fog...
+
+You earn them by winning battles. You can take 2: click the ones you want to equip."
+Los GAMBITS son reglas que se aplican durante toda la partida. Equipa el gambit que has elegido.,GAMBITS are rules that apply for the whole game. Equip the gambit you chose.
+"Los SOBRES de la tienda te dan CARTAS con efectos potentes:
+congelar, envenenar, mover dos veces, revivir piezas...","The shop's PACKS give you CARDS with powerful effects:
+freeze, poison, move twice, bring pieces back..."
+Los Verdugos,The Executioners
+Los caballos del rival se mueven dos veces,Rival knights move twice
+"Los gambits se disparan SOLOS: algunos cada turno, otros cada pocos turnos. Los tuyos van a la izquierda; los del RIVAL, a la derecha. Pasa el raton por los suyos para saber a que te enfrentas.","Gambits trigger ON THEIR OWN: some every turn, others every few turns. Yours are on the left; the RIVAL's, on the right. Hover over theirs to know what you're up against."
+Los peones chinos encadenan capturas,Chinese pawns chain captures
+Lázaro,Lazarus
+MAL DE OJO LANZADO,EVIL EYE CAST
+MAL DE OJO: MOVIMIENTO FALLIDO,EVIL EYE: MOVE FAILED
+MALDICION ROTA,CURSE BROKEN
+MARIONETISTA: HILOS LISTOS,PUPPETEER: STRINGS READY
+MEJORA ALEATORIA,RANDOM UPGRADE
+MEJORA DE PEGASO,PEGASUS UPGRADE
+"MEJORA DE PEGASO: además de la L y el vuelo de 2 casillas, salta en L larga de 3 casillas.","PEGASUS UPGRADE: besides the L and the 2-square flight, jumps in a long 3-square L."
+MEJORA DE TORRE BASTIÓN,BASTION ROOK UPGRADE
+MERCADER DE SOMBRAS,SHADOW MERCHANT
+MERCADO NEGRO,BLACK MARKET
+MERCADO NEGRO: cambia piezas por otras mejores,BLACK MARKET: trade pieces for better ones
+MERCENARIOS: -%d DE ORO,MERCENARIES: -%d GOLD
+"MISION COMPLETA
++%d ORO","MISSION COMPLETE
++%d GOLD"
+"MISIONES
+
+Arriba, junto al oro, tienes tres misiones para este combate. Cumplelas para ganar oro extra.
+
+Pasa el raton por el icono para verlas.","MISSIONS
+
+Up top, next to your gold, you have three missions for this combat. Complete them to earn extra gold.
+
+Hover over the icon to see them."
+MOVER UNA PIEZA / CORTAR UN SOBRE,MOVE A PIECE / CUT A PACK OPEN
+MOVER UNA PIEZA DEL TABLERO,MOVE A PIECE ON THE BOARD
+MOVIMIENTO GRATIS,FREE MOVE
+MOVIMIENTOS POR TURNO,MOVES PER TURN
+MUERTE,DEATH
+"MUERTE SUBITA
+
+La partida se ha alargado: una tormenta empieza a cerrar el tablero desde los bordes. Las casillas que TITILAN caen en unos turnos, y lo que se quede en ellas muere... tu rey tambien.","SUDDEN DEATH
+
+The match has dragged on: a storm starts closing the board from the edges. The BLINKING squares fall in a few turns, and whatever stays on them dies... your king too."
+"MUERTE SUBITA
+EL BORDE SE CIERRA","SUDDEN DEATH
+THE EDGE CLOSES IN"
+"MUERTE SUBITA
+HAS GANADO","SUDDEN DEATH
+YOU WIN"
+"MUERTE SUBITA
+HAS PERDIDO","SUDDEN DEATH
+YOU LOSE"
+MUERTE SÚBITA,SUDDEN DEATH
+MUEVE LA MARIONETA,MOVE THE PUPPET
+MULTIJUGADOR,MULTIPLAYER
+MURO EFIMERO,EPHEMERAL WALL
+MUSICA,MUSIC
+Mal de Ojo,Evil Eye
+"Maldice una pieza rival durante 3 turnos: 1 de cada 3 veces, falla al moverse.",Curse an enemy piece for 3 turns. It has a 1 in 3 chance to fail to move.
+"Maldice una pieza rival durante 6 turnos: 1 de cada 3 veces, falla al moverse.","Curse an enemy piece for 6 turns: 1 time in 3, it fails to move."
+"Manada alfa: 1 casilla en cualquier dirección o salto de 2 en diagonal. Al moverse, los enemigos de alrededor sangran y mueren en 3 turnos.","Alpha pack: 1 square in any direction or a 2-square diagonal jump. When it moves, adjacent enemies bleed and die in 3 turns."
+Mapa,Map
+"Marca una rival al azar, salvo el rey. Si la capturas, ganas su precio de tienda.",Mark a random enemy except the king. Capture it to earn its shop price.
+Marcha Forzada,Forced March
+Marea Roja,Red Tide
+Marionetista,Puppeteer
+Mata una pieza con el rebote del bastion,Kill a piece with the bastion rebound
+Mazo cartas,Card deck
+Mazo completo,Deck complete
+Meandro,Meander
+Medallas ganadas,Medals earned
+Media luna,Half moon
+Mejora Aleatoria,Random Upgrade
+"Mejora con cada lobo tuyo en el tablero. 1: se mueve y captura 1 casilla en recto. 2: también en diagonal. 3: al moverse, los enemigos de alrededor sangran. 4: además salta 2 en diagonal.","Gets better with every wolf of yours on the board. 1: moves and captures 1 square orthogonally. 2: diagonally too. 3: when it moves, adjacent enemies bleed. 4: it also jumps 2 squares diagonally."
+Mejora de Caballo,Knight Upgrade
+Mejora de Pegaso,Pegasus Upgrade
+Mejora de Torre Bastión,Bastion Rook Upgrade
+Mercader de Sombras,Shadow Merchant
+Mercenarios,Mercenaries
+Mercenarius: +%d oro por captura,Mercenarius: +%d gold per capture
+"Meteor: cada 5 turnos cae un meteorito en una casilla al azar, nunca sobre tus piezas","Meteor: every 5 turns a meteor falls on a random square, never on your pieces"
+Mientras viva,While it lives
+Moneda Antigua,Ancient Coin
+Moneda. Cara: mueves 2 veces más. Cruz: se acaba tu turno.,Flip a coin. Heads: move 2 more times. Tails: your turn ends.
+"Moneda. Cara: mueves 2 veces más. Cruz: se acaba tu turno. Si sale cruz, se repite.",Flip a coin. Heads: move 2 more times. Tails: your turn ends. Tails is reflipped.
+"Moneda: o el rival pierde su turno, o explota una pieza tuya.",Flip a coin. Your opponent loses their turn or one of your pieces explodes.
+"Moneda: o el rival pierde su turno, o explota una pieza tuya. Si sale lo malo, se repite.","Flip a coin: the rival loses its turn, or one of your pieces explodes. The bad side is reflipped."
+"Moneda: o robas de 10 a 20 de oro al rival, o no pasa nada.",Flip a coin. Steal 10 to 20 enemy gold or nothing happens.
+"Moneda: o robas de 10 a 20 de oro al rival, o pierdes de 1 a 5.",Flip a coin. Steal 10 to 20 enemy gold or lose 1 to 5 gold.
+Movimiento,Movement
+Muchos puentes,Many bridges
+Mueve 4 piezas distintas de su casilla,Move 4 different pieces off their square
+Mueve una pieza rival (no el rey) a donde quieras.,Move an enemy piece other than the king wherever you want.
+"Mueves otra vez este turno, pero sin capturar.",Move again this turn without capturing.
+Muralla rota,Broken wall
+Murallas,Walls
+Muro de asedio (bloquea el tablero),Siege wall (blocks the board)
+Muro efimero (bloquea el tablero),Ephemeral wall (blocks the board)
+Muros en pie cortan el paso.,Standing walls block the way.
+NECESITAS %d: %s,YOU NEED %d: %s
+NIGROMANCIA - ELIGE UNA PIEZA A REVIVIR,NECROMANCY - CHOOSE A PIECE TO REVIVE
+NIGROMANCIA ACTIVADA,NECROMANCY ACTIVATED
+NO,NO
+NO HAY CABALLOS EN EL TABLERO,THERE ARE NO KNIGHTS ON THE BOARD
+NO HAY CASILLAS LIBRES,THERE ARE NO FREE SQUARES
+NO HAY DOS PIEZAS PARA INTERCAMBIAR,THERE ARE NOT TWO PIECES TO SWAP
+NO HAY EFECTOS NEGATIVOS,THERE ARE NO NEGATIVE EFFECTS
+NO HAY ENEMIGA DE ESA RAREZA,NO ENEMY PIECE OF THAT RARITY
+NO HAY ENEMIGA DE ESA RAREZA O MENOR,NO ENEMY PIECE OF THAT RARITY OR LOWER
+NO HAY ESPACIO PARA EL EJERCITO,NO ROOM FOR THE ARMY
+NO HAY ESPACIO PARA LA LEGIÓN,NO ROOM FOR THE LEGION
+NO HAY ESPACIO PARA LOS REFUERZOS,NO ROOM FOR THE REINFORCEMENTS
+NO HAY ESPACIO PARA MERCENARIOS,NO ROOM FOR MERCENARIES
+NO HAY ESPACIO PARA PELOTON PEON,NO ROOM FOR THE PAWN SQUAD
+NO HAY ESPACIO PARA REVIVIR,NO ROOM TO REVIVE
+NO HAY INVENTARIO,NO INVENTORY
+NO HAY NADIE A QUIEN EMPUJAR,THERE IS NO ONE TO PUSH
+NO HAY NADIE JUNTO A SU REY,THERE IS NO ONE NEXT TO THEIR KING
+NO HAY NADIE JUNTO A TU REY,THERE IS NO ONE NEXT TO YOUR KING
+NO HAY ORO,NO GOLD
+NO HAY PIEZAS ENEMIGAS,THERE ARE NO ENEMY PIECES
+NO HAY PIEZAS QUE BARAJAR,THERE ARE NO PIECES TO SHUFFLE
+NO HAY PIEZAS QUE MEJORAR,THERE ARE NO PIECES TO UPGRADE
+NO HAY PIEZAS QUE PUEDAN EVOLUCIONAR,NO PIECES CAN EVOLVE
+NO HAY PIEZAS QUE REVIVIR,THERE ARE NO PIECES TO REVIVE
+NO HAY PIEZAS QUE VOLVER DE ORO,THERE ARE NO PIECES TO TURN TO GOLD
+NO HAY PIEZAS RIVALES QUE MALDECIR,THERE ARE NO RIVAL PIECES TO CURSE
+NO HAY PIEZAS RIVALES VALIDAS,NO VALID RIVAL PIECES
+NO HAY PIEZAS VALIDAS,NO VALID PIECES
+NO HAY SITIO SEGURO PARA EL PELOTON,NO SAFE PLACE FOR THE SQUAD
+NO HAY SUFICIENTES PIEZAS PARA USAR GOLPE FORTUITO,NOT ENOUGH PIECES TO USE LUCKY STRIKE
+NO HAY TORRES DISPONIBLES,NO ROOKS AVAILABLE
+NO HAY TORRES ORNAMENTADAS,THERE ARE NO ORNATE ROOKS
+NO HAY TORRES ORNAMENTADAS DE TU EQUIPO,YOU HAVE NO ORNATE ROOKS
+NO PUEDES CAPTURAR CON EL MOVIMIENTO EXTRA,YOU CANNOT CAPTURE WITH THE EXTRA MOVE
+NO SE PUDO DESPLEGAR EL PELOTON,THE SQUAD COULD NOT BE DEPLOYED
+NO TIENES CABALLOS,YOU HAVE NO KNIGHTS
+NO TIENES CABALLOS QUE MEJORAR,YOU HAVE NO KNIGHTS TO UPGRADE
+NO TIENES NINGUN BABY ALFIL,YOU HAVE NO BABY BISHOP
+NO TIENES NINGUN PEON CHINO,YOU HAVE NO CHINESE PAWN
+NO TIENES ORO PARA PAGAR A LOS MERCENARIOS,YOU HAVE NO GOLD TO PAY THE MERCENARIES
+NO TIENES ORO SUFICIENTE,NOT ENOUGH GOLD
+NO TIENES PIEZA DE ESA RAREZA,YOU HAVE NO PIECE OF THAT RARITY
+NO TIENES PIEZA DE ESA RAREZA O MAYOR,YOU HAVE NO PIECE OF THAT RARITY OR HIGHER
+NO TIENES PIEZAS PARA EL SENUELO,YOU HAVE NO PIECES FOR THE DECOY
+NO TIENES PIEZAS PARA SACRIFICAR,YOU HAVE NO PIECES TO SACRIFICE
+NO TIENES PIEZAS QUE ARRIESGAR,YOU HAVE NO PIECES TO RISK
+NO TIENES PIEZAS QUE CURAR,YOU HAVE NO PIECES TO HEAL
+NO TIENES ROSA DE LOS VIENTOS,YOU HAVE NO COMPASS ROSE
+NUEVA PARTIDA,NEW GAME
+Nada activo ahora mismo,Nothing active right now
+Nadie puede mover. El combate no decide nada.,Nobody can move. This battle settles nothing.
+Nebula: el rival solo ve alrededor de sus piezas y lo que las amenaza,Nebula: the rival only sees around their pieces and whatever threatens them
+Negocio,Business
+Niebla,Fog
+Niebla cerrada,Thick fog
+Niebla de guerra: solo ves alrededor de tus piezas y lo que las amenaza; el resto queda oculto.,Fog of war: you only see around your own pieces and whatever threatens them; the rest stays hidden.
+Nigromancia,Necromancy
+Nigromante,The Necromancer
+Nigrum: +1 oro por pieza en casilla negra,Nigrum: +1 gold per piece on a black square
+"No arriesga su pieza más cara y avanza sus peones, siempre apoyados, para coronarlos en tu lado.","Never risks its most expensive piece and advances its pawns, always supported, to promote them on your side."
+"No caben, asi que se apartan a la BANDEJA, aqui abajo. Puedes seguir jugando con ellas ahi.
+
+Pero mientras queden cartas sin resolver, NO puedes abrir otro sobre.","They don't fit, so they move aside to the TRAY, down here. You can keep playing with them there.
+
+But while there are unresolved cards, you can NOT open another pack."
+No gasta en piezas comunes: espera a poder pagar algo fuerte. Al principio tendrá pocas piezas; aprovecha ese momento.,Doesn't spend on common pieces: it waits until it can afford something strong. Early on it will have few pieces; make the most of it.
+No quedan recompensas nuevas de este tipo.,There are no new rewards of this type left.
+"No se mueve por su cuenta. Encadena a una pieza rival que vea en recto o en diagonal (nunca al rey): esa pieza no puede moverse. Luego avanza por la cadena hasta 3 casillas hacia ella y, si llega, se la come.","It can't move on its own. It chains an enemy piece it sees in a straight line or diagonal (never the king): that piece can't move. Then it advances along the chain up to 3 squares toward it and, if it reaches it, captures it."
+No te alcanza: la run termina aqui.,You cannot afford it: the run ends here.
+Normal: te quedan %d,Normal: %d left
+Nunca saca comunes.,Never gives commons.
+Nunca sale a 0.,Always spawn at least one piece.
+OBTIENES UN MOVIMIENTO EXTRA,YOU GAIN AN EXTRA MOVE
+OJO DEL VIDENTE,EYE OF THE SEER
+"OJO DEL VIDENTE:
+EL RIVAL TE MUEVE UNA PIEZA","EYE OF THE SEER:
+THE RIVAL MOVES ONE OF YOUR PIECES"
+OPCIONES,OPTIONS
+Obras,Building
+Obtienes 1 de oro por cada pieza que termine el turno en una casilla blanca.,You get 1 gold for every piece that ends the turn on a white square.
+Obtienes 1 de oro por cada pieza que termine el turno en una casilla negra.,You get 1 gold for every piece that ends the turn on a black square.
+Obtienes 15 monedas por cada pieza perdida.,You get 15 coins for every piece you lose.
+Obtienes 20 monedas por cada captura.,You get 20 coins for every capture.
+Octógono,Octagon
+Ojo del Vidente,Eye of the Seer
+"Ojo: una pieza recien desplegada NO puede moverse
+ese mismo turno, y no se puede desplegar en casillas
+amenazadas por el rival.","Careful: a piece you have just deployed CANNOT move
+that same turn, and you cannot deploy onto squares
+the enemy threatens."
+"Ojo: una pieza recien desplegada NO se puede mover en ese mismo turno.
+
+Y cada turno puedes desplegar hasta 2 piezas y usar hasta 2 cartas: lo tienes en estos contadores.","Careful: a freshly deployed piece can NOT move that same turn.
+
+And each turn you can deploy up to 2 pieces and use up to 2 cards: these counters keep track."
+Orillas,Banks
+Orillas heladas,Frozen banks
+Oro,Gold
+Oro ganado,Gold earned
+"PACTO OSCURO:
+%s","DARK PACT:
+%s"
+PANTALLA COMPLETA,FULLSCREEN
+PARTIDA GUARDADA,GAME SAVED
+PASAR TURNO,END TURN
+PEAJE: +%d DE ORO,TOLL: +%d GOLD
+PEAJE: EL RIVAL NO TIENE ORO,TOLL: THE RIVAL HAS NO GOLD
+PEAJE: EL RIVAL TE COBRA %d,TOLL: THE RIVAL CHARGES YOU %d
+PEAJE: NO TIENES ORO QUE PAGAR,TOLL: YOU HAVE NO GOLD TO PAY
+PEGASO,PEGASUS
+PELOTON DESPLEGADO,SQUAD DEPLOYED
+PEON RAPIDO ACTIVADO,FAST PAWN ACTIVATED
+PERMANENTE: viene en todas tus runs,PERMANENT: comes in every run
+PIERDES EL TURNO,YOU LOSE YOUR TURN
+PIERDES TU TURNO,YOU LOSE YOUR TURN
+PIEZA CLAVE,KEY PIECE
+PIEZA CONGELADA,PIECE FROZEN
+PIEZA DEVORADA,PIECE DEVOURED
+PIEZA DEVUELTA,PIECE RETURNED
+PIEZA DEVUELTA AL RIVAL,ENEMY PIECE RETURNED
+PIEZA ENVENENADA,PIECE POISONED
+PIEZA EVOLUCIONADA,PIECE EVOLVED
+"PIEZA NUEVA EN LA TIENDA
+
+No es una pieza del ajedrez de siempre. En su FICHA tienes como se mueve y lo que hace. Puedes verla cuando quieras pasando el raton por encima.","NEW PIECE IN THE SHOP
+
+It's not a regular chess piece. Its CARD tells you how it moves and what it does. You can check it anytime by hovering over it."
+PIEZA REVIVIDA,PIECE REVIVED
+PIEZA RIVAL REVIVIDA,ENEMY PIECE REVIVED
+PLAZA DE ORO: +%d,GOLDEN SQUARE: +%d
+PLAZA DE ORO: EL RIVAL COBRA %d,GOLDEN SQUARE: THE RIVAL TAKES %d
+POCION DE VELOCIDAD,SPEED POTION
+POCION EXTRAÑA: %s,STRANGE POTION: %s
+PREPARA TU MAZO,PREPARE YOUR DECK
+PRIORIDAD ALTERADA,ALTERED PRIORITY
+"PRIORIDAD ALTERADA:
+SOLO PUEDES MOVER TU ÚLTIMA PIEZA","ALTERED PRIORITY:
+YOU CAN ONLY MOVE YOUR LAST PIECE"
+PROGRESO BORRADO,PROGRESS ERASED
+PROMOCION A REINA,PROMOTION TO QUEEN
+PROMOCION EXCLUSIVA,EXCLUSIVE PROMOTION
+PROXIMAMENTE,COMING SOON
+PUERTA DE ASEDIO,SIEGE GATE
+Pacto Oscuro,Dark Pact
+Pantano maldito,Cursed Swamp
+"Para USAR una carta: abre la pestaña CARTAS del inventario,
+haz clic en la carta que quieras y pulsa el boton USAR.","To PLAY a card: open the CARDS tab in your inventory,
+click the card you want and press the USE button."
+"Para ganar, da jaque mate. Lleva la torre a la fila de arriba.","To win, checkmate the king. Move your rook to the top row."
+"Para vender del inventario: CLIC DERECHO sobre la carta o pieza (pide confirmar)... o pon el raton encima y pulsa {vender}, que vende AL INSTANTE.
+
+Vende una carta, de la forma que quieras.","To sell from the inventory: RIGHT CLICK the card or piece (asks to confirm)... or hover over it and press {vender}, which sells INSTANTLY.
+
+Sell a card, whichever way you like."
+Pasa 3 turnos sin hacer reroll,Go 3 turns without rerolling
+Pasa el cursor sobre una carta para verla ampliada.,Hover over a card to enlarge it.
+Pasa el cursor sobre una pieza para ver su movimiento.,Hover over a piece to see its movement.
+"Pasa el raton por cualquier pieza para ver su ficha:
+rareza, habilidad y su diagrama de movimiento.
+
+Hay piezas con reglas propias: aranas que envenenan,
+caballos que disparan, torres que empujan...","Hover any piece to see its card:
+rarity, ability and its movement diagram.
+
+Some pieces have rules of their own: spiders that
+poison, knights that shoot, rooks that push..."
+"Pasa el raton por el icono de MISIONES para verlas.
+CLIC DERECHO en el icono las BLOQUEA para que no se cierren.
+Y CLIC DERECHO sobre una mision la CAMBIA por 5 de ORO.","Hover the MISSIONS icon to see them.
+RIGHT-CLICK the icon to PIN them open.
+And RIGHT-CLICK a mission to SWAP it for 5 GOLD."
+Pasa el raton por una pieza o un gambit para ver que hace.,Hover over a piece or a gambit to see what it does.
+Pasa el raton por una pieza para ver que hace.,Hover over a piece to see what it does.
+Pasa el ratón por las misiones. Cumple los objetivos para ganar oro.,Hover over the missions icon. Complete the objectives to earn gold.
+Pasa el turno para mover tu pieza nueva.,End the turn so your new piece can move.
+Pasadizos,Passages
+Pasiva,Passive
+"Pega una bomba a una pieza de tu zona de despliegue. Mueren ella y las adyacentes, salvo reyes.",Attach a bomb to a piece in your deployment area. It destroys that piece and adjacent pieces except kings.
+Pegaso,Pegasus
+Pegaso+,Pegasus+
+Pelotón Peón,Pawn Platoon
+Permanente,Permanent
+Permanente.,Permanent.
+Persigue tu pieza más valiosa.,Hunts down your most valuable piece.
+Peón,Pawn
+Peón Chino,Chinese Pawn
+Peón Rápido,Swift Pawn
+Pieza,Piece
+Pieza Clave,Key Piece
+Pieza rival maldita (Mal de Ojo),Rival piece cursed (Evil Eye)
+Piezas,Pieces
+Piezas capturadas,Pieces captured
+Piezas de oro: +%d oro/turno,Golden pieces: +%d gold/turn
+Piezas favoritas,Favourite pieces
+Piezas perdidas,Pieces lost
+Pista grande,Big rink
+Plaza de oro,Golden Square
+Poción Extraña,Strange Potion
+Poción de Velocidad,Speed Potion
+Pon en jaque al rey rival,Put the rival king in check
+Pon un tótem en tu zona de despliegue. Protege a tus piezas adyacentes hasta que el rival lo capture.,Place a totem in your deployment area. It guards adjacent allies until the enemy captures it.
+"Pon una fuente en tu zona de despliegue. Al acabar cada turno, cura a tus piezas adyacentes.",Place a fountain in your deployment area. It heals adjacent allies at the end of each turn.
+Pone 4 peones.,Spawn 4 pawns.
+"Por ultimo, la pestana GAMBITS.","Lastly, the GAMBITS tab."
+"Por ultimo, los GAMBITS: reglas que duran TODA la partida. Se eligen en la COLECCION antes de jugar y se ganan venciendo combates.
+
+Te hemos equipado uno: pasa el raton por encima.","Lastly, GAMBITS: rules that last the WHOLE match. You pick them in the COLLECTION before playing, and you earn them by winning battles.
+
+We have equipped one for you: hover over it."
+"Por último, abre la pestaña GAMBITS.","Finally, open the GAMBITS tab."
+Potenciador,Boost
+Pozas,Pools
+Prefiere capturar y amenazar tus piezas caras antes que cualquier otra cosa. No dejes tu mejor pieza sin defensa.,Prefers capturing and threatening your expensive pieces over anything else. Don't leave your best piece undefended.
+Prioridad Alterada,Altered Priority
+Promociona un peon,Promote a pawn
+Promoción Exclusiva,Exclusive Promotion
+Proteccion,Protection
+Próxima legendaria del rival gratis,Rival next legendary is free
+Próximo turno rival,Enemy's next turn
+Puedes desplegar 2 piezas y usar 2 cartas por turno.,You can deploy 2 pieces and use 2 cards per turn.
+Puedes repetir el resultado una vez.,You can reroll the result once.
+Puedes repetir la moneda una vez por turno.,You can reflip the coin once per turn.
+Puente central,Central bridge
+Puentes en los bordes,Bridges at the edges
+Puertas del centro,Central gates
+Pulsa REROLL (o {reroll}) para renovar la tienda. Cuesta oro y el precio sube si repites en el mismo turno.,"Press REROLL (or {reroll}) to refresh the shop. It costs gold, and the price goes up if you reroll again in the same turn."
+Pulsa REROLL para renovar la tienda.,Press REROLL to refresh the shop.
+Pulsa la pila (o la tecla {bandeja}) para sacarlas a la mesa.,Click the stack (or press {bandeja}) to bring them onto the table.
+Pulsa para cerrar,Click to close
+Pulsa una tecla para asignarla. ESC cancela.,Press a key to assign it. ESC cancels.
+Pulso Telúrico,Tectonic Pulse
+QUEDA 1 PIEZA,1 PIECE REMAINS
+QUEDAN %d PIEZAS,%d PIECES REMAIN
+QUITA EL SOBRE Y LAS CARTAS QUE SE HAYAN QUEDADO EN LA MESA,REMOVES THE PACK AND ANY CARDS STUCK ON THE TABLE
+Quien acaba un movimiento en el hielo resbala en esa dirección hasta salir de él o chocar.,A piece that ends its move on the ice slides on in that direction until it leaves the ice or hits something.
+"Quita veneno, hielo, maldición y cadenas a una pieza tuya y a tus piezas a 2 casillas. También les devuelve las diagonales.","Remove poison, freezing, curses and chains from one of your pieces and your pieces within 2 squares. They can move diagonally again."
+"Quita veneno, hielo, maldición y cadenas a una pieza tuya. También le devuelve las diagonales.","Remove poison, freezing, curses and chains from one of your pieces. It can move diagonally again."
+REBOTE ACTIVADO,REBOUND ACTIVATED
+REBOTE: +1 MOVIMIENTO EXTRA,REBOUND: +1 EXTRA MOVE
+REBOTE: LA PIEZA HA MUERTO,REBOUND: THE PIECE DIED
+REBOTE: MUERE UNA PIEZA RIVAL,REBOUND: A RIVAL PIECE DIES
+"RECOMPENSA A ELEGIR: de las opciones que salen, escoge las que pide el titulo. Pasa el raton por cada una para verla.
+
+Lo que elijas se desbloquea y pasa a tu COLECCION.","REWARD TO CHOOSE: from the options shown, pick as many as the title says. Hover over each one to see it.
+
+Whatever you pick is unlocked and goes to your COLLECTION."
+RECOMPENSA DEL MERCENARIO: +%d DE ORO,MERCENARY BOUNTY: +%d GOLD
+REFUERZOS DE ELITE,ELITE REINFORCEMENTS
+REGATEADOR MAGISTRAL,MASTER HAGGLER
+REGATEADOR MAGISTRAL: TODO AL 50%,MASTER HAGGLER: EVERYTHING AT 50%
+REGLA FLEXIBLE ACTIVADA,FLEXIBLE RULE ACTIVATED
+REROLL DE LA TIENDA,REROLL THE SHOP
+REROLL GRATIS,FREE REROLL
+RESERVAS INFINITAS,INFINITE RESERVES
+RESTAURAR CONTROLES,RESET CONTROLS
+RESURRECCIÓN,RESURRECTION
+"REX MORITUR
+EL EJERCITO RIVAL SE ALZA","REX MORITUR
+THE ENEMY ARMY RISES"
+"REX MORITUR
+TU EJERCITO SE ALZA","REX MORITUR
+YOUR ARMY RISES"
+REY ARAÑA,SPIDER KING
+REY ARCONTE,ARCHON KING
+REY BASTION,BASTION KING
+REY CABALLO,KNIGHT KING
+REY CAÍDO,KING FALLEN
+REY EMPERADOR,EMPEROR KING
+REY RIVAL CAÍDO,RIVAL KING FALLEN
+RIVAL DIFICIL,HARD RIVAL
+RIVAL FACIL,EASY RIVAL
+RIVAL NORMAL,NORMAL RIVAL
+RIVAL: ,RIVAL: 
+RIVAL: +1 MOVIMIENTO,RIVAL: +1 MOVE
+ROSAS CON ESPINAS ACTIVADA,THORNED ROSES ACTIVATED
+RULETA DEL DESTINO,WHEEL OF FATE
+RUN TERMINADA,RUN ENDED
+Rara,Rare
+Rebote,Bounce
+Recargar,Reroll
+"Recibes una pieza al azar, de peón a legendaria.","Get a random piece, from a pawn to a legendary."
+"Recibes una pieza al azar, de rara a legendaria.","Get a random piece, from rare to legendary."
+"Recibes una pieza legendaria y revives tu última pieza destruida, pero pierdes tu próximo turno.","Get a legendary piece and revive your last destroyed piece, but skip your next turn."
+"Recibes una pieza legendaria, pero pierdes tu próximo turno.","Get a legendary piece, but skip your next turn."
+Recibir cartas,Receive cards
+Recodos,Bends
+Recoger recompensa,Collect reward
+Recompensa,Reward
+Red de mate: ocupa las casillas alrededor de tu rey y de tus piezas para quitarles salidas.,Mating net: takes the squares around your king and your pieces to cut off their escape.
+Red de portales,Portal network
+Redirección Rápida,Quick Swap
+Refuerzos,Reinforcements
+Refuerzos Inesperados,Unexpected Reinforcements
+Refuerzos de Élite,Elite Reinforcements
+Regateador Magistral,Master Haggler
+Regla Flexible,Flexible Rule
+"Reglas permanentes para tu run.
+Desbloquea gambits para incluirlos en tu configuracion.","Permanent rules for your run.
+Unlock gambits to include them in your setup."
+Reina,Queen
+Repetir (%d medallas),Replay (%d medals)
+Repetir el combate cuesta %d medallas,Replaying this battle costs %d medals
+Repite contra el mismo rival o termina tu run.,Replay against the same opponent or end your run.
+Reservas Infinitas,Infinite Reserves
+Resumen de la run,Run summary
+Retaguardia,Rearguard
+Retaguardias,Rearguards
+Retirada,Withdrawal
+Revisa cada jugada: antes de mover mira qué podrías capturarle tú y lo evita. Piensa una jugada más que otros rivales de su nivel.,Checks every move: before moving it looks at what you could capture and avoids it. It thinks one move further than other rivals of its level.
+Revive hasta tus 2 últimas piezas destruidas.,Revive up to 2 of your last destroyed pieces.
+Revive las 2 últimas piezas destruidas.,Revives your last 2 destroyed pieces.
+"Rex Moritur: tu rey es capturable, pero hay que comerse TODAS tus piezas","Rex Moritur: your king can be captured, but they must take ALL your pieces"
+Rey,King
+Rey Alquimista,Alchemist King
+Rey Avaro,Miser King
+Rey Avaro rival: cobra intereses por el oro que guarda,Rival Miser King: earns interest on the gold they save
+"Rey Avaro rival: mas oro, piezas mas baratas, sobres mas caros","Rival Miser King: more gold, cheaper pieces, pricier packs"
+"Rey Avaro: +5 de oro, piezas un 5% mas baratas, sobres un 35% mas caros","Miser King: +5 gold, pieces 5% cheaper, packs 35% pricier"
+"Rey Avaro: al empezar tu turno, +1 de oro por cada 10 que tengas (max. +8)","Miser King: at the start of your turn, +1 gold for every 10 you hold (max +8)"
+Rey Caballero,Knight King
+Rey Emperador,Emperor King
+Rey Emperador rival: su rey congela las casillas de alrededor,Rival Emperor King: their king freezes the surrounding squares
+Rey Emperador: tu rey congela las casillas de alrededor al moverse,Emperor King: your king freezes the surrounding squares when it moves
+Rey Estandar,Standard King
+Rey Hereje,Heretic King
+Rey Hereje rival: sus alfiles atraviesan piezas,Rival Heretic King: their bishops move through pieces
+Rey Hereje: tus alfiles atraviesan piezas,Heretic King: your bishops move through pieces
+Rey Jinete,Rider King
+Rey Jinete rival: sus caballos salen ya evolucionados,Rival Rider King: their knights arrive already evolved
+Rey Jinete: tus caballos salen ya evolucionados,Rider King: your knights arrive already evolved
+Rey Nigromante,Necromancer King
+Rey Nigromante rival: cada segunda pieza que pierde vuelve como peon,Rival Necromancer King: every second piece they lose returns as a pawn
+Rey Nigromante: cada segunda pieza que pierdes vuelve como peon,Necromancer King: every second piece you lose returns as a pawn
+Rey Soberano,Sovereign King
+Rey Soberano rival: juega con 3 gambits,Rival Sovereign King: plays with 3 gambits
+Rey Soberano: llevas 3 gambits en vez de 2,Sovereign King: you carry 3 gambits instead of 2
+Rey Verdugo,Executioner King
+Rey Verdugo rival: cada 3 capturas gana un movimiento,Rival Executioner King: every 3 captures they gain a move
+Rey Verdugo: cada 3 capturas ganas un movimiento,Executioner King: every 3 captures you gain a move
+Rey Vidente,Seer King
+Rey Vidente rival: te ha anulado un gambit,Rival Seer King: has cancelled one of your gambits
+Rey Vidente: le anulas un gambit y tu primer reroll es gratis,Seer King: you cancel one of their gambits and your first reroll is free
+Rey de la Fortaleza,Fortress King
+Rey de la Fortaleza rival: cada turno protege una pieza suya,Rival Fortress King: each turn it protects a piece of theirs
+Rey de la Fortaleza: cada turno protege una pieza tuya al azar,Fortress King: each turn it protects a random piece of yours
+Rey de la Horda,Horde King
+Rey de la Horda rival: despliega el doble de piezas,Rival Horde King: deploys twice as many pieces
+Rey de la Horda: despliegas 3 piezas por turno,Horde King: you deploy 3 pieces per turn
+Rey del Baluarte,Bulwark King
+Rey del Baluarte rival: la torre que mueve queda protegida un turno,Rival Bulwark King: the rook they move stays protected for a turn
+Rey del Baluarte: la torre que mueves queda protegida un turno,Bulwark King: the rook you move stays protected for a turn
+Rey del Enjambre,Swarm King
+Rey del Enjambre rival: lo que amenazan su rey y sus arañas te envenena,Rival Swarm King: what its king and spiders threaten poisons you
+Rey del Enjambre: lo que amenazan tu rey y tus arañas envenena al rival,Swarm King: what your king and spiders threaten poisons the rival
+Rey inmune al jaque,King immune to check
+Rey versátil: recibe más oro que ningún otro y no depende de ninguna sinergia.,Versatile king: receives more gold than any other and relies on no synergy.
+Reyes,Kings
+Reyes  %d/%d,Kings  %d/%d
+Rival,Rival
+Rival %d de %d,Rival %d of %d
+Rival alcanzado: %s,Opponent reached: %s
+Rival: 50% de descuento en tienda,Rival: 50% shop discount
+Rodea a tu rey y a tus piezas para encerrarlos.,Surrounds your king and your pieces to trap them.
+Rosa de los Vientos,Compass Rose
+Rosas con Espinas,Thorned Roses
+Ruinas sueltas,Scattered ruins
+Ruleta del Destino,Roulette of Fate
+Río,River
+SACAR UNA PIEZA DEL INVENTARIO AL TABLERO,PLACE A PIECE FROM THE INVENTORY ON THE BOARD
+SACRIFICIO ESTRATEGICO,STRATEGIC SACRIFICE
+SALIR,QUIT
+SALIR AL MENU,BACK TO MENU
+SALTAR TUTORIAL,SKIP TUTORIAL
+SALTO ENCADENADO: SIGUE SALTANDO O TOCA OTRA CASILLA PARA PARAR,CHAIN JUMP: KEEP JUMPING OR TAP ANOTHER SQUARE TO STOP
+SAQUEO ENEMIGO FALLA: PIERDE %d DE ORO,ENEMY PLUNDER FAILS: THEY LOSE %d GOLD
+SAQUEO ENEMIGO: TE ROBAN %d DE ORO,ENEMY PLUNDER: THEY STEAL %d GOLD
+"SAQUEO FALLA, PERO NO PIERDES NADA","RAID FAILS, BUT YOU LOSE NOTHING"
+SAQUEO FALLA: PIERDES %d DE ORO,PLUNDER FAILS: YOU LOSE %d GOLD
+SAQUEO: EL RIVAL NO TIENE ORO,PLUNDER: THE RIVAL HAS NO GOLD
+SAQUEO: ROBAS %d DE ORO,PLUNDER: YOU STEAL %d GOLD
+"SAQUEO: ROBAS %d, TODO LO QUE TENIA","PLUNDER: YOU STEAL %d, ALL THEY HAD"
+SE BORRARA TODO TU PROGRESO,THIS WILL ERASE ALL YOUR PROGRESS
+SE GUARDA AL EMPEZAR TU TURNO,SAVES AT THE START OF YOUR TURN
+SED DE SANGRE,BLOODLUST
+"SED DE SANGRE DEL RIVAL:
+SE LLEVA UN MOVIMIENTO EXTRA","RIVAL BLOODLUST:
+THEY TAKE AN EXTRA MOVE"
+SED DE SANGRE: +1 MOVIMIENTO,BLOODLUST: +1 MOVE
+SEGUIRAS AL PRINCIPIO DE TU TURNO,YOU WILL CONTINUE AT THE START OF YOUR TURN
+SEGUIRAS JUSTO DONDE LA DEJAS,YOU WILL CONTINUE RIGHT WHERE YOU LEFT
+SELECCIONA LA PRIMERA PIEZA,SELECT THE FIRST PIECE
+SELECCIONA LA SEGUNDA PIEZA,SELECT THE SECOND PIECE
+SELECCIONA UN CABALLO,SELECT A KNIGHT
+SELECCIONA UNA COLUMNA,SELECT A COLUMN
+SELECCIONA UNA FILA DE 3 CASILLAS,SELECT A ROW OF 3 SQUARES
+SELECCIONA UNA FILA DE 4 CASILLAS,SELECT A ROW OF 4 SQUARES
+SELECCIONA UNA PIEZA,SELECT A PIECE
+SELECCIONA UNA PIEZA RIVAL,SELECT A RIVAL PIECE
+SELECCIONA UNA TORRE,SELECT A ROOK
+SENTIDO ARÁCNIDO,SPIDER SENSE
+SENTIDO ARÁCNIDO: además salta 2 casillas en vertical y 3+1 hacia los lados. Su telaraña también se amplía.,SPIDER SENSE: also jumps 2 squares vertically and 3+1 sideways. Its web grows too.
+SI,YES
+"SI VUELVES ATRAS, EL MAZO SE COMPLETA AL AZAR
+CON CARTAS QUE TIENES DESBLOQUEADAS","IF YOU GO BACK, THE DECK IS FILLED AT RANDOM
+WITH CARDS YOU HAVE UNLOCKED"
+SIGUIENTE,NEXT
+SILENCIO DE GUERRA,WAR SILENCE
+"SILENCIO DE GUERRA:
+NO PUEDES USAR CARTAS","WAR SILENCE:
+YOU CANNOT USE CARDS"
+SIN PIEZAS,NO PIECES LEFT
+"SIN PIEZAS
+HAS GANADO","NO PIECES LEFT
+YOU WIN"
+"SIN PIEZAS
+HAS PERDIDO","NO PIECES LEFT
+YOU LOSE"
+SOBRE · %d CARTAS,PACK · %d CARDS
+"SOBRES Y CARTAS
+
+Compra un sobre en la balda de abajo y arrastra el ratón de lado a lado para cortarlo. También puedes abrirlo con un clic.
+
+Después, elige una carta para usarla, guardarla o venderla.","PACKS AND CARDS
+
+Buy a pack from the lower shelf and drag across it to slice it open. You can also open it with a click.
+
+Then choose a card to use it, keep it, or sell it."
+SOLO LOS CABALLOS PUEDEN USAR LOS MOVIMIENTOS EXTRA,ONLY KNIGHTS CAN USE THE EXTRA MOVES
+SOLTAR LA PIEZA SELECCIONADA (EN EL TABLERO),DROP THE SELECTED PIECE (ON THE BOARD)
+"SUPER TURNO DEL RIVAL:
+3 MOVIMIENTOS","RIVAL SUPER TURN:
+3 MOVES"
+"SUPER TURNO:
+3 MOVIMIENTOS","SUPER TURN:
+3 MOVES"
+SUS PIEZAS NO TIENEN HUECO DONDE CAER,THEIR PIECES HAVE NOWHERE TO FALL
+Sacrifica piezas sin miedo para atacar.,Sacrifices pieces fearlessly to attack.
+Sacrifica una pieza tuya para eliminar una rival de igual o menor rareza.,Sacrifice one of your pieces to remove an enemy piece of equal or lower rarity.
+"Sacrifica una pieza tuya para eliminar una rival de su rareza, una más o menor.",Sacrifice one of your pieces to remove an enemy piece up to one rarity higher.
+Sacrificio Estratégico,Strategic Sacrifice
+"Sacro: donde capturas, el rival no puede pisar el turno siguiente","Sacro: where you capture, the rival cannot step next turn"
+Salta en L o vuela 2 casillas en línea recta.,Jumps in an L or flies 2 squares in a straight line.
+"Salta en L o vuela 2 casillas en línea recta. Al capturar, obtiene un movimiento adicional y puede encadenar capturas.","Jumps in an L or flies 2 squares in a straight line. Each capture grants an extra move, so it can chain captures."
+Salta en L por encima de cualquier pieza.,Jumps in an L over any piece.
+Salta en L y se desliza en diagonal.,Jumps in an L and slides diagonally.
+Salta en L y se desliza en línea recta.,Jumps in an L and slides in a straight line.
+Salta en forma de L.,Jumps in an L shape.
+Saltar tutorial,Skip tutorial
+"Salto en L, como el caballo.","An L-shaped jump, like the knight."
+Sangría,Bloodletting
+Sanguis: tus capturas hacen sangrar a rivales adyacentes,Sanguis: your captures make adjacent enemies bleed
+Santuario arcano,Arcane Sanctuary
+Saqueo,Plunder
+Se anticipa: casi nunca te deja piezas a tiro.,Thinks ahead: rarely leaves a piece hanging.
+Se desliza en diagonal.,Slides diagonally.
+"Se desliza en diagonal. Al moverse, congela las casillas adyacentes.",Slides diagonally. Freezes the adjacent squares when it moves.
+Se desliza en línea recta y en diagonal.,Slides in a straight line and diagonally.
+Se desliza en línea recta.,Slides in a straight line.
+"Se desliza en línea recta. Al moverse, empuja 1 casilla a las piezas adyacentes.",Slides in a straight line. Pushes adjacent pieces 1 square when it moves.
+"Se desliza sin límite hacia delante. Hacia los lados y hacia atrás, hasta 2 casillas.","Slides without limit forward. Sideways and backward, up to 2 squares."
+"Se desliza sin límite hacia delante; hacia los lados y hacia atrás, hasta 2. Aprendiz: tras 3 capturas se convierte en torre.","Slides without limit forward; sideways and backward, up to 2. Apprentice: after 3 captures it becomes a rook."
+"Se mueve 1 casilla en cualquier dirección, pero no captura. Puedes desplegar en las 8 casillas de su alrededor, como en las del rey.","Moves 1 square in any direction, but can't capture. You can deploy on the 8 squares around it, like around your king."
+Se mueve 1 casilla en cualquier dirección.,Moves 1 square in any direction.
+"Se mueve 1 casilla en cualquier dirección. Al capturar, genera un peón en la casilla que deja.","Moves 1 square in any direction. When it captures, spawns a pawn on the square it leaves."
+"Se mueve 1 casilla en cualquier dirección. Hilos: cada 3 turnos, en vez de moverse, puede mover una pieza rival a 2 casillas o menos (nunca el rey) como si fuera tuya, incluso para que se coma a una de las suyas.","Moves 1 square in any direction. Strings: every 3 turns, instead of moving, it can move an enemy piece within 2 squares (never the king) as if it were yours, even to capture one of its own."
+Se mueve 1 casilla en diagonal. Captura a la pieza rival que tenga justo delante o detrás.,Moves 1 square diagonally. Captures the enemy piece directly in front of or behind it.
+"Se mueve 1 casilla en diagonal. Captura a la pieza rival que tenga justo delante o detrás. Ejecutor: elimina sin moverse a una pieza rival de al lado envenenada, sangrando, congelada o maldita.","Moves 1 square diagonally. Captures the enemy piece directly in front of or behind it. Executioner: removes without moving an adjacent enemy piece that is poisoned, bleeding, frozen or cursed."
+"Se mueve 1 casilla en diagonal. Captura saltando en diagonal sobre una pieza rival, si la casilla de detrás está libre, y puede encadenar saltos en la misma jugada.","Moves 1 square diagonally. Captures by jumping diagonally over an enemy piece if the square behind is free, and can chain jumps in the same move."
+"Se mueve 1 casilla en diagonal. Captura saltando en diagonal sobre una pieza rival, si la casilla de detrás está libre.","Moves 1 square diagonally. Captures by jumping diagonally over an enemy piece, if the square behind it is empty."
+Se mueve a las casillas adyacentes o a 2 casillas en diagonal. Envenena a las piezas rivales que entran en las casillas que amenaza.,Moves to adjacent squares or 2 squares diagonally. Poisons enemy pieces that step onto the squares it threatens.
+"Se mueve como el caballo. Dispara a una pieza situada a 2 casillas en línea recta o en diagonal, sin desplazarse.","Moves like a knight. Shoots a piece 2 squares away in a straight line or diagonally, without moving."
+Se mueve como el caballo. Elimina a una pieza rival adyacente sin desplazarse.,Moves like a knight. Eliminates an adjacent enemy piece without moving.
+Se mueve hasta 2 casillas en cualquier dirección.,Moves up to 2 squares in any direction.
+"Se mueve hasta 2 casillas en cualquier dirección. Las piezas a su lado, tuyas y rivales, cambian recto por diagonal.","Moves up to 2 squares in any direction. Pieces next to it, yours and the rival's, swap straight for diagonal."
+Se mueve hasta 2 casillas en diagonal.,Moves up to 2 squares diagonally.
+Se mueve hasta 2 casillas en diagonal. Alternativa más barata al alfil.,Moves up to 2 squares diagonally. A cheaper alternative to the bishop.
+Se mueve hasta 2 casillas en diagonal. Aprendiz: tras 3 capturas se convierte en alfil.,Moves up to 2 squares diagonally. Apprentice: after 3 captures it becomes a bishop.
+Se oculta automáticamente,Closes automatically
+"Sed de sangre: 1 casilla en cualquier dirección. Al moverse, los enemigos de alrededor sangran y mueren en 3 turnos. Con 4 lobos, salta 2 en diagonal.","Bloodthirst: 1 square in any direction. When it moves, adjacent enemies bleed and die in 3 turns. With 4 wolves, it jumps 2 squares diagonally."
+Sentido Arácnido,Spider Sense
+Senuelo activo (Informacion Falsa),Decoy active (False Information)
+"Si cae tu rey, pierdes la run.","If your king falls, you lose the run."
+"Si el rival da jaque en su próximo turno, pierde esa pieza y su turno termina.","If the enemy gives check on their next turn, they lose that piece and their turn ends."
+"Si el rival da jaque en sus 2 próximos turnos, pierde esa pieza y su turno termina.","If the rival checks you during its next 2 turns, it loses that piece and its turn ends."
+"Si el rival da jaque, su pieza muere y acaba su turno","If the rival checks, their piece dies and their turn ends"
+"Si falla, no pierdes oro.","If it fails, you lose no gold."
+"Si la dejas a tiro de tu rey, le dispara ese turno.","If you leave it in range of your king, he shoots it that turn."
+"Si la partida se alarga llega la MUERTE SUBITA:
+una tormenta cierra el tablero desde los bordes.","If the game drags on, SUDDEN DEATH arrives:
+a storm closes the board in from the edges."
+"Si la partida se alarga, a partir del turno 30 llega la MUERTE SUBITA: una tormenta cierra el tablero desde los bordes, un anillo cada pocos turnos.
+
+Las casillas que van a caer TITILAN como aviso. Lo que se quede dentro muere... tu rey tambien.","If the match drags on, from turn 30 SUDDEN DEATH arrives: a storm closes the board from the edges, one ring every few turns.
+
+The squares about to fall BLINK as a warning. Whatever stays on them dies... your king too."
+"Si nada de la tienda te convence, haz REROLL: saca piezas y sobres nuevos. Cuesta oro, y cada reroll del mismo turno cuesta mas.
+
+Pulsalo (o la tecla {reroll}).","If nothing in the shop convinces you, REROLL: new pieces and packs. It costs gold, and every reroll in the same turn costs more.
+
+Click it (or press {reroll})."
+"Si nada te convence, el REROLL saca otras ofertas.","If nothing convinces you, REROLL brings other offers."
+"Si no las quieres, VENDELAS TODAS de golpe con este boton.","If you don't want them, SELL THEM ALL at once with this button."
+"Si no quieres mover, PASA EL TURNO con este boton (o {fin_turno}).","If you don't want to move, END YOUR TURN with this button (or {fin_turno})."
+"Si sale congelar o morir, se vuelve a tirar.",Freezing or dying is rerolled.
+"Si sale cruz, se vuelve a tirar.",Tails is reflipped.
+"Si sale lo malo, se vuelve a tirar.",The bad side is reflipped.
+"Si sale perder oro o el turno, se vuelve a tirar.",Losing gold or your turn is rerolled.
+"Si sale perder, se vuelve a tirar.",Losing is reflipped.
+"Si sale una pieza tuya, se vuelve a tirar.","If it's one of yours, it's rerolled."
+"Si te capturan una pieza, tu proximo turno tienes +1 movimiento (no acumula).","If one of your pieces is captured, next turn you get +1 move (does not stack)."
+"Si tienes 3 piezas o menos en el tablero (incluido el rey), tienes 2 movimientos por turno.","If you have 3 or fewer pieces on the board (including your king), you get 2 moves per turn."
+"Si tu torre bastión empuja una pieza contra algo, la pieza muere.","If your bastion rook pushes a piece into an obstacle, that piece dies."
+"Si una mision no te gusta, puedes CAMBIARLA pagando un poco. Haz clic en la de abajo.","If you don't like a mission, you can CHANGE it for a small fee. Click the bottom one."
+Siguiente turno,Next turn
+Silencio de Guerra,War Silence
+Sin el 1/5 de morir.,Without the 1 in 5 chance of dying.
+Sin gambits activos,No active gambits
+Sin reglas de terreno.,No terrain rules.
+Sin reglas especiales.,No special rules.
+Sinergia %s: mejora %s.,%s synergy: improves %s.
+Sobre básico. Predominan las cartas comunes. Mayor probabilidad de cartas de asesino y peón chino.,Basic pack. Mostly common cards. Assassin and chinese pawn cards are more likely.
+"Sobre temático. La primera carta pertenece a su tema: cartas contra el rival, caballo y pegaso. Las cartas del tema tienen mayor probabilidad de aparecer.","Themed pack. The first card belongs to its theme: cards against the rival, knight and pegasus. Theme cards are more likely to appear."
+"Sobre temático. La primera carta pertenece a su tema: economía, arconte y reina. Las cartas del tema tienen mayor probabilidad de aparecer.","Themed pack. The first card belongs to its theme: economy, archon and queen. Theme cards are more likely to appear."
+Sobre temático. La primera carta pertenece a su tema: ejército y peón. Las cartas del tema tienen mayor probabilidad de aparecer.,Themed pack. The first card belongs to its theme: army and pawn. Theme cards are more likely to appear.
+Sobre temático. La primera carta pertenece a su tema: modificadores y araña. Las cartas del tema tienen mayor probabilidad de aparecer.,Themed pack. The first card belongs to its theme: modifiers and spider. Theme cards are more likely to appear.
+"Sobre temático. La primera carta pertenece a su tema: movimiento, torre y torre bastión. Las cartas del tema tienen mayor probabilidad de aparecer.","Themed pack. The first card belongs to its theme: movement, rook and bastion rook. Theme cards are more likely to appear."
+Sobre temático. La primera carta pertenece a su tema: protección y rey. Las cartas del tema tienen mayor probabilidad de aparecer.,Themed pack. The first card belongs to its theme: protection and king. Theme cards are more likely to appear.
+Sobre temático. La primera carta pertenece a su tema: suerte y bruja. Las cartas del tema tienen mayor probabilidad de aparecer.,Themed pack. The first card belongs to its theme: luck and witch. Theme cards are more likely to appear.
+Sobre temático. La primera carta pertenece a su tema: tablero y rosa de los vientos. Las cartas del tema tienen mayor probabilidad de aparecer.,Themed pack. The first card belongs to its theme: board and compass rose. Theme cards are more likely to appear.
+Sobrevive 10 turnos,Survive 10 turns
+Solo puedes mover tu última pieza,You can only move your last piece
+Su parte de alfil atraviesa piezas.,Its bishop part passes through pieces.
+Sueltas,Scattered squares
+Súper Turno,Super Turn
+TABLAS,DRAW
+"TABLAS: ni ganas ni pierdes.
+
+Puedes pagar MEDALLAS para repetir el combate, o abandonar y terminar la run aqui.","DRAW: you neither win nor lose.
+
+You can pay MEDALS to replay the battle, or give up and end the run here."
+TABULA: ENFADADO,TABULA: ANGRY
+TABULA: HAMBRIENTO,TABULA: HUNGRY
+TABULA: ROTO,TABULA: BROKEN
+TE FALTA 1 CARTA POR ELEGIR,1 CARD LEFT TO PICK
+TE FALTAN %d CARTAS POR ELEGIR,%d CARDS LEFT TO PICK
+TERMINAR EL TURNO,END THE TURN
+TIENDA DE MEDALLAS,MEDAL SHOP
+TORRE,ROOK
+"TORRE APRENDIZ: mientras dura, se desliza sin límite en las cuatro direcciones.","APPRENTICE ROOK: while it lasts, slides without limit in all four directions."
+TORRE DE GUARDIA,ROOK ON GUARD
+TORRE INAMOVIBLE ACTIVADA,IMMOVABLE ROOK ACTIVATED
+TORRE ORNAMENTADA,ORNATE ROOK
+TORRE RIVAL DE GUARDIA,RIVAL ROOK ON GUARD
+TRIBUTO FORZOSO: PAGAS %d DE ORO,FORCED TRIBUTE: YOU PAY %d GOLD
+"TRIBUTO FORZOSO: PAGAS %d, AUN DEBES %d","FORCED TRIBUTE: YOU PAY %d, YOU STILL OWE %d"
+TU EQUIPO INICIAL,YOUR STARTING LOADOUT
+TU INVENTARIO ESTA LLENO,YOUR INVENTORY IS FULL
+TU TURNO · %d,YOUR TURN · %d
+TURNO,TURN
+TURNO ANULADO,TURN CANCELLED
+TURNO RIVAL · %d,RIVAL TURN · %d
+TUS EFECTOS,YOUR EFFECTS
+TUS GAMBITS,YOUR GAMBITS
+TUS PIEZAS NO TIENEN HUECO DONDE CAER,YOUR PIECES HAVE NOWHERE TO FALL
+TUTORIAL,TUTORIAL
+Tablas en esta run: %d,Draws this run: %d
+Tablas pagadas,Draws paid for
+Tablero,Board
+"Tabula Possesum: cada 3 turnos el tablero devora, bloquea o revive una pieza tuya en el tablero","Tabula Possesum: every 3 turns the board devours, blocks or revives one of your pieces on the board"
+También atraviesan baby alfiles y emperadores.,Baby bishops and emperors can also move through pieces.
+También protege a tus arañas.,Also protects your spiders.
+También vale para tu rey.,Also works for your king.
+Tandem Conatus: 2 movimientos con 3 piezas o menos (incluido el rey),Tandem Conatus: 2 moves with 3 or fewer pieces (including the king)
+Te espera tras %d combates,Waits after %d fights
+Te espera tras este combate,Waits after this fight
+Te prestan 25 de oro. En 2 turnos devuelves 25.,Borrow 25 gold. Repay 25 in 2 turns.
+Te prestan 25 de oro. En 2 turnos devuelves 30.,Borrow 25 gold. Repay 30 in 2 turns.
+Telaraña,Web
+Templo sagrado,Sacred Temple
+Tesoro Real,Royal Treasure
+Tienda,Shop
+Tienes %d,You have %d
+Tira de la palanca,Pull the lever
+"Tira un dado: ganas 10 de oro, pierdes 5, congelas una pieza rival, mueves 1 o 2 veces más o pierdes el turno. Si sale perder, se repite.","Roll a die: gain 10 gold, lose 5, freeze an enemy piece, move 1 or 2 more times, or lose your turn. Losses are rerolled."
+"Tira un dado: ganas 10 de oro, pierdes 5, congelas una pieza rival, mueves 1 vez más, mueves 2 veces más o pierdes el turno.","Roll a die: gain 10 gold, lose 5, freeze an enemy piece, move 1 more time, move 2 more times, or lose your turn."
+Tirón de Cadena,Chain Pull
+"Todas las piezas rivales sangran, salvo el rey.",All enemy pieces bleed except the king.
+"Todas las piezas, menos los reyes, cambian de bando al azar.",All pieces except kings randomly change sides.
+Todas tus piezas se mueven como el rey,All your pieces move like the king
+"Todo cuesta 5 de oro menos, no 3.","Everything costs 5 gold less, not 3."
+Todo el medio,The whole middle
+Todo en la tienda cuesta 3 de oro menos el resto del combate. Se acumula.,Everything in the shop costs 3 gold less for the rest of the battle. Stacks.
+Todo en la tienda cuesta 5 de oro menos el resto del combate. Se acumula.,Everything in the shop costs 5 less gold for the rest of the combat. Stacks.
+Toque de Corneta,Bugle Call
+Torre,Rook
+Torre Bastión,Bastion Rook
+Torre Bastión: los empujados que rebotan mueren,Bastion Rook: pushed pieces that rebound die
+Torre Inamovible,Immovable Rook
+Torre Ornamentada,Ornate Rook
+Torre Ornamentada+,Ornate Rook+
+Torre ornamentada: mueve como torre,Ornate rook: moves like a rook
+Torreones,Turrets
+Toxicum: cada 5 turnos envenena las piezas rivales en 6 casillas al azar,"Toxicum: every 5 turns, poisons enemy pieces on 6 random squares"
+Transforma dos caballos.,Transforms two knights.
+Tregua,Truce
+Tregua: sin capturas,Truce: no captures
+Tributo Forzoso,Forced Tribute
+"Tu 1a pieza que muera: 1/2 inventario, 1/2 explota","Your 1st piece to die: 1/2 inventory, 1/2 explodes"
+"Tu 1a pieza que muera: 1/3 inventario, 1/3 explota","Your 1st piece to die: 1/3 inventory, 1/3 explodes"
+Tu Rosa de los Vientos tiene espinas mortales,Your Compass Rose has deadly thorns
+Tu camino,Your path
+Tu compra está en el INVENTARIO. Haz clic en la pieza para desplegarla.,Your purchase is in the INVENTORY. Click the piece to deploy it.
+Tu configuracion,Your setup
+Tu ejército inicial,Your starting army
+Tu emperador congela lo que tenga a 2 casillas el resto del combate.,Your emperor freezes targets within 2 squares for the rest of the battle.
+Tu gambit da oro al final de tu turno.,Your gambit earns gold at the end of your turn.
+Tu grillete captura al instante la pieza que tiene encadenada.,Your Shackle instantly captures the piece it has chained.
+Tu pegaso gana un movimiento al capturar.,Your pegasus gains a move when it captures.
+"Tu pieza bebe la poción: evoluciona, se vuelve reina, se congela o muere.","Your piece drinks the potion: it evolves, becomes a queen, freezes or dies."
+"Tu pieza bebe la poción: evoluciona, se vuelve reina, se congela o muere. Si sale congelar o morir, se repite.","Your piece drinks the potion: it evolves, becomes a queen, freezes or dies. Freezing or dying is rerolled."
+Tu pieza más débil evoluciona.,Your weakest piece evolves.
+Tu próxima común que capture se convierte en el tipo de pieza que capturó.,Your next common piece to capture becomes the type of piece it captured.
+Tu próximo turno,Your next turn
+"Tu próximo turno, la tienda cuesta un 25 % menos.",The shop costs 25% less on your next turn.
+"Tu próximo turno, la tienda cuesta un 40 % menos.",The shop costs 40% less on your next turn.
+Tu rey,Your king
+Tu rey es capturable: deben tomar todas tus piezas.,Your king can be captured: they must take all your pieces.
+Tu rey ha caido. La run termina aqui.,Your king has fallen. The run ends here.
+"Tu rey se puede capturar: ya no pierdes por jaque mate. Para vencerte hay que comerse TODAS tus piezas. Si cae tu rey, tus piezas suben un nivel y ganas un movimiento extra.","Your king can be captured: you no longer lose by checkmate. To beat you they must take ALL your pieces. If your king falls, your pieces level up and you get an extra move."
+Tu rey también salta como tus arañas.,Your king also jumps like your spiders.
+Tu tienda cuesta el doble,Your shop costs double
+Turbatio: baraja las piezas del rival cada 5 turnos,Turbatio: shuffles the rival's pieces every 5 turns
+Turno del rival,Rival's turn
+Turno del rival...,Rival's turn...
+Turnos jugados,Turns played
+Tus Reinas se convierten en Arcontes,Your Queens become Archons
+Tus alfiles atraviesan piezas.,Your bishops move through pieces.
+Tus arañas ganan movilidad y telaraña extra,Your spiders gain extra mobility and web
+Tus arañas saltan más lejos y su telaraña llega más lejos.,Your spiders can jump farther and their webs extend farther.
+"Tus arañas y tu rey saltan más lejos, y la telaraña de tus arañas llega más lejos.","Your spiders and your king jump farther, and your spiders' webs reach farther."
+Tus caballos pueden moverse dos veces,Your knights can move twice
+Tus caballos salen ya evolucionados.,Your knights arrive already evolved.
+Tus caballos se mueven dos veces cada 3 turnos.,Your knights move twice every 3 turns.
+Tus pegasos ganan un salto largo: 3 casillas y 1 de lado.,Your Pegasus pieces gain a long jump: 3 squares and 1 to the side.
+Tus peones avanzan 1 casilla si tienen paso libre.,Your pawns advance 1 square if the way is clear.
+Tus peones avanzan 2 casillas,Your pawns advance 2 squares
+Tus peones coronan una fila antes y se convierten en arcontes en vez de reinas.,Your pawns promote one rank earlier and become archons instead of queens.
+Tus peones coronan una fila antes.,Your pawns promote one rank earlier.
+Tus peones promocionan a Arconte,Your pawns promote to Archon
+Tus peones que lleguen al final se convierten en arcontes en vez de reinas.,Your pawns promote to archons instead of queens.
+Tus piezas avanzan +1 casilla recta,Your pieces advance +1 straight square
+Tus piezas son inmunes a estados,Your pieces are immune to status effects
+Tus reinas se convierten en arcontes.,Your queens turn into archons.
+Tus torres quedan protegidas 1 turno despues de moverse.,Your rooks stay protected for 1 turn after moving.
+Tótem Protector,Guardian Totem
+Tú,You
+ULTIMO ALIENTO ACTIVADO,LAST BREATH ACTIVATED
+"ULTIMO ALIENTO:
+EL RIVAL RECUPERA LA PIEZA","LAST BREATH:
+THE RIVAL RECOVERS THE PIECE"
+ULTIMO ALIENTO: EXPLOTA,LAST BREATH: IT EXPLODES
+ULTIMO ALIENTO: VUELVE AL INVENTARIO,LAST BREATH: BACK TO INVENTORY
+UNA DE TUS PIEZAS EXPLOTA,ONE OF YOUR PIECES EXPLODES
+USAR,USE
+USAR / GUARDAR / VENDER LA CARTA DEL SOBRE,USE / KEEP / SELL THE PACK CARD
+Un asesino más.,Spawn one extra assassin.
+Un lobo tuyo puede andar 2 casillas donde antes andaba 1. Conserva su salto.,One of your wolves can walk 2 squares where it could walk 1. It keeps its jump.
+Un marionetista tuyo carga sus hilos al instante.,One of your puppeteers charges its strings instantly.
+Un movimiento extra más.,One more extra move.
+Un nuevo intento,Another attempt
+"Un sobre se abre CORTANDOLO: arrastra el raton de lado a lado por encima. (Un clic suelto lo corta por arriba.)
+
+El brillo te chiva lo mejor que lleva dentro.","You open a pack by CUTTING it: drag the mouse across it from side to side. (A single click cuts along the top.)
+
+The glow gives away the best thing inside."
+Un sobre se abre CORTÁNDOLO: arrastra el ratón de lado a lado por encima. (Un clic suelto lo corta por arriba.),You open a pack by CUTTING it: drag the mouse across it from side to side. (A single click cuts it along the top.)
+Un tesoro,A treasure
+Un turno por bando,One turn per side
+"Una casilla en las 8 direcciones,
+mas 2 en diagonal.","One square in all 8 directions,
+plus 2 diagonally."
+Una casilla en las 8 direcciones.,One square in all 8 directions.
+"Una casilla en las 8 direcciones.
+Al moverse empuja a los adyacentes.","One square in all 8 directions.
+Pushes adjacent pieces when it moves."
+"Una casilla en las 8 direcciones.
+Dispara a 2 casillas de distancia.","One square in all 8 directions.
+Shoots from 2 squares away."
+"Una casilla en las 8 direcciones.
+Mata a un adyacente sin moverse.","One square in all 8 directions.
+Kills an adjacent piece without moving."
+"Una casilla en las 8 direcciones.
+Si captura, gana un movimiento.","One square in all 8 directions.
+If it captures, it gains a move."
+Una evolucion gratis cada 5 turnos.,One free evolution every 5 turns.
+Una pieza recién desplegada podrá moverse en tu próximo turno. Puedes desplegar hasta 2 piezas por turno.,A newly deployed piece can move on your next turn. You can deploy up to 2 pieces per turn.
+Una pieza tuya al azar evoluciona.,One of your pieces evolves at random.
+Una pieza tuya se vuelve de oro: +3 de oro cada turno mientras viva.,Turn one of your pieces to gold. Gain 3 gold each turn while it lives.
+Una pieza tuya se vuelve de oro: +6 de oro cada turno mientras viva.,One of your pieces turns to gold: +6 gold each turn while it lives.
+"Una pieza tuya vuelve a tu inventario, salvo el rey.","Return one of your pieces to inventory, except the king."
+"Una tirada, cinco piezas","One spin, five pieces"
+Una torre del rival es inmune,One of the rival rooks is immune
+Una torre tuya no puede ser comida en el próximo turno del rival.,One of your rooks cannot be captured on the enemy's next turn.
+Una torre tuya no puede ser comida en los 2 próximos turnos del rival.,One of your rooks cannot be captured during the rival's next 2 turns.
+Uno de tus caballos evoluciona.,One of your knights evolves.
+Uno de tus caballos se convierte en caballo alfil.,Turn one of your knights into a bishop knight.
+Uno de tus caballos se convierte en caballo arquero.,Turn one of your knights into an archer knight.
+Uno de tus caballos se convierte en caballo guerrero.,Turn one of your knights into a warrior knight.
+"Uno de tus caballos se convierte en caballo torre, que hace guardia como tus torres.",One of your knights becomes a rook knight that stands guard like your rooks.
+Uno de tus caballos se convierte en caballo torre.,Turn one of your knights into a rook knight.
+Usa una carta legendaria,Use a legendary card
+VENDER,SELL
+VENDER AL INSTANTE LO QUE TIENES BAJO EL RATON EN EL INVENTARIO,INSTANTLY SELL WHAT IS UNDER THE MOUSE IN THE INVENTORY
+"VENDER UNA PIEZA, CARTA O GAMBIT (PIDE CONFIRMAR)","SELL A PIECE, CARD OR GAMBIT (ASKS TO CONFIRM)"
+VENENO,POISON
+VENENO DEL ENJAMBRE,SWARM VENOM
+VICTORIA,VICTORY
+VOLVER,BACK
+VUELVE DE ENTRE LOS MUERTOS,IT RETURNS FROM THE DEAD
+Vados en las orillas,Fords by the banks
+Vale también para tu rey bastión.,Also works for your bastion king.
+Vence al jefe para ganar medallas y avanzar.,Beat the boss to earn medals and advance.
+"Vender pide confirmacion: asi un clic con prisa no te vende una legendaria.
+
+Pulsa SEGURO.","Selling asks for confirmation: that way a hasty click won't sell a legendary.
+
+Press YES."
+Veneno Lento,Slow Poison
+Ventisca,Blizzard
+Ver al jefe,See the boss
+Ver colección,View collection
+Ver resumen,View summary
+Vidua: +%d oro por pieza perdida,Vidua: +%d gold per piece lost
+Vindicta: +1 movimiento si te capturan una pieza,Vindicta: +1 move if a piece of yours is captured
+Visión,Vision
+Volcán,Volcano
+Volver,Back
+Volver al menu,Back to menu
+Volver al menú,Back to menu
+Vuelve a PIEZAS con la tecla {inventario}. Casi todo tiene ATAJO de teclado: la tecla esta dibujada en cada boton.,Go back to PIECES with the {inventario} key. Almost everything has a keyboard SHORTCUT: the key is drawn on each button.
+Vuelve tu última pieza muerta.,Revive your last fallen piece.
+"Vuelven tus piezas muertas, todas las que quepan, y alzas una del cementerio rival para ti.","All your dead pieces that fit come back, and you raise one from the enemy graveyard for yourself."
+"Vuelven tus piezas muertas, todas las que quepan.",Revive as many of your fallen pieces as will fit.
+Vulnus: el sangrado que causas no se puede curar,Vulnus: bleeding you inflict cannot be cured
+Y ADJUNTA EL ARCHIVO GODOT.LOG DE ESTA CARPETA,AND ATTACH THE GODOT.LOG FILE FROM THIS FOLDER
+Y otra vez ({bandeja}) para recogerlas.,And again ({bandeja}) to put them away.
+Y usa el PEON RAPIDO ahora mismo: clic en el y USAR (o la tecla {usar}).,And use the QUICK PAWN right now: click it and USE (or the {usar} key).
+YA HAY UN SENUELO ACTIVO,THERE IS ALREADY AN ACTIVE DECOY
+"YA MOVISTE ESA PIEZA, USA OTRA","YOU ALREADY MOVED THAT PIECE, USE ANOTHER"
+alquimia,alchemy
+ataca,attacks
+avaricia,greed
+basica,basic
+caballeria,cavalry
+caballos +%d,knights +%d
+cartas,cards
+casilla congelada %s (%d %s),frozen square %s (%d %s)
+disponible,available
+el rival esta jugando,the rival is playing
+enjambre,swarm
+fortaleza,fortress
+gambits,gambits
+gastada,used
+horda,horde
+infanteria +1,infantry +1
+infanteria +2,infantry +2
+infanteria usada,infantry used
+monarquia,monarchy
+mov %d,moves %d
+mueve,moves
+mueve una comun o pasa,move a common piece or end the turn
+nigromancia,necromancy
+piezas,pieces
+turno,turn
+turnos,turns
+verdugos,executioners
+videncia,clairvoyance
+x%d medallas,x%d medals
+¡Cofre!,Chest!
+"¡Combate ganado! Este es tu PREMIO: puede ser oro, una pieza nueva, medallas o un COFRE con varias cosas dentro.
+
+Lo que ganes se queda: las piezas y cartas nuevas pasan a tu COLECCION.","Battle won! This is your PRIZE: it can be gold, a new piece, medals or a CHEST with several things inside.
+
+Whatever you win stays: new pieces and cards go to your COLLECTION."
+¡ENCADENADA!,CHAINED!
+¡HAS LLEGADO AL FINAL!,YOU REACHED THE END!
+¡HILOS! MUEVES UNA PIEZA RIVAL,STRINGS! YOU MOVE AN ENEMY PIECE
+"¡Has ganado!
+Cada rival vencido te da una RECOMPENSA:
+un gambit, una pieza, una carta u oro.","You won!
+Every rival you beat gives you a REWARD:
+a gambit, a piece, a card or gold."
+"¡Has vencido a un JEFE! Esta es la TIENDA DE MEDALLAS.
+
+Todo lo que compres aqui es PERMANENTE: los reyes, y las piezas, cartas y gambits, que vendran en todas tus runs.","You beat a BOSS! This is the MEDAL SHOP.
+
+Everything you buy here is PERMANENT: kings, and pieces, cards and gambits, which will come in every run."
+"¡JAQUE MATE!
+
+Ya sabes todo lo que hace falta. El resto -reyes, piezas raras, cientos de combinaciones- lo iras descubriendo.
+
+Suerte. La vas a necesitar.","CHECKMATE!
+
+You now know everything you need. The rest -kings, weird pieces, hundreds of combos- you'll discover along the way.
+
+Good luck. You're going to need it."
+"¡JAQUE MATE!
+HAS GANADO","CHECKMATE!
+YOU WIN"
+"¡JAQUE!
+
+El rey rival no se puede capturar: se gana con JAQUE MATE.
+
+Y ojo: dar jaque TERMINA tu turno, aunque te quedaran movimientos extra.","CHECK!
+
+The rival king can't be captured: you win by CHECKMATE.
+
+And careful: giving check ENDS your turn, even if you had extra moves left."
+"¡JAQUE! Fijate en el aviso sobre el rey.
+
+Ojo: dar jaque TERMINA tu turno, aunque te quedaran movimientos extra. Asi el rival siempre puede responder.","CHECK! Look at the warning on the king.
+
+Careful: giving check ENDS your turn, even if you had extra moves left. That way the rival can always respond."
+"¡Jaque mate! Ahora, una partida de práctica.","Checkmate! Now, a practice match."
+¡Jaque mate! Elige tu primer gambit.,Checkmate! Choose your first gambit.
+"¡Mision cumplida! El oro entra solo, y en su hueco aparece una mision nueva.","Mission complete! The gold comes in on its own, and a new mission takes its slot."
+¡Nueva carta!,New card!
+¡Nueva pieza!,New piece!
+¡Nuevo gambit!,New gambit!
+"¡Puedes ganar GAMBITS! Son reglas que duran TODA la partida y se disparan solas cada pocos turnos: oro extra, hielo, niebla, meteoritos...
+
+Elige los que quieras y luego equipalos en la COLECCION (hasta 2 por partida).","You can win GAMBITS! They are rules that last the WHOLE match and trigger on their own every few turns: extra gold, ice, fog, meteors...
+
+Pick the ones you want and then equip them in the COLLECTION (up to 2 per match)."
+¡RUN COMPLETADA!,RUN COMPLETE!
+¡Recompensa!,Reward!
+"¡TE HAN DADO JAQUE!
+
+Tu rey esta amenazado. Este turno tienes que sacarlo del jaque: moverlo, tapar la amenaza o comerte la pieza que lo amenaza.","YOU'RE IN CHECK!
+
+Your king is threatened. This turn you must get it out of check: move it, block the threat or capture the threatening piece."
+¿Que te ha parecido? Cuentamelo en el post: cada comentario ayuda muchisimo.,What did you think? Tell me in the post: every comment helps a lot.
+¿Que te ha parecido? Cuentamelo: cada comentario ayuda muchisimo.,What did you think? Tell me: every comment helps a lot.
+¿Quieres jugar el tutorial?,Would you like to play the tutorial?
+¿Seguro que quieres desbloquear %s?,Unlock %s?
+"¿Te sobra algo? Haz CLIC DERECHO sobre una pieza o una
+carta del inventario para VENDERLA y recuperar oro.","Got something you don't need? RIGHT-CLICK a piece or a
+card in your inventory to SELL it and get gold back."
+Épica,Epic
+ÚLTIMA DEFENSA,LAST STAND
+"ÚLTIMA DEFENSA
+JAQUE ANULADO","LAST STAND
+CHECK CANCELLED"
+Última Defensa,Last Defense
+Último Aliento,Last Breath

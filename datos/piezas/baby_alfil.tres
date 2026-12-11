@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="PiezaDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/pieza_def.gd" id="1_ax34o"]
+
+[resource]
+script = ExtResource("1_ax34o")
+id = "baby_alfil"
+nombre = "Baby Alfil"
+descripcion = "Se mueve hasta 2 casillas en diagonal. Aprendiz: tras 3 capturas se convierte en alfil."
+rareza = "rara"
+precio = 21

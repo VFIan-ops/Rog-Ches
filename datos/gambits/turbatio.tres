@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="GambitDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/gambit_def.gd" id="1_vojjg"]
+
+[resource]
+script = ExtResource("1_vojjg")
+id = "turbatio"
+nombre = "Turbatio"
+descripcion = "Cada 5 turnos baraja entre si las posiciones de las piezas del rival."
+precio = 35

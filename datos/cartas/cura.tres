@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="CartaDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/carta_def.gd" id="1_hvl2g"]
+
+[resource]
+script = ExtResource("1_hvl2g")
+id = "cura"
+nombre = "Cura"
+duracion = "Instantáneo"
+texto = "Quita veneno, hielo, maldición y cadenas a una pieza tuya. También le devuelve las diagonales."
+etiquetas = PackedStringArray("proteccion")

@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="PiezaDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/pieza_def.gd" id="1_77t6b"]
+
+[resource]
+script = ExtResource("1_77t6b")
+id = "lobo"
+nombre = "Lobo"
+descripcion = "Mejora con cada lobo tuyo en el tablero. 1: se mueve y captura 1 casilla en recto. 2: también en diagonal. 3: al moverse, los enemigos de alrededor sangran. 4: además salta 2 en diagonal."
+precio = 10

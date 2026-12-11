@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="GambitDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/gambit_def.gd" id="1_3sub4"]
+
+[resource]
+script = ExtResource("1_3sub4")
+id = "tandem_conatus"
+nombre = "Tandem Conatus"
+descripcion = "Si tienes 3 piezas o menos en el tablero (incluido el rey), tienes 2 movimientos por turno."
+precio = 35

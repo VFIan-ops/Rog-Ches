@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="GambitDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/gambit_def.gd" id="1_fvmic"]
+
+[resource]
+script = ExtResource("1_fvmic")
+id = "vindicta"
+nombre = "Vindicta"
+descripcion = "Si te capturan una pieza, tu proximo turno tienes +1 movimiento (no acumula)."
+precio = 55

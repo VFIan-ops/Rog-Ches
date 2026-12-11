@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="CartaDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/carta_def.gd" id="1_yorve"]
+
+[resource]
+script = ExtResource("1_yorve")
+id = "pacto_oscuro"
+nombre = "Pacto Oscuro"
+rareza = "epica"
+duracion = "Siguiente turno"
+texto = "Recibes una pieza legendaria, pero pierdes tu próximo turno."
+etiquetas = PackedStringArray("enemigo")

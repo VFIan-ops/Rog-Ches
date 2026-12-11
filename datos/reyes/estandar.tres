@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="ReyDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/rey_def.gd" id="1_vbj7v"]
+
+[resource]
+script = ExtResource("1_vbj7v")
+id = "estandar"
+nombre = "Rey Estandar"
+coleccion = "basica"
+movimiento_txt = "Una casilla en las 8 direcciones."
+pasiva_txt = "Rey versátil: recibe más oro que ningún otro y no depende de ninguna sinergia."

@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="GambitDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/gambit_def.gd" id="1_ync5l"]
+
+[resource]
+script = ExtResource("1_ync5l")
+id = "toxicum"
+nombre = "Toxicum"
+descripcion = "Cada 5 turnos sortea 6 casillas sin piezas tuyas y envenena a las rivales que estén en ellas."
+precio = 40

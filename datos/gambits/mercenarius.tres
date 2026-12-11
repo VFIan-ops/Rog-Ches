@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="GambitDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/gambit_def.gd" id="1_y0gjb"]
+
+[resource]
+script = ExtResource("1_y0gjb")
+id = "mercenarius"
+nombre = "Mercenarius"
+descripcion = "Obtienes 20 monedas por cada captura."
+precio = 30

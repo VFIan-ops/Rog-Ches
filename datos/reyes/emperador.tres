@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="ReyDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/rey_def.gd" id="1_prgi3"]
+
+[resource]
+script = ExtResource("1_prgi3")
+id = "emperador"
+nombre = "Rey Emperador"
+nivel = 4
+coleccion = "monarquia"
+movimiento = "emperador2"
+movimiento_txt = "Hasta 2 casillas en diagonal."
+pasiva = "helada_real"
+pasiva_txt = "Congela las casillas adyacentes al moverse."
+oro_inicial = 8
+oro_turno = 10
+sinergia_nombre = "Escarcha"
+sinergia_activa = true
+sinergia_cartas = {
+"congelacion_absoluta": "Dura 2 turnos más.",
+"dominio_imperial": "Permanente.",
+"regla_flexible": "Dura 2 turnos."
+}

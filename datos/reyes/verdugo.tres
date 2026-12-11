@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="ReyDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/rey_def.gd" id="1_ho4pt"]
+
+[resource]
+script = ExtResource("1_ho4pt")
+id = "verdugo"
+nombre = "Rey Verdugo"
+nivel = 2
+coleccion = "verdugos"
+movimiento = "guerrero"
+movimiento_txt = "Una casilla en las 8 direcciones.
+Mata a un adyacente sin moverse."
+pasiva = "sed_de_sangre"
+pasiva_txt = "Cada 3 capturas ganas un movimiento extra."
+oro_inicial = 10
+oro_turno = 11
+sinergia_nombre = "Ejecución"
+sinergia_activa = true
+sinergia_cartas = {
+"intercambio_forzado": "La rival puede ser un escalón más rara.",
+"mal_de_ojo": "Dura 6 turnos.",
+"sacrificio_estrategico": "La víctima puede ser un escalón más rara."
+}

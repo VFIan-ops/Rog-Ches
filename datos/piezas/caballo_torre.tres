@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="PiezaDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/pieza_def.gd" id="1_jeyv0"]
+
+[resource]
+script = ExtResource("1_jeyv0")
+id = "caballo_torre"
+nombre = "Caballo Torre"
+rareza = "epica"
+precio = 60
+en_tienda = false

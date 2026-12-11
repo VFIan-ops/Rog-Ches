@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="ReyDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/rey_def.gd" id="1_jhkoi"]
+
+[resource]
+script = ExtResource("1_jhkoi")
+id = "nigromante"
+nombre = "Rey Nigromante"
+nivel = 1
+coleccion = "nigromancia"
+movimiento_txt = "Una casilla en las 8 direcciones."
+pasiva = "revivir_peon"
+pasiva_txt = "Cada segunda pieza que pierdes vuelve como peón."
+oro_inicial = 12
+oro_turno = 13
+sinergia_nombre = "Cementerio"
+sinergia_activa = true
+sinergia_cartas = {
+"la_marcha_de_los_caidos": "Además alza una pieza del cementerio rival, para ti.",
+"lazaro": "Revive las 2 últimas piezas destruidas.",
+"nigromancia": "Dura 2 turnos más.",
+"pacto_oscuro": "Además revives tu última pieza destruida.",
+"ultimo_aliento": "Dura 2 turnos más."
+}
