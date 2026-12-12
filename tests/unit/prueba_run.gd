@@ -13,6 +13,15 @@ func _rng(s: int) -> RandomNumberGenerator:
 	return r
 
 
+# Elige el primero, gana y cobra el premio (los primeros del draft).
+func _ganar(r: EstadoRun) -> Dictionary:
+	r.elegir(0)
+	var out: Dictionary = r.ganar()
+	if not r.premio.is_empty():
+		r.cobrar(range(int(r.premio["elegir"])))
+	return out
+
+
 func _limpiar() -> void:
 	EstadoRun.actual = null
 	EstadoRun.reyes_desbloqueados.assign(["estandar"])
@@ -109,8 +118,7 @@ func prueba_tres_victorias_y_toca_el_jefe() -> String:
 	for k: int in 3:
 		if r.toca_jefe():
 			return "el jefe llega antes de tiempo"
-		r.elegir(0)
-		r.ganar()
+		_ganar(r)
 	if not r.toca_jefe():
 		return "tras 3 victorias no toca el jefe"
 	var ops: Array = r.opciones()
@@ -124,10 +132,8 @@ func prueba_vencer_al_jefe_desbloquea_su_rey() -> String:
 	var r := EstadoRun.nueva("estandar", 11)
 	var jefe: String = r.jefe
 	for k: int in 3:
-		r.elegir(0)
-		r.ganar()
-	r.elegir(0)
-	var out: Dictionary = r.ganar()
+		_ganar(r)
+	var out: Dictionary = _ganar(r)
 	var motivo: String = "bien"
 	if out["jefe"] != jefe or out["desbloqueado"] != jefe:
 		motivo = "no avisa del jefe vencido"
@@ -146,8 +152,7 @@ func prueba_la_amenaza_minima_sube() -> String:
 	var vistas: Array = []
 	for k: int in 5:
 		vistas.append(r.amenaza_minima())
-		r.elegir(0)
-		r.ganar()
+		_ganar(r)
 	_limpiar()
 	# jefe 1: 1, 1, 2 ; jefe: 3 (toca jefe) ; jefe 2, primer combate: 2
 	return "bien" if vistas == [1, 1, 2, 3, 2] else "amenazas minimas %s" % str(vistas)
@@ -167,8 +172,7 @@ func prueba_cuatro_jefes_y_run_completada() -> String:
 	var tope: int = 40
 	while r.activa and tope > 0:
 		tope -= 1
-		r.elegir(0)
-		r.ganar()
+		_ganar(r)
 	var motivo: String = "bien"
 	if not r.ganada or r.jefes_vencidos.size() != EstadoRun.NIVEL_MAX:
 		motivo = "la run no se completa (%d jefes)" % r.jefes_vencidos.size()
@@ -208,8 +212,7 @@ func prueba_tienda_ofrece_mas_sus_favoritas() -> String:
 func _run_contra_jefe() -> EstadoRun:
 	var r := EstadoRun.nueva("estandar", 13)
 	for k: int in 3:
-		r.elegir(0)
-		r.ganar()
+		_ganar(r)
 	r.elegir(0)
 	return r
 
@@ -293,6 +296,169 @@ func prueba_pantalla_de_encrucijada() -> String:
 			esc.abandonar()
 			if EstadoRun.actual.activa or esc.find_child("Empezar", true, false) == null:
 				motivo = "abandonar no vuelve a la eleccion de rey"
+	esc.free()
+	_limpiar()
+	return motivo
+
+
+# ------------------------------------------------------------ equipo y premios (7b)
+
+func prueba_equipo_inicial() -> String:
+	var r := EstadoRun.nueva("estandar", 31)
+	for rareza: String in Rareza.ORDEN:
+		var n: int = 0
+		for p: String in r.piezas:
+			if Catalogo.pieza(p).rareza == rareza:
+				n += 1
+		if n != int(EstadoRun.EQUIPO_INICIAL[rareza]):
+			return "%d piezas %s en el equipo" % [n, rareza]
+		var m: int = 0
+		for c: String in r.mazo:
+			if Catalogo.carta(c).rareza == rareza:
+				m += 1
+		if m != int(EstadoRun.MAZO_INICIAL[rareza]):
+			return "%d cartas %s en el mazo" % [m, rareza]
+	return "bien" if r.gambits.is_empty() and r.equipados.is_empty() else "se empieza con gambits"
+
+
+func prueba_ganar_deja_un_premio_sin_repetidos() -> String:
+	var r := EstadoRun.nueva("estandar", 33)
+	r.elegir(0)
+	r.ganar()
+	if r.premio.is_empty():
+		return "ganar a un rival no deja premio"
+	if r.elegir(0):
+		return "se puede elegir rival con el premio sin cobrar"
+	for it: Dictionary in r.premio["items"]:
+		var ya: Array = {"pieza": r.piezas, "carta": r.mazo, "gambit": r.gambits}[it["tipo"]]
+		if it["id"] in ya:
+			return "el premio ofrece %s, que ya tienes" % it["id"]
+	r.cobrar(range(int(r.premio["elegir"])))
+	return "bien" if r.premio.is_empty() and r.elegir(0) else "cobrar no libera la Encrucijada"
+
+
+func prueba_draft_pide_los_justos() -> String:
+	var r := EstadoRun.nueva("estandar", 35)
+	r.premio = r.generar_premio({"modo": "draft", "tipo": "carta", "rareza": "rara", "elegir": 2, "opciones": 4})
+	if (r.premio["items"] as Array).size() != 4:
+		return "el draft no trae 4 opciones"
+	if r.cobrar([0]) or r.cobrar([1, 1]):
+		return "se cobra con menos elegidos o repetidos"
+	var antes: int = r.mazo.size()
+	var a: String = r.premio["items"][1]["id"]
+	if not r.cobrar([1, 3]) or r.mazo.size() != antes + 2 or not a in r.mazo:
+		return "las dos elegidas no entran en el mazo"
+	return "bien"
+
+
+func prueba_directo_y_cofre_se_llevan_enteros() -> String:
+	var r := EstadoRun.nueva("estandar", 37)
+	r.premio = r.generar_premio({"modo": "directo", "tipo": "carta", "rareza": "comun", "cuantas": 3})
+	var antes: int = r.mazo.size()
+	r.cobrar()
+	if r.mazo.size() != antes + 3:
+		return "el directo de 3 comunes da %d" % (r.mazo.size() - antes)
+	var rec: Dictionary = {"modo": "cofre", "rareza": "epica", "huecos": [
+		{"tipo": "carta", "rareza": "rara"}, {"tipo": "pieza", "rareza": "epica"}, {"tipo": "gambit", "rareza": "legendaria"}]}
+	r.premio = r.generar_premio(rec)
+	var items: Array = r.premio["items"]
+	if items.size() != 3 or items[1]["tipo"] != "pieza" or items[2]["tipo"] != "gambit":
+		return "el cofre no trae lo de sus huecos"
+	r.cobrar()
+	return "bien" if items[1]["id"] in r.piezas and items[2]["id"] in r.gambits else "el cofre no entra en el equipo"
+
+
+func prueba_lo_agotado_cambia_de_tipo() -> String:
+	var r := EstadoRun.nueva("estandar", 39)
+	r.gambits.assign(Gambits.IMPLEMENTADOS)
+	var p: Dictionary = r.generar_premio({"modo": "draft", "tipo": "gambit", "rareza": "", "elegir": 1, "opciones": 2})
+	return "bien" if not p.is_empty() and p["items"][0]["tipo"] != "gambit" else "con todos los gambits sigue ofreciendo gambits"
+
+
+func prueba_gambits_se_equipan_hasta_los_huecos() -> String:
+	var r := EstadoRun.nueva("estandar", 41)
+	for g: String in ["gelu", "sacro", "toxicum"]:
+		r.anadir("gambit", g)
+	if r.equipados != ["gelu", "sacro"]:
+		return "equipados %s" % str(r.equipados)
+	if r.equipar("toxicum"):
+		return "se equipa un tercero sin hueco"
+	r.equipar("gelu")
+	r.equipar("toxicum")
+	if r.equipados != ["sacro", "toxicum"]:
+		return "cambiar de gambit no funciona: %s" % str(r.equipados)
+	var s := EstadoRun.nueva("monarca", 41)
+	for g: String in ["gelu", "sacro", "toxicum"]:
+		s.anadir("gambit", g)
+	return "bien" if s.equipados.size() == 3 else "el Soberano no lleva 3"
+
+
+func prueba_tienda_solo_ofrece_tu_equipo() -> String:
+	var t := Tienda.new(9)
+	t.permitidas.assign(["peon", "caballo", "torre", "reina"])
+	for k: int in 40:
+		t.tirar(k % 30 + 1)
+		for id: String in t.huecos:
+			if id != "" and not id in t.permitidas:
+				return "la tienda ofrece %s" % id
+	return "bien"
+
+
+func prueba_sobres_sacan_de_tu_mazo() -> String:
+	var mazo: Array[String] = ["cura", "saqueo", "fortuna", "duelo", "tregua", "super_turno"]
+	var dado := _rng(3)
+	for id: String in Catalogo.todos("sobres"):
+		for k: int in 10:
+			for c: String in Tienda.abrir(id, dado, mazo):
+				if not c in mazo:
+					return "el sobre %s saca %s" % [id, c]
+	return "bien"
+
+
+func prueba_combate_lleva_tu_equipo() -> String:
+	EstadoRun.actual = EstadoRun.nueva("estandar", 43)
+	var r: EstadoRun = EstadoRun.actual
+	r.anadir("gambit", "sacro")
+	r.elegir(0)
+	var esc: Node = COMBATE.instantiate()
+	esc.set("rival_al_azar", false)
+	(Engine.get_main_loop() as SceneTree).root.add_child(esc)
+	var c: Combate = esc.get("combate")
+	var motivo: String = "bien"
+	if Array(c.tienda.permitidas) != Array(r.piezas):
+		motivo = "tu tienda no se limita a tu equipo"
+	elif Array(c.tienda.mazo) != Array(r.mazo):
+		motivo = "tus sobres no sacan de tu mazo"
+	elif not c.tablero.tiene_gambit(Bando.BLANCAS, "sacro"):
+		motivo = "no llevas tu gambit equipado"
+	esc.free()
+	_limpiar()
+	return motivo
+
+
+func prueba_pantalla_de_premio() -> String:
+	_limpiar()
+	EstadoRun.actual = EstadoRun.nueva("estandar", 45)
+	var r: EstadoRun = EstadoRun.actual
+	r.premio = r.generar_premio({"modo": "draft", "tipo": "carta", "rareza": "comun", "elegir": 2, "opciones": 4})
+	var esc: Encrucijada = ENCRUCIJADA.instantiate()
+	(Engine.get_main_loop() as SceneTree).root.add_child(esc)
+	var motivo: String = "bien"
+	var fila: Node = esc.find_child("Premio", true, false)
+	var coger: Button = esc.find_child("Coger", true, false)
+	if fila == null or fila.get_child_count() != 4 or coger == null:
+		motivo = "no sale el premio con sus 4 opciones"
+	elif not coger.disabled:
+		motivo = "COGER se puede pulsar sin elegir"
+	else:
+		(fila.get_child(0) as Button).button_pressed = true
+		(fila.get_child(2) as Button).button_pressed = true
+		if coger.disabled:
+			motivo = "COGER sigue apagado con 2 elegidas"
+		else:
+			esc.coger()
+			if not r.premio.is_empty() or esc.find_child("Rivales", true, false) == null:
+				motivo = "tras coger no vuelve a los rivales"
 	esc.free()
 	_limpiar()
 	return motivo

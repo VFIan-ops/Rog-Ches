@@ -31,66 +31,155 @@ const NIVELES_FUERZA := {
 
 const PLANTILLAS := {
 	"nigromante": {
-		"nombre": "El Nigromante", "favorita_base": "peon",
+		"recompensa": "gambit", "nombre": "El Nigromante", "favorita_base": "peon",
 		"fijas": ["bruja"],
 		"opcionales": [["arana", 0.75], ["", 0.25]],
 		"gambits": {"instabilis": 25.0, "toxicum": 20.0, "exitum": 15.0, "hypnosis": 12.0, "vidua": 8.0, "nigrum": 7.0},
 	},
 	"avaro": {
-		"nombre": "El Avaro", "favorita_base": "caballo",
+		"recompensa": "carta", "nombre": "El Avaro", "favorita_base": "caballo",
 		"fijas": ["reina"],
 		"opcionales": [["", 0.50], ["", 0.35]],
 		"gambits": {"mercenarius": 28.0, "vidua": 26.0, "candidum": 23.0, "nigrum": 23.0},
 	},
 	"fortaleza": {
-		"nombre": "La Fortaleza", "favorita_base": "torre_ornamentada",
+		"recompensa": "pieza", "nombre": "La Fortaleza", "favorita_base": "torre_ornamentada",
 		"fijas": ["torre"],
 		"opcionales": [["torre_bastion", 0.50], ["torre_ornamentada", 0.75], ["", 0.25]],
 		"gambits": {"gelu": 25.0, "sacro": 22.0, "rex_moritur": 18.0, "vindicta": 15.0, "tandem_conatus": 12.0},
 	},
 	"horda": {
-		"nombre": "La Horda", "favorita_base": "peon",
+		"recompensa": "carta", "nombre": "La Horda", "favorita_base": "peon",
 		"fijas": ["peon"],
 		"opcionales": [["peon_chino", 0.75], ["", 0.25]],
 		"gambits": {"exitum": 25.0, "vindicta": 20.0, "meteor": 18.0, "instabilis": 15.0, "tandem_conatus": 12.0, "turbatio": 10.0},
 	},
 	"caballeria": {
-		"nombre": "La Caballería", "favorita_base": "caballo",
+		"recompensa": "pieza", "nombre": "La Caballería", "favorita_base": "caballo",
 		"fijas": ["caballo"],
 		"opcionales": [["pegaso", 0.60], ["", 0.30]],
 		"gambits": {"fulgur": 28.0, "vindicta": 24.0, "tandem_conatus": 20.0, "turbatio": 16.0},
 	},
 	"verdugo": {
-		"nombre": "El Verdugo", "favorita_base": "asesino",
+		"recompensa": "pieza", "nombre": "El Verdugo", "favorita_base": "asesino",
 		"fijas": ["asesino"],
 		"opcionales": [["torre_bastion", 0.75], ["", 0.25]],
 		"gambits": {"exitum": 26.0, "instabilis": 22.0, "sanguis": 22.0, "rex_moritur": 18.0, "toxicum": 16.0, "vulnus": 14.0, "vindicta": 10.0, "meteor": 8.0},
 	},
 	"enjambre": {
-		"nombre": "El Enjambre", "favorita_base": "peon_chino",
+		"recompensa": "gambit", "nombre": "El Enjambre", "favorita_base": "peon_chino",
 		"fijas": ["arana"],
 		"opcionales": [["rosa_de_los_vientos", 0.60], ["", 0.25]],
 		"gambits": {"toxicum": 30.0, "instabilis": 20.0, "gelu": 14.0, "hypnosis": 10.0, "vidua": 8.0},
 	},
 	"alquimista": {
-		"nombre": "El Alquimista", "favorita_base": "baby_alfil",
+		"recompensa": "carta", "nombre": "El Alquimista", "favorita_base": "baby_alfil",
 		"fijas": ["bruja"],
 		"opcionales": [["rosa_de_los_vientos", 0.60], ["", 0.30]],
 		"gambits": {"turbatio": 24.0, "hypnosis": 20.0, "alea": 20.0, "meteor": 18.0, "gelu": 14.0, "instabilis": 10.0},
 	},
 	"monarca": {
-		"nombre": "El Monarca", "favorita_base": "peon",
+		"recompensa": "pieza", "nombre": "El Monarca", "favorita_base": "peon",
 		"fijas": ["reina"],
 		"opcionales": [["emperador", 0.60], ["", 0.30]],
 		"gambits": {"sacro": 24.0, "candidum": 20.0, "rex_moritur": 18.0, "gelu": 14.0, "vindicta": 14.0},
 	},
 	"vidente": {
-		"nombre": "El Vidente", "favorita_base": "baby_alfil",
+		"recompensa": "gambit", "nombre": "El Vidente", "favorita_base": "baby_alfil",
 		"fijas": ["alfil"],
 		"opcionales": [["baby_alfil", 0.75], ["emperador", 0.50], ["", 0.25]],
 		"gambits": {"hypnosis": 26.0, "gelu": 18.0, "sacro": 14.0, "candidum": 12.0, "turbatio": 8.0},
 	},
 }
+
+# =========================================================
+#  LO QUE TE LLEVAS AL GANAR. Una receta por amenaza, sorteada con
+#  su peso. modo: "draft" (eliges 'elegir' de 'opciones'), "directo" (te lo
+#  dan) o "cofre" (un surtido, ver COFRES). tipo "item" = pieza o carta
+#  segun el gusto del rival ('recompensa' de su plantilla). A mas amenaza,
+#  mejor rareza. Las cartas llueven y las piezas gotean: una pieza de mas se
+#  nota en el tablero al momento y una carta no.
+# =========================================================
+const RECOMPENSAS := {
+	1: [
+		[22.0, "draft", "carta", "comun", 2, 4],
+		[10.0, "draft", "carta", "rara", 1, 3],
+		[14.0, "draft", "item", "comun", 1, 3],
+		[16.0, "draft", "item", "comun", 2, 4],
+		[10.0, "draft", "gambit", "", 1, 2],
+		[10.0, "directo", "carta", "comun", 0, 0],
+		[6.0, "directo", "gambit", "", 0, 0],
+		[8.0, "cofre", "", "comun", 0, 0],
+	],
+	2: [
+		[24.0, "draft", "carta", "rara", 2, 4],
+		[12.0, "draft", "carta", "epica", 1, 3],
+		[10.0, "draft", "carta", "rara", 2, 5],
+		[16.0, "draft", "item", "comun", 2, 4],
+		[12.0, "draft", "item", "rara", 1, 3],
+		[12.0, "draft", "gambit", "", 2, 4],
+		[8.0, "directo", "carta", "rara", 0, 0],
+		[6.0, "directo", "gambit", "", 0, 0],
+		[10.0, "cofre", "", "rara", 0, 0],
+	],
+	3: [
+		[22.0, "draft", "carta", "epica", 2, 4],
+		[12.0, "draft", "carta", "epica", 3, 6],
+		[10.0, "draft", "carta", "legendaria", 1, 3],
+		[14.0, "draft", "item", "epica", 2, 4],
+		[8.0, "draft", "item", "legendaria", 1, 3],
+		[14.0, "draft", "gambit", "", 2, 4],
+		[6.0, "directo", "carta", "epica", 0, 0],
+		[4.0, "directo", "gambit", "", 0, 0],
+		[10.0, "cofre", "", "epica", 0, 0],
+		[4.0, "cofre", "", "legendaria", 0, 0],
+	],
+}
+# Una carta comun suelta no se nota como premio de un combate entero: el
+# directo de cartas da varias, menos cuanto mejor la rareza.
+const DIRECTO_CARTAS := {"comun": 3, "rara": 2, "epica": 1, "legendaria": 1}
+# El cofre: una cosa por hueco, con esa rareza. Hasta el comun lleva algo
+# mejor al final.
+const COFRES := {
+	"comun": ["comun", "comun", "rara"],
+	"rara": ["comun", "rara", "rara", "epica"],
+	"epica": ["rara", "rara", "epica", "epica", "legendaria"],
+	"legendaria": ["epica", "epica", "legendaria", "legendaria", "legendaria"],
+}
+const COFRE_TIPOS := {"carta": 60.0, "pieza": 28.0, "gambit": 12.0}
+
+
+# La receta del premio de un rival, ya con su tipo y, si es cofre, sus huecos.
+static func rodar_recompensa(def: Dictionary, amenaza: int, rng: RandomNumberGenerator) -> Dictionary:
+	var tabla: Array = RECOMPENSAS[clampi(amenaza, 1, 3)]
+	var total: float = 0.0
+	for fila: Array in tabla:
+		total += float(fila[0])
+	var tiro: float = rng.randf() * total
+	var fila: Array = tabla.back()
+	for f: Array in tabla:
+		tiro -= float(f[0])
+		if tiro <= 0.0:
+			fila = f
+			break
+	var tipo: String = String(fila[2])
+	if tipo == "item":
+		var pref: String = String(def.get("recompensa", ""))
+		tipo = pref if pref == "pieza" or pref == "carta" else ("pieza" if rng.randf() < 0.5 else "carta")
+	var rec := {"modo": String(fila[1]), "tipo": tipo, "rareza": String(fila[3])}
+	match rec["modo"]:
+		"draft":
+			rec["elegir"] = int(fila[4])
+			rec["opciones"] = int(fila[5])
+		"directo":
+			rec["cuantas"] = int(DIRECTO_CARTAS[rec["rareza"]]) if tipo == "carta" else 1
+		"cofre":
+			var huecos: Array = []
+			for r: String in COFRES[rec["rareza"]]:
+				huecos.append({"tipo": _ponderado(COFRE_TIPOS, [], rng), "rareza": r})
+			rec["huecos"] = huecos
+	return rec
+
 
 # Que plantilla acompana a cada coleccion de rey: el jefe saca la suya.
 const DE_COLECCION := {
@@ -125,6 +214,7 @@ static func rodar(id: String, amenaza: int, nivel: int, rng: RandomNumberGenerat
 		"rareza_max": int(datos[1]),
 		"favoritas": _favoritas(def, int(datos[1]), rng),
 		"gambits": _gambits(def, int(datos[2]), rng),
+		"recompensa": rodar_recompensa(def, am, rng),
 	}
 
 
@@ -147,6 +237,8 @@ static func rodar_jefe(rey_id: String, nivel_jefe: int, rng: RandomNumberGenerat
 		"rareza_max": 3,
 		"favoritas": _favoritas_jefe(def, rng),
 		"gambits": _gambits_jefe(def, cuantos, rng),
+		# el jefe no da draft: te llevas su rey (y en la 7c, medallas)
+		"recompensa": {},
 	}
 
 

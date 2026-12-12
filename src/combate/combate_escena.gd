@@ -234,23 +234,35 @@ func elegir_rey(bando: String, id: String) -> void:
 
 # Arriba, en la run: contra quien juegas y en que punto vas.
 func _montar_info_run() -> void:
-	info_run = Label.new()
-	info_run.name = "InfoRun"
-	info_run.position = Vector2(330, 6)
-	info_run.size = Vector2(512, 40)
-	info_run.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	info_run.add_theme_font_size_override("font_size", 15)
-	info_run.add_theme_color_override("font_color", Color(1, 0.85, 0.3))
-	hud.add_child(info_run)
 	var r: Dictionary = run.rival
-	var gs: Array[String] = []
-	for g: String in r["gambits"]:
-		gs.append(Catalogo.gambit(g).nombre.to_upper())
 	var linea1: String = (tr("JEFE: %s") if r["es_jefe"] else tr("RIVAL: %s")) % tr(String(r["nombre"])).to_upper()
 	var linea2: String = tr("COMBATE %d DE %d") % [mini(run.combates + 1, run.combates_por_jefe()), run.combates_por_jefe()] if not r["es_jefe"] else tr("COMBATE CONTRA EL JEFE")
-	if not gs.is_empty():
-		linea2 += "  -  " + tr("GAMBITS: %s") % ", ".join(gs)
-	info_run.text = linea1 + "\n" + linea2
+	info_run = _cartel("InfoRun", 6, linea1 + "\n" + linea2)
+	# debajo del tablero, donde fuera de la run van los desplegables
+	var abajo: String = "%s: %s\n%s: %s" % [
+		tr("TUS GAMBITS"), _nombres_gambits(run.equipados),
+		tr("GAMBITS RIVAL"), _nombres_gambits(r["gambits"])]
+	_cartel("GambitsRun", 584, abajo)
+
+
+func _cartel(nombre: String, y: float, texto: String) -> Label:
+	var l := Label.new()
+	l.name = nombre
+	l.position = Vector2(330, y)
+	l.size = Vector2(512, 40)
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.add_theme_font_size_override("font_size", 15)
+	l.add_theme_color_override("font_color", Color(1, 0.85, 0.3))
+	l.text = texto
+	hud.add_child(l)
+	return l
+
+
+func _nombres_gambits(ids: Array) -> String:
+	var gs: Array[String] = []
+	for g: String in ids:
+		gs.append(Catalogo.gambit(g).nombre.to_upper())
+	return ", ".join(gs) if not gs.is_empty() else tr("NINGUNO")
 
 
 func nueva_partida(montaje: TableroEstado = null) -> void:
@@ -266,7 +278,7 @@ func nueva_partida(montaje: TableroEstado = null) -> void:
 	if run != null:
 		rb = run.rey
 		rn = String(run.rival["rey"])
-		gb = []
+		gb = run.equipados
 		gn = run.rival["gambits"]
 		dif = int(run.rival["dificultad"]) as IARival.Dificultad
 	combate = Combate.new(montaje if montaje != null else Montajes.inicio())
@@ -274,6 +286,9 @@ func nueva_partida(montaje: TableroEstado = null) -> void:
 	if run != null:
 		ia.tienda.favoritas.assign(run.rival["favoritas"])
 		ia.tienda.rareza_max = int(run.rival["rareza_max"])
+		# tu tienda solo ofrece tu equipo y tus sobres sacan de tu mazo
+		combate.tienda.permitidas.assign(run.piezas)
+		combate.tienda.mazo.assign(run.mazo)
 	ia.preparar(combate)
 	combate.poner_rey(Bando.BLANCAS, rb)
 	# el rival estandar se queda con el oro de la dificultad; un jefe, con el suyo

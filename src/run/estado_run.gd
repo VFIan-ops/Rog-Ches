@@ -11,6 +11,14 @@ extends RefCounted
 #  de un nivel mas). Pierdes un combate y la run se acaba: no hay vidas.
 #  Unas tablas no cuentan: se repite el combate.
 #
+#  EL EQUIPO: al empezar se sortean las piezas que tu tienda
+#  puede ofrecer (EQUIPO_INICIAL) y el mazo de cartas que pueden salir en
+#  tus sobres (MAZO_INICIAL). Los gambits empiezan vacios. Cada victoria
+#  contra un rival normal deja un PREMIO (draft, directo o cofre) que suma
+#  piezas, cartas o gambits; hasta cobrarlo no se elige el siguiente rival.
+#  De los gambits que tienes llevas equipados los de tus huecos (2, 3 con
+#  el Soberano).
+#
 #  Lo que dura entre runs (los reyes desbloqueados) vive en una variable
 #  estatica hasta que llegue el guardado (fase 7d).
 # =========================================================
@@ -19,6 +27,8 @@ const COMBATES_POR_JEFE := 2
 const COMBATES_ANTES_PRIMER_JEFE := 3
 const NIVEL_MAX := 4
 const OPCIONES := 3
+const EQUIPO_INICIAL := {"comun": 1, "rara": 2, "epica": 1, "legendaria": 1}
+const MAZO_INICIAL := {"comun": 8, "rara": 6, "epica": 4, "legendaria": 2}
 
 # Fuerza (1-5) segun la amenaza. Al principio de la run se comprime: los
 # primeros combates son mas suaves aunque elijas la amenaza alta (fila =
@@ -40,6 +50,12 @@ var jefes_vencidos: Array[String] = []
 var ofertas: Array = []           # lo que ofrece la Encrucijada ahora
 var rival: Dictionary = {}        # el elegido; {} = aun no se ha elegido
 var ultimo: Dictionary = {}       # lo que devolvio el ultimo ganar() (lo ensena la Encrucijada)
+var piezas: Array[String] = []    # las que tu tienda puede ofrecer
+var mazo: Array[String] = []      # las cartas que pueden salir en tus sobres
+var gambits: Array[String] = []   # los que tienes
+var equipados: Array[String] = [] # los que llevas al combate
+# Premio por cobrar: {"modo", "tipo", "items": [{"tipo", "id"}], "elegir"}
+var premio: Dictionary = {}
 var rng := RandomNumberGenerator.new()
 
 
@@ -51,7 +67,14 @@ static func nueva(p_rey: String, semilla: int = -1) -> EstadoRun:
 		r.rng.randomize()
 	r.rey = p_rey
 	r.jefe = r.sortear_jefe(1)
+	r._sortear_equipo()
 	return r
+
+
+func _sortear_equipo() -> void:
+	for rareza: String in Rareza.ORDEN:
+		piezas.append_array(_al_azar(_libres("pieza", rareza), int(EQUIPO_INICIAL[rareza])))
+		mazo.append_array(_al_azar(_libres("carta", rareza), int(MAZO_INICIAL[rareza])))
 
 
 func combates_por_jefe() -> int:
@@ -110,6 +133,8 @@ func opciones() -> Array:
 
 
 func elegir(i: int) -> bool:
+	if not premio.is_empty():
+		return false
 	var ops: Array = opciones()
 	if not activa or i < 0 or i >= ops.size():
 		return false
@@ -140,9 +165,156 @@ func ganar() -> Dictionary:
 			out["ganada"] = true
 	else:
 		combates += 1
+		premio = generar_premio(rival.get("recompensa", {}))
 	rival = {}
 	ofertas = []
 	ultimo = out
+	return out
+
+
+# ------------------------------------------------------------ premios
+
+# Lo concreto que da una receta, sin repetir lo que ya tienes.
+func generar_premio(rec: Dictionary) -> Dictionary:
+	if rec.is_empty():
+		return {}
+	var modo: String = String(rec["modo"])
+	var items: Array = []
+	match modo:
+		"draft", "directo":
+			var tipo: String = _tipo_con_algo(String(rec["tipo"]))
+			var n: int = int(rec.get("opciones", rec.get("cuantas", 1)))
+			for id: String in _candidatos(tipo, String(rec["rareza"]), n, []):
+				items.append({"tipo": tipo, "id": id})
+		"cofre":
+			var ya: Array[String] = []
+			for h: Dictionary in rec["huecos"]:
+				var tipo: String = _tipo_con_algo(String(h["tipo"]))
+				var uno: Array[String] = _candidatos(tipo, String(h["rareza"]), 1, ya)
+				if not uno.is_empty():
+					ya.append(uno[0])
+					items.append({"tipo": tipo, "id": uno[0]})
+	if items.is_empty():
+		return {}
+	var elegir_n: int = mini(int(rec.get("elegir", items.size())), items.size()) if modo == "draft" else items.size()
+	return {"modo": modo, "tipo": String(rec.get("tipo", "")), "rareza": String(rec["rareza"]), "items": items, "elegir": elegir_n}
+
+
+# Cobra el premio. En un draft, 'indices' son los elegidos (tantos como
+# premio.elegir); lo demas se lleva entero.
+func cobrar(indices: Array = []) -> bool:
+	if premio.is_empty():
+		return false
+	var items: Array = premio["items"]
+	var coger: Array = []
+	if String(premio["modo"]) == "draft":
+		if indices.size() != int(premio["elegir"]):
+			return false
+		for i: int in indices:
+			if i < 0 or i >= items.size() or items[i] in coger:
+				return false
+			coger.append(items[i])
+	else:
+		coger = items
+	for it: Dictionary in coger:
+		anadir(String(it["tipo"]), String(it["id"]))
+	premio = {}
+	return true
+
+
+func anadir(tipo: String, id: String) -> void:
+	match tipo:
+		"pieza":
+			if not id in piezas:
+				piezas.append(id)
+		"carta":
+			if not id in mazo:
+				mazo.append(id)
+		"gambit":
+			if not id in gambits:
+				gambits.append(id)
+				if equipados.size() < huecos_gambit():
+					equipados.append(id)
+
+
+func huecos_gambit() -> int:
+	var def: ReyDef = Catalogo.rey(rey)
+	return Gambits.HUECOS_SOBERANO if def != null and def.pasiva == "tres_gambits" else Gambits.HUECOS
+
+
+# Pone o quita un gambit de los que llevas.
+func equipar(id: String) -> bool:
+	if id in equipados:
+		equipados.erase(id)
+		return true
+	if not id in gambits or equipados.size() >= huecos_gambit():
+		return false
+	equipados.append(id)
+	return true
+
+
+# Lo que aun no tienes de un tipo y rareza ("" = cualquiera).
+func _libres(tipo: String, rareza: String) -> Array[String]:
+	var out: Array[String] = []
+	match tipo:
+		"pieza":
+			for r: String in Rareza.ORDEN:
+				if rareza == "" or r == rareza:
+					for id: String in Tienda.ofertables(r):
+						if not id in piezas:
+							out.append(id)
+		"carta":
+			for r: String in Rareza.ORDEN:
+				if rareza == "" or r == rareza:
+					for cd: CartaDef in Catalogo.de_rareza("cartas", r):
+						if cd.id in Cartas.IMPLEMENTADAS and not cd.id in mazo:
+							out.append(cd.id)
+		"gambit":
+			for id: String in Gambits.IMPLEMENTADOS:
+				if not id in gambits:
+					out.append(id)
+	out.sort()
+	return out
+
+
+# n de ese tipo, de su rareza; si no llegan, de las rarezas mas cercanas.
+func _candidatos(tipo: String, rareza: String, n: int, excluir: Array[String]) -> Array[String]:
+	var orden: Array[String] = [rareza]
+	if tipo != "gambit" and rareza != "":
+		var i: int = Rareza.indice(rareza)
+		for d: int in range(1, 4):
+			for j: int in [i - d, i + d]:
+				if j >= 0 and j < Rareza.ORDEN.size():
+					orden.append(Rareza.ORDEN[j])
+	else:
+		orden = [""]
+	var out: Array[String] = []
+	for r: String in orden:
+		var libres: Array[String] = []
+		for id: String in _libres(tipo, r):
+			if not id in excluir and not id in out:
+				libres.append(id)
+		out.append_array(_al_azar(libres, n - out.size()))
+		if out.size() >= n:
+			break
+	return out
+
+
+# Si ya lo tienes todo de un tipo, el premio pasa a otro que aun de algo.
+func _tipo_con_algo(tipo: String) -> String:
+	if not _libres(tipo, "").is_empty():
+		return tipo
+	for otro: String in ["carta", "pieza", "gambit"]:
+		if not _libres(otro, "").is_empty():
+			return otro
+	return tipo
+
+
+func _al_azar(de: Array[String], n: int) -> Array[String]:
+	var resto: Array[String] = de.duplicate()
+	var out: Array[String] = []
+	while out.size() < n and not resto.is_empty():
+		out.append(resto.pop_at(rng.randi() % resto.size()))
 	return out
 
 

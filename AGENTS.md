@@ -250,7 +250,7 @@ En `src/run/`, sin nodos salvo la pantalla:
 |---|---|
 | `rivales.gd` | `Rivales`: las 10 plantillas de rival (`PLANTILLAS`: piezas favoritas fijas y con probabilidad, y el peso de cada gambit). `rodar(id, amenaza, nivel, rng)` da una tirada concreta: la amenaza (1-3) es lo que promete la ficha, y el nivel de fuerza (1-5, `NIVELES_FUERZA`) fija la dificultad de la IA, la rareza máxima de su tienda y los gambits. `rodar_jefe(rey, nivel_jefe, rng)`: 4 favoritas (alguna legendaria) y 2 gambits fuertes (3 con el Soberano) |
 | `estado_run.gd` | `EstadoRun`: rey, jefe, `nivel_jefe` (1-4), combates desde el último jefe (3 antes del primero, 2 antes de los demás) y victorias. `opciones()` da 3 rivales, o el jefe solo, y se tiran una vez por paso; `elegir(i)`; `ganar()` (vencer al jefe desbloquea su rey y sube de escalón; tras el de nivel 4, run completada); `perder()` acaba la run, no hay vidas. `amenaza_minima()` y `fuerza()` hacen que los primeros combates sean más suaves |
-| `encrucijada.gd` | la pantalla: sin run, eliges rey (de los desbloqueados) y EMPEZAR RUN o PARTIDA LIBRE; con run, las fichas de los rivales y LUCHAR. Se monta por código |
+| `encrucijada.gd` | la pantalla: sin run, eliges rey (de los desbloqueados) y EMPEZAR RUN o PARTIDA LIBRE; con run, las fichas de los rivales (con su premio) y LUCHAR, y abajo tu equipo (pulsar un gambit lo pone o lo quita). Si hay un premio por cobrar, sale antes el premio (marcar y COGER). Se monta por código |
 
 - Todo el azar de la run va con un `RandomNumberGenerator` que se pasa: con
   la misma semilla sale la misma tirada (lo necesitan las pruebas y lo
@@ -258,13 +258,25 @@ En `src/run/`, sin nodos salvo la pantalla:
 - `EstadoRun.actual` y `EstadoRun.reyes_desbloqueados` son estáticos, así
   que duran mientras el juego está abierto; el guardado llega en la 7d.
 - `combate_escena` mira `EstadoRun.actual`: con una run y un rival elegido
-  no hay desplegables, y los reyes, los gambits del rival, la dificultad y la
-  tienda del rival salen del rival. Su tienda saca sus favoritas un 35 % de
+  no hay desplegables: tus gambits son los equipados, y el rey, los gambits,
+  la dificultad y la tienda del rival salen de su tirada. Su tienda saca sus favoritas un 35 % de
   las veces (`Tienda.favoritas`) y no ofrece nada por encima de
   `Tienda.rareza_max`.
 - Al acabar la partida el resultado se apunta en la run (tú eres las
   blancas); con tablas se repite el combate. En la partida libre, Esc vuelve
   a la Encrucijada.
+- Tu equipo de la run, que se sortea al empezar: `EstadoRun.piezas` (lo que
+  tu tienda puede ofrecer, `Tienda.permitidas`; `EQUIPO_INICIAL` 1/2/1/1 por
+  rareza), `mazo` (lo que sacan tus sobres, `Tienda.mazo`, que pasa a
+  `Tienda.abrir()`; si de ahí no sale nada, cualquiera; `MAZO_INICIAL`
+  8/6/4/2), `gambits` (empiezan vacíos) y `equipados` (hasta
+  `huecos_gambit()`).
+- El premio: `Rivales.rodar_recompensa()` tira la receta según la amenaza
+  (`RECOMPENSAS`: draft, directo o cofre; "item" es pieza o carta según el
+  gusto de la plantilla). `EstadoRun.ganar()` la convierte en cosas que aún
+  no tienes (`generar_premio()`; si un tipo está agotado pasa a otro) y
+  `cobrar(indices)` las mete en el equipo. Mientras hay un premio por cobrar,
+  `elegir()` falla. El jefe no da premio: te llevas su rey.
 
 ### Los datos
 
@@ -371,5 +383,6 @@ especiales), 6b (habilidades de las piezas), 6c (los 15 reyes), 6d1
 que duran y la IA con cartas), 6d3 (las 92, con tótem, fuente y cartas de
 dos casillas) y 6e (los 20 gambits) hechas: la fase 6 está completa. 7a (la
 run: Encrucijada con 3 rivales, jefes que desbloquean su rey, perder acaba la
-run) hecha. Siguiente: 7b, las recompensas y el draft.
+run) y 7b (tu equipo de la run y los premios: draft, directo y cofre)
+hechas. Siguiente: 7c, las medallas y su tienda.
 El plan por fases está en `docs/PLAN.md`.

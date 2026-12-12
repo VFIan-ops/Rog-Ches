@@ -45,6 +45,10 @@ var rng_sobres := RandomNumberGenerator.new()
 var favoritas: Array[String] = []
 var rareza_max: int = -1
 const PROB_FAVORITA := 0.35
+# Tu equipo en la run: las piezas que puede ofrecer y las cartas
+# que pueden salir en los sobres. Vacio = todo.
+var permitidas: Array[String] = []
+var mazo: Array[String] = []
 
 
 func _init(semilla: int = -1) -> void:
@@ -149,7 +153,7 @@ func _sortear(ronda: int, vetadas: Array[String]) -> String:
 			continue
 		var libres: Array[String] = []
 		for id: String in ofertables(r):
-			if not id in vetadas:
+			if not id in vetadas and (permitidas.is_empty() or id in permitidas):
 				libres.append(id)
 		if libres.is_empty() or float(p[r]) <= 0.0:
 			continue
@@ -205,7 +209,7 @@ func comprar_sobre(i: int, eco: Economia, bando: String) -> Array[String]:
 		return []
 	if not eco.pagar(bando, precio_sobre(i)):
 		return []
-	var cartas: Array[String] = abrir(sobres[i], rng_sobres)
+	var cartas: Array[String] = abrir(sobres[i], rng_sobres, mazo)
 	sobres[i] = ""
 	_entregar(eco, bando, cartas)
 	escaparate_cambiado.emit()
@@ -214,7 +218,7 @@ func comprar_sobre(i: int, eco: Economia, bando: String) -> Array[String]:
 
 # Fortuna: un sobre al azar, gratis.
 func abrir_sobre_gratis(eco: Economia, bando: String, ronda: int) -> Array[String]:
-	var cartas: Array[String] = abrir(sobre_al_azar(ronda), rng_sobres)
+	var cartas: Array[String] = abrir(sobre_al_azar(ronda), rng_sobres, mazo)
 	_entregar(eco, bando, cartas)
 	return cartas
 
@@ -226,20 +230,23 @@ func _entregar(eco: Economia, bando: String, cartas: Array[String]) -> void:
 
 
 # Las cartas de un sobre: la primera con su garantia (rareza minima o una
-# de su tema), sin repetir dentro del sobre si se puede.
-static func abrir(id: String, dado: RandomNumberGenerator) -> Array[String]:
+# de su tema), sin repetir dentro del sobre si se puede. Con 'mazo' (la
+# run) solo salen cartas de ahi; si de ahi no sale nada, cualquiera.
+static func abrir(id: String, dado: RandomNumberGenerator, mazo: Array[String] = []) -> Array[String]:
 	var s: SobreDef = Catalogo.sobre(id)
 	var out: Array[String] = []
 	if s == null:
 		return out
 	for i: int in s.num_cartas:
-		var carta: String = _sacar_carta(s, dado, s.garantia if i == 0 else "", s.tematico and i == 0, out)
+		var carta: String = _sacar_carta(s, dado, s.garantia if i == 0 else "", s.tematico and i == 0, out, mazo)
+		if carta == "" and not mazo.is_empty():
+			carta = _sacar_carta(s, dado, s.garantia if i == 0 else "", s.tematico and i == 0, out)
 		if carta != "":
 			out.append(carta)
 	return out
 
 
-static func _sacar_carta(s: SobreDef, dado: RandomNumberGenerator, minimo: String, de_su_tema: bool, ya: Array[String]) -> String:
+static func _sacar_carta(s: SobreDef, dado: RandomNumberGenerator, minimo: String, de_su_tema: bool, ya: Array[String], mazo: Array[String] = []) -> String:
 	var por_rareza: Dictionary = {}
 	var total: float = 0.0
 	for r: String in Rareza.ORDEN:
@@ -250,7 +257,7 @@ static func _sacar_carta(s: SobreDef, dado: RandomNumberGenerator, minimo: Strin
 			continue
 		var lista: Array = []
 		for cd: CartaDef in Catalogo.de_rareza("cartas", r):
-			if not cd.id in Cartas.IMPLEMENTADAS:
+			if not cd.id in Cartas.IMPLEMENTADAS or (not mazo.is_empty() and not cd.id in mazo):
 				continue
 			if de_su_tema and not _es_de_su_tema(s, cd):
 				continue
@@ -260,7 +267,7 @@ static func _sacar_carta(s: SobreDef, dado: RandomNumberGenerator, minimo: Strin
 		por_rareza[r] = lista
 		total += maxf(peso, 1.0)
 	if por_rareza.is_empty():
-		return _sacar_carta(s, dado, "", false, ya) if (minimo != "" or de_su_tema) else ""
+		return _sacar_carta(s, dado, "", false, ya, mazo) if (minimo != "" or de_su_tema) else ""
 	var tiro: float = dado.randf() * total
 	var rareza: String = por_rareza.keys().back()
 	for r: String in por_rareza:

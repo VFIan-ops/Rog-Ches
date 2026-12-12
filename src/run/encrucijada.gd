@@ -10,6 +10,11 @@ extends Control
 #  toca) con su amenaza, como juega, sus piezas favoritas y sus gambits.
 #  "LUCHAR" lleva al combate con ese rival.
 #
+#  Tras ganar sale antes el PREMIO: en un draft eliges tantos como
+#  diga y COGER; un directo o un cofre se coge entero. Abajo, tu equipo:
+#  piezas, cuantas cartas hay en tu mazo y tus gambits (pulsa uno para
+#  ponerlo o quitarlo; se llevan tantos como huecos).
+#
 #  Todo se monta en codigo: la escena es solo este Control.
 # =========================================================
 
@@ -21,9 +26,18 @@ const NOMBRE_DIFICULTAD := {
 	IARival.Dificultad.FACIL: "FÁCIL", IARival.Dificultad.NORMAL: "NORMAL", IARival.Dificultad.DIFICIL: "DIFÍCIL",
 }
 
+const TIPO := {"carta": ["CARTA", "CARTAS"], "pieza": ["PIEZA", "PIEZAS"], "gambit": ["GAMBIT", "GAMBITS"]}
+const ADJ := {
+	"comun": ["COMÚN", "COMUNES"], "rara": ["RARA", "RARAS"],
+	"epica": ["ÉPICA", "ÉPICAS"], "legendaria": ["LEGENDARIA", "LEGENDARIAS"],
+}
+const COFRE := {"comun": "COFRE COMÚN", "rara": "COFRE RARO", "epica": "COFRE ÉPICO", "legendaria": "COFRE LEGENDARIO"}
+
 static var rey_elegido: String = "estandar"
 
 var _caja: VBoxContainer
+var _elegidos: Array[int] = []   # en un draft, los que has marcado
+var _coger: Button
 
 
 func _ready() -> void:
@@ -38,7 +52,7 @@ func _ready() -> void:
 	_caja.offset_right = -24
 	_caja.offset_top = 20
 	_caja.offset_bottom = -20
-	_caja.add_theme_constant_override("separation", 14)
+	_caja.add_theme_constant_override("separation", 8)
 	add_child(_caja)
 	refrescar()
 
@@ -49,6 +63,8 @@ func refrescar() -> void:
 	var run: EstadoRun = EstadoRun.actual
 	if run == null or not run.activa:
 		_pantalla_inicio(run)
+	elif not run.premio.is_empty():
+		_pantalla_premio(run)
 	else:
 		_pantalla_run(run)
 
@@ -149,9 +165,186 @@ func _pantalla_run(run: EstadoRun) -> void:
 	for i: int in ops.size():
 		fila.add_child(_ficha(ops[i], i))
 	var pie := HBoxContainer.new()
-	pie.alignment = BoxContainer.ALIGNMENT_END
+	pie.add_theme_constant_override("separation", 8)
 	_caja.add_child(pie)
-	pie.add_child(_boton("ABANDONAR RUN", abandonar, "Abandonar"))
+	_montar_equipo(pie, run)
+	var aband := _boton("ABANDONAR RUN", abandonar, "Abandonar")
+	aband.size_flags_vertical = Control.SIZE_SHRINK_END
+	pie.add_child(aband)
+
+
+# Tu equipo: piezas, cartas del mazo y gambits (pulsar = poner o quitar).
+func _montar_equipo(fila: Container, run: EstadoRun) -> void:
+	fila.add_child(_texto("TU EQUIPO", 16, ORO))
+	var ps: Array[String] = run.piezas.duplicate()
+	ps.sort_custom(func(a: String, b: String) -> bool: return Rivales.rango(a) < Rivales.rango(b))
+	for p: String in ps:
+		var ic := _icono(load("res://assets/arte/piezas/%s_blancas.png" % p) as Texture2D, 34)
+		ic.tooltip_text = tr(Catalogo.pieza(p).nombre)
+		ic.mouse_filter = Control.MOUSE_FILTER_PASS
+		fila.add_child(ic)
+	var cartas := _texto(tr("CARTAS: %d") % run.mazo.size(), 16, CREMA)
+	cartas.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	fila.add_child(cartas)
+	# los gambits en una fila que salta de linea: con muchos no se sale
+	var gf := HFlowContainer.new()
+	gf.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	gf.add_theme_constant_override("h_separation", 6)
+	gf.add_theme_constant_override("v_separation", 4)
+	fila.add_child(gf)
+	fila = gf
+	var gt := _texto(tr("GAMBITS %d/%d") % [run.equipados.size(), run.huecos_gambit()], 16, ORO)
+	gt.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	fila.add_child(gt)
+	if run.gambits.is_empty():
+		var nada := _texto("NINGUNO", 16, APAGADO)
+		nada.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		fila.add_child(nada)
+	for g: String in run.gambits:
+		var gd: GambitDef = Catalogo.gambit(g)
+		var b := Button.new()
+		b.name = "Gambit_" + g
+		b.text = gd.nombre.to_upper()
+		b.toggle_mode = true
+		b.button_pressed = g in run.equipados
+		b.focus_mode = Control.FOCUS_NONE
+		b.tooltip_text = tr(gd.descripcion)
+		b.add_theme_font_size_override("font_size", 14)
+		_marco_dorado(b)
+		b.pressed.connect(_equipar.bind(g))
+		fila.add_child(b)
+
+
+func _equipar(id: String) -> void:
+	EstadoRun.actual.equipar(id)
+	refrescar()
+
+
+# ------------------------------------------------------------ el premio
+
+func _pantalla_premio(run: EstadoRun) -> void:
+	var pr: Dictionary = run.premio
+	var draft: bool = String(pr["modo"]) == "draft"
+	_elegidos.clear()
+	_caja.add_child(_texto("¡VICTORIA!", 40, ORO, true))
+	var sub: String
+	if draft:
+		sub = tr("ELIGE %d") % int(pr["elegir"])
+	elif String(pr["modo"]) == "cofre":
+		sub = tr("%s: TE LLEVAS TODO") % tr(COFRE[String(pr["rareza"])])
+	else:
+		sub = tr("TE LLEVAS")
+	_caja.add_child(_texto(sub, 24, CREMA, true))
+	var fila := HFlowContainer.new()
+	fila.name = "Premio"
+	fila.alignment = FlowContainer.ALIGNMENT_CENTER
+	fila.add_theme_constant_override("h_separation", 12)
+	fila.add_theme_constant_override("v_separation", 12)
+	_caja.add_child(fila)
+	var items: Array = pr["items"]
+	for i: int in items.size():
+		fila.add_child(_objeto(items[i], i, draft))
+	_caja.add_child(_hueco())
+	var pie := HBoxContainer.new()
+	pie.alignment = BoxContainer.ALIGNMENT_CENTER
+	_caja.add_child(pie)
+	_coger = _boton("COGER", coger, "Coger")
+	_coger.disabled = draft
+	pie.add_child(_coger)
+
+
+# Un objeto del premio: icono (si es pieza), nombre en el color de su
+# rareza y que es. La descripcion, al pasar el raton.
+func _objeto(it: Dictionary, i: int, draft: bool) -> Button:
+	var tipo: String = String(it["tipo"])
+	var id: String = String(it["id"])
+	var b := Button.new()
+	b.name = "Objeto%d" % i
+	b.custom_minimum_size = Vector2(190, 200)
+	b.focus_mode = Control.FOCUS_NONE
+	b.toggle_mode = draft
+	b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	b.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
+	b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	b.expand_icon = true
+	var rareza: String = ""
+	var nombre: String = ""
+	var desc: String = ""
+	match tipo:
+		"pieza":
+			var pd: PiezaDef = Catalogo.pieza(id)
+			rareza = pd.rareza
+			nombre = tr(pd.nombre)
+			desc = tr(pd.descripcion)
+			b.icon = load("res://assets/arte/piezas/%s_blancas.png" % id) as Texture2D
+		"carta":
+			var cd: CartaDef = Catalogo.carta(id)
+			rareza = cd.rareza
+			nombre = tr(cd.nombre)
+			desc = tr(cd.texto)
+		"gambit":
+			var gd: GambitDef = Catalogo.gambit(id)
+			nombre = gd.nombre
+			desc = tr(gd.descripcion)
+	b.text = "%s\n%s" % [nombre.to_upper(), tr(cosa(tipo, rareza, false))]
+	b.tooltip_text = desc
+	b.add_theme_color_override("font_color", Rareza.COLOR.get(rareza, CREMA))
+	b.add_theme_color_override("font_pressed_color", Rareza.COLOR.get(rareza, CREMA))
+	if draft:
+		b.toggled.connect(_marcar.bind(i))
+		_marco_dorado(b)
+	return b
+
+
+# Lo marcado, con un borde dorado: el gris de pulsado casi no se ve.
+static func _marco_dorado(b: Button) -> void:
+	var marco := StyleBoxFlat.new()
+	marco.bg_color = Color(0.2, 0.12, 0.1)
+	marco.set_border_width_all(3)
+	marco.border_color = ORO
+	marco.set_content_margin_all(6)
+	b.add_theme_stylebox_override("pressed", marco)
+	b.add_theme_stylebox_override("hover_pressed", marco)
+
+
+func _marcar(si: bool, i: int) -> void:
+	if si and not i in _elegidos:
+		_elegidos.append(i)
+	elif not si:
+		_elegidos.erase(i)
+	var n: int = int(EstadoRun.actual.premio["elegir"])
+	_coger.disabled = _elegidos.size() != n
+
+
+func coger() -> void:
+	var run: EstadoRun = EstadoRun.actual
+	if run != null and run.cobrar(_elegidos.duplicate()):
+		refrescar()
+
+
+# "CARTAS RARAS", "PIEZA ÉPICA", "GAMBITS"... como clave de traduccion entera
+# (en ingles el adjetivo va delante).
+static func cosa(tipo: String, rareza: String, plural: bool) -> String:
+	var k: int = 1 if plural else 0
+	var t: String = String(TIPO.get(tipo, ["", ""])[k])
+	if tipo == "gambit" or rareza == "":
+		return t
+	return "%s %s" % [t, ADJ[rareza][k]]
+
+
+# Lo que promete el premio de un rival, en una linea.
+static func describir_premio(rec: Dictionary) -> String:
+	if rec.is_empty():
+		return TranslationServer.translate("SU REY")
+	match String(rec["modo"]):
+		"draft":
+			return TranslationServer.translate("ELIGE %d DE %d") % [int(rec["elegir"]), int(rec["opciones"])] + " " + TranslationServer.translate(cosa(String(rec["tipo"]), String(rec["rareza"]), true))
+		"directo":
+			var n: int = int(rec["cuantas"])
+			return "%d %s" % [n, TranslationServer.translate(cosa(String(rec["tipo"]), String(rec["rareza"]), n > 1))]
+		"cofre":
+			return TranslationServer.translate(COFRE[String(rec["rareza"])])
+	return ""
 
 
 # La ficha de un rival: nombre, amenaza, dificultad, favoritas y gambits.
@@ -162,12 +355,12 @@ func _ficha(r: Dictionary, i: int) -> Control:
 	panel.custom_minimum_size = Vector2(420 if jefe else 330, 0)
 	var margen := MarginContainer.new()
 	for lado: String in ["left", "right", "top", "bottom"]:
-		margen.add_theme_constant_override("margin_" + lado, 14)
+		margen.add_theme_constant_override("margin_" + lado, 10)
 	panel.add_child(margen)
 	var col := VBoxContainer.new()
-	col.add_theme_constant_override("separation", 8)
+	col.add_theme_constant_override("separation", 4)
 	margen.add_child(col)
-	col.add_child(_texto(tr(String(r["nombre"])).to_upper(), 26, ORO, true))
+	col.add_child(_texto(tr(String(r["nombre"])).to_upper(), 24, ORO, true))
 	if jefe:
 		var rey: ReyDef = Catalogo.rey(String(r["rey"]))
 		var arriba := HBoxContainer.new()
@@ -201,6 +394,10 @@ func _ficha(r: Dictionary, i: int) -> Control:
 		l.mouse_filter = Control.MOUSE_FILTER_PASS
 		col.add_child(l)
 	col.add_child(_hueco())
+	col.add_child(_texto("PREMIO", 15, ORO, true))
+	var premio := _texto(describir_premio(r.get("recompensa", {})), 16, CREMA, true)
+	premio.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	col.add_child(premio)
 	var b := _boton("LUCHAR CONTRA EL JEFE" if jefe else "LUCHAR", luchar.bind(i), "Luchar")
 	col.add_child(b)
 	return panel
