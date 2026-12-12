@@ -930,8 +930,10 @@ static func _herida(t: TableroEstado, p: Pieza) -> bool:
 
 
 static func _curar(t: TableroEstado, p: Pieza) -> void:
-	p.veneno = 0
-	p.sangra = false
+	# Vulnus: el sangrado del rival no se cura
+	if not (p.sangra and t.tiene_gambit(Bando.contrario(p.bando), "vulnus")):
+		p.veneno = 0
+		p.sangra = false
 	p.congelada = 0
 	for b: String in [Bando.BLANCAS, Bando.NEGRAS]:
 		for g: Vector2i in t.casillas_de(b):

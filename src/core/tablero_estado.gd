@@ -32,6 +32,11 @@ var pasiva_rey: Dictionary = {}   # bando -> clave de ReyDef.pasiva
 # jugado (Broche, que se acumula). Viven aqui porque algunos cambian como
 # se mueven las piezas (Movimientos los mira).
 var efectos: Dictionary = {}
+# Gambits: bando -> Array de ids activos (Gambits). Aqui porque
+# Rex Moritur cambia el jaque. vetadas: bando -> casillas que ese bando no
+# puede pisar este turno (Sacro, Tabula Possesum).
+var gambits: Dictionary = {}
+var vetadas: Dictionary = {}
 
 
 func _init(p_ancho: int = 8, p_alto: int = 8) -> void:
@@ -47,6 +52,10 @@ func poner_rey(bando: String, def: ReyDef) -> void:
 func activo(bando: String, id: String) -> bool:
 	var e: Dictionary = (efectos.get(bando, {}) as Dictionary).get(id, {})
 	return not e.is_empty() and int(e.get("espera", 0)) <= 0
+
+
+func tiene_gambit(bando: String, id: String) -> bool:
+	return id in (gambits.get(bando, []) as Array)
 
 
 func movimiento_rey(bando: String) -> String:
@@ -162,6 +171,8 @@ func copiar() -> TableroEstado:
 	t.mov_rey = mov_rey.duplicate()
 	t.pasiva_rey = pasiva_rey.duplicate()
 	t.efectos = efectos.duplicate(true)
+	t.gambits = gambits.duplicate(true)
+	t.vetadas = vetadas.duplicate(true)
 	return t
 
 

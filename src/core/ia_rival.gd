@@ -32,6 +32,7 @@ const ECONOMIA := {
 }
 
 const MATE := 1000.0
+const REY_COMIBLE := 40.0   # valor del rey rival cuando lleva Rex Moritur
 const TABLERO_LLENO := 8    # piezas a partir de las que sube el liston de compra
 const LLENO_EXIGE := 4
 
@@ -351,6 +352,8 @@ func puntuar(c: Combate, desde: Vector2i, hasta: Vector2i) -> float:
 	var mi_val: float = valor(p.tipo)
 	var victima: Pieza = t.pieza_en(Movimientos.casilla_comida(t, desde, hasta))
 	var comida: float = valor(victima.tipo) if victima != null else 0.0
+	if victima != null and victima.es_rey():
+		comida = REY_COMIBLE   # Rex Moritur: su rey se puede comer
 	var rival: String = Bando.contrario(bando)
 
 	var sim: TableroEstado = t.copiar()

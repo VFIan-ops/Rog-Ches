@@ -39,6 +39,7 @@ const COLOR_SANGRE := Color(0.85, 0.15, 0.15)
 const COLOR_ORO := Color(0.98, 0.8, 0.25)
 const COLOR_RECOMPENSA := Color(0.95, 0.55, 0.15)
 const COLOR_INMUNE := Color(0.95, 0.95, 0.7, 0.8)
+const COLOR_VETADA := Color(0.9, 0.85, 0.55, 0.7)
 const COLOR_BOMBA := Color(0.96, 0.64, 0.39)
 const COLOR_MALDITA := Color(0.8, 0.3, 0.9)
 const COLOR_HIELO := Color(0.6, 0.85, 1.0)
@@ -302,6 +303,12 @@ func _draw() -> void:
 			draw_texture_rect(TEX_CLARA if (x + y) % 2 == 0 else TEX_OSCURA, r, false)
 			if combate.tormenta.activa and Tormenta.anillo_de(t, c) == combate.tormenta.siguiente_anillo:
 				draw_rect(r, Color(COLOR_AVISO, latido))
+	# Sacro / Tabula Possesum: casillas que ese bando no puede pisar
+	for b: String in t.vetadas:
+		for c: Vector2i in (t.vetadas[b] as Array):
+			var o: Vector2 = origen(c)
+			draw_line(o + Vector2(14, 14), o + Vector2(LADO - 14, LADO - 14), COLOR_VETADA, 4.0)
+			draw_line(o + Vector2(LADO - 14, 14), o + Vector2(14, LADO - 14), COLOR_VETADA, 4.0)
 	for c: Vector2i in _ultima:
 		draw_rect(Rect2(origen(c), Vector2(LADO, LADO)), COLOR_ULTIMA)
 	if seleccion != SIN_CASILLA:
@@ -437,13 +444,26 @@ func _rey_de(p: Pieza) -> String:
 	return String(combate.reyes.get(p.bando, ""))
 
 
+# Hypnosis (gambit): las piezas de un rival que lo lleva se te ven como otra
+# cosa (siempre la misma para cada pieza). Al que lo lleva no le engana.
+const DISFRACES: Array[String] = ["peon", "caballo", "alfil", "torre", "reina", "lobo", "asesino", "baby_alfil"]
+
+
+func _textura_vista(p: Pieza) -> Texture2D:
+	if combate != null and not p.es_rey() and not p.es_objeto() and not p.bando in bandos_humanos \
+			and combate.tablero.tiene_gambit(p.bando, "hypnosis"):
+		var falsa := Pieza.new(DISFRACES[absi(hash(p.get_instance_id())) % DISFRACES.size()], p.bando)
+		return textura_de(falsa)
+	return textura_de(p, _rey_de(p))
+
+
 func _pos_pieza(c: Vector2i) -> Vector2:
 	return origen(c) + Vector2(LADO / 2.0, BASE_PIEZA)
 
 
 func _crear_sprite(c: Vector2i, p: Pieza) -> void:
 	var s := Sprite2D.new()
-	s.texture = textura_de(p, _rey_de(p))
+	s.texture = _textura_vista(p)
 	s.scale = Vector2(ESCALA_PIEZA, ESCALA_PIEZA)
 	# El sprite apoya en su borde de abajo: asi la y_sort ordena por la base.
 	if s.texture != null:
@@ -501,5 +521,5 @@ func _al_poner(c: Vector2i, p: Pieza) -> void:
 func _al_coronar(c: Vector2i, p: Pieza) -> void:
 	var s: Sprite2D = sprite_en(c)
 	if s != null:
-		s.texture = textura_de(p, _rey_de(p))
+		s.texture = _textura_vista(p)
 		s.offset = Vector2(0, -s.texture.get_height() / 2.0) if s.texture != null else Vector2.ZERO

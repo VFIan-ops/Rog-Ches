@@ -18,6 +18,10 @@ extends Node2D
 
 static var rey_jugador: String = "estandar"
 static var rey_rival: String = "estandar"
+# Gambits: se eligen debajo del tablero, 2 huecos (3 con el
+# Soberano). Como los reyes, duran mientras el juego esta abierto.
+static var gambits_jugador: Array = ["", "", ""]
+static var gambits_rival: Array = ["", "", ""]
 
 @export var rival_al_azar: bool = true
 @export var pausa_rival: float = 0.45
@@ -27,6 +31,7 @@ var combate: Combate
 var ia: IARival
 var elige_rey: OptionButton
 var elige_rival: OptionButton
+var elige_gambits: Dictionary = {}   # bando -> Array[OptionButton]
 var cartas: PanelCartas
 var carta_grande: CartaGrande
 
@@ -44,6 +49,7 @@ func _ready() -> void:
 	tienda.aviso.connect(func(t: String) -> void: hud.mensaje(t))
 	tablero.despliegue_cancelado.connect(func() -> void: inventario.soltar())
 	_montar_selector()
+	_montar_gambits()
 	_montar_cartas()
 	nueva_partida()
 
@@ -121,6 +127,67 @@ func _montar_selector() -> void:
 		nueva_partida())
 
 
+# Dos filas debajo del tablero: tus gambits y los del rival.
+func _montar_gambits() -> void:
+	var y: float = 580.0
+	for b: String in [Bando.BLANCAS, Bando.NEGRAS]:
+		var fila := HBoxContainer.new()
+		fila.name = "Gambits_" + b
+		fila.position = Vector2(330, y)
+		fila.add_theme_constant_override("separation", 6)
+		hud.add_child(fila)
+		var l := Label.new()
+		l.text = "TUS GAMBITS" if b == Bando.BLANCAS else "GAMBITS RIVAL"
+		l.custom_minimum_size = Vector2(100, 0)
+		l.add_theme_font_size_override("font_size", 13)
+		l.add_theme_color_override("font_color", Color(1, 0.85, 0.3))
+		fila.add_child(l)
+		var lista: Array[OptionButton] = []
+		for hueco: int in Gambits.HUECOS_SOBERANO:
+			var o := OptionButton.new()
+			o.custom_minimum_size = Vector2(118, 26)
+			o.focus_mode = Control.FOCUS_NONE
+			o.add_theme_font_size_override("font_size", 13)
+			o.fit_to_longest_item = false
+			o.clip_text = true
+			o.add_item("—")
+			o.set_item_metadata(0, "")
+			for id: String in Gambits.IMPLEMENTADOS:
+				var g: GambitDef = Catalogo.gambit(id)
+				o.add_item(g.nombre.to_upper())
+				o.set_item_metadata(o.item_count - 1, id)
+				o.set_item_tooltip(o.item_count - 1, tr(g.descripcion))
+			o.item_selected.connect(_al_elegir_gambit.bind(b, hueco))
+			fila.add_child(o)
+			lista.append(o)
+		elige_gambits[b] = lista
+		y += 30.0
+
+
+func _al_elegir_gambit(i: int, b: String, hueco: int) -> void:
+	var lista: Array = gambits_jugador if b == Bando.BLANCAS else gambits_rival
+	lista[hueco] = elige_gambits[b][hueco].get_item_metadata(i)
+	nueva_partida()
+
+
+# Pone cada desplegable en lo que se lleva: el tercer hueco solo con el
+# Soberano, y en gris (con su aviso) el que ha anulado el Vidente.
+func _refrescar_gambits() -> void:
+	for b: String in elige_gambits:
+		var elegidos: Array = gambits_jugador if b == Bando.BLANCAS else gambits_rival
+		var huecos: int = Gambits.huecos(combate.tablero, b)
+		for hueco: int in Gambits.HUECOS_SOBERANO:
+			var o: OptionButton = elige_gambits[b][hueco]
+			o.visible = hueco < huecos
+			var id: String = String(elegidos[hueco])
+			for i: int in o.item_count:
+				if o.get_item_metadata(i) == id:
+					o.select(i)
+			var anulado: bool = id != "" and id in (combate.gambits_anulados[b] as Array)
+			o.modulate = Color(0.45, 0.45, 0.5, 0.8) if anulado else Color.WHITE
+			o.tooltip_text = tr("ANULADO POR EL VIDENTE") if anulado else ""
+
+
 func _opcion_rey(fila: HBoxContainer, titulo: String, actual: String) -> OptionButton:
 	var l := Label.new()
 	l.text = titulo
@@ -160,6 +227,9 @@ func nueva_partida(montaje: TableroEstado = null) -> void:
 	combate.poner_rey(Bando.BLANCAS, rey_jugador)
 	# el rival estandar se queda con el oro de la dificultad; un jefe, con el suyo
 	combate.poner_rey(Bando.NEGRAS, rey_rival, rey_rival != "estandar")
+	# el tercer hueco solo cuenta con el Soberano
+	combate.poner_gambits(Bando.BLANCAS, gambits_jugador.slice(0, Gambits.huecos(combate.tablero, Bando.BLANCAS)))
+	combate.poner_gambits(Bando.NEGRAS, gambits_rival.slice(0, Gambits.huecos(combate.tablero, Bando.NEGRAS)))
 	for o: OptionButton in [elige_rey, elige_rival]:
 		if o != null:
 			for i: int in o.item_count:
@@ -194,9 +264,17 @@ func nueva_partida(montaje: TableroEstado = null) -> void:
 	var centro := Vector2(586, vista.y / 2.0)
 	tablero.position = (centro - tablero.tamano() / 2.0).round()
 	combate.empezar()
+	_refrescar_gambits()
+	var lineas: Array[String] = []
 	var def: ReyDef = Catalogo.rey(rey_jugador)
 	if def != null and rey_jugador != "estandar":
-		hud.mensaje("%s\n%s" % [tr(def.nombre), tr(def.pasiva_txt)], 2.5)
+		lineas.append_array([tr(def.nombre), tr(def.pasiva_txt)])
+	# y lo que ha anulado el Vidente, en el mismo mensaje (uno taparia al otro)
+	for b: String in [Bando.BLANCAS, Bando.NEGRAS]:
+		for g: String in combate.gambits_anulados[b]:
+			lineas.append(tr("EL VIDENTE ANULA %s") % Catalogo.gambit(g).nombre.to_upper())
+	if not lineas.is_empty():
+		hud.mensaje("\n".join(lineas), 2.5)
 
 
 func _al_elegir_inventario(indice: int) -> void:

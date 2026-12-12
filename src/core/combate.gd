@@ -32,6 +32,7 @@ signal aviso(texto: String, bando: String)              # para el HUD ("" = los 
 # Cartas
 signal carta_usada(bando: String, id: String)
 signal sobre_abierto(bando: String, cartas: Array[String])
+signal meteorito(casilla: Vector2i)                    # Meteor (gambit): la casilla se rompe
 
 const MOTIVO_MATE := "mate"
 const MOTIVO_REY_CAIDO := "rey_caido"
@@ -81,6 +82,16 @@ var ultima_movida: Dictionary = {}
 var explosiones: Array[Vector2i] = []
 # Piezas que ya han movido este turno (para Asalto coordinado).
 var movidas_turno: Array[Pieza] = []
+# Gambits: cuenta de los de cada N turnos (bando -> {id: n}), los
+# que anulo el Vidente, Vindicta pendiente, extras de Fulgur este turno,
+# Rex Moritur (rey caido por resolver) y movimientos de mas para el
+# proximo turno.
+var contador_gambits: Dictionary = {Bando.BLANCAS: {}, Bando.NEGRAS: {}}
+var gambits_anulados: Dictionary = {Bando.BLANCAS: [], Bando.NEGRAS: []}
+var vindicta: Dictionary = {Bando.BLANCAS: false, Bando.NEGRAS: false}
+var fulgur: Dictionary = {Bando.BLANCAS: 0, Bando.NEGRAS: 0}
+var rey_caido_pendiente: Dictionary = {Bando.BLANCAS: false, Bando.NEGRAS: false}
+var extras_pendientes: Dictionary = {Bando.BLANCAS: 0, Bando.NEGRAS: 0}
 var cementerio: Dictionary = {Bando.BLANCAS: [], Bando.NEGRAS: []}
 var turnos_perdidos: Dictionary = {Bando.BLANCAS: 0, Bando.NEGRAS: 0}
 var tienda_rival: Tienda = null
@@ -104,6 +115,7 @@ func _al_perder_pieza(casilla: Vector2i, p: Pieza) -> void:
 	if p.es_objeto():
 		return   # un totem roto no es una baja
 	Reyes.al_perder(self, p)
+	Gambits.al_perder(self, p)
 	if not p.es_rey():
 		(cementerio[p.bando] as Array).append(p.tipo)
 	Cartas.al_perder(self, casilla, p)
@@ -195,7 +207,13 @@ func poner_rey(bando: String, id: String, con_oro: bool = true) -> void:
 # Arranca el primer turno: oro, despliegues y escaparate. Llamarlo una vez,
 # despues de configurar economia y tienda (el rey de cada bando, semillas...).
 func empezar() -> void:
+	Gambits.al_empezar_partida(self)
 	_al_empezar_turno()
+
+
+# Los gambits de ese bando (despues de poner_rey: el Soberano lleva 3).
+func poner_gambits(bando: String, ids: Array) -> void:
+	Gambits.poner(self, bando, ids)
 	turno_cambiado.emit(turno.numero, turno.bando)
 
 
@@ -294,6 +312,8 @@ func jugar(desde: Vector2i, hasta: Vector2i) -> bool:
 	Reyes.tras_jugada(self, hasta, p, capturada)
 	Reyes.resolver_pendientes(self)
 	cadena = Vector2i(-1, -1)
+	Gambits.tras_captura(self, quien, hasta, p, capturada)
+	Gambits.resolver_pendientes(self)
 	if Cartas.tras_jugada(self, quien, hasta, p, capturada, tipo_antes):
 		return true   # Ultima Defensa ha cortado el turno
 	if capturada != null and p.tipo == "peon_chino" and tablero.pieza_en(hasta) == p \
@@ -432,6 +452,7 @@ func terminar_turno() -> void:
 	cadena = Vector2i(-1, -1)
 	Habilidades.al_acabar_turno(self, turno.bando)
 	_acabar_efectos_del_turno(turno.bando)
+	tablero.vetadas.erase(turno.bando)   # Sacro y Tabula: solo su turno
 	turno.pasar()
 	_al_empezar_turno()
 	if turno.bando == Bando.BLANCAS and tormenta.al_empezar_ronda(tablero, turno.numero):
@@ -469,8 +490,8 @@ func _revisar_fin(bando: String) -> bool:
 
 
 func _revisar_reyes() -> bool:
-	var blancas: bool = tablero.rey_de(Bando.BLANCAS) != Vector2i(-1, -1)
-	var negras: bool = tablero.rey_de(Bando.NEGRAS) != Vector2i(-1, -1)
+	var blancas: bool = Gambits.vivo(tablero, Bando.BLANCAS)
+	var negras: bool = Gambits.vivo(tablero, Bando.NEGRAS)
 	if blancas and negras:
 		return false
 	var por_tormenta: bool = tormenta.activa
@@ -488,6 +509,11 @@ func _al_empezar_turno() -> void:
 	turnos_propios[bando] = int(turnos_propios[bando]) + 1
 	cartas_usadas = 0
 	movidas_turno.clear()
+	fulgur[bando] = 0
+	Gambits.resolver_pendientes(self)
+	if int(extras_pendientes[bando]) > 0:
+		turno.dar_extras(int(extras_pendientes[bando]))
+		extras_pendientes[bando] = 0
 	for c: Vector2i in tablero.casillas_de(bando):
 		tablero.pieza_en(c).recien_desplegada = false
 	Reyes.antes_del_ingreso(self, bando)
@@ -501,6 +527,7 @@ func _al_empezar_turno() -> void:
 	_contar_efectos(bando)
 	_actualizar_tienda(bando)
 	Cartas.al_empezar_turno(self, bando)
+	Gambits.al_empezar_turno(self, bando)
 	Reyes.resolver_pendientes(self)
 
 

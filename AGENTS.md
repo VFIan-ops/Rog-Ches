@@ -40,11 +40,13 @@ pregunta antes de inventarla.
 | `Habilidades` | `src/core/habilidades.gd` | los poderes de las piezas (estático): lo que pasa tras una jugada, las acciones en vez de moverse y lo que hace el paso del tiempo |
 | `Reyes` | `src/core/reyes.gd` | lo que hace cada clase de rey (estático): ataques y pasivas. La lista de cada uno está en su cabecera |
 | `Cartas` | `src/core/cartas.gd` | lo que hace cada carta (estático): `objetivos()`, `puede_usar()`, `usar()` |
+| `Gambits` | `src/core/gambits.gd` | lo que hace cada gambit (estático): huecos, anulación del Vidente y cuándo actúa cada uno |
 | `IARival` | `src/core/ia_rival.gd` | la IA de las negras: `comprar()`, `desplegar()`, `elegir_jugada()`, `puntuar()`; dificultad FACIL, NORMAL o DIFICIL |
 | `Tienda` | `src/core/tienda.gd` | 3 huecos de pieza por rareza según la ronda, sin repetidas, y 2 de sobre; reroll de 10 que dobla y vuelve a 10 cada turno |
 
 Reglas propias que ya están (y tienen prueba): el peón avanza solo una
-casilla y no hay captura al paso ni enroque; el rey rival no se captura; las
+casilla y no hay captura al paso ni enroque; el rey rival no se captura
+(salvo con el gambit Rex Moritur); las
 piezas comunes solo se mueven con la infantería; dar jaque cierra el turno de
 las blancas; el ahogado pierde el turno (tablas solo si nadie puede mover); la
 tormenta avisa una ronda y luego traga un anillo cada 3, rey incluido.
@@ -153,8 +155,30 @@ Reyes (`Reyes`; qué hace cada uno, en la cabecera de `reyes.gd`):
   captura.
 - `Combate` escucha `pieza_capturada` con un método: una lambda con `self`
   haría un ciclo y no se liberaría nunca.
-- Pendiente para los gambits: las 3 ranuras del Soberano y el gambit anulado
-  del Vidente.
+- Los gambits del Soberano (3 huecos) y la anulación del Vidente están en
+  `Gambits`.
+
+Gambits (`Gambits`, en `src/core/gambits.gd`, estático):
+- Los activos están en `TableroEstado.gambits` (bando → ids;
+  `tiene_gambit()`) porque Rex Moritur cambia el jaque: con él
+  `Movimientos.en_jaque()` es siempre falso, su rey sí se puede comer y ese
+  bando solo pierde cuando no le queda ninguna pieza (`Gambits.vivo()`, que
+  usa `Combate._revisar_reyes()`).
+- Se ponen con `Combate.poner_gambits(bando, ids)` después de `poner_rey()`
+  (2 huecos, 3 con el Soberano) y antes de `empezar()`, que es donde el
+  Vidente anula uno (`Combate.gambits_anulados`).
+- Cuándo actúan: `Gambits.al_empezar_turno()` (Alea, Candidum, Nigrum,
+  Tandem Conatus, Vindicta y los de cada N turnos de `Gambits.PERIODO`,
+  contados en `Combate.contador_gambits`); `Gambits.tras_captura()`, desde
+  `Combate.jugar()` (Mercenarius, Sacro, Sanguis, Fulgur, Exitum,
+  Instabilis); `Gambits.al_perder()` (Vidua, Vindicta, Rex Moritur).
+- `TableroEstado.vetadas` (bando → casillas que no puede pisar ese turno:
+  Sacro, Tabula Possesum) lo mira `Movimientos.legales()` y se vacía al
+  acabar el turno de ese bando. Meteor rompe la casilla para siempre
+  (`TableroEstado.bloquear()`).
+- Vulnus va en `Cartas._curar()`. Hypnosis solo cambia la vista
+  (`TableroVista._textura_vista()`: las piezas del rival que lo lleva se ven
+  como otras).
 
 Cartas (`Cartas`):
 - Funcionan las 92. Se metieron por tandas: `Cartas.IMPLEMENTADAS` es la
@@ -248,7 +272,7 @@ las pruebas headless sin montar nada.
 
 | Fichero | Qué hace |
 |---|---|
-| `combate_escena.gd` | monta un `Combate`, conecta señales y saca mensajes. Arriba, dos desplegables eligen tu rey y el del rival (`rey_jugador` y `rey_rival`, estáticos; `elegir_rey()` para las pruebas) y empiezan otra partida. El rival lo juega `IARival` con pausas (`dificultad` exportada, NORMAL por defecto); con `rival_al_azar = false` se juega a dos con el ratón |
+| `combate_escena.gd` | monta un `Combate`, conecta señales y saca mensajes. Arriba, dos desplegables eligen tu rey y el del rival (`rey_jugador` y `rey_rival`, estáticos; `elegir_rey()` para las pruebas) y empiezan otra partida. Debajo del tablero se eligen igual los gambits de cada bando (`gambits_jugador` y `gambits_rival`, estáticos). El rival lo juega `IARival` con pausas (`dificultad` exportada, NORMAL por defecto); con `rival_al_azar = false` se juega a dos con el ratón |
 | `tablero_vista.gd` | `TableroVista`: casillas, marcas y tormenta en `_draw`; piezas como `Sprite2D` con y_sort; `pulsar(casilla)` es el clic (público para las pruebas). Dibuja también los estados: veneno (círculo verde con las rondas), congelada (casilla azulada), cadenas (raya discontinua), ejecutables (X roja), protegidas (escudo) y el contador de los aprendices |
 | `hud_combate.gd` | `HudCombate`: panel izquierdo, mensajes y cartel final; también la cuenta de la pasiva de tu rey. Los nodos están en la escena, el script solo los rellena |
 | `panel_tienda.gd` | `PanelTienda`: oro, los 3 huecos de pieza, los 2 sobres y CAMBIAR (panel derecho) |
@@ -319,6 +343,8 @@ Fases 1 (esqueleto), 2 (reglas base), 3 (datos), 4 (tablero, tienda e
 inventario en pantalla), 5 (IA del rival), 6a (movimiento de las piezas
 especiales), 6b (habilidades de las piezas), 6c (los 15 reyes), 6d1
 (cartas, primera tanda: 40 de 92), 6d2 (segunda tanda: 69 de 92, efectos
-que duran y la IA con cartas) y 6d3 (las 92, con tótem, fuente y cartas de
-dos casillas) hechas. Siguiente: 6e, los gambits.
+que duran y la IA con cartas), 6d3 (las 92, con tótem, fuente y cartas de
+dos casillas) y 6e (los 20 gambits) hechas: la fase 6 está completa.
+Siguiente: fase 7, la run (Encrucijada, draft, recompensas, jefes y
+guardado).
 El plan por fases está en `docs/PLAN.md`.

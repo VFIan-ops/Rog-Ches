@@ -39,9 +39,9 @@ extends RefCounted
 #  - revivir_peon (Nigromante): cada segunda pieza que pierdes vuelve como
 #    peon junto a tu rey.
 #  - sed_de_sangre (Verdugo): cada 3 capturas, un movimiento extra.
-#  - anular_gambit (Vidente): el primer reroll de cada turno es gratis. Lo de
-#    anular un gambit llega con los gambits (6e).
-#  - tres_gambits (Soberano): llega con los gambits (6e).
+#  - anular_gambit (Vidente): el primer reroll de cada turno es gratis, y al
+#    empezar anula un gambit del rival al azar (Gambits).
+#  - tres_gambits (Soberano): lleva 3 gambits en vez de 2 (Gambits).
 #
 #  Protegida = no se puede capturar ni ejecutar ni tirar del tablero. Dura
 #  hasta que a su bando le vuelve el turno. El veneno si la mata.

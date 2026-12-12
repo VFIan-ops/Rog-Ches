@@ -64,8 +64,12 @@ static func legales(t: TableroEstado, desde: Vector2i) -> Array[Vector2i]:
 	var out: Array[Vector2i] = []
 	for m: Vector2i in pseudo(t, desde):
 		var victima: Pieza = t.pieza_en(casilla_comida(t, desde, m))
-		if victima != null and (victima.es_rey() or intocable(t, casilla_comida(t, desde, m))):
-			continue  # el rey rival no se captura; la protegida, tampoco
+		if victima != null and victima.es_rey() and not t.tiene_gambit(victima.bando, "rex_moritur"):
+			continue  # el rey rival no se captura (salvo con Rex Moritur)
+		if victima != null and intocable(t, casilla_comida(t, desde, m)):
+			continue  # la protegida, tampoco
+		if not t.vetadas.is_empty() and m in (t.vetadas.get(p.bando, []) as Array):
+			continue  # Sacro, Tabula Possesum
 		if victima != null and (t.activo(Bando.BLANCAS, "tregua") or t.activo(Bando.NEGRAS, "tregua")):
 			continue  # Tregua: nadie captura
 		if deja_rey_a_salvo(t, desde, m):
@@ -312,8 +316,8 @@ static func casilla_amenazada(t: TableroEstado, c: Vector2i, por_bando: String) 
 
 static func en_jaque(t: TableroEstado, bando: String) -> bool:
 	var rey: Vector2i = t.rey_de(bando)
-	if rey == Vector2i(-1, -1):
-		return false
+	if rey == Vector2i(-1, -1) or t.tiene_gambit(bando, "rex_moritur"):
+		return false   # con Rex Moritur no hay jaque: el rey se puede comer
 	return casilla_amenazada(t, rey, Bando.contrario(bando))
 
 

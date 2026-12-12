@@ -149,9 +149,9 @@ func puede_desplegar_mas(bando: String) -> bool:
 static func casillas_despliegue(t: TableroEstado, bando: String, tipo: String) -> Array[Vector2i]:
 	var out: Array[Vector2i] = []
 	var rey: Vector2i = t.rey_de(bando)
-	if rey == Vector2i(-1, -1):
-		return out
-	var centros: Array[Vector2i] = [rey]
+	var centros: Array[Vector2i] = []
+	if rey != Vector2i(-1, -1):
+		centros.append(rey)   # sin rey (Rex Moritur) solo quedan los abanderados
 	for c: Vector2i in t.casillas_de(bando):
 		if t.pieza_en(c).tipo == "abanderado":
 			centros.append(c)
