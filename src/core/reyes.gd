@@ -282,7 +282,7 @@ static func acciones(c: Combate, desde: Vector2i, rey: Pieza) -> Dictionary:
 	for d: Vector2i in Movimientos.OCHO:
 		var m: Vector2i = desde + (d if guerrero else d * 2)
 		var v: Pieza = c.tablero.pieza_en(m)
-		if v == null or v.bando == b or v.es_rey() or v.protegida or not c.tablero.transitable(m):
+		if v == null or v.bando == b or v.es_rey() or Movimientos.intocable(c.tablero, m) or not c.tablero.transitable(m):
 			continue
 		out[m] = GOLPE if guerrero else DISPARO
 	return out

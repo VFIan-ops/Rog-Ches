@@ -36,15 +36,30 @@ var de_oro: bool = false
 var recompensa: bool = false
 var inmune: bool = false
 var alfa: bool = false
+# Cartas: turnos para que explote la bomba (0 = sin bomba), turnos
+# de Mal de Ojo que le quedan, turnos de contrato del mercenario.
+var bomba: int = 0
+var maldita: int = 0
+var mercenario: int = 0
+
+# Objetos de carta que ocupan casilla como una pieza que no se mueve:
+# el totem (protege a las suyas de al lado; el rival lo puede romper) y la
+# fuente (cura a las suyas de al lado; no se rompe).
+const OBJETOS: Array[String] = ["totem", "fuente"]
 
 
 func _init(p_tipo: String, p_bando: String) -> void:
 	tipo = p_tipo
 	bando = p_bando
+	inmune = tipo in OBJETOS   # a un objeto no le afectan veneno ni hielo
 
 
 func es_rey() -> bool:
 	return tipo == "rey"
+
+
+func es_objeto() -> bool:
+	return tipo in OBJETOS
 
 
 # Copia para simular. Las cadenas las vuelve a enlazar TableroEstado.copiar.
@@ -62,4 +77,7 @@ func copiar() -> Pieza:
 	p.recompensa = recompensa
 	p.inmune = inmune
 	p.alfa = alfa
+	p.bomba = bomba
+	p.maldita = maldita
+	p.mercenario = mercenario
 	return p

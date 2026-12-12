@@ -70,6 +70,9 @@ func _montar_cartas() -> void:
 			combate.economia.vender_carta(cartas.bando, i)
 		carta_grande.cerrar_carta())
 	tablero.carta_cancelada.connect(func() -> void: cartas.refrescar())
+	tablero.carta_pide_segundo.connect(func() -> void:
+		var id2: String = combate.economia.cartas[combate.turno.bando][tablero.carta]
+		hud.mensaje("ELIGE A DÓNDE VA" if id2 == "ojo_del_vidente" else "ELIGE LA SEGUNDA PIEZA", 0.9))
 
 
 func _usar_carta(i: int) -> void:
@@ -83,7 +86,7 @@ func _usar_carta(i: int) -> void:
 	var id: String = combate.economia.cartas[combate.turno.bando][i]
 	if Cartas.pide_objetivo(id):
 		tablero.preparar_carta(i)
-		hud.mensaje("ELIGE UNA PIEZA", 0.9)
+		hud.mensaje("ELIGE UNA CASILLA" if Cartas.OBJETIVO[id] == "vacia" else "ELIGE UNA PIEZA", 0.9)
 	else:
 		combate.usar_carta(i)
 

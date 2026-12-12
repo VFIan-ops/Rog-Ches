@@ -75,6 +75,10 @@ var fiebre_arconte: Dictionary = {}
 # de los Caidos), turnos que un bando se salta (Pacto Oscuro, Fallo Critico)
 # y la tienda del rival (la de IARival), para que las rebajas vayan a la
 # tienda de quien juega la carta.
+# Ultima pieza que movio cada bando (Prioridad Alterada) y casillas que
+# explotan cuando acabe la jugada (Ultimo Aliento).
+var ultima_movida: Dictionary = {}
+var explosiones: Array[Vector2i] = []
 # Piezas que ya han movido este turno (para Asalto coordinado).
 var movidas_turno: Array[Pieza] = []
 var cementerio: Dictionary = {Bando.BLANCAS: [], Bando.NEGRAS: []}
@@ -96,11 +100,13 @@ func _init(p_tablero: TableroEstado, p_turno: Turno = null) -> void:
 			tablero.poner_rey(b, Catalogo.rey(reyes[b]))
 
 
-func _al_perder_pieza(_c: Vector2i, p: Pieza) -> void:
+func _al_perder_pieza(casilla: Vector2i, p: Pieza) -> void:
+	if p.es_objeto():
+		return   # un totem roto no es una baja
 	Reyes.al_perder(self, p)
 	if not p.es_rey():
 		(cementerio[p.bando] as Array).append(p.tipo)
-	Cartas.al_perder(self, p)
+	Cartas.al_perder(self, casilla, p)
 
 
 func tienda_de(bando: String) -> Tienda:
@@ -202,7 +208,19 @@ func jugadas(desde: Vector2i) -> Array[Vector2i]:
 	var p: Pieza = tablero.pieza_en(desde)
 	if not Habilidades.puede_actuar(self, p):
 		return []
-	return Movimientos.legales(tablero, desde)
+	var out: Array[Vector2i] = Movimientos.legales(tablero, desde)
+	# Impulso Tactico: el movimiento de mas no captura
+	if activo(p.bando, "impulso_tactico") and _gastaria_extra(p.tipo):
+		out = out.filter(func(m: Vector2i) -> bool: return not tablero.hay_pieza(Movimientos.casilla_comida(tablero, desde, m)))
+	return out
+
+
+# ¿Una jugada de ese tipo gastaria un movimiento extra (no el normal, ni la
+# infanteria, ni el de caballeria)? Mismo orden que Turno.gastar.
+func _gastaria_extra(tipo: String) -> bool:
+	if Turno.es_comun(tipo):
+		return not turno.infanteria_libre
+	return turno.normales <= 0 and not (turno.extras_caballo > 0 and Turno.es_caballo(tipo))
 
 
 # Acciones de habilidad de esa pieza: casilla -> tipo (Habilidades).
@@ -258,9 +276,16 @@ func jugar(desde: Vector2i, hasta: Vector2i) -> bool:
 	var en_cadena: bool = cadena != Vector2i(-1, -1)
 	if not en_cadena:
 		turno.gastar(p.tipo)   # los saltos de la cadena no gastan otra jugada
-	var capturada: Pieza = Movimientos.aplicar(tablero, desde, hasta)
+	var tipo_antes: String = p.tipo
+	ultima_movida[quien] = p
 	if not p in movidas_turno:
 		movidas_turno.append(p)
+	# Mal de Ojo: 1 de cada 3, el movimiento falla y la jugada se pierde
+	if p.maldita > 0 and not en_cadena and azar.randi_range(1, Cartas.MAL_DE_OJO_FALLA) == 1:
+		aviso.emit("MAL DE OJO: FALLA", quien)
+		_despues_de_jugar(quien)
+		return true
+	var capturada: Pieza = Movimientos.aplicar(tablero, desde, hasta)
 	jugada_hecha.emit(desde, hasta, capturada)
 	if p.tipo == "peon" and Movimientos.corona_en(tablero, quien, hasta):
 		p.tipo = String(corona_a[quien])
@@ -269,6 +294,8 @@ func jugar(desde: Vector2i, hasta: Vector2i) -> bool:
 	Reyes.tras_jugada(self, hasta, p, capturada)
 	Reyes.resolver_pendientes(self)
 	cadena = Vector2i(-1, -1)
+	if Cartas.tras_jugada(self, quien, hasta, p, capturada, tipo_antes):
+		return true   # Ultima Defensa ha cortado el turno
 	if capturada != null and p.tipo == "peon_chino" and tablero.pieza_en(hasta) == p \
 			and not Habilidades.saltos_chino(self, hasta).is_empty():
 		cadena = hasta
@@ -355,7 +382,14 @@ func objetivos_carta(indice: int) -> Array[Vector2i]:
 	return Cartas.objetivos(self, turno.bando, String(economia.cartas[turno.bando][indice]))
 
 
-func usar_carta(indice: int, objetivo: Vector2i = Vector2i(-1, -1)) -> bool:
+# La segunda casilla (Duelo, Intercambio...), ya elegida la primera.
+func objetivos_carta2(indice: int, primero: Vector2i) -> Array[Vector2i]:
+	if puede_usar_carta(indice) != "":
+		return []
+	return Cartas.objetivos2(self, turno.bando, String(economia.cartas[turno.bando][indice]), primero)
+
+
+func usar_carta(indice: int, objetivo: Vector2i = Vector2i(-1, -1), objetivo2: Vector2i = Vector2i(-1, -1)) -> bool:
 	if puede_usar_carta(indice) != "":
 		return false
 	var bando: String = turno.bando
@@ -363,7 +397,7 @@ func usar_carta(indice: int, objetivo: Vector2i = Vector2i(-1, -1)) -> bool:
 	acabar_turno_tras_carta = false
 	# se quita antes de hacer el efecto: Fortuna necesita su hueco
 	economia.quitar_carta(bando, indice)
-	if not Cartas.usar(self, bando, id, objetivo):
+	if not Cartas.usar(self, bando, id, objetivo, objetivo2):
 		economia.cartas[bando].insert(indice, id)
 		economia.cartas_cambiadas.emit(bando)
 		return false
@@ -372,6 +406,7 @@ func usar_carta(indice: int, objetivo: Vector2i = Vector2i(-1, -1)) -> bool:
 	if Habilidades.revisar_cadenas(tablero):
 		estado_cambiado.emit()
 	Reyes.resolver_pendientes(self)
+	Cartas.resolver_pendientes(self)
 	if _revisar_fin(Bando.contrario(bando)):
 		return true
 	if acabar_turno_tras_carta:

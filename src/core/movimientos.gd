@@ -44,6 +44,17 @@ const SALTOS_CABALLO: Array[Vector2i] = [
 	Vector2i(-1, -2), Vector2i(-2, -1), Vector2i(-2, 1), Vector2i(-1, 2),
 ]
 
+# Salto largo de 3 y 1 (Mejora de Pegaso) y lo que gana la arana con
+# Sentido Aracnido (2 en vertical y el largo de lado).
+const SALTOS_CAMELLO: Array[Vector2i] = [
+	Vector2i(1, 3), Vector2i(3, 1), Vector2i(3, -1), Vector2i(1, -3),
+	Vector2i(-1, -3), Vector2i(-3, -1), Vector2i(-3, 1), Vector2i(-1, 3),
+]
+const SALTOS_ARACNIDO: Array[Vector2i] = [
+	Vector2i(0, 2), Vector2i(0, -2),
+	Vector2i(3, 1), Vector2i(3, -1), Vector2i(-3, 1), Vector2i(-3, -1),
+]
+
 
 # Casillas a las que puede ir la pieza de 'desde' cumpliendo todas las reglas.
 static func legales(t: TableroEstado, desde: Vector2i) -> Array[Vector2i]:
@@ -53,7 +64,7 @@ static func legales(t: TableroEstado, desde: Vector2i) -> Array[Vector2i]:
 	var out: Array[Vector2i] = []
 	for m: Vector2i in pseudo(t, desde):
 		var victima: Pieza = t.pieza_en(casilla_comida(t, desde, m))
-		if victima != null and (victima.es_rey() or victima.protegida):
+		if victima != null and (victima.es_rey() or intocable(t, casilla_comida(t, desde, m))):
 			continue  # el rey rival no se captura; la protegida, tampoco
 		if victima != null and (t.activo(Bando.BLANCAS, "tregua") or t.activo(Bando.NEGRAS, "tregua")):
 			continue  # Tregua: nadie captura
@@ -77,6 +88,15 @@ static func pseudo(t: TableroEstado, desde: Vector2i) -> Array[Vector2i]:
 			out.append(desde + f * 2)
 	if not p.es_rey() and t.activo(b, "regla_flexible"):
 		out = _unir(out, _saltos(t, desde, b, OCHO))
+	if t.activo(b, "pocion_de_velocidad") and not p.es_rey():
+		# una casilla recta mas de lo que ya avanza hacia delante
+		var fw: Vector2i = Bando.adelante(b)
+		var pasos: int = 0
+		while desde + fw * (pasos + 1) in out and not t.hay_pieza(desde + fw * (pasos + 1)):
+			pasos += 1
+		var extra: Vector2i = desde + fw * (pasos + 1)
+		if not extra in out and _puede_pisar(t, extra, b):
+			out.append(extra)
 	if t.activo(Bando.contrario(b), "campo_encantado"):
 		var rectas: Array[Vector2i] = []
 		for m: Vector2i in out:
@@ -123,9 +143,17 @@ static func _pseudo_base(t: TableroEstado, desde: Vector2i) -> Array[Vector2i]:
 			return _unir(_deslizar(t, desde, b, [f]), _deslizar(t, desde, b, [Vector2i(1, 0), Vector2i(-1, 0), -f], 2))
 		"pegaso":
 			# la L y un vuelo de exactamente 2 en recto, por encima de lo que haya
-			return _unir(_saltos(t, desde, b, SALTOS_CABALLO), _saltos(t, desde, b, _por(RECTAS, 2)))
+			var vuelo: Array[Vector2i] = _unir(_saltos(t, desde, b, SALTOS_CABALLO), _saltos(t, desde, b, _por(RECTAS, 2)))
+			if t.activo(b, "mejora_de_pegaso"):
+				vuelo = _unir(vuelo, _saltos(t, desde, b, SALTOS_CAMELLO))   # Mejora de Pegaso
+			return vuelo
 		"arana":
-			return _unir(_saltos(t, desde, b, OCHO), _saltos(t, desde, b, _por(DIAGONALES, 2)))
+			var tela: Array[Vector2i] = _unir(_saltos(t, desde, b, OCHO), _saltos(t, desde, b, _por(DIAGONALES, 2)))
+			if t.activo(b, "sentido_aracnido"):
+				tela = _unir(tela, _saltos(t, desde, b, SALTOS_ARACNIDO))   # Sentido Aracnido
+			return tela
+		"totem", "fuente":
+			return []   # objetos de carta: no se mueven
 		"arconte":
 			return _arconte(t, desde, b)
 		"lobo":
@@ -293,7 +321,29 @@ static func deja_rey_a_salvo(t: TableroEstado, desde: Vector2i, hasta: Vector2i)
 	var bando: String = t.pieza_en(desde).bando
 	var sim: TableroEstado = t.copiar()
 	aplicar(sim, desde, hasta)
-	return not en_jaque(sim, bando)
+	if en_jaque(sim, bando):
+		return false
+	# Fortificacion Real: al rey de ese bando no se le puede dar jaque
+	var otro: String = Bando.contrario(bando)
+	return not (t.activo(otro, "fortificacion_real") and en_jaque(sim, otro))
+
+
+# ¿Esa pieza no se puede comer? La protegida (reyes, Torre Inamovible), la
+# fuente, y las que tienen al lado un totem de su bando (el totem no se
+# protege a si mismo: el rival lo puede romper).
+static func intocable(t: TableroEstado, c: Vector2i) -> bool:
+	var p: Pieza = t.pieza_en(c)
+	if p == null:
+		return false
+	if p.protegida or p.tipo == "fuente":
+		return true
+	if p.tipo == "totem":
+		return false
+	for d: Vector2i in OCHO:
+		var o: Pieza = t.pieza_en(c + d)
+		if o != null and o.tipo == "totem" and o.bando == p.bando:
+			return true
+	return false
 
 
 # ¿Le queda alguna jugada legal a ese bando? Con 'filtro' (Callable que recibe

@@ -125,21 +125,48 @@ func usar_cartas(c: Combate) -> int:
 			i += 1
 			continue
 		var objetivo := Vector2i(-1, -1)
+		var objetivo2 := Vector2i(-1, -1)
 		if Cartas.OBJETIVO.has(id):
-			var mejor_v: float = -1.0
-			for casilla: Vector2i in c.objetivos_carta(i):
-				var v: float = valor(c.tablero.pieza_en(casilla).tipo)
-				if v > mejor_v:
-					mejor_v = v
-					objetivo = casilla
+			objetivo = _elegir(c, bando, c.objetivos_carta(i), id in Cartas.IA_BARATA)
+			if objetivo != Vector2i(-1, -1) and id in Cartas.SEGUNDO:
+				var segundas: Array[Vector2i] = c.objetivos_carta2(i, objetivo)
+				# la rival, la que mas vale; la suya, la que menos
+				var suya: bool = not segundas.is_empty() and c.tablero.hay_pieza(segundas[0]) \
+					and c.tablero.pieza_en(segundas[0]).bando == bando
+				objetivo2 = _elegir(c, bando, segundas, suya)
+				if objetivo2 == Vector2i(-1, -1):
+					objetivo = objetivo2
 			if objetivo == Vector2i(-1, -1):
 				i += 1
 				continue
-		if c.usar_carta(i, objetivo):
+		if c.usar_carta(i, objetivo, objetivo2):
 			usadas += 1   # la carta sale de la lista: el indice no avanza
 		else:
 			i += 1
 	return usadas
+
+
+# Casilla para una carta: la pieza que mas vale (o la que menos, si
+# 'barata'); en una casilla vacia (Totem, Fuente), la que tiene mas piezas
+# suyas al lado.
+func _elegir(c: Combate, b: String, casillas: Array[Vector2i], barata: bool) -> Vector2i:
+	var mejor := Vector2i(-1, -1)
+	var mejor_v: float = -INF
+	for casilla: Vector2i in casillas:
+		var p: Pieza = c.tablero.pieza_en(casilla)
+		var v: float
+		if p == null:
+			v = 0.0
+			for d: Vector2i in Movimientos.OCHO:
+				var o: Pieza = c.tablero.pieza_en(casilla + d)
+				if o != null and o.bando == b and not o.es_rey():
+					v += 1.0
+		else:
+			v = valor(p.tipo) * (-1.0 if barata else 1.0)
+		if v > mejor_v:
+			mejor_v = v
+			mejor = casilla
+	return mejor
 
 
 # ------------------------------------------------------------ comprar

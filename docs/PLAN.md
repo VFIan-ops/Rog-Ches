@@ -14,7 +14,7 @@
     - 6d: cartas, por tandas.
         - ✅ **6d1**: inventario de cartas, sobres en la tienda, carta en grande, usar con objetivo, 40 cartas.
         - ✅ **6d2**: 29 cartas más (efectos de varios turnos, tienda más barata, cementerio, turnos perdidos) y la IA comprando sobres y usando cartas.
-        - 6d3: las que quedan (tótems, fuentes, maldiciones, ruleta...).
+        - ✅ **6d3**: las 23 que quedaban (cartas de dos casillas, tótem, fuente, bomba, mal de ojo, ruleta...). Ya funcionan las 92.
     - 6e: gambits.
 7. La run: Encrucijada, draft, recompensas, jefes, tienda de medallas, Progreso y guardado.
 8. Menús, colección, tutorial y opciones.

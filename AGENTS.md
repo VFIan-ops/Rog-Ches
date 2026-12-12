@@ -140,7 +140,9 @@ Reyes (`Reyes`; qué hace cada uno, en la cabecera de `reyes.gd`):
   el azar de las reglas en `Combate.azar`, al que las pruebas ponen semilla.
 - `Pieza.protegida` (Fortaleza, Baluarte): no se captura, no se ejecuta, no
   se cae del tablero ni se come con los hilos; se quita cuando a su bando le
-  vuelve el turno. El veneno sí la mata.
+  vuelve el turno. El veneno sí la mata. Para saber si algo se puede comer
+  usa `Movimientos.intocable(t, casilla)`, que junta la protegida, la fuente
+  y las piezas junto a un tótem de su bando; no mires `protegida` a pelo.
 - El golpe del Verdugo y el disparo del Vidente son acciones del rey
   (`Reyes.GOLPE`, `Reyes.DISPARO`), un turno sí y otro no: si fueran cada
   turno, el rey limpiaría justo a las piezas que vienen a darle mate.
@@ -155,11 +157,31 @@ Reyes (`Reyes`; qué hace cada uno, en la cabecera de `reyes.gd`):
   del Vidente.
 
 Cartas (`Cartas`):
-- Se meten por tandas. `Cartas.IMPLEMENTADAS` es lo que ya funciona (69 de
-  92) y los sobres solo reparten esas.
-- `Cartas.OBJETIVO` dice qué cartas piden pieza ("propia" o "rival");
-  `objetivos()` da las casillas válidas, `puede_usar()` el motivo si no se
-  puede (y entonces no se gasta) y `usar()` hace el efecto.
+- Funcionan las 92. Se metieron por tandas: `Cartas.IMPLEMENTADAS` es la
+  lista de las que funcionan y los sobres solo reparten esas.
+- `Cartas.OBJETIVO` dice qué cartas piden casilla: "propia", "rival" o
+  "vacia" (una casilla de despliegue libre: Tótem, Fuente). `objetivos()` da
+  las casillas válidas, `puede_usar()` el motivo si no se puede (y entonces
+  no se gasta) y `usar()` hace el efecto.
+- Cartas de dos casillas (`Cartas.SEGUNDO`: Duelo, Intercambio Forzado,
+  Sacrificio Estratégico, Redirección Rápida, Ojo del Vidente):
+  `objetivos2()` da las segundas y se juegan con
+  `Combate.usar_carta(i, primera, segunda)`. En pantalla `TableroVista`
+  guarda la primera en `_primero_carta` y avisa con `carta_pide_segundo`.
+- El tótem y la fuente son piezas de tipo `totem` y `fuente`
+  (`Pieza.es_objeto()`): no se mueven, son inmunes, no cuentan como baja ni
+  van al cementerio, y las cartas no las eligen.
+- Lo que pasa tras una jugada por las cartas (`Cartas.tras_jugada()`:
+  Ascenso en Campaña, Rebote, Rosas con Espinas, Nigromancia, mercenarios y
+  Última Defensa, que corta el turno) se llama desde `Combate.jugar()`. Las
+  explosiones de Último Aliento esperan en `Combate.explosiones` a
+  `Cartas.resolver_pendientes()`, como el peón del Nigromante.
+- Dónde está cada regla especial: Prioridad Alterada en
+  `Habilidades.puede_actuar()` (`Cartas.frenada()` con
+  `Combate.ultima_movida`); Fortificación Real en
+  `Movimientos.deja_rey_a_salvo()`; Impulso Táctico en `Combate.jugadas()`,
+  que quita las capturas del movimiento de más; Mal de Ojo en
+  `Combate.jugar()`.
 - `Combate.usar_carta()` mira el turno, el tope de 2 por turno
   (`Cartas.LIMITE_POR_TURNO`) y la cadena del peón chino. Quita la carta
   antes del efecto (Fortuna necesita el hueco) y la devuelve si falla. Cruz y
@@ -191,8 +213,10 @@ Cartas (`Cartas`):
   enteros (Pacto Oscuro, Fallo Crítico); `movidas_turno` impide repetir pieza
   con Asalto Coordinado.
 - Estados de `Pieza` que ponen las cartas: `de_oro`, `recompensa`, `inmune`
-  (no se envenena, no sangra ni se congela) y `alfa`. La vista los marca:
-  punto dorado, borde naranja con $ y círculo claro.
+  (no se envenena, no sangra ni se congela), `alfa`, la bomba, el Mal de Ojo
+  y el mercenario. La vista los marca: punto dorado, borde naranja con $,
+  círculo claro, número naranja con los turnos que le quedan a la bomba,
+  marco morado con "!" y una "M" con su número.
 
 ### Los datos
 
@@ -294,8 +318,7 @@ arreglo y mírala fallar.
 Fases 1 (esqueleto), 2 (reglas base), 3 (datos), 4 (tablero, tienda e
 inventario en pantalla), 5 (IA del rival), 6a (movimiento de las piezas
 especiales), 6b (habilidades de las piezas), 6c (los 15 reyes), 6d1
-(cartas, primera tanda: 40 de 92) y 6d2 (segunda tanda: 69 de 92, efectos
-que duran y la IA con cartas) hechas. Siguiente: 6d3, las cartas que quedan
-(las de dos objetivos, tótems, fuentes, maldiciones, ruleta); luego los
-gambits.
+(cartas, primera tanda: 40 de 92), 6d2 (segunda tanda: 69 de 92, efectos
+que duran y la IA con cartas) y 6d3 (las 92, con tótem, fuente y cartas de
+dos casillas) hechas. Siguiente: 6e, los gambits.
 El plan por fases está en `docs/PLAN.md`.

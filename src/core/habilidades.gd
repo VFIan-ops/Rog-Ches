@@ -202,16 +202,16 @@ static func empujar_alrededor(c: Combate, centro: Vector2i, bando: String) -> vo
 	for d: Vector2i in Movimientos.OCHO:
 		var desde: Vector2i = centro + d
 		var v: Pieza = t.pieza_en(desde)
-		if v == null or v.es_rey():
+		if v == null or v.es_rey() or v.es_objeto():
 			continue
 		var hasta: Vector2i = desde + d
 		if not t.dentro(hasta):
-			if v.bando != bando and not v.protegida:
+			if v.bando != bando and not Movimientos.intocable(t, desde):
 				t.capturar(desde)        # se cae del tablero
 			continue
 		if t.hay_pieza(hasta) or not t.transitable(hasta):
 			# Mejora de Torre Bastion: contra algo, la rival muere
-			if v.bando != bando and not v.protegida and c.activo(bando, "mejora_de_torre_bastion"):
+			if v.bando != bando and not Movimientos.intocable(t, desde) and c.activo(bando, "mejora_de_torre_bastion"):
 				t.capturar(desde)
 			continue                     # rebota
 		t.mover(desde, hasta)
@@ -294,7 +294,8 @@ static func encadenada(t: TableroEstado, p: Pieza) -> bool:
 static func puede_actuar(c: Combate, p: Pieza) -> bool:
 	return p != null and not c.acabado and p.bando == c.turno.bando and p.congelada <= 0 \
 		and not encadenada(c.tablero, p) and not p.recien_desplegada and c.turno.puede_mover_tipo(p.tipo) \
-		and not (c.activo(p.bando, "asalto_coordinado") and p in c.movidas_turno)
+		and not (c.activo(p.bando, "asalto_coordinado") and p in c.movidas_turno) \
+		and not Cartas.frenada(c, p)
 
 
 # ------------------------------------------------------------ acciones
@@ -316,14 +317,14 @@ static func acciones(c: Combate, desde: Vector2i) -> Dictionary:
 			for d: Vector2i in Movimientos.OCHO:
 				var m: Vector2i = desde + (d if guerrero else d * 2)
 				var v: Pieza = t.pieza_en(m)
-				if v == null or v.bando == p.bando or v.es_rey() or v.protegida or not t.transitable(m):
+				if v == null or v.bando == p.bando or v.es_rey() or Movimientos.intocable(t, m) or not t.transitable(m):
 					continue
 				out[m] = Reyes.GOLPE if guerrero else Reyes.DISPARO
 		"asesino":
 			var normales: Array[Vector2i] = Movimientos.pseudo(t, desde)
 			for d: Vector2i in Movimientos.OCHO:
 				var v: Pieza = t.pieza_en(desde + d)
-				if v == null or v.bando == p.bando or v.es_rey() or v.protegida or (desde + d) in normales:
+				if v == null or v.bando == p.bando or v.es_rey() or Movimientos.intocable(t, desde + d) or (desde + d) in normales:
 					continue
 				if v.veneno > 0 or v.congelada > 0 or encadenada(t, v):
 					out[desde + d] = EJECUTAR
@@ -345,7 +346,7 @@ static func acciones(c: Combate, desde: Vector2i) -> Dictionary:
 				for dx: int in range(-HILOS_ALCANCE, HILOS_ALCANCE + 1):
 					var m: Vector2i = desde + Vector2i(dx, dy)
 					var v: Pieza = t.pieza_en(m)
-					if v == null or v.bando == p.bando or v.es_rey() or v.congelada > 0 or encadenada(t, v):
+					if v == null or v.bando == p.bando or v.es_rey() or v.es_objeto() or v.congelada > 0 or encadenada(t, v):
 						continue
 					if not destinos_hilos(c, desde, m).is_empty():
 						out[m] = HILOS
@@ -397,7 +398,7 @@ static func destinos_hilos(c: Combate, m: Vector2i, objetivo: Vector2i) -> Array
 	# comiendose a una de las suyas (no al rey)
 	if v.tipo != "peon_chino" and v.tipo != "abanderado":
 		for casilla: Vector2i in t.casillas_de(v.bando):
-			if casilla == objetivo or t.pieza_en(casilla).es_rey() or t.pieza_en(casilla).protegida:
+			if casilla == objetivo or t.pieza_en(casilla).es_rey() or Movimientos.intocable(t, casilla):
 				continue
 			if Movimientos.ataca(t, objetivo, casilla):
 				cand.append(casilla)
