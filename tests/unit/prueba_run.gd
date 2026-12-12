@@ -24,7 +24,7 @@ func _ganar(r: EstadoRun) -> Dictionary:
 
 func _limpiar() -> void:
 	EstadoRun.actual = null
-	EstadoRun.reyes_desbloqueados.assign(["estandar"])
+	Progreso.reiniciar()
 
 
 # ------------------------------------------------------------ rivales
@@ -137,7 +137,7 @@ func prueba_vencer_al_jefe_desbloquea_su_rey() -> String:
 	var motivo: String = "bien"
 	if out["jefe"] != jefe or out["desbloqueado"] != jefe:
 		motivo = "no avisa del jefe vencido"
-	elif not jefe in EstadoRun.reyes_desbloqueados:
+	elif not jefe in Progreso.reyes_desbloqueados:
 		motivo = "el rey del jefe no se ha desbloqueado"
 	elif r.nivel_jefe != 2 or r.combates != 0 or r.combates_por_jefe() != 2:
 		motivo = "no se sube de escalon"
@@ -240,7 +240,7 @@ func prueba_combate_de_la_run_usa_al_rival() -> String:
 	if motivo == "bien":
 		var jefe: String = r.jefe
 		esc.call("_al_terminar", Bando.BLANCAS, Combate.MOTIVO_MATE)
-		if r.nivel_jefe != 2 or not jefe in EstadoRun.reyes_desbloqueados:
+		if r.nivel_jefe != 2 or not jefe in Progreso.reyes_desbloqueados:
 			motivo = "ganar el combate no cuenta en la run"
 	esc.free()
 	_limpiar()
@@ -459,6 +459,142 @@ func prueba_pantalla_de_premio() -> String:
 			esc.coger()
 			if not r.premio.is_empty() or esc.find_child("Rivales", true, false) == null:
 				motivo = "tras coger no vuelve a los rivales"
+	esc.free()
+	_limpiar()
+	return motivo
+
+
+# ------------------------------------------------------------ medallas (7c)
+
+func prueba_premios_traen_medallas() -> String:
+	for am: int in [1, 2, 3]:
+		for s: int in 40:
+			var rec: Dictionary = Rivales.rodar_recompensa({}, am, _rng(s))
+			var tope: int = am + (int(Rivales.COFRE_MEDALLAS[rec["rareza"]]) if rec["modo"] == "cofre" else 0)
+			if int(rec["medallas"]) < 0 or int(rec["medallas"]) > tope:
+				return "amenaza %d da %d medallas" % [am, int(rec["medallas"])]
+	return "bien"
+
+
+func prueba_ganar_suma_medallas_y_el_jefe_siete() -> String:
+	_limpiar()
+	var r := EstadoRun.nueva("estandar", 51)
+	var esperadas: int = 0
+	for k: int in 3:
+		r.elegir(0)
+		esperadas += int(r.rival["recompensa"]["medallas"])
+		r.ganar()
+		r.cobrar(range(int(r.premio.get("elegir", 0))))
+	var motivo: String = "bien"
+	if Progreso.medallas != esperadas:
+		motivo = "tras 3 combates hay %d medallas y tocaban %d" % [Progreso.medallas, esperadas]
+	else:
+		r.elegir(0)
+		var out: Dictionary = r.ganar()
+		if int(out["medallas"]) != Rivales.JEFE_MEDALLAS or Progreso.medallas != esperadas + Rivales.JEFE_MEDALLAS:
+			motivo = "el jefe no da sus %d medallas" % Rivales.JEFE_MEDALLAS
+		elif not r.premio.is_empty():
+			motivo = "el jefe deja un draft"
+	_limpiar()
+	return motivo
+
+
+func prueba_ofertas_de_lo_que_no_tienes() -> String:
+	_limpiar()
+	Progreso.comprados["carta"] = ["cura"]
+	Progreso.sortear_ofertas()
+	var ofs: Array = Progreso.ver_ofertas()
+	var motivo: String = "bien"
+	var vistas: Array = []
+	if ofs.size() != Progreso.OFERTAS:
+		motivo = "hay %d ofertas" % ofs.size()
+	for o: Dictionary in ofs:
+		var k: String = "%s:%s" % [o["tipo"], o["id"]]
+		if k in vistas or Progreso.tiene(String(o["tipo"]), String(o["id"])):
+			motivo = "oferta repetida o que ya tienes: %s" % k
+		vistas.append(k)
+		if int(o["precio"]) != Progreso.precio(String(o["tipo"]), String(o["id"])):
+			motivo = "precio mal puesto"
+	_limpiar()
+	return motivo
+
+
+func prueba_precios() -> String:
+	if Progreso.precio("rey", "baluarte") != 16 or Progreso.precio("rey", "avaro") != 10:
+		return "el rey no cuesta 10 + 2 por nivel"
+	if Progreso.precio("pieza", "reina") != 6 or Progreso.precio("pieza", "peon") != 2:
+		return "precio de pieza mal"
+	if Progreso.precio("gambit", "candidum") != 2 or Progreso.precio("gambit", "exitum") != 4:
+		return "precio de gambit mal"
+	return "bien"
+
+
+func prueba_comprar_es_para_siempre() -> String:
+	_limpiar()
+	EstadoRun.actual = EstadoRun.nueva("estandar", 53)
+	var r: EstadoRun = EstadoRun.actual
+	Progreso.ofertas = [
+		{"tipo": "gambit", "id": "exitum", "precio": 4, "comprado": false},
+		{"tipo": "rey", "id": "horda", "precio": 10, "comprado": false},
+	]
+	var motivo: String = "bien"
+	if Progreso.comprar(0, r):
+		motivo = "se compra sin medallas"
+	else:
+		Progreso.ganar_medallas(15)
+		if not Progreso.comprar(0, r) or Progreso.medallas != 11:
+			motivo = "comprar no cobra"
+		elif Progreso.comprar(0, r):
+			motivo = "se compra dos veces"
+		elif not "exitum" in r.gambits:
+			motivo = "lo comprado no entra en la run en curso"
+		elif not Progreso.comprar(1, r) or not "horda" in Progreso.reyes_desbloqueados:
+			motivo = "comprar un rey no lo desbloquea"
+		else:
+			var otra := EstadoRun.nueva("estandar", 54)
+			if not "exitum" in otra.gambits:
+				motivo = "lo comprado no va en la run siguiente"
+	_limpiar()
+	return motivo
+
+
+func prueba_cambiar_ofertas_cuesta() -> String:
+	_limpiar()
+	Progreso.ver_ofertas()
+	var motivo: String = "bien"
+	if Progreso.cambiar_ofertas():
+		motivo = "se cambia sin medallas"
+	else:
+		Progreso.ganar_medallas(1)
+		if not Progreso.cambiar_ofertas() or Progreso.medallas != 0:
+			motivo = "cambiar no cobra su medalla"
+	_limpiar()
+	return motivo
+
+
+func prueba_pantalla_tienda_de_medallas() -> String:
+	_limpiar()
+	Progreso.ganar_medallas(30)
+	var esc: Encrucijada = ENCRUCIJADA.instantiate()
+	(Engine.get_main_loop() as SceneTree).root.add_child(esc)
+	var motivo: String = "bien"
+	var boton: Button = esc.find_child("Tienda", true, false)
+	if boton == null:
+		motivo = "sin run no sale el boton de la tienda"
+	else:
+		boton.pressed.emit()
+		var fila: Node = esc.find_child("Ofertas", true, false)
+		if fila == null or fila.get_child_count() != Progreso.OFERTAS:
+			motivo = "no salen las 5 ofertas"
+		else:
+			var precio: int = int(Progreso.ofertas[0]["precio"])
+			(fila.get_child(0).find_child("Comprar", true, false) as Button).pressed.emit()
+			if not Progreso.ofertas[0]["comprado"] or Progreso.medallas != 30 - precio:
+				motivo = "el boton COMPRAR no compra"
+			else:
+				esc.cerrar_tienda()
+				if esc.find_child("Empezar", true, false) == null:
+					motivo = "VOLVER no vuelve"
 	esc.free()
 	_limpiar()
 	return motivo

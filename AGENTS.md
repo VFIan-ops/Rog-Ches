@@ -250,13 +250,14 @@ En `src/run/`, sin nodos salvo la pantalla:
 |---|---|
 | `rivales.gd` | `Rivales`: las 10 plantillas de rival (`PLANTILLAS`: piezas favoritas fijas y con probabilidad, y el peso de cada gambit). `rodar(id, amenaza, nivel, rng)` da una tirada concreta: la amenaza (1-3) es lo que promete la ficha, y el nivel de fuerza (1-5, `NIVELES_FUERZA`) fija la dificultad de la IA, la rareza máxima de su tienda y los gambits. `rodar_jefe(rey, nivel_jefe, rng)`: 4 favoritas (alguna legendaria) y 2 gambits fuertes (3 con el Soberano) |
 | `estado_run.gd` | `EstadoRun`: rey, jefe, `nivel_jefe` (1-4), combates desde el último jefe (3 antes del primero, 2 antes de los demás) y victorias. `opciones()` da 3 rivales, o el jefe solo, y se tiran una vez por paso; `elegir(i)`; `ganar()` (vencer al jefe desbloquea su rey y sube de escalón; tras el de nivel 4, run completada); `perder()` acaba la run, no hay vidas. `amenaza_minima()` y `fuerza()` hacen que los primeros combates sean más suaves |
-| `encrucijada.gd` | la pantalla: sin run, eliges rey (de los desbloqueados) y EMPEZAR RUN o PARTIDA LIBRE; con run, las fichas de los rivales (con su premio) y LUCHAR, y abajo tu equipo (pulsar un gambit lo pone o lo quita). Si hay un premio por cobrar, sale antes el premio (marcar y COGER). Se monta por código |
+| `progreso.gd` | `Progreso` (estático, sin nodos, como `Catalogo`): lo que dura entre runs. `medallas`, `reyes_desbloqueados`, `comprados` (piezas, cartas y gambits) y las `ofertas` de la tienda de medallas: 5 de lo que aún no tienes, con `PESOS` por tipo y precios `PRECIO_*` (un rey, 10 + 2 por nivel); `cambiar_ofertas()` cuesta 1 medalla. `comprar(i, run)`: un rey se desbloquea; lo demás va a `comprados` y a la run en curso. `EstadoRun.nueva()` mete lo comprado en el equipo. `reiniciar()` es para las pruebas |
+| `encrucijada.gd` | la pantalla: sin run, eliges rey (de los desbloqueados) y EMPEZAR RUN o PARTIDA LIBRE; con run, las fichas de los rivales (con su premio) y LUCHAR, y abajo tu equipo (pulsar un gambit lo pone o lo quita). Si hay un premio por cobrar, sale antes el premio (marcar y COGER). La tienda de medallas (`viendo_tienda`) se abre desde la elección de rey y justo después de vencer a un jefe. Se monta por código |
 
 - Todo el azar de la run va con un `RandomNumberGenerator` que se pasa: con
   la misma semilla sale la misma tirada (lo necesitan las pruebas y lo
   necesitará el guardado).
-- `EstadoRun.actual` y `EstadoRun.reyes_desbloqueados` son estáticos, así
-  que duran mientras el juego está abierto; el guardado llega en la 7d.
+- `EstadoRun.actual` y todo `Progreso` son estáticos, así que duran mientras
+  el juego está abierto; el guardado llega en la 7d.
 - `combate_escena` mira `EstadoRun.actual`: con una run y un rival elegido
   no hay desplegables: tus gambits son los equipados, y el rey, los gambits,
   la dificultad y la tienda del rival salen de su tirada. Su tienda saca sus favoritas un 35 % de
@@ -277,6 +278,9 @@ En `src/run/`, sin nodos salvo la pantalla:
   no tienes (`generar_premio()`; si un tipo está agotado pasa a otro) y
   `cobrar(indices)` las mete en el equipo. Mientras hay un premio por cobrar,
   `elegir()` falla. El jefe no da premio: te llevas su rey.
+- Medallas: cada premio trae aparte las suyas (`Rivales.MEDALLA_PESOS` según
+  la amenaza, más `COFRE_MEDALLAS` si es cofre) y cada jefe,
+  `Rivales.JEFE_MEDALLAS` (7). `ganar()` las suma a `Progreso` al momento.
 
 ### Los datos
 
@@ -383,6 +387,6 @@ especiales), 6b (habilidades de las piezas), 6c (los 15 reyes), 6d1
 que duran y la IA con cartas), 6d3 (las 92, con tótem, fuente y cartas de
 dos casillas) y 6e (los 20 gambits) hechas: la fase 6 está completa. 7a (la
 run: Encrucijada con 3 rivales, jefes que desbloquean su rey, perder acaba la
-run) y 7b (tu equipo de la run y los premios: draft, directo y cofre)
-hechas. Siguiente: 7c, las medallas y su tienda.
+run), 7b (tu equipo de la run y los premios: draft, directo y cofre) y 7c
+(las medallas y su tienda) hechas. Siguiente: 7d, el guardado.
 El plan por fases está en `docs/PLAN.md`.

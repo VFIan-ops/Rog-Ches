@@ -19,8 +19,8 @@ extends RefCounted
 #  De los gambits que tienes llevas equipados los de tus huecos (2, 3 con
 #  el Soberano).
 #
-#  Lo que dura entre runs (los reyes desbloqueados) vive en una variable
-#  estatica hasta que llegue el guardado (fase 7d).
+#  Lo que dura entre runs (medallas, reyes desbloqueados, lo comprado) esta
+#  en Progreso. Cada premio trae medallas y el jefe, 7.
 # =========================================================
 
 const COMBATES_POR_JEFE := 2
@@ -37,7 +37,6 @@ const FUERZA_NORMAL := [1, 3, 5]
 const FUERZA_INICIO := [[1, 2, 3], [1, 3, 4], [1, 3, 4]]
 
 static var actual: EstadoRun = null
-static var reyes_desbloqueados: Array[String] = ["estandar"]
 
 var activa: bool = true
 var ganada: bool = false          # se vencio al ultimo jefe
@@ -56,6 +55,7 @@ var gambits: Array[String] = []   # los que tienes
 var equipados: Array[String] = [] # los que llevas al combate
 # Premio por cobrar: {"modo", "tipo", "items": [{"tipo", "id"}], "elegir"}
 var premio: Dictionary = {}
+var medallas: int = 0             # las ganadas en esta run
 var rng := RandomNumberGenerator.new()
 
 
@@ -68,6 +68,10 @@ static func nueva(p_rey: String, semilla: int = -1) -> EstadoRun:
 	r.rey = p_rey
 	r.jefe = r.sortear_jefe(1)
 	r._sortear_equipo()
+	# lo comprado con medallas va siempre en el equipo
+	for tipo: String in Progreso.comprados:
+		for id: String in Progreso.comprados[tipo]:
+			r.anadir(tipo, id)
 	return r
 
 
@@ -145,16 +149,19 @@ func elegir(i: int) -> bool:
 # Ganaste el combate. Devuelve que ha pasado: {"jefe": id vencido o "",
 # "desbloqueado": rey nuevo o "", "ganada": run terminada con victoria}.
 func ganar() -> Dictionary:
-	var out := {"jefe": "", "desbloqueado": "", "ganada": false}
+	var out := {"jefe": "", "desbloqueado": "", "ganada": false, "medallas": 0}
 	if not activa or rival.is_empty():
 		return out
 	victorias += 1
+	var med: int = int((rival.get("recompensa", {}) as Dictionary).get("medallas", 0))
+	Progreso.ganar_medallas(med)
+	medallas += med
+	out["medallas"] = med
 	if bool(rival.get("es_jefe", false)):
 		var vencido: String = String(rival["rey"])
 		out["jefe"] = vencido
 		jefes_vencidos.append(vencido)
-		if not vencido in reyes_desbloqueados:
-			reyes_desbloqueados.append(vencido)
+		if Progreso.desbloquear_rey(vencido):
 			out["desbloqueado"] = vencido
 		combates = 0
 		nivel_jefe += 1
@@ -176,7 +183,7 @@ func ganar() -> Dictionary:
 
 # Lo concreto que da una receta, sin repetir lo que ya tienes.
 func generar_premio(rec: Dictionary) -> Dictionary:
-	if rec.is_empty():
+	if not rec.has("modo"):
 		return {}
 	var modo: String = String(rec["modo"])
 	var items: Array = []

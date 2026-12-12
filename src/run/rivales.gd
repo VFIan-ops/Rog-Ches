@@ -148,6 +148,13 @@ const COFRES := {
 }
 const COFRE_TIPOS := {"carta": 60.0, "pieza": 28.0, "gambit": 12.0}
 
+# MEDALLAS: todo premio lleva aparte 0..N segun la amenaza (el
+# indice es el numero de medallas; media 0.5 / 1 / 1.5), el cofre las suyas
+# encima y el jefe, que no da draft, muchas.
+const MEDALLA_PESOS := {1: [50.0, 50.0], 2: [30.0, 40.0, 30.0], 3: [20.0, 30.0, 30.0, 20.0]}
+const COFRE_MEDALLAS := {"comun": 1, "rara": 2, "epica": 3, "legendaria": 5}
+const JEFE_MEDALLAS := 7
+
 
 # La receta del premio de un rival, ya con su tipo y, si es cofre, sus huecos.
 static func rodar_recompensa(def: Dictionary, amenaza: int, rng: RandomNumberGenerator) -> Dictionary:
@@ -178,6 +185,18 @@ static func rodar_recompensa(def: Dictionary, amenaza: int, rng: RandomNumberGen
 			for r: String in COFRES[rec["rareza"]]:
 				huecos.append({"tipo": _ponderado(COFRE_TIPOS, [], rng), "rareza": r})
 			rec["huecos"] = huecos
+	var pesos: Array = MEDALLA_PESOS[clampi(amenaza, 1, 3)]
+	var total_m: float = 0.0
+	for w: float in pesos:
+		total_m += w
+	var x: float = rng.randf() * total_m
+	var med: int = pesos.size() - 1
+	for k: int in pesos.size():
+		x -= float(pesos[k])
+		if x <= 0.0:
+			med = k
+			break
+	rec["medallas"] = med + (int(COFRE_MEDALLAS[rec["rareza"]]) if rec["modo"] == "cofre" else 0)
 	return rec
 
 
@@ -237,8 +256,8 @@ static func rodar_jefe(rey_id: String, nivel_jefe: int, rng: RandomNumberGenerat
 		"rareza_max": 3,
 		"favoritas": _favoritas_jefe(def, rng),
 		"gambits": _gambits_jefe(def, cuantos, rng),
-		# el jefe no da draft: te llevas su rey (y en la 7c, medallas)
-		"recompensa": {},
+		# el jefe no da draft: te llevas su rey y medallas
+		"recompensa": {"medallas": JEFE_MEDALLAS},
 	}
 
 

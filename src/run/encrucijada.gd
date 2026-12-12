@@ -15,6 +15,9 @@ extends Control
 #  piezas, cuantas cartas hay en tu mazo y tus gambits (pulsa uno para
 #  ponerlo o quitarlo; se llevan tantos como huecos).
 #
+#  La TIENDA DE MEDALLAS sale aqui mismo: desde la eleccion de rey
+#  (entre runs) y justo despues de vencer a un jefe. Ver Progreso.
+#
 #  Todo se monta en codigo: la escena es solo este Control.
 # =========================================================
 
@@ -38,6 +41,7 @@ static var rey_elegido: String = "estandar"
 var _caja: VBoxContainer
 var _elegidos: Array[int] = []   # en un draft, los que has marcado
 var _coger: Button
+var viendo_tienda: bool = false
 
 
 func _ready() -> void:
@@ -58,10 +62,17 @@ func _ready() -> void:
 
 
 func refrescar() -> void:
+	# Casi siempre se refresca desde un boton de la propia pantalla: liberarlo
+	# con free() a mitad de su senal 'pressed' puede tumbar el juego. Se saca
+	# del arbol ya (para que no se vea ni se encuentre) y se libera al acabar
+	# el fotograma.
 	for n: Node in _caja.get_children():
-		n.free()
+		_caja.remove_child(n)
+		n.queue_free()
 	var run: EstadoRun = EstadoRun.actual
-	if run == null or not run.activa:
+	if viendo_tienda:
+		_pantalla_tienda(run)
+	elif run == null or not run.activa:
 		_pantalla_inicio(run)
 	elif not run.premio.is_empty():
 		_pantalla_premio(run)
@@ -73,12 +84,15 @@ func refrescar() -> void:
 
 func _pantalla_inicio(ultima: EstadoRun) -> void:
 	_caja.add_child(_texto("ROGCHESS", 48, ORO, true))
+	_caja.add_child(_texto(tr("MEDALLAS: %d") % Progreso.medallas, 20, ORO, true))
 	if ultima != null:
 		var fin: String
 		if ultima.ganada:
 			fin = tr("¡RUN COMPLETADA! HAS VENCIDO A TODOS LOS JEFES")
 		else:
 			fin = tr("RUN TERMINADA: %d VICTORIAS") % ultima.victorias
+		if ultima.medallas > 0:
+			fin += "  -  " + txt_medallas(ultima.medallas, true)
 		_caja.add_child(_texto(fin, 22, CREMA, true))
 	_caja.add_child(_texto("ELIGE TU REY", 24, ORO, true))
 	var fila := HFlowContainer.new()
@@ -86,9 +100,11 @@ func _pantalla_inicio(ultima: EstadoRun) -> void:
 	fila.add_theme_constant_override("h_separation", 10)
 	fila.add_theme_constant_override("v_separation", 10)
 	_caja.add_child(fila)
-	if not rey_elegido in EstadoRun.reyes_desbloqueados:
+	if not rey_elegido in Progreso.reyes_desbloqueados:
 		rey_elegido = "estandar"
-	for id: String in EstadoRun.reyes_desbloqueados:
+	for id: String in _reyes_en_orden():
+		if not id in Progreso.reyes_desbloqueados:
+			continue
 		var def: ReyDef = Catalogo.rey(id)
 		var b := Button.new()
 		b.name = "Rey_" + id
@@ -104,15 +120,16 @@ func _pantalla_inicio(ultima: EstadoRun) -> void:
 		b.tooltip_text = "%s\n%s" % [tr(def.movimiento_txt), tr(def.pasiva_txt)]
 		b.pressed.connect(_elegir_rey.bind(id))
 		fila.add_child(b)
-	var bloqueados: int = Catalogo.todos("reyes").size() - EstadoRun.reyes_desbloqueados.size()
+	var bloqueados: int = Catalogo.todos("reyes").size() - Progreso.reyes_desbloqueados.size()
 	if bloqueados > 0:
-		_caja.add_child(_texto(tr("VENCE A UN JEFE PARA DESBLOQUEAR SU REY (%d BLOQUEADOS)") % bloqueados, 16, APAGADO, true))
+		_caja.add_child(_texto(tr("VENCE A UN JEFE O COMPRA SU REY CON MEDALLAS (%d BLOQUEADOS)") % bloqueados, 16, APAGADO, true))
 	_caja.add_child(_hueco())
 	var botones := HBoxContainer.new()
 	botones.alignment = BoxContainer.ALIGNMENT_CENTER
 	botones.add_theme_constant_override("separation", 20)
 	_caja.add_child(botones)
 	botones.add_child(_boton("EMPEZAR RUN", empezar_run, "Empezar"))
+	botones.add_child(_boton("TIENDA DE MEDALLAS", abrir_tienda, "Tienda"))
 	botones.add_child(_boton("PARTIDA LIBRE", _partida_libre, "Libre"))
 
 
@@ -143,6 +160,7 @@ func _pantalla_run(run: EstadoRun) -> void:
 	cabeza.add_child(_texto(tr("TU REY: %s") % tr(rey.nombre).to_upper(), 20, CREMA))
 	cabeza.add_child(_texto(tr("JEFE %d: %s") % [run.nivel_jefe, tr(jefe.nombre).to_upper()], 20, ORO))
 	cabeza.add_child(_texto(tr("VICTORIAS: %d") % run.victorias, 20, CREMA))
+	cabeza.add_child(_texto(tr("MEDALLAS: %d") % Progreso.medallas, 20, ORO))
 	var paso: String
 	if run.toca_jefe():
 		paso = tr("¡TOCA EL JEFE!")
@@ -154,6 +172,8 @@ func _pantalla_run(run: EstadoRun) -> void:
 		var aviso: String = tr("HAS VENCIDO A %s") % nombre
 		if String(run.ultimo["desbloqueado"]) != "":
 			aviso += ". " + tr("REY DESBLOQUEADO")
+		if int(run.ultimo.get("medallas", 0)) > 0:
+			aviso += ". " + txt_medallas(int(run.ultimo["medallas"]), true)
 		_caja.add_child(_texto(aviso, 18, CREMA, true))
 	var fila := HBoxContainer.new()
 	fila.name = "Rivales"
@@ -168,6 +188,11 @@ func _pantalla_run(run: EstadoRun) -> void:
 	pie.add_theme_constant_override("separation", 8)
 	_caja.add_child(pie)
 	_montar_equipo(pie, run)
+	# la tienda de medallas se abre al vencer a un jefe
+	if not run.ultimo.is_empty() and String(run.ultimo["jefe"]) != "":
+		var tb := _boton("TIENDA DE MEDALLAS", abrir_tienda, "Tienda")
+		tb.size_flags_vertical = Control.SIZE_SHRINK_END
+		pie.add_child(tb)
 	var aband := _boton("ABANDONAR RUN", abandonar, "Abandonar")
 	aband.size_flags_vertical = Control.SIZE_SHRINK_END
 	pie.add_child(aband)
@@ -234,6 +259,8 @@ func _pantalla_premio(run: EstadoRun) -> void:
 		sub = tr("%s: TE LLEVAS TODO") % tr(COFRE[String(pr["rareza"])])
 	else:
 		sub = tr("TE LLEVAS")
+	if int(run.ultimo.get("medallas", 0)) > 0:
+		sub += "  -  " + txt_medallas(int(run.ultimo["medallas"]), true)
 	_caja.add_child(_texto(sub, 24, CREMA, true))
 	var fila := HFlowContainer.new()
 	fila.name = "Premio"
@@ -334,7 +361,14 @@ static func cosa(tipo: String, rareza: String, plural: bool) -> String:
 
 # Lo que promete el premio de un rival, en una linea.
 static func describir_premio(rec: Dictionary) -> String:
-	if rec.is_empty():
+	var txt: String = _premio_principal(rec)
+	if int(rec.get("medallas", 0)) > 0:
+		txt += "\n" + txt_medallas(int(rec["medallas"]), true)
+	return txt
+
+
+static func _premio_principal(rec: Dictionary) -> String:
+	if not rec.has("modo"):
 		return TranslationServer.translate("SU REY")
 	match String(rec["modo"]):
 		"draft":
@@ -418,6 +452,110 @@ func _amenaza(n: int, jefe: bool) -> Control:
 	return fila
 
 
+# ------------------------------------------------------------ tienda de medallas
+
+func abrir_tienda() -> void:
+	viendo_tienda = true
+	refrescar()
+
+
+func cerrar_tienda() -> void:
+	viendo_tienda = false
+	refrescar()
+
+
+func _pantalla_tienda(run: EstadoRun) -> void:
+	_caja.add_child(_texto("TIENDA DE MEDALLAS", 36, ORO, true))
+	_caja.add_child(_texto(tr("MEDALLAS: %d") % Progreso.medallas, 24, CREMA, true))
+	_caja.add_child(_texto("LO QUE COMPRES ES TUYO PARA SIEMPRE: VA EN EL EQUIPO DE TODAS TUS RUNS", 16, APAGADO, true))
+	var fila := HBoxContainer.new()
+	fila.name = "Ofertas"
+	fila.alignment = BoxContainer.ALIGNMENT_CENTER
+	fila.add_theme_constant_override("separation", 12)
+	_caja.add_child(fila)
+	var ofs: Array = Progreso.ver_ofertas()
+	if ofs.is_empty():
+		_caja.add_child(_texto("YA LO TIENES TODO", 22, CREMA, true))
+	for i: int in ofs.size():
+		fila.add_child(_oferta(ofs[i], i, run))
+	_caja.add_child(_hueco())
+	var pie := HBoxContainer.new()
+	pie.alignment = BoxContainer.ALIGNMENT_CENTER
+	pie.add_theme_constant_override("separation", 20)
+	_caja.add_child(pie)
+	var cambiar := _boton(tr("CAMBIAR (%d)") % Progreso.PRECIO_CAMBIAR, _cambiar_ofertas, "Cambiar")
+	cambiar.disabled = Progreso.medallas < Progreso.PRECIO_CAMBIAR
+	pie.add_child(cambiar)
+	pie.add_child(_boton("VOLVER", cerrar_tienda, "Volver"))
+
+
+func _oferta(o: Dictionary, i: int, run: EstadoRun) -> Control:
+	var tipo: String = String(o["tipo"])
+	var id: String = String(o["id"])
+	var panel := PanelContainer.new()
+	panel.name = "Oferta%d" % i
+	panel.custom_minimum_size = Vector2(196, 0)
+	var margen := MarginContainer.new()
+	for lado: String in ["left", "right", "top", "bottom"]:
+		margen.add_theme_constant_override("margin_" + lado, 10)
+	panel.add_child(margen)
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", 6)
+	margen.add_child(col)
+	var rareza: String = ""
+	var nombre: String = ""
+	var desc: String = ""
+	var tex: Texture2D = null
+	match tipo:
+		"pieza":
+			var pd: PiezaDef = Catalogo.pieza(id)
+			rareza = pd.rareza
+			nombre = tr(pd.nombre)
+			desc = tr(pd.descripcion)
+			tex = load("res://assets/arte/piezas/%s_blancas.png" % id) as Texture2D
+		"carta":
+			var cd: CartaDef = Catalogo.carta(id)
+			rareza = cd.rareza
+			nombre = tr(cd.nombre)
+			desc = tr(cd.texto)
+		"gambit":
+			var gd: GambitDef = Catalogo.gambit(id)
+			nombre = gd.nombre
+			desc = tr(gd.descripcion)
+		"rey":
+			var rd: ReyDef = Catalogo.rey(id)
+			nombre = tr(rd.nombre)
+			desc = "%s\n%s" % [tr(rd.movimiento_txt), tr(rd.pasiva_txt)]
+			tex = _textura_rey(id, Bando.BLANCAS)
+	col.add_child(_texto(cosa(tipo, rareza, false) if tipo != "rey" else "REY", 14, APAGADO, true))
+	var icono := _icono(tex, 72)
+	col.add_child(icono)
+	var l := _texto(nombre.to_upper(), 18, Rareza.COLOR.get(rareza, CREMA), true)
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.custom_minimum_size = Vector2(176, 0)
+	l.tooltip_text = desc
+	l.mouse_filter = Control.MOUSE_FILTER_PASS
+	col.add_child(l)
+	panel.tooltip_text = desc
+	col.add_child(_hueco())
+	col.add_child(_texto(txt_medallas(int(o["precio"]), false), 18, ORO, true))
+	var b := _boton("COMPRADO" if bool(o["comprado"]) else "COMPRAR", comprar.bind(i), "Comprar")
+	b.custom_minimum_size = Vector2(176, 40)
+	b.disabled = bool(o["comprado"]) or Progreso.medallas < int(o["precio"])
+	col.add_child(b)
+	return panel
+
+
+func comprar(i: int) -> void:
+	if Progreso.comprar(i, EstadoRun.actual):
+		refrescar()
+
+
+func _cambiar_ofertas() -> void:
+	if Progreso.cambiar_ofertas():
+		refrescar()
+
+
 func luchar(i: int) -> void:
 	var run: EstadoRun = EstadoRun.actual
 	if run != null and run.elegir(i):
@@ -466,6 +604,24 @@ func _hueco() -> Control:
 	h.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return h
+
+
+# "+1 MEDALLA", "3 MEDALLAS"...
+static func txt_medallas(n: int, ganadas: bool) -> String:
+	var clave: String = ("+%d MEDALLA" if ganadas else "%d MEDALLA") if n == 1 else ("+%d MEDALLAS" if ganadas else "%d MEDALLAS")
+	return TranslationServer.translate(clave) % n
+
+
+# Por nivel y nombre, como el selector de la partida libre.
+static func _reyes_en_orden() -> Array[String]:
+	var ids: Array[String] = []
+	for id: String in Catalogo.todos("reyes"):
+		ids.append(id)
+	ids.sort_custom(func(a: String, b: String) -> bool:
+		var ra: ReyDef = Catalogo.rey(a)
+		var rb: ReyDef = Catalogo.rey(b)
+		return ra.nivel < rb.nivel if ra.nivel != rb.nivel else ra.nombre < rb.nombre)
+	return ids
 
 
 static func _textura_rey(id: String, bando: String) -> Texture2D:

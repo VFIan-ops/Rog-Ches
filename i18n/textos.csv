@@ -1,6 +1,8 @@
 keys,en
 %d CAEN DEL TABLERO,%d FALL OFF THE BOARD
 %d CARTAS,%d CARDS
+%d MEDALLA,%d MEDAL
+%d MEDALLAS,%d MEDALS
 %d PIEZAS,%d PIECES
 %d PIEZAS ENVENENADAS,%d PIECES POISONED
 %d al empezar   +%d por turno,%d to start   +%d per turn
@@ -19,6 +21,8 @@ keys,en
 %s: -%d%% LOS DOS PROXIMOS TURNOS,%s: -%d%% FOR THE NEXT TWO TURNS
 %s: TE LLEVAS TODO,%s: YOU TAKE IT ALL
 +%d DE ORO,+%d GOLD
++%d MEDALLA,+%d MEDAL
++%d MEDALLAS,+%d MEDALS
 +%d oro,+%d gold
 +1 INFANTERIA,+1 INFANTRY
 +1 MOVIMIENTO,+1 MOVE
@@ -294,6 +298,8 @@ The boss has its own king, with its own movement and a special ability. Hover ov
 
 Beat it and that king is unlocked for you."
 COMPLETAR AL AZAR Y VOLVER,FILL AT RANDOM AND GO BACK
+COMPRADO,BOUGHT
+COMPRAR,BUY
 CONGELACION,FREEZE
 CONGELAS UNA PIEZA,YOU FREEZE A PIECE
 CONTAGIO: %d PIEZAS,CONTAGION: %d PIECES
@@ -1035,6 +1041,7 @@ LIMITE DE PIEZAS POR TURNO,PIECE LIMIT PER TURN
 LIMPIAR,CLEAR
 LIMPIAR MESA,CLEAR TABLE
 LLEGAN %d MERCENARIOS,%d MERCENARIES ARRIVE
+LO QUE COMPRES ES TUYO PARA SIEMPRE: VA EN EL EQUIPO DE TODAS TUS RUNS,WHAT YOU BUY IS YOURS FOREVER: IT JOINS THE TEAM OF EVERY RUN
 LOBO ALFA,ALPHA WOLF
 LOS MERCENARIOS SE VAN,THE MERCENARIES LEAVE
 LUCHAR,FIGHT
@@ -1151,6 +1158,7 @@ MALDICIÓN,CURSE
 MARCHA FORZADA,FORCED MARCH
 MAREA ROJA,RED TIDE
 MARIONETISTA: HILOS LISTOS,PUPPETEER: STRINGS READY
+MEDALLAS: %d,MEDALS: %d
 MEJORA ALEATORIA,RANDOM UPGRADE
 MEJORA DE PEGASO,PEGASUS UPGRADE
 "MEJORA DE PEGASO: además de la L y el vuelo de 2 casillas, salta en L larga de 3 casillas.","PEGASUS UPGRADE: besides the L and the 2-square flight, jumps in a long 3-square L."
@@ -1559,6 +1567,7 @@ THE ENEMY ARMY RISES"
 TU EJERCITO SE ALZA","REX MORITUR
 YOUR ARMY RISES"
 REX MORITUR: ¡TUS PIEZAS SUBEN DE NIVEL!,REX MORITUR: YOUR PIECES LEVEL UP!
+REY,KING
 REY ARAÑA,SPIDER KING
 REY ARCONTE,ARCHON KING
 REY BASTION,BASTION KING
@@ -2054,6 +2063,7 @@ Uno de tus caballos se convierte en caballo guerrero.,Turn one of your knights i
 "Uno de tus caballos se convierte en caballo torre, que hace guardia como tus torres.",One of your knights becomes a rook knight that stands guard like your rooks.
 Uno de tus caballos se convierte en caballo torre.,Turn one of your knights into a rook knight.
 Usa una carta legendaria,Use a legendary card
+VENCE A UN JEFE O COMPRA SU REY CON MEDALLAS (%d BLOQUEADOS),BEAT A BOSS OR BUY ITS KING WITH MEDALS (%d LOCKED)
 VENCE A UN JEFE PARA DESBLOQUEAR SU REY (%d BLOQUEADOS),BEAT A BOSS TO UNLOCK ITS KING (%d LOCKED)
 VENDER,SELL
 VENDER (+%d),SELL (+%d)
@@ -2099,6 +2109,7 @@ Y otra vez ({bandeja}) para recogerlas.,And again ({bandeja}) to put them away.
 Y usa el PEON RAPIDO ahora mismo: clic en el y USAR (o la tecla {usar}).,And use the QUICK PAWN right now: click it and USE (or the {usar} key).
 YA ESTÁ ACTIVA,ALREADY ACTIVE
 YA HAY UN SENUELO ACTIVO,THERE IS ALREADY AN ACTIVE DECOY
+YA LO TIENES TODO,YOU ALREADY HAVE EVERYTHING
 "YA MOVISTE ESA PIEZA, USA OTRA","YOU ALREADY MOVED THAT PIECE, USE ANOTHER"
 YA TIENES LA FIEBRE,FEVER ALREADY ACTIVE
 alquimia,alchemy

@@ -19,7 +19,7 @@
 7. La run, por tandas:
     - ✅ **7a**: la run en sí. Eliges rey, la Encrucijada ofrece 3 rivales (amenaza, dificultad, favoritas, gambits), 3 combates y el jefe (2 en los siguientes), vencer al jefe desbloquea su rey, perder acaba la run.
     - ✅ **7b**: recompensas al ganar (draft de cartas, piezas y gambits; directo; cofres) y el equipo de la run (piezas, mazo y gambits que llevas a cada combate).
-    - 7c: medallas y la tienda de medallas (lo permanente entre runs).
+    - ✅ **7c**: medallas y la tienda de medallas (lo permanente entre runs).
     - 7d: guardado (progreso y run a medias) y continuar.
 8. Menús, colección, tutorial y opciones.
 9. Efectos, sonido y pulido.
