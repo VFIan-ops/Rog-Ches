@@ -32,6 +32,12 @@ var rerolls_este_turno: int = 0
 var primer_reroll_gratis: bool = false
 var rng := RandomNumberGenerator.new()
 var sobres: Array[String] = ["", ""]     # id de sobre, "" = comprado
+# Rebajas de cartas (las pone Combate): descuento en tanto por uno
+# (Regateadores) y rebaja fija (Broche). gratis: hueco regalado (Mercader de
+# Sombras), que se queda hasta que se compre.
+var descuento: float = 0.0
+var rebaja: int = 0
+var gratis: Array[bool] = [false, false, false]
 # Los sobres tiran de otro dado: asi no cambian las piezas de una semilla.
 var rng_sobres := RandomNumberGenerator.new()
 
@@ -66,6 +72,9 @@ func pesos(ronda: int) -> Dictionary:
 func tirar(ronda: int) -> void:
 	var vetadas: Array[String] = []
 	for i: int in HUECOS:
+		if gratis[i] and huecos[i] != "":
+			continue   # lo del Mercader espera a que lo compres
+		gratis[i] = false
 		huecos[i] = _sortear(ronda, vetadas)
 		vetadas.append(huecos[i])
 	for i: int in HUECOS_SOBRE:
@@ -80,7 +89,13 @@ func al_empezar_turno_jugador(ronda: int) -> void:
 
 func precio(i: int) -> int:
 	var p: PiezaDef = Catalogo.pieza(huecos[i]) if huecos[i] != "" else null
-	return p.precio if p != null else 0
+	if p == null or gratis[i]:
+		return 0
+	return rebajado(p.precio)
+
+
+func rebajado(precio_base: int) -> int:
+	return maxi(1, roundi(precio_base * (1.0 - descuento)) - rebaja)
 
 
 func precio_reroll() -> int:
@@ -99,6 +114,7 @@ func comprar(i: int, eco: Economia, bando: String) -> bool:
 	if not eco.comprar(bando, huecos[i], precio(i)):
 		return false
 	huecos[i] = ""
+	gratis[i] = false
 	escaparate_cambiado.emit()
 	return true
 
@@ -165,7 +181,7 @@ func sobre_al_azar(ronda: int) -> String:
 
 func precio_sobre(i: int) -> int:
 	var s: SobreDef = Catalogo.sobre(sobres[i]) if sobres[i] != "" else null
-	return s.precio if s != null else 0
+	return rebajado(s.precio) if s != null else 0
 
 
 # Compra el sobre del hueco i. Devuelve las cartas que traia ([] si no se ha

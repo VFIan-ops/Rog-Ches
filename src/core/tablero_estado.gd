@@ -25,6 +25,13 @@ var _bloqueadas: Dictionary = {}  # Vector2i -> true
 # en Combate porque Movimientos los necesita para calcular el jaque.
 var mov_rey: Dictionary = {}      # bando -> clave de ReyDef.movimiento
 var pasiva_rey: Dictionary = {}   # bando -> clave de ReyDef.pasiva
+# Efectos de cartas que duran: bando -> {id: {"turnos", "espera", "n"}}.
+# turnos: los que le quedan (baja al empezar cada turno de su bando; a 0 se
+# va); 0 = hasta que acabe este turno; -1 = para siempre. espera: turnos
+# propios que tarda en empezar ("tu proximo turno"). n: cuantas veces se ha
+# jugado (Broche, que se acumula). Viven aqui porque algunos cambian como
+# se mueven las piezas (Movimientos los mira).
+var efectos: Dictionary = {}
 
 
 func _init(p_ancho: int = 8, p_alto: int = 8) -> void:
@@ -35,6 +42,11 @@ func _init(p_ancho: int = 8, p_alto: int = 8) -> void:
 func poner_rey(bando: String, def: ReyDef) -> void:
 	mov_rey[bando] = def.movimiento if def != null else "normal"
 	pasiva_rey[bando] = def.pasiva if def != null else ""
+
+
+func activo(bando: String, id: String) -> bool:
+	var e: Dictionary = (efectos.get(bando, {}) as Dictionary).get(id, {})
+	return not e.is_empty() and int(e.get("espera", 0)) <= 0
 
 
 func movimiento_rey(bando: String) -> String:
@@ -149,6 +161,7 @@ func copiar() -> TableroEstado:
 	t._bloqueadas = _bloqueadas.duplicate()
 	t.mov_rey = mov_rey.duplicate()
 	t.pasiva_rey = pasiva_rey.duplicate()
+	t.efectos = efectos.duplicate(true)
 	return t
 
 

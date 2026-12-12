@@ -35,6 +35,9 @@ const COLOR_ULTIMA := Color(1.0, 0.95, 0.6, 0.18)
 const COLOR_DESPLIEGUE := Color(0.45, 1.0, 0.55)
 const COLOR_VENENO := Color(0.5, 0.83, 0.29)       # el verde del veneno
 const COLOR_SANGRE := Color(0.85, 0.15, 0.15)
+const COLOR_ORO := Color(0.98, 0.8, 0.25)
+const COLOR_RECOMPENSA := Color(0.95, 0.55, 0.15)
+const COLOR_INMUNE := Color(0.95, 0.95, 0.7, 0.8)
 const COLOR_HIELO := Color(0.6, 0.85, 1.0)
 const COLOR_CADENA := Color(0.82, 0.82, 0.88)
 const COLOR_HILOS := Color(0.75, 0.45, 1.0)
@@ -327,6 +330,14 @@ func _dibujar_marcas() -> void:
 				lienzo.draw_circle(pos, 9.0, Color(0.08, 0.04, 0.05, 0.85))
 				lienzo.draw_circle(pos, 9.0, col, false, 2.0)
 				_texto(lienzo, str(p.veneno), pos, col)
+			# marcas de las cartas: pieza de oro, recompensa, inmune
+			if p.de_oro:
+				lienzo.draw_circle(origen(c) + Vector2(LADO - 10, LADO - 22), 6.0, COLOR_ORO)
+			if p.recompensa:
+				lienzo.draw_rect(r.grow(-1), COLOR_RECOMPENSA, false, 2.0)
+				_texto(lienzo, "$", origen(c) + Vector2(10, LADO - 10), COLOR_RECOMPENSA)
+			if p.inmune:
+				lienzo.draw_arc(_centro_de(c), LADO * 0.46, 0.0, TAU, 32, COLOR_INMUNE, 2.0)
 			var cuenta: String = ""
 			if Habilidades.APRENDICES.has(p.tipo) and p.capturas > 0:
 				cuenta = "%d/%d" % [p.capturas, Habilidades.APRENDIZ_CAPTURAS]

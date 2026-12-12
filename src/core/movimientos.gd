@@ -55,13 +55,38 @@ static func legales(t: TableroEstado, desde: Vector2i) -> Array[Vector2i]:
 		var victima: Pieza = t.pieza_en(casilla_comida(t, desde, m))
 		if victima != null and (victima.es_rey() or victima.protegida):
 			continue  # el rey rival no se captura; la protegida, tampoco
+		if victima != null and (t.activo(Bando.BLANCAS, "tregua") or t.activo(Bando.NEGRAS, "tregua")):
+			continue  # Tregua: nadie captura
 		if deja_rey_a_salvo(t, desde, m):
 			out.append(m)
 	return out
 
 
-# Movimientos geometricos, sin mirar si dejan al rey en jaque.
+# Movimientos geometricos, sin mirar si dejan al rey en jaque. Con los
+# efectos de cartas que cambian como se mueve: Peon Rapido,
+# Regla Flexible, Campo Encantado.
 static func pseudo(t: TableroEstado, desde: Vector2i) -> Array[Vector2i]:
+	var out: Array[Vector2i] = _pseudo_base(t, desde)
+	if t.efectos.is_empty():
+		return out
+	var p: Pieza = t.pieza_en(desde)
+	var b: String = p.bando
+	if p.tipo == "peon" and t.activo(b, "peon_rapido"):
+		var f: Vector2i = Bando.adelante(b)
+		if desde + f in out and not t.hay_pieza(desde + f) and t.transitable(desde + f * 2) and not t.hay_pieza(desde + f * 2):
+			out.append(desde + f * 2)
+	if not p.es_rey() and t.activo(b, "regla_flexible"):
+		out = _unir(out, _saltos(t, desde, b, OCHO))
+	if t.activo(Bando.contrario(b), "campo_encantado"):
+		var rectas: Array[Vector2i] = []
+		for m: Vector2i in out:
+			if m.x == desde.x or m.y == desde.y:
+				rectas.append(m)
+		out = rectas
+	return out
+
+
+static func _pseudo_base(t: TableroEstado, desde: Vector2i) -> Array[Vector2i]:
 	var p: Pieza = t.pieza_en(desde)
 	if p == null:
 		return []
@@ -74,7 +99,7 @@ static func pseudo(t: TableroEstado, desde: Vector2i) -> Array[Vector2i]:
 		"caballo", "caballo_guerrero", "caballo_arquero":
 			return _saltos(t, desde, b, SALTOS_CABALLO)
 		"alfil", "emperador":
-			if p.tipo == "alfil" and t.pasiva(b) == "alfiles_fantasma":
+			if p.tipo == "alfil" and (t.pasiva(b) == "alfiles_fantasma" or t.activo(b, "infiltracion_del_alfil")):
 				return _fantasma(t, desde, b, DIAGONALES)
 			return _deslizar(t, desde, b, DIAGONALES)
 		"rey":
@@ -105,7 +130,9 @@ static func pseudo(t: TableroEstado, desde: Vector2i) -> Array[Vector2i]:
 			return _arconte(t, desde, b)
 		"lobo":
 			var n: int = manada(t, b)
-			var out: Array[Vector2i] = _saltos(t, desde, b, OCHO if n >= 2 else RECTAS)
+			# Lobo Alfa: anda 2 donde andaba 1 (deslizandose)
+			var out: Array[Vector2i] = _deslizar(t, desde, b, OCHO if n >= 2 else RECTAS, 2) if p.alfa \
+				else _saltos(t, desde, b, OCHO if n >= 2 else RECTAS)
 			if n >= 4:
 				out = _unir(out, _saltos(t, desde, b, _por(DIAGONALES, 2)))
 			return out
@@ -149,6 +176,11 @@ static func ataca(t: TableroEstado, desde: Vector2i, objetivo: Vector2i) -> bool
 		return false
 	var d: Vector2i = objetivo - desde
 	var f: Vector2i = Bando.adelante(p.bando)
+	if not t.efectos.is_empty():
+		if t.activo(Bando.contrario(p.bando), "campo_encantado") and d.x != 0 and d.y != 0:
+			return false
+		if not p.es_rey() and t.activo(p.bando, "regla_flexible") and maxi(absi(d.x), absi(d.y)) == 1:
+			return true
 	var girada: bool = p.tipo in ROSA_GIRA and junto_a_rosa(t, desde)
 	match p.tipo:
 		"peon":

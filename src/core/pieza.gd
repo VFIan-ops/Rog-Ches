@@ -30,6 +30,12 @@ var hilos: int = 0
 # Protegida (Rey de la Fortaleza, Rey del Baluarte): no se puede capturar
 # hasta que a su bando le vuelve el turno.
 var protegida: bool = false
+# Cartas: pieza de oro (Pieza Clave), marcada por el
+# Cazarrecompensas, inmune a estados (Cura++), lobo alfa.
+var de_oro: bool = false
+var recompensa: bool = false
+var inmune: bool = false
+var alfa: bool = false
 
 
 func _init(p_tipo: String, p_bando: String) -> void:
@@ -52,4 +58,8 @@ func copiar() -> Pieza:
 	p.capturas = capturas
 	p.hilos = hilos
 	p.protegida = protegida
+	p.de_oro = de_oro
+	p.recompensa = recompensa
+	p.inmune = inmune
+	p.alfa = alfa
 	return p

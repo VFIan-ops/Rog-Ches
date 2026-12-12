@@ -59,14 +59,17 @@ desplegada no se mueve ese turno. La tienda se renueva al empezar cada turno de 
 ofrece piezas que `Movimientos` sabe mover (`Movimientos.TIPOS`; ya son
 todas).
 
-IA, todavía sin cartas ni sobres: FACIL juega al azar; NORMAL mira el cambio
+IA: FACIL juega al azar; NORMAL mira el cambio
 en la casilla de destino; DIFICIL resta además la mejor captura que te deja.
 Puntúa lo que come (x5), lo que amenaza (x2.5), el jaque (+25), avanzar,
 acercarse a tu rey, no emparedar al suyo y la tormenta; si puede dar mate,
 lo da. Antes de puntuar le deja sitio al rey cuando va justo y lo saca de la
 tormenta. Tiene su propia `Tienda`: compra una pieza por turno (la de más
 `PiezaDef.valor`, en escala x2) o ahorra, y despliega mirando al frente sin
-tapar la última salida de su rey.
+tapar la última salida de su rey. Si le sobra oro compra un sobre
+(`IARival.comprar_sobre()`) y usa sus cartas (`usar_cartas()`), menos las de
+azar o de tienda (`Cartas.IA_EVITA`), que no sabe aprovechar; si la carta
+pide pieza, elige la de más valor.
 
 Cómo se mueven las piezas especiales:
 - **asesino**: anda 1 en diagonal; come justo delante o justo detrás.
@@ -152,7 +155,7 @@ Reyes (`Reyes`; qué hace cada uno, en la cabecera de `reyes.gd`):
   del Vidente.
 
 Cartas (`Cartas`):
-- Se meten por tandas. `Cartas.IMPLEMENTADAS` es lo que ya funciona (40 de
+- Se meten por tandas. `Cartas.IMPLEMENTADAS` es lo que ya funciona (69 de
   92) y los sobres solo reparten esas.
 - `Cartas.OBJETIVO` dice qué cartas piden pieza ("propia" o "rival");
   `objetivos()` da las casillas válidas, `puede_usar()` el motivo si no se
@@ -169,6 +172,27 @@ Cartas (`Cartas`):
   que no cambien las piezas de una semilla. `Tienda.abrir()` respeta la
   garantía, el tema y las etiquetas del sobre; lo que no cabe se vende solo.
 - `Combate.corona_a` es por bando (Promoción Exclusiva, Fiebre del Arconte).
+- Efectos que duran: viven en `TableroEstado.efectos` (bando → id →
+  `{turnos, espera, n}`) porque algunos cambian cómo se mueven las piezas, y
+  se ponen con `Combate.poner_efecto(bando, id, turnos, espera)`. `turnos`
+  0 = solo este turno (se quita en `terminar_turno()`), -1 = para siempre, N
+  = se cuenta al empezar cada turno propio; primero baja `espera` ("tu
+  próximo turno"). Al acabarse llama a `Cartas.al_expirar()`. `n` cuenta las
+  veces que se ha jugado (el Broche se acumula). Se pregunta con `activo()`,
+  y así lo miran `Movimientos` (Tregua, Peón Rápido, Regla Flexible, Campo
+  Encantado, Infiltración) y `Habilidades`.
+- Rebajas: `Combate._actualizar_tienda()` pone `Tienda.descuento` y
+  `Tienda.rebaja` en la tienda del bando que juega la carta
+  (`Combate.tienda_de()`; la del rival es `tienda_rival`, la de la IA).
+  `Tienda.gratis` marca el hueco del Mercader de Sombras, que no se tira al
+  renovar.
+- `Combate.cementerio` guarda los tipos (no el rey) que caen de cada bando,
+  para Lázaro y la Marcha de los Caídos; `turnos_perdidos` hace saltar turnos
+  enteros (Pacto Oscuro, Fallo Crítico); `movidas_turno` impide repetir pieza
+  con Asalto Coordinado.
+- Estados de `Pieza` que ponen las cartas: `de_oro`, `recompensa`, `inmune`
+  (no se envenena, no sangra ni se congela) y `alfa`. La vista los marca:
+  punto dorado, borde naranja con $ y círculo claro.
 
 ### Los datos
 
@@ -269,7 +293,9 @@ arreglo y mírala fallar.
 
 Fases 1 (esqueleto), 2 (reglas base), 3 (datos), 4 (tablero, tienda e
 inventario en pantalla), 5 (IA del rival), 6a (movimiento de las piezas
-especiales), 6b (habilidades de las piezas), 6c (los 15 reyes) y 6d1
-(cartas, primera tanda: 40 de 92) hechas. Siguiente: 6d2, más cartas y que la
-IA las use; luego los gambits.
+especiales), 6b (habilidades de las piezas), 6c (los 15 reyes), 6d1
+(cartas, primera tanda: 40 de 92) y 6d2 (segunda tanda: 69 de 92, efectos
+que duran y la IA con cartas) hechas. Siguiente: 6d3, las cartas que quedan
+(las de dos objetivos, tótems, fuentes, maldiciones, ruleta); luego los
+gambits.
 El plan por fases está en `docs/PLAN.md`.

@@ -242,7 +242,10 @@ func _mover_rival() -> void:
 	if not await _esperar(este):
 		return
 	ia.comprar(este)
+	ia.comprar_sobre(este)
 	if ia.desplegar(este) > 0 and not await _esperar(este):
+		return
+	if ia.usar_cartas(este) > 0 and not await _esperar(este):
 		return
 	while not este.acabado and not este.turno.bando in tablero.bandos_humanos:
 		if not await _esperar(este):

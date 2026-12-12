@@ -72,7 +72,8 @@ static func tras_jugada(c: Combate, desde: Vector2i, hasta: Vector2i, p: Pieza, 
 	_veneno_de_arana(c, desde, hasta, p)
 	match p.tipo:
 		"emperador":
-			congelar_alrededor(c, hasta, p.bando)
+			# Dominio Imperial: a 2 casillas
+			congelar_alrededor(c, hasta, p.bando, 2 if c.activo(p.bando, "dominio_imperial") else 1)
 		"torre_bastion":
 			empujar_alrededor(c, hasta, p.bando)
 		"lobo":
@@ -150,7 +151,7 @@ static func casillas_recorridas(desde: Vector2i, hasta: Vector2i, tipo: String) 
 
 # Envenena si no lo estaba ya (no se reinicia la cuenta). El rey, nunca.
 static func envenenar(p: Pieza, rondas: int) -> bool:
-	if p == null or p.es_rey() or p.veneno > 0:
+	if p == null or p.es_rey() or p.veneno > 0 or p.inmune:
 		return false
 	p.veneno = rondas
 	p.sangra = false
@@ -160,7 +161,7 @@ static func envenenar(p: Pieza, rondas: int) -> bool:
 # Sangrado: un veneno mas corto. Si ya sangraba no cambia; si estaba
 # envenenada se queda con la cuenta mas corta.
 static func sangrar(p: Pieza) -> bool:
-	if p == null or p.es_rey() or (p.sangra and p.veneno > 0):
+	if p == null or p.es_rey() or p.inmune or (p.sangra and p.veneno > 0):
 		return false
 	p.veneno = mini(p.veneno, SANGRADO_RONDAS) if p.veneno > 0 else SANGRADO_RONDAS
 	p.sangra = true
@@ -178,11 +179,16 @@ static func _sangrar_alrededor(c: Combate, centro: Vector2i, bando: String) -> v
 		c.aviso.emit("LA MANADA MUERDE", bando)
 
 
-static func congelar_alrededor(c: Combate, centro: Vector2i, bando: String) -> bool:
+static func congelar_alrededor(c: Combate, centro: Vector2i, bando: String, radio: int = 1) -> bool:
 	var n: int = 0
-	for d: Vector2i in Movimientos.OCHO:
+	var dirs: Array[Vector2i] = []
+	for dy: int in range(-radio, radio + 1):
+		for dx: int in range(-radio, radio + 1):
+			if dx != 0 or dy != 0:
+				dirs.append(Vector2i(dx, dy))
+	for d: Vector2i in dirs:
 		var v: Pieza = c.tablero.pieza_en(centro + d)
-		if v == null or v.bando == bando or v.es_rey() or v.tipo == "emperador":
+		if v == null or v.bando == bando or v.es_rey() or v.tipo == "emperador" or v.inmune:
 			continue
 		v.congelada = maxi(v.congelada, 1)
 		n += 1
@@ -204,6 +210,9 @@ static func empujar_alrededor(c: Combate, centro: Vector2i, bando: String) -> vo
 				t.capturar(desde)        # se cae del tablero
 			continue
 		if t.hay_pieza(hasta) or not t.transitable(hasta):
+			# Mejora de Torre Bastion: contra algo, la rival muere
+			if v.bando != bando and not v.protegida and c.activo(bando, "mejora_de_torre_bastion"):
+				t.capturar(desde)
 			continue                     # rebota
 		t.mover(desde, hasta)
 
@@ -224,6 +233,9 @@ static func pasar_ronda(c: Combate) -> int:
 			p.veneno -= 1
 			cambio = true
 			if p.veneno <= 0:
+				# Carronero: el que tiene la carta cobra por la pieza rival que cae
+				if c.activo(Bando.contrario(p.bando), "carronero"):
+					c.economia.ganar(Bando.contrario(p.bando), Cartas.CARRONERO_ORO)
 				t.capturar(casilla)
 				muertas += 1
 	if muertas > 0:
@@ -281,7 +293,8 @@ static func encadenada(t: TableroEstado, p: Pieza) -> bool:
 # encadenada, no se ha desplegado ahora y queda movimiento para su tipo)
 static func puede_actuar(c: Combate, p: Pieza) -> bool:
 	return p != null and not c.acabado and p.bando == c.turno.bando and p.congelada <= 0 \
-		and not encadenada(c.tablero, p) and not p.recien_desplegada and c.turno.puede_mover_tipo(p.tipo)
+		and not encadenada(c.tablero, p) and not p.recien_desplegada and c.turno.puede_mover_tipo(p.tipo) \
+		and not (c.activo(p.bando, "asalto_coordinado") and p in c.movidas_turno)
 
 
 # ------------------------------------------------------------ acciones

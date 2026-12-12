@@ -55,13 +55,16 @@ func preparar(c: Combate) -> void:
 	var eco: Array = ECONOMIA[dificultad]
 	c.economia.oro[bando] = int(eco[0])
 	c.economia.ingreso[bando] = int(eco[1])
+	c.tienda_rival = tienda   # sus rebajas de cartas caen en su tienda
 
 
 # El turno entero de una vez (pruebas y partidas simuladas). La escena hace
 # lo mismo paso a paso, con pausas.
 func jugar_turno(c: Combate) -> void:
 	comprar(c)
+	comprar_sobre(c)
 	desplegar(c)
+	usar_cartas(c)
 	var tope: int = 20
 	while not c.acabado and c.turno.bando == bando and tope > 0:
 		tope -= 1
@@ -83,6 +86,60 @@ static func hacer(c: Combate, j: Array) -> bool:
 	if j[2] == Habilidades.HILOS:
 		return c.usar_hilos(j[0], j[1], j[3])
 	return c.hacer_accion(j[0], j[1])
+
+
+# ------------------------------------------------------------ cartas
+
+# Ganas de comprar un sobre cuando le sobra oro, segun dificultad.
+const GANAS_SOBRE := {
+	Dificultad.FACIL: 0.25,
+	Dificultad.NORMAL: 0.5,
+	Dificultad.DIFICIL: 0.7,
+}
+const RESERVA_SOBRE := 10   # oro que quiere seguir teniendo tras el sobre
+
+
+# Compra como mucho un sobre si tiene hueco de carta y le sobra oro.
+# Devuelve las cartas que le han salido.
+func comprar_sobre(c: Combate) -> Array[String]:
+	var eco: Economia = c.economia
+	if c.acabado or not eco.hay_hueco_carta(bando) or rng.randf() > float(GANAS_SOBRE[dificultad]):
+		return []
+	for i: int in Tienda.HUECOS_SOBRE:
+		if tienda.sobres[i] != "" and int(eco.oro[bando]) - tienda.precio_sobre(i) >= RESERVA_SOBRE:
+			return c.comprar_sobre(i)
+	return []
+
+
+# Usa las cartas que puede (hasta el tope del turno), menos las de azar o
+# de tienda, que no sabe aprovechar. Si pide objetivo, la pieza que mas
+# vale: la rival para danar, la propia para mejorar. Devuelve cuantas uso.
+func usar_cartas(c: Combate) -> int:
+	var usadas: int = 0
+	var i: int = 0
+	while i < c.economia.cartas[bando].size():
+		if c.acabado or c.turno.bando != bando:
+			break
+		var id: String = String(c.economia.cartas[bando][i])
+		if id in Cartas.IA_EVITA or c.puede_usar_carta(i) != "":
+			i += 1
+			continue
+		var objetivo := Vector2i(-1, -1)
+		if Cartas.OBJETIVO.has(id):
+			var mejor_v: float = -1.0
+			for casilla: Vector2i in c.objetivos_carta(i):
+				var v: float = valor(c.tablero.pieza_en(casilla).tipo)
+				if v > mejor_v:
+					mejor_v = v
+					objetivo = casilla
+			if objetivo == Vector2i(-1, -1):
+				i += 1
+				continue
+		if c.usar_carta(i, objetivo):
+			usadas += 1   # la carta sale de la lista: el indice no avanza
+		else:
+			i += 1
+	return usadas
 
 
 # ------------------------------------------------------------ comprar

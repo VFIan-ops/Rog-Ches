@@ -71,6 +71,15 @@ var azar := RandomNumberGenerator.new()
 var cartas_usadas: int = 0
 var acabar_turno_tras_carta: bool = false
 var fiebre_arconte: Dictionary = {}
+# Lo que ha muerto de cada bando (tipos, para Lazaro y la Marcha
+# de los Caidos), turnos que un bando se salta (Pacto Oscuro, Fallo Critico)
+# y la tienda del rival (la de IARival), para que las rebajas vayan a la
+# tienda de quien juega la carta.
+# Piezas que ya han movido este turno (para Asalto coordinado).
+var movidas_turno: Array[Pieza] = []
+var cementerio: Dictionary = {Bando.BLANCAS: [], Bando.NEGRAS: []}
+var turnos_perdidos: Dictionary = {Bando.BLANCAS: 0, Bando.NEGRAS: 0}
+var tienda_rival: Tienda = null
 
 var acabado: bool = false
 var ganador: String = ""   # "" con tablas
@@ -89,6 +98,76 @@ func _init(p_tablero: TableroEstado, p_turno: Turno = null) -> void:
 
 func _al_perder_pieza(_c: Vector2i, p: Pieza) -> void:
 	Reyes.al_perder(self, p)
+	if not p.es_rey():
+		(cementerio[p.bando] as Array).append(p.tipo)
+	Cartas.al_perder(self, p)
+
+
+func tienda_de(bando: String) -> Tienda:
+	return tienda_rival if bando != Bando.BLANCAS and tienda_rival != null else tienda
+
+
+# ------------------------------------------------------------ efectos que duran
+
+# turnos: los que dura (0 = este turno, -1 = siempre); espera: turnos propios
+# antes de empezar. Ver TableroEstado.efectos.
+func poner_efecto(bando: String, id: String, turnos: int, espera: int = 0) -> void:
+	if not tablero.efectos.has(bando):
+		tablero.efectos[bando] = {}
+	var lista: Dictionary = tablero.efectos[bando]
+	var previo: Dictionary = lista.get(id, {})
+	lista[id] = {"turnos": turnos, "espera": espera, "n": int(previo.get("n", 0)) + 1}
+	_actualizar_tienda(bando)
+	estado_cambiado.emit()
+
+
+func activo(bando: String, id: String) -> bool:
+	return tablero.activo(bando, id)
+
+
+func veces(bando: String, id: String) -> int:
+	return int(((tablero.efectos.get(bando, {}) as Dictionary).get(id, {}) as Dictionary).get("n", 0))
+
+
+# Al empezar el turno de su bando: corre la cuenta de cada efecto.
+func _contar_efectos(bando: String) -> void:
+	var lista: Dictionary = tablero.efectos.get(bando, {})
+	for id: String in lista.keys():
+		var e: Dictionary = lista[id]
+		if int(e["espera"]) > 0:
+			e["espera"] = int(e["espera"]) - 1
+			continue
+		if int(e["turnos"]) < 0:
+			continue
+		e["turnos"] = int(e["turnos"]) - 1
+		if int(e["turnos"]) <= 0:
+			lista.erase(id)
+			Cartas.al_expirar(self, bando, id)
+
+
+# Al acabar el turno: se van los de "este turno".
+func _acabar_efectos_del_turno(bando: String) -> void:
+	var lista: Dictionary = tablero.efectos.get(bando, {})
+	for id: String in lista.keys():
+		var e: Dictionary = lista[id]
+		if int(e["turnos"]) == 0 and int(e["espera"]) <= 0:
+			lista.erase(id)
+			Cartas.al_expirar(self, bando, id)
+
+
+# Las rebajas de la tienda de ese bando segun sus efectos.
+func _actualizar_tienda(bando: String) -> void:
+	var td: Tienda = tienda_de(bando)
+	var d: float = 0.0
+	if activo(bando, "regateador_magistral"):
+		d = 0.5
+	elif activo(bando, "gran_regateador"):
+		d = 0.4
+	elif activo(bando, "buen_regateador"):
+		d = 0.25
+	td.descuento = d
+	td.rebaja = Cartas.BROCHE_REBAJA * veces(bando, "broche_del_constructor")
+	td.escaparate_cambiado.emit()
 
 
 # Pone la clase de rey de un bando (antes de empezar). con_oro = false deja
@@ -180,6 +259,8 @@ func jugar(desde: Vector2i, hasta: Vector2i) -> bool:
 	if not en_cadena:
 		turno.gastar(p.tipo)   # los saltos de la cadena no gastan otra jugada
 	var capturada: Pieza = Movimientos.aplicar(tablero, desde, hasta)
+	if not p in movidas_turno:
+		movidas_turno.append(p)
 	jugada_hecha.emit(desde, hasta, capturada)
 	if p.tipo == "peon" and Movimientos.corona_en(tablero, quien, hasta):
 		p.tipo = String(corona_a[quien])
@@ -212,7 +293,12 @@ func _despues_de_jugar(quien: String) -> void:
 # Lo de Turno.queda_algo_util mas las acciones de habilidad (un grillete sin
 # presa no tiene jugadas, pero puede encadenar).
 func queda_algo_util() -> bool:
-	if turno.queda_algo_util(tablero):
+	if activo(turno.bando, "asalto_coordinado"):
+		# Con Asalto la que ya movio no repite: hay que mirar pieza a pieza.
+		for c: Vector2i in tablero.casillas_de(turno.bando):
+			if not jugadas(c).is_empty():
+				return true
+	elif turno.queda_algo_util(tablero):
 		return true
 	for c: Vector2i in tablero.casillas_de(turno.bando):
 		if not acciones(c).is_empty():
@@ -258,6 +344,8 @@ func puede_usar_carta(indice: int) -> String:
 		return "TERMINA ANTES LOS SALTOS"
 	if cartas_usadas >= Cartas.LIMITE_POR_TURNO:
 		return "LIMITE DE CARTAS POR TURNO"
+	if activo(Bando.contrario(bando), "silencio_de_guerra"):
+		return "SILENCIO DE GUERRA: NO PUEDES USAR CARTAS"
 	return Cartas.puede_usar(self, bando, String(lista[indice]))
 
 
@@ -296,7 +384,7 @@ func comprar_sobre(i: int) -> Array[String]:
 	var bando: String = turno.bando
 	if acabado:
 		return []
-	var cartas: Array[String] = tienda.comprar_sobre(i, economia, bando)
+	var cartas: Array[String] = tienda_de(bando).comprar_sobre(i, economia, bando)
 	if not cartas.is_empty():
 		sobre_abierto.emit(bando, cartas)
 	return cartas
@@ -308,11 +396,18 @@ func terminar_turno() -> void:
 		return
 	cadena = Vector2i(-1, -1)
 	Habilidades.al_acabar_turno(self, turno.bando)
+	_acabar_efectos_del_turno(turno.bando)
 	turno.pasar()
 	_al_empezar_turno()
 	if turno.bando == Bando.BLANCAS and tormenta.al_empezar_ronda(tablero, turno.numero):
 		if _revisar_reyes():
 			return
+	# Pacto Oscuro, Fallo Critico: ese bando se salta el turno entero
+	if not acabado and int(turnos_perdidos[turno.bando]) > 0:
+		turnos_perdidos[turno.bando] = int(turnos_perdidos[turno.bando]) - 1
+		aviso.emit("PIERDE EL TURNO", turno.bando)
+		terminar_turno()
+		return
 	turno_cambiado.emit(turno.numero, turno.bando)
 	_revisar_fin(turno.bando)
 
@@ -357,6 +452,7 @@ func _al_empezar_turno() -> void:
 	var bando: String = turno.bando
 	turnos_propios[bando] = int(turnos_propios[bando]) + 1
 	cartas_usadas = 0
+	movidas_turno.clear()
 	for c: Vector2i in tablero.casillas_de(bando):
 		tablero.pieza_en(c).recien_desplegada = false
 	Reyes.antes_del_ingreso(self, bando)
@@ -367,6 +463,9 @@ func _al_empezar_turno() -> void:
 			Habilidades.revisar_cadenas(tablero)
 	Habilidades.al_empezar_turno(self, bando)
 	Reyes.al_empezar_turno(self, bando)
+	_contar_efectos(bando)
+	_actualizar_tienda(bando)
+	Cartas.al_empezar_turno(self, bando)
 	Reyes.resolver_pendientes(self)
 
 

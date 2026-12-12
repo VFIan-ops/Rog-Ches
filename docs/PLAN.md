@@ -13,7 +13,7 @@
     - ✅ **6c**: los 15 reyes (movimiento, ataque y pasiva; se eligen arriba del tablero). Las 3 ranuras del Soberano y el gambit anulado del Vidente esperan a la 6e.
     - 6d: cartas, por tandas.
         - ✅ **6d1**: inventario de cartas, sobres en la tienda, carta en grande, usar con objetivo, 40 cartas.
-        - 6d2: más cartas (duraciones de varios turnos, tienda más barata...) y la IA usando cartas.
+        - ✅ **6d2**: 29 cartas más (efectos de varios turnos, tienda más barata, cementerio, turnos perdidos) y la IA comprando sobres y usando cartas.
         - 6d3: las que quedan (tótems, fuentes, maldiciones, ruleta...).
     - 6e: gambits.
 7. La run: Encrucijada, draft, recompensas, jefes, tienda de medallas, Progreso y guardado.
