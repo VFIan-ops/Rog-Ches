@@ -10,6 +10,7 @@ extends RefCounted
 #    solo movimiento nadie gastaria el suyo en una comun; y las comunes no
 #    pueden usar el normal para que no haya turnos con dos jugadas de comunes.
 #  - Movimientos EXTRA de cartas y reyes, que valen para cualquier pieza.
+#  - Extras DE CABALLO (Rey Caballero, la carga): solo para caballos.
 #
 #  Una ronda = blancas y luego negras. El numero sube al volver a blancas.
 # =========================================================
@@ -23,6 +24,7 @@ var normales_por_turno: int = 1
 var normales: int = 0
 var extras: int = 0
 var infanteria_libre: bool = false
+var extras_caballo: int = 0
 
 
 func _init(p_numero: int = 1, p_bando: String = Bando.BLANCAS) -> void:
@@ -41,7 +43,11 @@ static func es_comun(tipo: String) -> bool:
 func puede_mover_tipo(tipo: String) -> bool:
 	if es_comun(tipo):
 		return infanteria_libre or extras > 0
-	return normales > 0 or extras > 0
+	return normales > 0 or extras > 0 or (extras_caballo > 0 and es_caballo(tipo))
+
+
+static func es_caballo(tipo: String) -> bool:
+	return tipo == "caballo" or tipo.begins_with("caballo_")
 
 
 # Apunta una jugada de ese tipo. Las comunes gastan antes la infanteria y luego
@@ -55,6 +61,8 @@ func gastar(tipo: String) -> void:
 			extras -= 1
 	elif normales > 0:
 		normales -= 1
+	elif extras_caballo > 0 and es_caballo(tipo):
+		extras_caballo -= 1
 	else:
 		extras -= 1
 
@@ -69,6 +77,8 @@ func dar_extras(n: int = 1) -> void:
 # infanteria solo si queda una comun que pueda moverse.
 func queda_algo_util(t: TableroEstado) -> bool:
 	if extras > 0 and Movimientos.tiene_jugada(t, bando):
+		return true
+	if extras_caballo > 0 and Movimientos.tiene_jugada(t, bando, es_caballo):
 		return true
 	if normales > 0 and Movimientos.tiene_jugada(t, bando, func(tipo: String) -> bool: return not es_comun(tipo)):
 		return true
@@ -90,4 +100,5 @@ func pasar() -> void:
 func _reponer() -> void:
 	normales = normales_por_turno
 	extras = 0
+	extras_caballo = 0
 	infanteria_libre = true

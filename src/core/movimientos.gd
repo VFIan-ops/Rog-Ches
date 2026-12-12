@@ -53,8 +53,8 @@ static func legales(t: TableroEstado, desde: Vector2i) -> Array[Vector2i]:
 	var out: Array[Vector2i] = []
 	for m: Vector2i in pseudo(t, desde):
 		var victima: Pieza = t.pieza_en(casilla_comida(t, desde, m))
-		if victima != null and victima.es_rey():
-			continue  # el rey rival no se captura
+		if victima != null and (victima.es_rey() or victima.protegida):
+			continue  # el rey rival no se captura; la protegida, tampoco
 		if deja_rey_a_salvo(t, desde, m):
 			out.append(m)
 	return out
@@ -74,12 +74,16 @@ static func pseudo(t: TableroEstado, desde: Vector2i) -> Array[Vector2i]:
 		"caballo", "caballo_guerrero", "caballo_arquero":
 			return _saltos(t, desde, b, SALTOS_CABALLO)
 		"alfil", "emperador":
+			if p.tipo == "alfil" and t.pasiva(b) == "alfiles_fantasma":
+				return _fantasma(t, desde, b, DIAGONALES)
 			return _deslizar(t, desde, b, DIAGONALES)
+		"rey":
+			return _rey(t, desde, b)
 		"torre", "torre_bastion":
 			return _deslizar(t, desde, b, RECTAS)
 		"reina":
 			return _deslizar(t, desde, b, OCHO)
-		"rey", "bruja", "marionetista":
+		"bruja", "marionetista":
 			return _saltos(t, desde, b, OCHO)
 		"baby_alfil":
 			return _deslizar(t, desde, b, DIAGONALES, 2)
@@ -354,6 +358,45 @@ static func _salto_chino(t: TableroEstado, desde: Vector2i, hasta: Vector2i, ban
 		return false
 	var p: Pieza = t.pieza_en(medio)
 	return p != null and p.bando != bando
+
+
+# El rey se mueve segun su clase (ReyDef.movimiento).
+# bastion, guerrero, arquero y pegaso andan como el rey de siempre: lo suyo
+# es lo que hacen al moverse o en vez de moverse (Reyes).
+static func _rey(t: TableroEstado, desde: Vector2i, b: String) -> Array[Vector2i]:
+	match t.movimiento_rey(b):
+		"arana":
+			# 1 en las 8 y 2 en diagonal, sin saltar: lo de en medio lo corta
+			var out: Array[Vector2i] = _saltos(t, desde, b, OCHO)
+			for d: Vector2i in DIAGONALES:
+				if t.transitable(desde + d) and not t.hay_pieza(desde + d) and _puede_pisar(t, desde + d * 2, b):
+					out.append(desde + d * 2)
+			return out
+		"rosa":
+			return _deslizar(t, desde, b, OCHO, 2)
+		"caballo":
+			return _saltos(t, desde, b, SALTOS_CABALLO)
+		"torre3":
+			return _deslizar(t, desde, b, RECTAS, 3)
+		"alfil3":
+			return _deslizar(t, desde, b, DIAGONALES, 3)
+		"emperador2":
+			return _deslizar(t, desde, b, DIAGONALES, 2)
+	return _saltos(t, desde, b, OCHO)
+
+
+# Rey Hereje: el alfil atraviesa piezas (las suyas y las rivales) y puede
+# acabar en cualquier casilla vacia o rival de la diagonal.
+static func _fantasma(t: TableroEstado, desde: Vector2i, b: String, dirs: Array[Vector2i]) -> Array[Vector2i]:
+	var out: Array[Vector2i] = []
+	for d: Vector2i in dirs:
+		var c: Vector2i = desde + d
+		while t.transitable(c):
+			var o: Pieza = t.pieza_en(c)
+			if o == null or o.bando != b:
+				out.append(c)
+			c += d
+	return out
 
 
 # Reina + caballo que NO salta: la L necesita uno de sus dos caminos libre.

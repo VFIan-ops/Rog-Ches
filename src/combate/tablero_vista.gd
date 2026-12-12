@@ -15,6 +15,7 @@ extends Node2D
 
 signal pieza_seleccionada(casilla: Vector2i)
 signal despliegue_cancelado   # clic fuera de las casillas marcadas
+signal carta_cancelada       # clic fuera de las piezas que pide la carta
 
 const LADO := 64
 const ESCALA_PIEZA := 0.55          # tamano del sprite dentro de la casilla
@@ -38,6 +39,9 @@ const COLOR_HIELO := Color(0.6, 0.85, 1.0)
 const COLOR_CADENA := Color(0.82, 0.82, 0.88)
 const COLOR_HILOS := Color(0.75, 0.45, 1.0)
 const COLOR_EJECUTAR := Color(1.0, 0.25, 0.22)
+const COLOR_PROTEGIDA := Color(1.0, 0.72, 0.28)   # fuego fatuo
+const COLOR_DISPARO := Color(0.45, 0.8, 1.0)
+const COLOR_CARTA := Color(0.75, 0.55, 1.0)
 const FUENTE := preload("res://assets/fuentes/rogchess_jersey.ttf")
 
 ## Quien puede tocar piezas con el raton. Vacio = nadie (turno de la IA).
@@ -55,6 +59,10 @@ var _capa_piezas: Node2D
 var _capa_marcas: Node2D
 var _acciones: Dictionary = {}           # casilla -> accion de la pieza elegida
 var _marioneta: Vector2i = SIN_CASILLA   # pieza rival elegida con los hilos
+# Modo carta: la carta del hueco 'carta' espera a que toques una
+# de estas piezas.
+var carta: int = -1
+var _objetivos_carta: Array[Vector2i] = []
 
 
 func _ready() -> void:
@@ -76,6 +84,8 @@ func montar(c: Combate) -> void:
 	_ultima.clear()
 	despliegue = -1
 	_casillas_despliegue.clear()
+	carta = -1
+	_objetivos_carta.clear()
 	for s: Node in _capa_piezas.get_children():
 		_capa_piezas.remove_child(s)
 		s.queue_free()
@@ -131,11 +141,32 @@ func casillas_despliegue() -> Array[Vector2i]:
 	return _casillas_despliegue
 
 
+# Modo carta: marca las piezas que valen para la carta del hueco 'indice'.
+# -1 lo apaga.
+func preparar_carta(indice: int) -> void:
+	carta = indice
+	_objetivos_carta = combate.objetivos_carta(indice) if (indice >= 0 and combate != null) else ([] as Array[Vector2i])
+	if indice >= 0:
+		_deseleccionar()
+	queue_redraw()
+
+
+func objetivos_carta() -> Array[Vector2i]:
+	return _objetivos_carta
+
+
 # Lo que hace un clic en esa casilla. Publico para las pruebas.
 func pulsar(c: Vector2i) -> void:
 	if combate == null or combate.acabado:
 		return
 	if not combate.turno.bando in bandos_humanos:
+		return
+	if carta >= 0:
+		var indice: int = carta
+		var validas: Array[Vector2i] = _objetivos_carta
+		preparar_carta(-1)
+		if not (c in validas and combate.usar_carta(indice, c)):
+			carta_cancelada.emit()
 		return
 	if despliegue >= 0:
 		var indice: int = despliegue
@@ -230,7 +261,7 @@ func _deseleccionar() -> void:
 
 func _process(_delta: float) -> void:
 	# Solo hace falta repintar seguido mientras parpadea el aviso de tormenta.
-	if combate != null and combate.tormenta.activa:
+	if combate != null and (combate.tormenta.activa or carta >= 0 or despliegue >= 0):
 		queue_redraw()
 	if _capa_marcas != null:
 		_capa_marcas.queue_redraw()   # los estados siguen a las piezas que se mueven
@@ -259,6 +290,10 @@ func _draw() -> void:
 		var r := Rect2(origen(c), Vector2(LADO, LADO))
 		draw_rect(r, Color(COLOR_DESPLIEGUE, 0.22 + latido * 0.3))
 		draw_rect(r.grow(-3), COLOR_DESPLIEGUE, false, 2.0)
+	for c: Vector2i in _objetivos_carta:
+		var r := Rect2(origen(c), Vector2(LADO, LADO))
+		draw_rect(r, Color(COLOR_CARTA, 0.18 + latido * 0.3))
+		draw_rect(r.grow(-3), COLOR_CARTA, false, 2.0)
 	for c: Vector2i in _jugadas:
 		var tex: Texture2D = TEX_COMER if t.hay_pieza(c) else TEX_MOVER
 		draw_texture_rect(tex, Rect2(origen(c) + Vector2(16, 16), Vector2(32, 32)), false, Color(1, 1, 1, 0.75))
@@ -283,6 +318,9 @@ func _dibujar_marcas() -> void:
 			if p.congelada > 0:
 				lienzo.draw_rect(r, Color(COLOR_HIELO, 0.28))
 				lienzo.draw_rect(r.grow(-2), COLOR_HIELO, false, 2.0)
+			if p.protegida:
+				lienzo.draw_rect(r.grow(-3), COLOR_PROTEGIDA, false, 3.0)
+				_escudo(lienzo, origen(c) + Vector2(LADO - 12, 12))
 			if p.veneno > 0:
 				var col: Color = COLOR_SANGRE if p.sangra else COLOR_VENENO
 				var pos: Vector2 = origen(c) + Vector2(11, 11)
@@ -304,13 +342,28 @@ func _dibujar_marcas() -> void:
 	for c: Vector2i in _acciones:
 		var centro: Vector2 = _centro_de(c)
 		match _acciones[c]:
-			Habilidades.EJECUTAR:
+			Habilidades.EJECUTAR, Reyes.GOLPE:
 				lienzo.draw_line(centro + Vector2(-14, -14), centro + Vector2(14, 14), COLOR_EJECUTAR, 4.0)
 				lienzo.draw_line(centro + Vector2(14, -14), centro + Vector2(-14, 14), COLOR_EJECUTAR, 4.0)
 			Habilidades.ENCADENAR:
 				lienzo.draw_arc(centro, 24.0, 0.0, TAU, 32, COLOR_CADENA, 3.0)
 			Habilidades.HILOS:
 				lienzo.draw_arc(centro, 26.0, 0.0, TAU, 32, COLOR_HILOS, 3.0)
+			Reyes.DISPARO:
+				lienzo.draw_arc(centro, 20.0, 0.0, TAU, 32, COLOR_DISPARO, 3.0)
+				for d: Vector2 in [Vector2.UP, Vector2.DOWN, Vector2.LEFT, Vector2.RIGHT]:
+					lienzo.draw_line(centro + d * 12.0, centro + d * 28.0, COLOR_DISPARO, 3.0)
+
+
+# Escudito de la pieza protegida.
+func _escudo(lienzo: Node2D, centro: Vector2) -> void:
+	var puntos := PackedVector2Array([
+		centro + Vector2(-8, -9), centro + Vector2(8, -9), centro + Vector2(8, 1),
+		centro + Vector2(0, 10), centro + Vector2(-8, 1),
+	])
+	lienzo.draw_colored_polygon(puntos, Color(0.08, 0.04, 0.05, 0.9))
+	puntos.append(puntos[0])
+	lienzo.draw_polyline(puntos, COLOR_PROTEGIDA, 2.0)
 
 
 func _centro_de(c: Vector2i) -> Vector2:
@@ -326,12 +379,21 @@ func _texto(lienzo: Node2D, texto: String, centro: Vector2, color: Color) -> voi
 
 # ------------------------------------------------------------ piezas
 
-static func textura_de(p: Pieza) -> Texture2D:
+# 'rey' = id de la clase de rey (datos/reyes) cuando la pieza es un rey.
+static func textura_de(p: Pieza, rey: String = "") -> Texture2D:
 	var ruta: String = "res://assets/arte/piezas/%s_%s.png" % [p.tipo, p.bando]
+	if p.es_rey() and rey != "" and rey != "estandar":
+		ruta = "res://assets/arte/piezas/reyes/%s_%s.png" % [rey, p.bando]
 	if not ResourceLoader.exists(ruta):
 		push_warning("Sin sprite para %s" % ruta)
 		return null
 	return load(ruta) as Texture2D
+
+
+func _rey_de(p: Pieza) -> String:
+	if combate == null or not p.es_rey():
+		return ""
+	return String(combate.reyes.get(p.bando, ""))
 
 
 func _pos_pieza(c: Vector2i) -> Vector2:
@@ -340,7 +402,7 @@ func _pos_pieza(c: Vector2i) -> Vector2:
 
 func _crear_sprite(c: Vector2i, p: Pieza) -> void:
 	var s := Sprite2D.new()
-	s.texture = textura_de(p)
+	s.texture = textura_de(p, _rey_de(p))
 	s.scale = Vector2(ESCALA_PIEZA, ESCALA_PIEZA)
 	# El sprite apoya en su borde de abajo: asi la y_sort ordena por la base.
 	if s.texture != null:
@@ -398,4 +460,5 @@ func _al_poner(c: Vector2i, p: Pieza) -> void:
 func _al_coronar(c: Vector2i, p: Pieza) -> void:
 	var s: Sprite2D = sprite_en(c)
 	if s != null:
-		s.texture = textura_de(p)
+		s.texture = textura_de(p, _rey_de(p))
+		s.offset = Vector2(0, -s.texture.get_height() / 2.0) if s.texture != null else Vector2.ZERO

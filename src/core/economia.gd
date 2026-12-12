@@ -18,6 +18,7 @@ extends RefCounted
 
 signal oro_cambiado(bando: String, oro: int)
 signal inventario_cambiado(bando: String)
+signal cartas_cambiadas(bando: String)
 
 const HUECOS := 6
 const PARTE_VENTA := 0.5
@@ -25,7 +26,13 @@ const PARTE_VENTA := 0.5
 var oro: Dictionary = {Bando.BLANCAS: 15, Bando.NEGRAS: 8}
 var ingreso: Dictionary = {Bando.BLANCAS: 15, Bando.NEGRAS: 8}
 var inventario: Dictionary = {Bando.BLANCAS: [], Bando.NEGRAS: []}   # bando -> Array de ids
-var limite_despliegues: int = 2
+# Las cartas: su propio inventario de 6, aparte del de piezas.
+const HUECOS_CARTAS := 6
+# Lo que se cobra al vender una carta, por rareza.
+const VENTA_CARTA := {"comun": 5, "rara": 10, "epica": 20, "legendaria": 50}
+var cartas: Dictionary = {Bando.BLANCAS: [], Bando.NEGRAS: []}
+const DESPLIEGUES := 2
+var limite_despliegues: Dictionary = {Bando.BLANCAS: DESPLIEGUES, Bando.NEGRAS: DESPLIEGUES}   # la Horda despliega 3
 var despliegues: Dictionary = {Bando.BLANCAS: 0, Bando.NEGRAS: 0}
 var _turnos_empezados: Dictionary = {Bando.BLANCAS: 0, Bando.NEGRAS: 0}
 
@@ -81,6 +88,42 @@ func comprar(bando: String, id: String, precio: int) -> bool:
 	return guardar(bando, id)
 
 
+func hay_hueco_carta(bando: String) -> bool:
+	return (cartas[bando] as Array).size() < HUECOS_CARTAS
+
+
+func guardar_carta(bando: String, id: String) -> bool:
+	if not hay_hueco_carta(bando):
+		return false
+	(cartas[bando] as Array).append(id)
+	cartas_cambiadas.emit(bando)
+	return true
+
+
+func quitar_carta(bando: String, indice: int) -> String:
+	var lista: Array = cartas[bando]
+	if indice < 0 or indice >= lista.size():
+		return ""
+	var id: String = lista[indice]
+	lista.remove_at(indice)
+	cartas_cambiadas.emit(bando)
+	return id
+
+
+static func venta_carta(id: String) -> int:
+	var c: CartaDef = Catalogo.carta(id)
+	return int(VENTA_CARTA.get(c.rareza if c != null else "comun", 5))
+
+
+func vender_carta(bando: String, indice: int) -> int:
+	var id: String = quitar_carta(bando, indice)
+	if id == "":
+		return 0
+	var cobro: int = venta_carta(id)
+	ganar(bando, cobro)
+	return cobro
+
+
 static func precio_venta(id: String) -> int:
 	var p: PiezaDef = Catalogo.pieza(id)
 	return maxi(1, roundi((p.precio if p != null else 0) * PARTE_VENTA))
@@ -98,7 +141,7 @@ func vender(bando: String, indice: int) -> int:
 
 
 func puede_desplegar_mas(bando: String) -> bool:
-	return int(despliegues[bando]) < limite_despliegues
+	return int(despliegues[bando]) < int(limite_despliegues[bando])
 
 
 # Donde podria ir una pieza de ese tipo ahora mismo: alrededor del rey y de

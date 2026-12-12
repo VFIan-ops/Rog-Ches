@@ -240,14 +240,15 @@ func elegir_jugada(c: Combate) -> Array:
 	return mejor
 
 
-# Ejecutar es comer sin moverse; encadenar vale como amenazar (y es lo unico
-# que hace un grillete sin presa); los hilos, solo si se comen a una suya.
+# Ejecutar, el golpe y el disparo son comer sin moverse; encadenar vale como
+# amenazar (y es lo unico que hace un grillete sin presa); los hilos, solo si
+# se comen a una suya.
 func puntuar_accion(c: Combate, j: Array) -> float:
 	var t: TableroEstado = c.tablero
 	var v: Pieza = t.pieza_en(j[1])
 	var s: float = rng.randf() * 2.0
 	match j[2]:
-		Habilidades.EJECUTAR:
+		Habilidades.EJECUTAR, Reyes.GOLPE, Reyes.DISPARO:
 			return s + valor(v.tipo) * 5.0
 		Habilidades.ENCADENAR:
 			return s + valor(v.tipo) * 2.5 + 3.0
@@ -272,8 +273,8 @@ func puntuar(c: Combate, desde: Vector2i, hasta: Vector2i) -> float:
 	Movimientos.aplicar(sim, desde, hasta)
 	var corona: bool = p.tipo == "peon" and Movimientos.corona_en(sim, bando, hasta)
 	if corona:
-		sim.pieza_en(hasta).tipo = c.corona_a
-		mi_val = valor(c.corona_a)
+		sim.pieza_en(hasta).tipo = String(c.corona_a[bando])
+		mi_val = valor(String(c.corona_a[bando]))
 
 	var jaque: bool = Movimientos.en_jaque(sim, rival)
 	if jaque and not Movimientos.tiene_jugada(sim, rival):

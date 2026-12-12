@@ -21,11 +21,28 @@ var ancho: int
 var alto: int
 var _piezas: Dictionary = {}      # Vector2i -> Pieza
 var _bloqueadas: Dictionary = {}  # Vector2i -> true
+# El rey de cada bando: su movimiento y su pasiva. Viven aqui y no
+# en Combate porque Movimientos los necesita para calcular el jaque.
+var mov_rey: Dictionary = {}      # bando -> clave de ReyDef.movimiento
+var pasiva_rey: Dictionary = {}   # bando -> clave de ReyDef.pasiva
 
 
 func _init(p_ancho: int = 8, p_alto: int = 8) -> void:
 	ancho = p_ancho
 	alto = p_alto
+
+
+func poner_rey(bando: String, def: ReyDef) -> void:
+	mov_rey[bando] = def.movimiento if def != null else "normal"
+	pasiva_rey[bando] = def.pasiva if def != null else ""
+
+
+func movimiento_rey(bando: String) -> String:
+	return String(mov_rey.get(bando, "normal"))
+
+
+func pasiva(bando: String) -> String:
+	return String(pasiva_rey.get(bando, ""))
 
 
 func dentro(c: Vector2i) -> bool:
@@ -130,6 +147,8 @@ func copiar() -> TableroEstado:
 		var n: Pieza = nuevas[p]
 		n.presa = nuevas.get(p.presa, null) as Pieza if p.presa != null else null
 	t._bloqueadas = _bloqueadas.duplicate()
+	t.mov_rey = mov_rey.duplicate()
+	t.pasiva_rey = pasiva_rey.duplicate()
 	return t
 
 

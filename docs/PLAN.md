@@ -10,8 +10,11 @@
 6. Reyes, piezas especiales, cartas y gambits, por tandas y con su prueba:
     - ✅ **6a**: movimiento de todas las piezas especiales (y su sprite); la tienda ya las ofrece.
     - ✅ **6b**: habilidades de las piezas (veneno, congelar, empujar, crear peón, cadena del grillete, hilos, ejecutar, saltos del peón chino).
-    - 6c: los 15 reyes (movimiento y pasiva).
+    - ✅ **6c**: los 15 reyes (movimiento, ataque y pasiva; se eligen arriba del tablero). Las 3 ranuras del Soberano y el gambit anulado del Vidente esperan a la 6e.
     - 6d: cartas, por tandas.
+        - ✅ **6d1**: inventario de cartas, sobres en la tienda, carta en grande, usar con objetivo, 40 cartas.
+        - 6d2: más cartas (duraciones de varios turnos, tienda más barata...) y la IA usando cartas.
+        - 6d3: las que quedan (tótems, fuentes, maldiciones, ruleta...).
     - 6e: gambits.
 7. La run: Encrucijada, draft, recompensas, jefes, tienda de medallas, Progreso y guardado.
 8. Menús, colección, tutorial y opciones.

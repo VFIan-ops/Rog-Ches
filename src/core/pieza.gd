@@ -27,6 +27,9 @@ var presa: Pieza = null
 var capturas: int = 0
 # Marionetista: carga de los hilos.
 var hilos: int = 0
+# Protegida (Rey de la Fortaleza, Rey del Baluarte): no se puede capturar
+# hasta que a su bando le vuelve el turno.
+var protegida: bool = false
 
 
 func _init(p_tipo: String, p_bando: String) -> void:
@@ -48,4 +51,5 @@ func copiar() -> Pieza:
 	p.congelada = congelada
 	p.capturas = capturas
 	p.hilos = hilos
+	p.protegida = protegida
 	return p

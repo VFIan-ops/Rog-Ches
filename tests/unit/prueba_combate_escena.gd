@@ -235,3 +235,59 @@ func prueba_la_cadena_del_chino_queda_elegida() -> String:
 	ok = ok and c.tablero.pieza_en(Vector2i(4, 3)) == null and tab.sprite_en(Vector2i(4, 3)) == null
 	esc.free()
 	return "bien" if ok else "la cadena no sigue con el raton"
+
+
+func prueba_elegir_rey_cambia_el_sprite_y_las_reglas() -> String:
+	var esc: Node = _montar()
+	esc.call("elegir_rey", Bando.BLANCAS, "verdugo")
+	esc.call("elegir_rey", Bando.NEGRAS, "caballeria")
+	var tab: TableroVista = esc.get_node("Tablero")
+	var c: Combate = esc.get("combate")
+	var rey_b: Vector2i = c.tablero.rey_de(Bando.BLANCAS)
+	var rey_n: Vector2i = c.tablero.rey_de(Bando.NEGRAS)
+	var ruta_b: String = tab.sprite_en(rey_b).texture.resource_path
+	var ruta_n: String = tab.sprite_en(rey_n).texture.resource_path
+	var mov: String = c.tablero.movimiento_rey(Bando.NEGRAS)
+	esc.call("elegir_rey", Bando.BLANCAS, "estandar")
+	esc.call("elegir_rey", Bando.NEGRAS, "estandar")
+	esc.free()
+	if not ruta_b.ends_with("reyes/verdugo_blancas.png") or not ruta_n.ends_with("reyes/caballeria_negras.png"):
+		return "sprites %s / %s" % [ruta_b, ruta_n]
+	return "bien" if mov == "caballo" else "el rey rival se mueve como %s" % mov
+
+
+func prueba_carta_con_objetivo_desde_la_pantalla() -> String:
+	var t := TableroEstado.new()
+	t.colocar(Vector2i(4, 7), "rey", Bando.BLANCAS)
+	t.colocar(Vector2i(4, 0), "rey", Bando.NEGRAS)
+	var v: Pieza = t.colocar(Vector2i(2, 2), "torre", Bando.NEGRAS)
+	var esc: Node = _con(t)
+	var c: Combate = esc.get("combate")
+	var tab: TableroVista = esc.get_node("Tablero")
+	var panel: PanelCartas = esc.get("cartas")
+	c.economia.guardar_carta(Bando.BLANCAS, "casilla_trampa")
+	panel.elegida.emit(0)                      # se ve en grande
+	var grande: CartaGrande = esc.get("carta_grande")
+	if not grande.visible:
+		esc.free()
+		return "la carta no se ensena en grande"
+	grande.usar.emit(0)                        # USAR: ahora toca elegir pieza
+	if tab.carta != 0 or not Vector2i(2, 2) in tab.objetivos_carta():
+		esc.free()
+		return "el tablero no espera la pieza"
+	tab.pulsar(Vector2i(2, 2))
+	var ok: bool = v.veneno > 0 and c.economia.cartas[Bando.BLANCAS].is_empty() and tab.carta == -1
+	esc.free()
+	return "bien" if ok else "la trampa no se ha puesto"
+
+
+func prueba_comprar_sobre_desde_la_tienda() -> String:
+	var esc: Node = _montar()
+	var c: Combate = esc.get("combate")
+	c.economia.oro[Bando.BLANCAS] = 100
+	var fila: Node = esc.get_node("HUD/Tienda").find_child("Sobres", true, false)
+	(fila.get_child(0) as Button).pressed.emit()
+	var n: int = c.economia.cartas[Bando.BLANCAS].size()
+	var texto: String = (esc.get("cartas") as PanelCartas).get_child(1).get_child(0).text
+	esc.free()
+	return "bien" if n >= 2 and texto != "" else "cartas %d, primer hueco '%s'" % [n, texto]

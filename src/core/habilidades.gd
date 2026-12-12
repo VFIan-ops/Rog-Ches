@@ -38,7 +38,12 @@ extends RefCounted
 #  - Veneno: baja 1 al empezar cada ronda; a 0, la pieza muere.
 #  - Hielo: baja 1 al acabar cada turno de su dueno.
 #
+#  CABALLO GUERRERO / ARQUERO: matan sin moverse, como el rey
+#  Verdugo / Vidente pero cada turno (Reyes.GOLPE / Reyes.DISPARO).
+#
 #  ABANDERADO: su despliegue esta en Economia.casillas_despliegue.
+#  Lo de los reyes esta en Reyes. Una pieza protegida no se
+#  ejecuta, no se cae del tablero y no se come con los hilos.
 # =========================================================
 
 const VENENO_RONDAS := 5
@@ -67,9 +72,9 @@ static func tras_jugada(c: Combate, desde: Vector2i, hasta: Vector2i, p: Pieza, 
 	_veneno_de_arana(c, desde, hasta, p)
 	match p.tipo:
 		"emperador":
-			_congelar_alrededor(c, hasta, p.bando)
+			congelar_alrededor(c, hasta, p.bando)
 		"torre_bastion":
-			_empujar_alrededor(c, hasta, p.bando)
+			empujar_alrededor(c, hasta, p.bando)
 		"lobo":
 			if Movimientos.manada(t, p.bando) >= LOBOS_SANGRAN:
 				_sangrar_alrededor(c, hasta, p.bando)
@@ -109,8 +114,11 @@ static func _veneno_de_arana(c: Combate, desde: Vector2i, hasta: Vector2i, p: Pi
 	if p.es_rey() or t.pieza_en(hasta) != p:
 		return
 	var aranas: Array[Vector2i] = []
-	for a: Vector2i in t.casillas_de(Bando.contrario(p.bando)):
-		if t.pieza_en(a).tipo == "arana":
+	var rival: String = Bando.contrario(p.bando)
+	for a: Vector2i in t.casillas_de(rival):
+		var ap: Pieza = t.pieza_en(a)
+		# Rey del Enjambre: lo que amenaza su rey envenena igual
+		if ap.tipo == "arana" or (ap.es_rey() and t.pasiva(rival) == "amenaza_venenosa"):
 			aranas.append(a)
 	if aranas.is_empty():
 		return
@@ -170,7 +178,7 @@ static func _sangrar_alrededor(c: Combate, centro: Vector2i, bando: String) -> v
 		c.aviso.emit("LA MANADA MUERDE", bando)
 
 
-static func _congelar_alrededor(c: Combate, centro: Vector2i, bando: String) -> void:
+static func congelar_alrededor(c: Combate, centro: Vector2i, bando: String) -> bool:
 	var n: int = 0
 	for d: Vector2i in Movimientos.OCHO:
 		var v: Pieza = c.tablero.pieza_en(centro + d)
@@ -180,9 +188,10 @@ static func _congelar_alrededor(c: Combate, centro: Vector2i, bando: String) -> 
 		n += 1
 	if n > 0:
 		c.estado_cambiado.emit()
+	return n > 0
 
 
-static func _empujar_alrededor(c: Combate, centro: Vector2i, bando: String) -> void:
+static func empujar_alrededor(c: Combate, centro: Vector2i, bando: String) -> void:
 	var t: TableroEstado = c.tablero
 	for d: Vector2i in Movimientos.OCHO:
 		var desde: Vector2i = centro + d
@@ -191,7 +200,7 @@ static func _empujar_alrededor(c: Combate, centro: Vector2i, bando: String) -> v
 			continue
 		var hasta: Vector2i = desde + d
 		if not t.dentro(hasta):
-			if v.bando != bando:
+			if v.bando != bando and not v.protegida:
 				t.capturar(desde)        # se cae del tablero
 			continue
 		if t.hay_pieza(hasta) or not t.transitable(hasta):
@@ -285,11 +294,23 @@ static func acciones(c: Combate, desde: Vector2i) -> Dictionary:
 	if c.cadena != Vector2i(-1, -1) or not puede_actuar(c, p):
 		return out
 	match p.tipo:
+		"rey":
+			return Reyes.acciones(c, desde, p)
+		"caballo_guerrero", "caballo_arquero":
+			# el guerrero mata al de al lado; el arquero dispara a 2 (recto o
+			# diagonal, por encima). Sin moverse, cada turno.
+			var guerrero: bool = p.tipo == "caballo_guerrero"
+			for d: Vector2i in Movimientos.OCHO:
+				var m: Vector2i = desde + (d if guerrero else d * 2)
+				var v: Pieza = t.pieza_en(m)
+				if v == null or v.bando == p.bando or v.es_rey() or v.protegida or not t.transitable(m):
+					continue
+				out[m] = Reyes.GOLPE if guerrero else Reyes.DISPARO
 		"asesino":
 			var normales: Array[Vector2i] = Movimientos.pseudo(t, desde)
 			for d: Vector2i in Movimientos.OCHO:
 				var v: Pieza = t.pieza_en(desde + d)
-				if v == null or v.bando == p.bando or v.es_rey() or (desde + d) in normales:
+				if v == null or v.bando == p.bando or v.es_rey() or v.protegida or (desde + d) in normales:
 					continue
 				if v.veneno > 0 or v.congelada > 0 or encadenada(t, v):
 					out[desde + d] = EJECUTAR
@@ -328,11 +349,20 @@ static func hacer_accion(c: Combate, desde: Vector2i, objetivo: Vector2i) -> boo
 			c.turno.gastar(p.tipo)
 			t.capturar(objetivo)
 			c.aviso.emit("¡EJECUTADA!", p.bando)
+			Reyes.contar_captura(c, p.bando)
 		ENCADENAR:
 			c.turno.gastar(p.tipo)
 			p.presa = t.pieza_en(objetivo)
 			c.estado_cambiado.emit()
 			c.aviso.emit("¡ENCADENADA!", p.bando)
+		Reyes.GOLPE, Reyes.DISPARO:
+			if p.es_rey():
+				Reyes.atacar(c, desde, objetivo)
+			else:
+				c.turno.gastar(p.tipo)
+				t.capturar(objetivo)
+				c.aviso.emit("¡GOLPE!" if tipo == Reyes.GOLPE else "¡FLECHAZO!", p.bando)
+				Reyes.contar_captura(c, p.bando)
 		_:
 			return false
 	return true
@@ -354,7 +384,7 @@ static func destinos_hilos(c: Combate, m: Vector2i, objetivo: Vector2i) -> Array
 	# comiendose a una de las suyas (no al rey)
 	if v.tipo != "peon_chino" and v.tipo != "abanderado":
 		for casilla: Vector2i in t.casillas_de(v.bando):
-			if casilla == objetivo or t.pieza_en(casilla).es_rey():
+			if casilla == objetivo or t.pieza_en(casilla).es_rey() or t.pieza_en(casilla).protegida:
 				continue
 			if Movimientos.ataca(t, objetivo, casilla):
 				cand.append(casilla)

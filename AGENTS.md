@@ -30,16 +30,18 @@ pregunta antes de inventarla.
 | Clase | Fichero | Qué hace |
 |---|---|---|
 | `Bando` | `src/core/bando.gd` | `BLANCAS`/`NEGRAS`, `contrario()`, `adelante()`. Blancas = jugador, suben (y menor) |
-| `Pieza` | `src/core/pieza.gd` | tipo, bando, `se_ha_movido`, `recien_desplegada` y los estados de las habilidades (`veneno`, `sangra`, `congelada`, `presa`, `capturas`, `hilos`) |
-| `TableroEstado` | `src/core/tablero_estado.gd` | piezas por casilla, casillas bloqueadas, `mover()`, `rey_de()`, `copiar()` para simular |
-| `Movimientos` | `src/core/movimientos.gd` | movimiento y ataque de todas las piezas (`pseudo`, `ataca`); jaque; legalidad; coronación; `aplicar()` para hacer una jugada (también la captura saltando del peón chino) |
-| `Turno` | `src/core/turno.gd` | de quién es, movimiento normal, infantería y extras |
+| `Pieza` | `src/core/pieza.gd` | tipo, bando, `se_ha_movido`, `recien_desplegada`, `protegida` y los estados de las habilidades (`veneno`, `sangra`, `congelada`, `presa`, `capturas`, `hilos`) |
+| `TableroEstado` | `src/core/tablero_estado.gd` | piezas por casilla, casillas bloqueadas, `mover()`, `rey_de()`, `copiar()` para simular; el movimiento y la pasiva del rey de cada bando (`poner_rey()`, `mov_rey`, `pasiva_rey`) |
+| `Movimientos` | `src/core/movimientos.gd` | movimiento y ataque de todas las piezas (`pseudo`, `ataca`), también del rey según su clase (`_rey`); jaque; legalidad; coronación; `aplicar()` para hacer una jugada (también la captura saltando del peón chino) |
+| `Turno` | `src/core/turno.gd` | de quién es, movimiento normal, infantería, extras y extras de caballo |
 | `Tormenta` | `src/core/tormenta.gd` | la muerte súbita: anillos desde la ronda 30, uno cada 3 rondas |
-| `Combate` | `src/core/combate.gd` | lo junta todo: `empezar()`, `jugadas()`, `jugar()`, `desplegar()`, `terminar_turno()`, fin de partida |
-| `Economia` | `src/core/economia.gd` | oro, inventario (6 huecos), vender (mitad del precio), despliegue alrededor del rey |
+| `Combate` | `src/core/combate.gd` | lo junta todo: `poner_rey()`, `empezar()`, `jugadas()`, `jugar()`, `desplegar()`, `usar_carta()`, `comprar_sobre()`, `terminar_turno()`, fin de partida |
+| `Economia` | `src/core/economia.gd` | oro, inventario de piezas (6 huecos), vender (mitad del precio), despliegue alrededor del rey, inventario de cartas (6 huecos) |
 | `Habilidades` | `src/core/habilidades.gd` | los poderes de las piezas (estático): lo que pasa tras una jugada, las acciones en vez de moverse y lo que hace el paso del tiempo |
+| `Reyes` | `src/core/reyes.gd` | lo que hace cada clase de rey (estático): ataques y pasivas. La lista de cada uno está en su cabecera |
+| `Cartas` | `src/core/cartas.gd` | lo que hace cada carta (estático): `objetivos()`, `puede_usar()`, `usar()` |
 | `IARival` | `src/core/ia_rival.gd` | la IA de las negras: `comprar()`, `desplegar()`, `elegir_jugada()`, `puntuar()`; dificultad FACIL, NORMAL o DIFICIL |
-| `Tienda` | `src/core/tienda.gd` | 3 huecos por rareza según la ronda, sin repetidas; reroll de 10 que dobla y vuelve a 10 cada turno |
+| `Tienda` | `src/core/tienda.gd` | 3 huecos de pieza por rareza según la ronda, sin repetidas, y 2 de sobre; reroll de 10 que dobla y vuelve a 10 cada turno |
 
 Reglas propias que ya están (y tienen prueba): el peón avanza solo una
 casilla y no hay captura al paso ni enroque; el rey rival no se captura; las
@@ -51,13 +53,13 @@ Economía: oro inicial e ingreso por turno del rey (estándar 15/15); el del
 rival lo pone `IARival.preparar()` según la dificultad (10/10, 14/14 o
 15/18); el primer turno propio no cobra. Se despliega en las 8 casillas
 alrededor del rey y de cada abanderado propio: vacías, sin tormenta y no
-amenazadas; el peón solo en su
-mitad. Como mucho 2 despliegues por turno, y la pieza desplegada no se mueve
-ese turno. La tienda se renueva al empezar cada turno de las blancas y solo
+amenazadas; el peón solo en su mitad. Como mucho 2 despliegues por turno (3
+con la Horda: `Economia.limite_despliegues` es por bando), y la pieza
+desplegada no se mueve ese turno. La tienda se renueva al empezar cada turno de las blancas y solo
 ofrece piezas que `Movimientos` sabe mover (`Movimientos.TIPOS`; ya son
 todas).
 
-IA, todavía sin cartas ni rasgos: FACIL juega al azar; NORMAL mira el cambio
+IA, todavía sin cartas ni sobres: FACIL juega al azar; NORMAL mira el cambio
 en la casilla de destino; DIFICIL resta además la mejor captura que te deja.
 Puntúa lo que come (x5), lo que amenaza (x2.5), el jaque (+25), avanzar,
 acercarse a tu rey, no emparedar al suyo y la tormenta; si puede dar mate,
@@ -83,7 +85,9 @@ Cómo se mueven las piezas especiales:
   y al revés.
 - **bruja** y **marionetista** como el rey; **emperador** como el alfil;
   **torre bastión** como la torre; los caballos evolucionados con la L (el
-  caballo alfil y el caballo torre suman la diagonal o la recta).
+  caballo alfil y el caballo torre suman la diagonal o la recta; el caballo
+  guerrero mata a una rival de al lado y el arquero dispara a 2 casillas,
+  recto o en diagonal, los dos sin moverse y cada turno).
 - **grillete**: solo se mueve por su cadena, hasta 3 casillas hacia la presa,
   y se la come al llegar.
 
@@ -116,11 +120,55 @@ Habilidades (`Habilidades`, llamadas desde `Combate`):
   `RefCounted` no se liberan nunca. `Habilidades.encadenada()` lo calcula
   buscando.
 - Simplificaciones: la congelación es de piezas, no de casillas; los hilos
-  no disparan `tras_jugada()`; los poderes del caballo guerrero y del
-  arquero llegan con las cartas.
+  no disparan `tras_jugada()`.
 - Señales de `Combate` para la vista: `cambiada`, `estado_cambiado`,
   `accion_hecha` y `aviso`. La IA también usa las acciones
   (`IARival.hacer()`).
+
+Reyes (`Reyes`; qué hace cada uno, en la cabecera de `reyes.gd`):
+- `Combate.poner_rey(bando, id, con_oro)`, antes de `empezar()`, guarda el
+  id en `Combate.reyes` y pone el movimiento y la pasiva en `TableroEstado`
+  (ahí porque `Movimientos._rey` los necesita para el jaque), el oro, el tope
+  de despliegues y el reroll gratis del Vidente
+  (`Tienda.primer_reroll_gratis`). El rival estándar se queda con el oro de
+  la dificultad (`con_oro = false`).
+- Las cuentas de las pasivas van en `Combate` (`turnos_propios`,
+  `capturas_rey`, `bajas_rey`, `ultimo_ataque_rey`, `fortaleza_anterior`) y
+  el azar de las reglas en `Combate.azar`, al que las pruebas ponen semilla.
+- `Pieza.protegida` (Fortaleza, Baluarte): no se captura, no se ejecuta, no
+  se cae del tablero ni se come con los hilos; se quita cuando a su bando le
+  vuelve el turno. El veneno sí la mata.
+- El golpe del Verdugo y el disparo del Vidente son acciones del rey
+  (`Reyes.GOLPE`, `Reyes.DISPARO`), un turno sí y otro no: si fueran cada
+  turno, el rey limpiaría justo a las piezas que vienen a darle mate.
+- `Turno.extras_caballo` (la carga del Rey Caballero) solo vale para
+  caballos.
+- El peón del Nigromante espera en `Combate.peones_pendientes` y sale al
+  acabar la jugada (`Reyes.resolver_pendientes()`), no en mitad de la
+  captura.
+- `Combate` escucha `pieza_capturada` con un método: una lambda con `self`
+  haría un ciclo y no se liberaría nunca.
+- Pendiente para los gambits: las 3 ranuras del Soberano y el gambit anulado
+  del Vidente.
+
+Cartas (`Cartas`):
+- Se meten por tandas. `Cartas.IMPLEMENTADAS` es lo que ya funciona (40 de
+  92) y los sobres solo reparten esas.
+- `Cartas.OBJETIVO` dice qué cartas piden pieza ("propia" o "rival");
+  `objetivos()` da las casillas válidas, `puede_usar()` el motivo si no se
+  puede (y entonces no se gasta) y `usar()` hace el efecto.
+- `Combate.usar_carta()` mira el turno, el tope de 2 por turno
+  (`Cartas.LIMITE_POR_TURNO`) y la cadena del peón chino. Quita la carta
+  antes del efecto (Fortuna necesita el hueco) y la devuelve si falla. Cruz y
+  el dado de perder el turno ponen `Combate.acabar_turno_tras_carta`.
+- Las piezas que salen por una carta van a las casillas de despliegue y no se
+  mueven ese turno.
+- Inventario de cartas: 6 huecos en `Economia.cartas`; se venden por rareza
+  (5, 10, 20 o 50).
+- Sobres: 2 huecos en `Tienda.sobres`, con su propio dado (`rng_sobres`) para
+  que no cambien las piezas de una semilla. `Tienda.abrir()` respeta la
+  garantía, el tema y las etiquetas del sobre; lo que no cabe se vende solo.
+- `Combate.corona_a` es por bando (Promoción Exclusiva, Fiebre del Arconte).
 
 ### Los datos
 
@@ -152,23 +200,30 @@ las pruebas headless sin montar nada.
 
 | Fichero | Qué hace |
 |---|---|
-| `combate_escena.gd` | monta un `Combate`, conecta señales y saca mensajes. El rival lo juega `IARival` con pausas (`dificultad` exportada, NORMAL por defecto); con `rival_al_azar = false` se juega a dos con el ratón |
-| `tablero_vista.gd` | `TableroVista`: casillas, marcas y tormenta en `_draw`; piezas como `Sprite2D` con y_sort; `pulsar(casilla)` es el clic (público para las pruebas). Dibuja también los estados: veneno (círculo verde con las rondas), congelada (casilla azulada), cadenas (raya discontinua), ejecutables (X roja) y el contador de los aprendices |
-| `hud_combate.gd` | `HudCombate`: panel izquierdo, mensajes y cartel final. Los nodos están en la escena, el script solo los rellena |
-| `panel_tienda.gd` | `PanelTienda`: oro, los 3 huecos y CAMBIAR (panel derecho) |
+| `combate_escena.gd` | monta un `Combate`, conecta señales y saca mensajes. Arriba, dos desplegables eligen tu rey y el del rival (`rey_jugador` y `rey_rival`, estáticos; `elegir_rey()` para las pruebas) y empiezan otra partida. El rival lo juega `IARival` con pausas (`dificultad` exportada, NORMAL por defecto); con `rival_al_azar = false` se juega a dos con el ratón |
+| `tablero_vista.gd` | `TableroVista`: casillas, marcas y tormenta en `_draw`; piezas como `Sprite2D` con y_sort; `pulsar(casilla)` es el clic (público para las pruebas). Dibuja también los estados: veneno (círculo verde con las rondas), congelada (casilla azulada), cadenas (raya discontinua), ejecutables (X roja), protegidas (escudo) y el contador de los aprendices |
+| `hud_combate.gd` | `HudCombate`: panel izquierdo, mensajes y cartel final; también la cuenta de la pasiva de tu rey. Los nodos están en la escena, el script solo los rellena |
+| `panel_tienda.gd` | `PanelTienda`: oro, los 3 huecos de pieza, los 2 sobres y CAMBIAR (panel derecho) |
 | `panel_inventario.gd` | `PanelInventario`: 6 huecos, VENDER y despliegues; elegir un hueco pone el tablero en modo despliegue (`TableroVista.preparar_despliegue`) |
+| `panel_cartas.gd` | `PanelCartas`: las 6 cartas (el nombre en el color de su rareza) y CARTAS n/2; se monta por código debajo del inventario |
+| `carta_grande.gd` | `CartaGrande`: la carta en grande sobre el tablero, con USAR, VENDER y CERRAR. Si pide pieza, `TableroVista.preparar_carta()` marca las que valen y el clic la usa; un clic fuera no la gasta |
 | `montajes.gd` | posiciones de salida: `inicio()` (los reyes solos, la de RogChess) y `clasico()` (para pruebas) |
 
 Arte: `assets/arte/piezas/<tipo>_<bando>.png` (72×120, misma caja para todos
 para que apoyen igual; la araña, 100×120, y la rosa de los vientos, 76×120,
 son más anchas y tienen la caja ensanchada por igual a los dos lados) y
-`assets/arte/tablero/`.
+`assets/arte/tablero/`. Los reyes de clase están en
+`assets/arte/piezas/reyes/<id>_<bando>.png`, más altos que el resto; el
+estándar usa `rey_<bando>.png`. `TableroVista.textura_de(pieza, id_rey)`
+elige el dibujo.
 
 Fuente: `assets/fuentes/rogchess_jersey.ttf` ("RogChess Jersey"), la única
 del juego; va en `gui/theme/custom_font`. Es Jersey 10 (The Soft Type
-Project, licencia SIL OFL 1.1 en `assets/fuentes/OFL.txt`) escalada al
-115 % y con la familia renombrada; los contornos son los originales. Se
-importa **sin antialiasing**, para que se vea nítida como el pixel art.
+Project, licencia SIL OFL 1.1 en `assets/fuentes/OFL.txt`) con el
+`unitsPerEm` cambiado de 1400 a 890, para que se lea a los tamaños del
+juego, y la familia renombrada; los contornos son los originales
+(`assets/fuentes/LEEME.md`). Se importa **sin antialiasing**, para que se
+vea nítida como el pixel art.
 
 ### Idioma
 
@@ -214,6 +269,7 @@ arreglo y mírala fallar.
 
 Fases 1 (esqueleto), 2 (reglas base), 3 (datos), 4 (tablero, tienda e
 inventario en pantalla), 5 (IA del rival), 6a (movimiento de las piezas
-especiales) y 6b (habilidades de las piezas) hechas. Siguiente: fase 6c, los
-15 reyes; luego cartas y gambits.
+especiales), 6b (habilidades de las piezas), 6c (los 15 reyes) y 6d1
+(cartas, primera tanda: 40 de 92) hechas. Siguiente: 6d2, más cartas y que la
+IA las use; luego los gambits.
 El plan por fases está en `docs/PLAN.md`.

@@ -29,6 +29,9 @@ signal cambiada(casilla: Vector2i, pieza: Pieza)       # aprendiz que asciende
 signal estado_cambiado                                  # veneno, hielo, cadenas, hilos
 signal accion_hecha(desde: Vector2i, objetivo: Vector2i, tipo: String)
 signal aviso(texto: String, bando: String)              # para el HUD ("" = los dos)
+# Cartas
+signal carta_usada(bando: String, id: String)
+signal sobre_abierto(bando: String, cartas: Array[String])
 
 const MOTIVO_MATE := "mate"
 const MOTIVO_REY_CAIDO := "rey_caido"
@@ -41,13 +44,33 @@ var tormenta: Tormenta = Tormenta.new()
 var economia: Economia = Economia.new()
 var tienda: Tienda = Tienda.new()
 var jaque_cierra_turno_de: Array[String] = [Bando.BLANCAS]
-# En que se convierte un peon al coronar (la carta Promocion Exclusiva lo
-# cambia a arconte).
-var corona_a: String = "reina"
+# En que se convierte un peon al coronar, por bando (la carta Promocion
+# Exclusiva lo cambia a arconte).
+var corona_a: Dictionary = {Bando.BLANCAS: "reina", Bando.NEGRAS: "reina"}
 
 # Peon chino que esta encadenando saltos: solo el puede mover, y solo
 # comiendo, hasta que no pueda o se termine la cadena. (-1, -1) = ninguno.
 var cadena: Vector2i = Vector2i(-1, -1)
+
+# El rey de cada bando (id de datos/reyes) y las cuentas de sus
+# pasivas. Lo que hace cada uno esta en Reyes.
+var reyes: Dictionary = {Bando.BLANCAS: "estandar", Bando.NEGRAS: "estandar"}
+var turnos_propios: Dictionary = {Bando.BLANCAS: 0, Bando.NEGRAS: 0}
+var capturas_rey: Dictionary = {Bando.BLANCAS: 0, Bando.NEGRAS: 0}   # Verdugo
+var bajas_rey: Dictionary = {Bando.BLANCAS: 0, Bando.NEGRAS: 0}      # Nigromante
+var ultimo_ataque_rey: Dictionary = {}                                # Verdugo, Vidente
+var fortaleza_anterior: Dictionary = {}                               # bando -> Pieza
+var peones_pendientes: Array[String] = []                             # Nigromante
+# El azar de las reglas (Fortaleza, Alquimista, Jinete, Nigromante). Las
+# pruebas le ponen semilla.
+var azar := RandomNumberGenerator.new()
+
+# Cartas usadas este turno (tope Cartas.LIMITE_POR_TURNO), la carta
+# que acaba el turno (cruz, el dado) y la fiebre del arconte (las reinas que
+# despliegues salen arconte).
+var cartas_usadas: int = 0
+var acabar_turno_tras_carta: bool = false
+var fiebre_arconte: Dictionary = {}
 
 var acabado: bool = false
 var ganador: String = ""   # "" con tablas
@@ -57,6 +80,31 @@ var motivo: String = ""
 func _init(p_tablero: TableroEstado, p_turno: Turno = null) -> void:
 	tablero = p_tablero
 	turno = p_turno if p_turno != null else Turno.new()
+	azar.randomize()
+	tablero.pieza_capturada.connect(_al_perder_pieza)   # metodo, no lambda: una lambda con self haria un ciclo
+	for b: String in reyes:
+		if not tablero.mov_rey.has(b):
+			tablero.poner_rey(b, Catalogo.rey(reyes[b]))
+
+
+func _al_perder_pieza(_c: Vector2i, p: Pieza) -> void:
+	Reyes.al_perder(self, p)
+
+
+# Pone la clase de rey de un bando (antes de empezar). con_oro = false deja
+# el oro como estaba (el rival estandar usa el de la dificultad).
+func poner_rey(bando: String, id: String, con_oro: bool = true) -> void:
+	var def: ReyDef = Catalogo.rey(id)
+	if def == null:
+		push_warning("Rey desconocido: %s" % id)
+		return
+	reyes[bando] = id
+	tablero.poner_rey(bando, def)
+	if con_oro:
+		economia.con_rey(bando, def)
+	economia.limite_despliegues[bando] = Reyes.DESPLIEGUES_HORDA if def.pasiva == "tres_despliegues" else Economia.DESPLIEGUES
+	if bando == Bando.BLANCAS:
+		tienda.primer_reroll_gratis = def.pasiva == "anular_gambit"
 
 
 # Arranca el primer turno: oro, despliegues y escaparate. Llamarlo una vez,
@@ -93,6 +141,7 @@ func hacer_accion(desde: Vector2i, objetivo: Vector2i) -> bool:
 	var quien: String = turno.bando
 	if not Habilidades.hacer_accion(self, desde, objetivo):
 		return false
+	Reyes.resolver_pendientes(self)
 	accion_hecha.emit(desde, objetivo, tipo)
 	_despues_de_jugar(quien)
 	return true
@@ -108,6 +157,7 @@ func usar_hilos(marionetista: Vector2i, objetivo: Vector2i, destino: Vector2i) -
 	var quien: String = turno.bando
 	if acabado or not Habilidades.usar_hilos(self, marionetista, objetivo, destino):
 		return false
+	Reyes.resolver_pendientes(self)
 	accion_hecha.emit(marionetista, objetivo, Habilidades.HILOS)
 	_despues_de_jugar(quien)
 	return true
@@ -132,9 +182,11 @@ func jugar(desde: Vector2i, hasta: Vector2i) -> bool:
 	var capturada: Pieza = Movimientos.aplicar(tablero, desde, hasta)
 	jugada_hecha.emit(desde, hasta, capturada)
 	if p.tipo == "peon" and Movimientos.corona_en(tablero, quien, hasta):
-		p.tipo = corona_a
+		p.tipo = String(corona_a[quien])
 		coronada.emit(hasta, p)
 	Habilidades.tras_jugada(self, desde, hasta, p, capturada)
+	Reyes.tras_jugada(self, hasta, p, capturada)
+	Reyes.resolver_pendientes(self)
 	cadena = Vector2i(-1, -1)
 	if capturada != null and p.tipo == "peon_chino" and tablero.pieza_en(hasta) == p \
 			and not Habilidades.saltos_chino(self, hasta).is_empty():
@@ -174,6 +226,11 @@ func desplegar(indice: int, casilla: Vector2i) -> bool:
 	if acabado:
 		return false
 	var bando: String = turno.bando
+	if casilla in casillas_despliegue(indice):
+		Reyes.antes_de_desplegar(self, bando, indice)
+		var inv: Array = economia.items(bando)
+		if fiebre_arconte.get(bando, false) and String(inv[indice]) == "reina":
+			inv[indice] = "arconte"
 	if not economia.desplegar(tablero, bando, indice, casilla):
 		return false
 	desplegada.emit(casilla, tablero.pieza_en(casilla))
@@ -187,6 +244,62 @@ func casillas_despliegue(indice: int) -> Array[Vector2i]:
 	if acabado or indice < 0 or indice >= inv.size() or not economia.puede_desplegar_mas(bando):
 		return []
 	return Economia.casillas_despliegue(tablero, bando, String(inv[indice]))
+
+
+# ------------------------------------------------------------ cartas
+
+# "" si la carta del hueco 'indice' se puede usar ahora; si no, el motivo.
+func puede_usar_carta(indice: int) -> String:
+	var bando: String = turno.bando
+	var lista: Array = economia.cartas[bando]
+	if acabado or indice < 0 or indice >= lista.size():
+		return "NO PUEDES USAR CARTAS AHORA"
+	if cadena != Vector2i(-1, -1):
+		return "TERMINA ANTES LOS SALTOS"
+	if cartas_usadas >= Cartas.LIMITE_POR_TURNO:
+		return "LIMITE DE CARTAS POR TURNO"
+	return Cartas.puede_usar(self, bando, String(lista[indice]))
+
+
+func objetivos_carta(indice: int) -> Array[Vector2i]:
+	if puede_usar_carta(indice) != "":
+		return []
+	return Cartas.objetivos(self, turno.bando, String(economia.cartas[turno.bando][indice]))
+
+
+func usar_carta(indice: int, objetivo: Vector2i = Vector2i(-1, -1)) -> bool:
+	if puede_usar_carta(indice) != "":
+		return false
+	var bando: String = turno.bando
+	var id: String = economia.cartas[bando][indice]
+	acabar_turno_tras_carta = false
+	# se quita antes de hacer el efecto: Fortuna necesita su hueco
+	economia.quitar_carta(bando, indice)
+	if not Cartas.usar(self, bando, id, objetivo):
+		economia.cartas[bando].insert(indice, id)
+		economia.cartas_cambiadas.emit(bando)
+		return false
+	cartas_usadas += 1
+	carta_usada.emit(bando, id)
+	if Habilidades.revisar_cadenas(tablero):
+		estado_cambiado.emit()
+	Reyes.resolver_pendientes(self)
+	if _revisar_fin(Bando.contrario(bando)):
+		return true
+	if acabar_turno_tras_carta:
+		acabar_turno_tras_carta = false
+		terminar_turno()
+	return true
+
+
+func comprar_sobre(i: int) -> Array[String]:
+	var bando: String = turno.bando
+	if acabado:
+		return []
+	var cartas: Array[String] = tienda.comprar_sobre(i, economia, bando)
+	if not cartas.is_empty():
+		sobre_abierto.emit(bando, cartas)
+	return cartas
 
 
 # El boton de fin de turno, y lo que usan el jaque, el ahogado y el paso solo.
@@ -242,14 +355,19 @@ func _revisar_reyes() -> bool:
 
 func _al_empezar_turno() -> void:
 	var bando: String = turno.bando
+	turnos_propios[bando] = int(turnos_propios[bando]) + 1
+	cartas_usadas = 0
 	for c: Vector2i in tablero.casillas_de(bando):
 		tablero.pieza_en(c).recien_desplegada = false
+	Reyes.antes_del_ingreso(self, bando)
 	economia.al_empezar_turno(bando)
 	if bando == Bando.BLANCAS:
 		tienda.al_empezar_turno_jugador(turno.numero)
 		if turno.numero > 1 and Habilidades.pasar_ronda(self) > 0:
 			Habilidades.revisar_cadenas(tablero)
 	Habilidades.al_empezar_turno(self, bando)
+	Reyes.al_empezar_turno(self, bando)
+	Reyes.resolver_pendientes(self)
 
 
 func _acabar(p_ganador: String, p_motivo: String) -> void:

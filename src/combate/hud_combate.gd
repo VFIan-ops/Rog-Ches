@@ -53,6 +53,14 @@ func refrescar() -> void:
 		tr("INFANTERÍA"), "1" if t.infanteria_libre else "0",
 		tr("EXTRA"), t.extras,
 	]
+	if t.extras_caballo > 0:
+		_movs.text += "\n%s: %d" % [tr("EXTRA DE CABALLO"), t.extras_caballo]
+	# la cuenta de la pasiva de tu rey (carga 1/3, sed de sangre 2/3...)
+	var mio: String = bandos_humanos[0]
+	var cuenta: Array = Reyes.medidor(combate, mio)
+	if not cuenta.is_empty():
+		var def: ReyDef = Catalogo.rey(String(combate.reyes[mio]))
+		_movs.text += "\n%s: %d/%d" % [tr(def.nombre).to_upper(), cuenta[0], cuenta[1]]
 	_fin_turno.disabled = not humano or combate.acabado
 
 

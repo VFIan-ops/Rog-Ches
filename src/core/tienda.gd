@@ -12,24 +12,37 @@ extends RefCounted
 #  - El reroll cuesta el doble cada vez (10, 20, 40...) y vuelve a la base
 #    cada turno: si no, con oro de sobra se aprieta hasta que sale lo que
 #    quieres. Tope de 12 doblados.
+#  - SOBRES: dos huecos mas, que cambian con el escaparate. Que
+#    sobre sale va de la tabla de INICIO a la FINAL como las piezas;
+#    "theme_pack" es uno de los tematicos al azar. Al comprarlo las cartas van
+#    a tu inventario de cartas; las que no caben se venden solas. Solo salen
+#    cartas que ya funcionan (Cartas.IMPLEMENTADAS).
 # =========================================================
 
 signal escaparate_cambiado
 
 const HUECOS := 3
 const TOPE_DOBLADOS := 12
+const HUECOS_SOBRE := 2
 
 var ronda_final: int = 30
 var huecos: Array[String] = ["", "", ""]   # id de pieza, "" = comprado
 var rerolls_este_turno: int = 0
+# Rey Vidente: el primer reroll de cada turno no cuesta nada.
+var primer_reroll_gratis: bool = false
 var rng := RandomNumberGenerator.new()
+var sobres: Array[String] = ["", ""]     # id de sobre, "" = comprado
+# Los sobres tiran de otro dado: asi no cambian las piezas de una semilla.
+var rng_sobres := RandomNumberGenerator.new()
 
 
 func _init(semilla: int = -1) -> void:
 	if semilla >= 0:
 		rng.seed = semilla
+		rng_sobres.seed = semilla + 7919
 	else:
 		rng.randomize()
+		rng_sobres.randomize()
 
 
 # Piezas que puede ofrecer: en tienda y con movimiento ya programado.
@@ -55,6 +68,8 @@ func tirar(ronda: int) -> void:
 	for i: int in HUECOS:
 		huecos[i] = _sortear(ronda, vetadas)
 		vetadas.append(huecos[i])
+	for i: int in HUECOS_SOBRE:
+		sobres[i] = sobre_al_azar(ronda)
 	escaparate_cambiado.emit()
 
 
@@ -70,7 +85,12 @@ func precio(i: int) -> int:
 
 func precio_reroll() -> int:
 	var base: int = Catalogo.tienda().precio_reroll
-	return base * int(pow(2.0, float(mini(rerolls_este_turno, TOPE_DOBLADOS))))
+	var pagados: int = rerolls_este_turno
+	if primer_reroll_gratis:
+		if rerolls_este_turno == 0:
+			return 0
+		pagados -= 1
+	return base * int(pow(2.0, float(mini(pagados, TOPE_DOBLADOS))))
 
 
 func comprar(i: int, eco: Economia, bando: String) -> bool:
@@ -114,3 +134,130 @@ func _sortear(ronda: int, vetadas: Array[String]) -> String:
 			return (candidatas[r] as Array[String])[rng.randi() % (candidatas[r] as Array[String]).size()]
 	var ultima: Array[String] = candidatas.values().back()
 	return ultima[rng.randi() % ultima.size()]
+
+
+# ------------------------------------------------------------ sobres
+
+func sobre_al_azar(ronda: int) -> String:
+	var reglas: ReglasTienda = Catalogo.tienda()
+	var t: float = clampf(float(ronda - 1) / float(maxi(ronda_final - 1, 1)), 0.0, 1.0)
+	var total: float = 0.0
+	var pesos: Dictionary = {}
+	for k: String in reglas.pesos_sobre_inicio:
+		pesos[k] = lerpf(float(reglas.pesos_sobre_inicio[k]), float(reglas.pesos_sobre_final.get(k, 0.0)), t)
+		total += float(pesos[k])
+	var tiro: float = rng_sobres.randf() * total
+	var elegido: String = "starter_pack"
+	for k: String in pesos:
+		tiro -= float(pesos[k])
+		if tiro <= 0.0:
+			elegido = k
+			break
+	if elegido == "theme_pack":
+		var temas: Array[String] = []
+		for id: String in Catalogo.todos("sobres"):
+			if Catalogo.sobre(id).tematico:
+				temas.append(id)
+		temas.sort()
+		elegido = temas[rng_sobres.randi_range(0, temas.size() - 1)]
+	return elegido
+
+
+func precio_sobre(i: int) -> int:
+	var s: SobreDef = Catalogo.sobre(sobres[i]) if sobres[i] != "" else null
+	return s.precio if s != null else 0
+
+
+# Compra el sobre del hueco i. Devuelve las cartas que traia ([] si no se ha
+# podido: sin oro o sin un hueco de carta libre).
+func comprar_sobre(i: int, eco: Economia, bando: String) -> Array[String]:
+	if i < 0 or i >= HUECOS_SOBRE or sobres[i] == "" or not eco.hay_hueco_carta(bando):
+		return []
+	if not eco.pagar(bando, precio_sobre(i)):
+		return []
+	var cartas: Array[String] = abrir(sobres[i], rng_sobres)
+	sobres[i] = ""
+	_entregar(eco, bando, cartas)
+	escaparate_cambiado.emit()
+	return cartas
+
+
+# Fortuna: un sobre al azar, gratis.
+func abrir_sobre_gratis(eco: Economia, bando: String, ronda: int) -> Array[String]:
+	var cartas: Array[String] = abrir(sobre_al_azar(ronda), rng_sobres)
+	_entregar(eco, bando, cartas)
+	return cartas
+
+
+func _entregar(eco: Economia, bando: String, cartas: Array[String]) -> void:
+	for id: String in cartas:
+		if not eco.guardar_carta(bando, id):
+			eco.ganar(bando, Economia.venta_carta(id))   # no cabe: se vende sola
+
+
+# Las cartas de un sobre: la primera con su garantia (rareza minima o una
+# de su tema), sin repetir dentro del sobre si se puede.
+static func abrir(id: String, dado: RandomNumberGenerator) -> Array[String]:
+	var s: SobreDef = Catalogo.sobre(id)
+	var out: Array[String] = []
+	if s == null:
+		return out
+	for i: int in s.num_cartas:
+		var carta: String = _sacar_carta(s, dado, s.garantia if i == 0 else "", s.tematico and i == 0, out)
+		if carta != "":
+			out.append(carta)
+	return out
+
+
+static func _sacar_carta(s: SobreDef, dado: RandomNumberGenerator, minimo: String, de_su_tema: bool, ya: Array[String]) -> String:
+	var por_rareza: Dictionary = {}
+	var total: float = 0.0
+	for r: String in Rareza.ORDEN:
+		if minimo != "" and Rareza.indice(r) < Rareza.indice(minimo):
+			continue
+		var peso: float = float(s.probabilidades.get(r, 0.0))
+		if peso <= 0.0 and minimo == "":
+			continue
+		var lista: Array = []
+		for cd: CartaDef in Catalogo.de_rareza("cartas", r):
+			if not cd.id in Cartas.IMPLEMENTADAS:
+				continue
+			if de_su_tema and not _es_de_su_tema(s, cd):
+				continue
+			lista.append(cd)
+		if lista.is_empty():
+			continue
+		por_rareza[r] = lista
+		total += maxf(peso, 1.0)
+	if por_rareza.is_empty():
+		return _sacar_carta(s, dado, "", false, ya) if (minimo != "" or de_su_tema) else ""
+	var tiro: float = dado.randf() * total
+	var rareza: String = por_rareza.keys().back()
+	for r: String in por_rareza:
+		tiro -= maxf(float(s.probabilidades.get(r, 0.0)), 1.0)
+		if tiro <= 0.0:
+			rareza = r
+			break
+	# dentro de la rareza, las de las etiquetas del sobre pesan mas
+	var cartas: Array = por_rareza[rareza]
+	var pesos: Array[float] = []
+	var suma: float = 0.0
+	for cd: CartaDef in cartas:
+		var w: float = 0.05 if cd.id in ya else 1.0
+		for e: String in cd.etiquetas:
+			w *= float(s.pesos_etiqueta.get(e, 1.0))
+		pesos.append(w)
+		suma += w
+	var tiro2: float = dado.randf() * suma
+	for k: int in cartas.size():
+		tiro2 -= pesos[k]
+		if tiro2 <= 0.0:
+			return (cartas[k] as CartaDef).id
+	return (cartas.back() as CartaDef).id
+
+
+static func _es_de_su_tema(s: SobreDef, cd: CartaDef) -> bool:
+	for e: String in cd.etiquetas:
+		if s.pesos_etiqueta.has(e):
+			return true
+	return false

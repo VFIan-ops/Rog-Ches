@@ -59,7 +59,7 @@ func refrescar() -> void:
 	else:
 		_vender.text = tr("VENDER")
 		_vender.disabled = true
-	_despliegues.text = tr("DESPLIEGUES: %d/%d") % [combate.economia.despliegues[bando], combate.economia.limite_despliegues]
+	_despliegues.text = tr("DESPLIEGUES: %d/%d") % [combate.economia.despliegues[bando], combate.economia.limite_despliegues[bando]]
 
 
 func _pulsar(i: int) -> void:
