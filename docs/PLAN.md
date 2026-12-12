@@ -9,7 +9,7 @@
 5. ✅ **IA rival** sobre el core.
 6. Reyes, piezas especiales, cartas y gambits, por tandas y con su prueba:
     - ✅ **6a**: movimiento de todas las piezas especiales (y su sprite); la tienda ya las ofrece.
-    - 6b: habilidades de las piezas (veneno, congelar, empujar, crear peón, cadena del grillete, hilos, flechas...).
+    - ✅ **6b**: habilidades de las piezas (veneno, congelar, empujar, crear peón, cadena del grillete, hilos, ejecutar, saltos del peón chino).
     - 6c: los 15 reyes (movimiento y pasiva).
     - 6d: cartas, por tandas.
     - 6e: gambits.

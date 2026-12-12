@@ -56,6 +56,8 @@ func nueva_partida(montaje: TableroEstado = null) -> void:
 	combate.tormenta.aviso.connect(func(_a: int) -> void: hud.mensaje("LA TORMENTA AVANZA"))
 	combate.tormenta.anillo_caido.connect(func(_a: int, _cs: Array[Vector2i]) -> void: hud.mensaje("EL TABLERO SE CIERRA"))
 	combate.desplegada.connect(func(_c: Vector2i, _p: Pieza) -> void: hud.refrescar())
+	combate.aviso.connect(func(texto: String, _b: String) -> void: hud.mensaje(texto))
+	combate.accion_hecha.connect(func(_d: Vector2i, _o: Vector2i, _t: String) -> void: hud.refrescar())
 	# Centrado entre el panel de la izquierda y la tienda
 	var vista: Vector2 = get_viewport_rect().size
 	var centro := Vector2(586, vista.y / 2.0)
@@ -112,10 +114,11 @@ func _mover_rival() -> void:
 		if not await _esperar(este):
 			return
 		var j: Array = ia.elegir_jugada(este)
-		if j.is_empty():
-			este.terminar_turno()
-		else:
-			este.jugar(j[0], j[1])
+		if j.is_empty() or not IARival.hacer(este, j):
+			if este.cadena != Vector2i(-1, -1):
+				este.terminar_cadena()
+			else:
+				este.terminar_turno()
 
 
 # Pausa para que se vea al rival. false si mientras tanto se acabo la

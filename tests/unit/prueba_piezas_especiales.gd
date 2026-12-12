@@ -41,9 +41,10 @@ func prueba_todas_tienen_datos_y_sprite() -> String:
 
 
 func prueba_todas_se_mueven() -> String:
-	# En el centro de un tablero vacio todas tienen alguna jugada.
+	# En el centro de un tablero vacio todas tienen alguna jugada (menos el
+	# grillete, que solo anda por su cadena: prueba_habilidades).
 	for tipo: String in Movimientos.TIPOS:
-		if tipo == "rey":
+		if tipo == "rey" or tipo == "grillete":
 			continue
 		var t := _tablero()
 		t.colocar(Vector2i(3, 4), tipo, B)
@@ -180,7 +181,7 @@ func prueba_caballos_evolucionados() -> String:
 func prueba_la_tienda_ya_ofrece_especiales() -> String:
 	for r: String in [Rareza.COMUN, Rareza.RARA, Rareza.EPICA, Rareza.LEGENDARIA]:
 		var o: Array[String] = Tienda.ofertables(r)
-		if "grillete" in o:
-			return "ofrece el grillete, que aun no se mueve"
+		if "rey" in o:
+			return "la tienda ofrece reyes"
 	var comunes: Array[String] = Tienda.ofertables(Rareza.COMUN)
 	return "bien" if "asesino" in comunes and "lobo" in comunes else "comunes: %s" % [comunes]

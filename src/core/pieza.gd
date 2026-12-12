@@ -2,14 +2,31 @@ class_name Pieza
 extends RefCounted
 
 # Una pieza sobre el tablero, sin nodo ni sprite. La vista la dibuja.
-# Tipos base: peon, caballo, alfil, torre, reina, rey. Las piezas especiales
-# llegan en fases posteriores.
+# El tipo es el id de la pieza en datos/piezas.
+# Los estados (veneno, hielo, cadena...) van en la pieza: si se mueve, se los
+# lleva; si muere, se van con ella. Las reglas que los cambian estan en
+# Habilidades.
 
 var tipo: String
 var bando: String
 var se_ha_movido: bool = false
 # Desplegada este turno: no se mueve hasta el siguiente.
 var recien_desplegada: bool = false
+
+# Veneno: rondas que le quedan. Al llegar al final de la cuenta, muere.
+# 0 = sana. 'sangra' marca que el veneno es sangrado (lobo), para el dibujo.
+var veneno: int = 0
+var sangra: bool = false
+# Congelada: turnos SUYOS que no podra moverse. 0 = libre.
+var congelada: int = 0
+# Grillete: a quien tiene encadenado. (La presa no guarda a su grillete: dos
+# referencias cruzadas entre RefCounted no se liberan nunca. Para saber si
+# una pieza esta encadenada: Habilidades.encadenada.)
+var presa: Pieza = null
+# Aprendiz (baby alfil, torre ornamentada): capturas hechas.
+var capturas: int = 0
+# Marionetista: carga de los hilos.
+var hilos: int = 0
 
 
 func _init(p_tipo: String, p_bando: String) -> void:
@@ -21,7 +38,14 @@ func es_rey() -> bool:
 	return tipo == "rey"
 
 
+# Copia para simular. Las cadenas las vuelve a enlazar TableroEstado.copiar.
 func copiar() -> Pieza:
 	var p := Pieza.new(tipo, bando)
 	p.se_ha_movido = se_ha_movido
+	p.recien_desplegada = recien_desplegada
+	p.veneno = veneno
+	p.sangra = sangra
+	p.congelada = congelada
+	p.capturas = capturas
+	p.hilos = hilos
 	return p

@@ -172,3 +172,66 @@ func prueba_la_escena_monta_la_ia_con_su_oro() -> String:
 	if ia == null:
 		return "la escena no tiene IA"
 	return "bien" if oro == int(IARival.ECONOMIA[IARival.Dificultad.NORMAL][0]) else "las negras empiezan con %d de oro" % oro
+
+
+# ------------------------------------------------------------ fase 6b
+
+func _con(t: TableroEstado) -> Node:
+	var esc: Node = _montar()
+	esc.call("nueva_partida", t)
+	return esc
+
+
+func prueba_encadenar_con_el_raton() -> String:
+	var t := TableroEstado.new()
+	t.colocar(Vector2i(0, 7), "rey", Bando.BLANCAS)
+	t.colocar(Vector2i(7, 0), "rey", Bando.NEGRAS)
+	t.colocar(Vector2i(3, 6), "grillete", Bando.BLANCAS)
+	var presa: Pieza = t.colocar(Vector2i(3, 2), "torre", Bando.NEGRAS)
+	var esc: Node = _con(t)
+	var tab: TableroVista = esc.get_node("Tablero")
+	var c: Combate = esc.get("combate")
+	tab.pulsar(Vector2i(3, 6))
+	tab.pulsar(Vector2i(3, 2))
+	var ok: bool = c.tablero.pieza_en(Vector2i(3, 6)).presa == presa
+	esc.free()
+	return "bien" if ok else "el clic en la torre no la ha encadenado"
+
+
+func prueba_hilos_con_el_raton() -> String:
+	var t := TableroEstado.new()
+	t.colocar(Vector2i(0, 7), "rey", Bando.BLANCAS)
+	t.colocar(Vector2i(7, 0), "rey", Bando.NEGRAS)
+	var m: Pieza = t.colocar(Vector2i(3, 5), "marionetista", Bando.BLANCAS)
+	t.colocar(Vector2i(3, 3), "torre", Bando.NEGRAS)
+	t.colocar(Vector2i(6, 3), "caballo", Bando.NEGRAS)
+	m.hilos = Habilidades.HILOS_CARGA
+	var esc: Node = _con(t)
+	var tab: TableroVista = esc.get_node("Tablero")
+	var c: Combate = esc.get("combate")
+	tab.pulsar(Vector2i(3, 5))      # el marionetista
+	tab.pulsar(Vector2i(3, 3))      # la marioneta
+	tab.pulsar(Vector2i(6, 3))      # se come a su caballo
+	var p: Pieza = c.tablero.pieza_en(Vector2i(6, 3))
+	var ok: bool = p != null and p.tipo == "torre" and tab.sprite_en(Vector2i(6, 3)) != null and tab.sprite_en(Vector2i(3, 3)) == null
+	esc.free()
+	return "bien" if ok else "los hilos no han movido la torre (o su sprite)"
+
+
+func prueba_la_cadena_del_chino_queda_elegida() -> String:
+	var t := TableroEstado.new()
+	t.colocar(Vector2i(0, 7), "rey", Bando.BLANCAS)
+	t.colocar(Vector2i(7, 0), "rey", Bando.NEGRAS)
+	t.colocar(Vector2i(1, 6), "peon_chino", Bando.BLANCAS)
+	t.colocar(Vector2i(2, 5), "caballo", Bando.NEGRAS)
+	t.colocar(Vector2i(4, 3), "alfil", Bando.NEGRAS)
+	var esc: Node = _con(t)
+	var tab: TableroVista = esc.get_node("Tablero")
+	tab.pulsar(Vector2i(1, 6))
+	tab.pulsar(Vector2i(3, 4))
+	var ok: bool = tab.seleccion == Vector2i(3, 4)
+	tab.pulsar(Vector2i(5, 2))
+	var c: Combate = esc.get("combate")
+	ok = ok and c.tablero.pieza_en(Vector2i(4, 3)) == null and tab.sprite_en(Vector2i(4, 3)) == null
+	esc.free()
+	return "bien" if ok else "la cadena no sigue con el raton"

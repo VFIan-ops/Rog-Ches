@@ -121,7 +121,23 @@ func rey_de(bando: String) -> Vector2i:
 # Las senales no se copian: una simulacion no debe avisar a la vista.
 func copiar() -> TableroEstado:
 	var t := TableroEstado.new(ancho, alto)
+	var nuevas: Dictionary = {}   # Pieza vieja -> copia
 	for c: Vector2i in _piezas:
-		t._piezas[c] = (_piezas[c] as Pieza).copiar()
+		var p: Pieza = _piezas[c]
+		nuevas[p] = p.copiar()
+		t._piezas[c] = nuevas[p]
+	for p: Pieza in nuevas:
+		var n: Pieza = nuevas[p]
+		n.presa = nuevas.get(p.presa, null) as Pieza if p.presa != null else null
 	t._bloqueadas = _bloqueadas.duplicate()
 	return t
+
+
+# Donde esta esa pieza (por identidad), o (-1, -1).
+func casilla_de(p: Pieza) -> Vector2i:
+	if p == null:
+		return Vector2i(-1, -1)
+	for c: Vector2i in _piezas:
+		if _piezas[c] == p:
+			return c
+	return Vector2i(-1, -1)

@@ -8,7 +8,9 @@ extends Node2D
 #  Las casillas, las marcas y la tormenta se pintan en _draw (una llamada,
 #  sin un nodo por casilla). Las piezas son Sprite2D hijos, para poder
 #  animarlas; van en un nodo con y_sort para que la de delante tape a la de
-#  detras, que en estos sprites altos se nota.
+#  detras, que en estos sprites altos se nota. Encima de las piezas va otra
+#  capa ("Marcas") con los estados (veneno, hielo, cadenas, contadores) y los
+#  objetivos de las acciones de habilidad.
 # =========================================================
 
 signal pieza_seleccionada(casilla: Vector2i)
@@ -30,6 +32,13 @@ const COLOR_AVISO := Color(0.72, 0.45, 1.0)              # el morado de la torme
 const COLOR_SELECCION := Color(1.0, 0.85, 0.3)
 const COLOR_ULTIMA := Color(1.0, 0.95, 0.6, 0.18)
 const COLOR_DESPLIEGUE := Color(0.45, 1.0, 0.55)
+const COLOR_VENENO := Color(0.5, 0.83, 0.29)       # el verde del veneno
+const COLOR_SANGRE := Color(0.85, 0.15, 0.15)
+const COLOR_HIELO := Color(0.6, 0.85, 1.0)
+const COLOR_CADENA := Color(0.82, 0.82, 0.88)
+const COLOR_HILOS := Color(0.75, 0.45, 1.0)
+const COLOR_EJECUTAR := Color(1.0, 0.25, 0.22)
+const FUENTE := preload("res://assets/fuentes/rogchess_jersey.ttf")
 
 ## Quien puede tocar piezas con el raton. Vacio = nadie (turno de la IA).
 var bandos_humanos: Array[String] = [Bando.BLANCAS]
@@ -43,6 +52,9 @@ var despliegue: int = -1
 var _casillas_despliegue: Array[Vector2i] = []
 var _sprites: Dictionary = {}       # Vector2i -> Sprite2D
 var _capa_piezas: Node2D
+var _capa_marcas: Node2D
+var _acciones: Dictionary = {}           # casilla -> accion de la pieza elegida
+var _marioneta: Vector2i = SIN_CASILLA   # pieza rival elegida con los hilos
 
 
 func _ready() -> void:
@@ -50,6 +62,11 @@ func _ready() -> void:
 	_capa_piezas.name = "Piezas"
 	_capa_piezas.y_sort_enabled = true
 	add_child(_capa_piezas)
+	_capa_marcas = Node2D.new()
+	_capa_marcas.name = "Marcas"
+	_capa_marcas.z_index = 1
+	_capa_marcas.draw.connect(_dibujar_marcas)
+	add_child(_capa_marcas)
 
 
 func montar(c: Combate) -> void:
@@ -72,6 +89,10 @@ func montar(c: Combate) -> void:
 	t.pieza_retirada.connect(_al_retirar)
 	t.pieza_puesta.connect(_al_poner)
 	c.coronada.connect(_al_coronar)
+	c.cambiada.connect(_al_coronar)
+	c.estado_cambiado.connect(_repintar)
+	c.accion_hecha.connect(func(_d: Vector2i, _o: Vector2i, _t: String) -> void: _deseleccionar())
+	c.jugada_hecha.connect(_tras_jugada)
 	c.turno_cambiado.connect(func(_n: int, _b: String) -> void: _deseleccionar())
 	c.tormenta.anillo_caido.connect(func(_a: int, _cs: Array[Vector2i]) -> void: queue_redraw())
 	queue_redraw()
@@ -125,17 +146,60 @@ func pulsar(c: Vector2i) -> void:
 		return
 	if seleccion != SIN_CASILLA and c in _jugadas:
 		var desde: Vector2i = seleccion
+		var marioneta: Vector2i = _marioneta
 		_deseleccionar()
-		combate.jugar(desde, c)
+		if marioneta != SIN_CASILLA:
+			combate.usar_hilos(desde, marioneta, c)
+		else:
+			combate.jugar(desde, c)
+		_seguir_cadena()
+		return
+	if seleccion != SIN_CASILLA and _acciones.has(c) and _marioneta == SIN_CASILLA:
+		if _acciones[c] == Habilidades.HILOS:
+			# primer clic: la marioneta; el segundo, a donde va
+			_marioneta = c
+			_jugadas = combate.destinos_hilos(seleccion, c)
+			_repintar()
+		else:
+			var desde2: Vector2i = seleccion
+			_deseleccionar()
+			combate.hacer_accion(desde2, c)
+		return
+	if combate.cadena != SIN_CASILLA:
+		# fuera de los saltos: se acaba la cadena del peon chino
+		_deseleccionar()
+		combate.terminar_cadena()
 		return
 	var p: Pieza = combate.tablero.pieza_en(c)
 	if p != null and p.bando == combate.turno.bando and c != seleccion:
 		_jugadas = combate.jugadas(c)
+		_acciones = combate.acciones(c)
+		_marioneta = SIN_CASILLA
 		seleccion = c
 		pieza_seleccionada.emit(c)
-		queue_redraw()
+		_repintar()
 		return
 	_deseleccionar()
+
+
+# Tras una jugada del peon chino que puede seguir saltando, queda elegido.
+func _tras_jugada(_d: Vector2i, _h: Vector2i, _p: Pieza) -> void:
+	_repintar()
+
+
+func _seguir_cadena() -> void:
+	if combate.cadena != SIN_CASILLA and combate.turno.bando in bandos_humanos:
+		seleccion = combate.cadena
+		_jugadas = combate.jugadas(seleccion)
+		_acciones = {}
+		_marioneta = SIN_CASILLA
+	_repintar()
+
+
+func _repintar() -> void:
+	queue_redraw()
+	if _capa_marcas != null:
+		_capa_marcas.queue_redraw()
 
 
 func _unhandled_input(e: InputEvent) -> void:
@@ -159,13 +223,17 @@ func _unhandled_input(e: InputEvent) -> void:
 func _deseleccionar() -> void:
 	seleccion = SIN_CASILLA
 	_jugadas.clear()
-	queue_redraw()
+	_acciones = {}
+	_marioneta = SIN_CASILLA
+	_repintar()
 
 
 func _process(_delta: float) -> void:
 	# Solo hace falta repintar seguido mientras parpadea el aviso de tormenta.
 	if combate != null and combate.tormenta.activa:
 		queue_redraw()
+	if _capa_marcas != null:
+		_capa_marcas.queue_redraw()   # los estados siguen a las piezas que se mueven
 
 
 func _draw() -> void:
@@ -194,6 +262,66 @@ func _draw() -> void:
 	for c: Vector2i in _jugadas:
 		var tex: Texture2D = TEX_COMER if t.hay_pieza(c) else TEX_MOVER
 		draw_texture_rect(tex, Rect2(origen(c) + Vector2(16, 16), Vector2(32, 32)), false, Color(1, 1, 1, 0.75))
+
+
+# Estados y acciones, encima de las piezas.
+func _dibujar_marcas() -> void:
+	if combate == null:
+		return
+	var t: TableroEstado = combate.tablero
+	var lienzo: Node2D = _capa_marcas
+	# cadenas del grillete
+	for b: String in [Bando.BLANCAS, Bando.NEGRAS]:
+		for g: Vector2i in t.casillas_de(b):
+			var presa: Vector2i = Movimientos.presa_de(t, g)
+			if presa != SIN_CASILLA:
+				lienzo.draw_dashed_line(_centro_de(g), _centro_de(presa), COLOR_CADENA, 3.0, 6.0)
+	for b: String in [Bando.BLANCAS, Bando.NEGRAS]:
+		for c: Vector2i in t.casillas_de(b):
+			var p: Pieza = t.pieza_en(c)
+			var r := Rect2(origen(c), Vector2(LADO, LADO))
+			if p.congelada > 0:
+				lienzo.draw_rect(r, Color(COLOR_HIELO, 0.28))
+				lienzo.draw_rect(r.grow(-2), COLOR_HIELO, false, 2.0)
+			if p.veneno > 0:
+				var col: Color = COLOR_SANGRE if p.sangra else COLOR_VENENO
+				var pos: Vector2 = origen(c) + Vector2(11, 11)
+				lienzo.draw_circle(pos, 9.0, Color(0.08, 0.04, 0.05, 0.85))
+				lienzo.draw_circle(pos, 9.0, col, false, 2.0)
+				_texto(lienzo, str(p.veneno), pos, col)
+			var cuenta: String = ""
+			if Habilidades.APRENDICES.has(p.tipo) and p.capturas > 0:
+				cuenta = "%d/%d" % [p.capturas, Habilidades.APRENDIZ_CAPTURAS]
+			elif p.tipo == "marionetista":
+				cuenta = "%d/%d" % [p.hilos, Habilidades.HILOS_CARGA]
+			if cuenta != "":
+				var col2: Color = COLOR_HILOS if p.tipo == "marionetista" else COLOR_SELECCION
+				_texto(lienzo, cuenta, origen(c) + Vector2(LADO - 14, LADO - 8), col2)
+	# objetivos de las acciones de la pieza elegida
+	if _marioneta != SIN_CASILLA:
+		lienzo.draw_arc(_centro_de(_marioneta), 26.0, 0.0, TAU, 32, COLOR_HILOS, 3.0)
+		return
+	for c: Vector2i in _acciones:
+		var centro: Vector2 = _centro_de(c)
+		match _acciones[c]:
+			Habilidades.EJECUTAR:
+				lienzo.draw_line(centro + Vector2(-14, -14), centro + Vector2(14, 14), COLOR_EJECUTAR, 4.0)
+				lienzo.draw_line(centro + Vector2(14, -14), centro + Vector2(-14, 14), COLOR_EJECUTAR, 4.0)
+			Habilidades.ENCADENAR:
+				lienzo.draw_arc(centro, 24.0, 0.0, TAU, 32, COLOR_CADENA, 3.0)
+			Habilidades.HILOS:
+				lienzo.draw_arc(centro, 26.0, 0.0, TAU, 32, COLOR_HILOS, 3.0)
+
+
+func _centro_de(c: Vector2i) -> Vector2:
+	return origen(c) + Vector2(LADO / 2.0, LADO / 2.0)
+
+
+func _texto(lienzo: Node2D, texto: String, centro: Vector2, color: Color) -> void:
+	var tam: int = 14
+	var ancho: float = FUENTE.get_string_size(texto, HORIZONTAL_ALIGNMENT_LEFT, -1, tam).x
+	lienzo.draw_string_outline(FUENTE, centro + Vector2(-ancho / 2.0, tam * 0.35), texto, HORIZONTAL_ALIGNMENT_LEFT, -1, tam, 4, Color(0.08, 0.04, 0.05))
+	lienzo.draw_string(FUENTE, centro + Vector2(-ancho / 2.0, tam * 0.35), texto, HORIZONTAL_ALIGNMENT_LEFT, -1, tam, color)
 
 
 # ------------------------------------------------------------ piezas

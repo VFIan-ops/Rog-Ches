@@ -469,6 +469,7 @@ Dura un turno más.,Lasts one extra turn.
 EFECTOS,SOUND
 EFECTOS DEL RIVAL,RIVAL EFFECTS
 EJERCITO ALEATORIO,RANDOM ARMY
+EL APRENDIZ HA APRENDIDO,THE APPRENTICE HAS LEARNED
 EL EJÉRCITO SIGUE,THE ARMY FIGHTS ON
 EL GRILLETE NO TIENE NINGUNA PIEZA A LA VISTA,THE SHACKLE HAS NO PIECE IN SIGHT
 EL GRILLETE RIVAL ENCADENA UNA DE TUS PIEZAS,THE RIVAL SHACKLE CHAINS ONE OF YOUR PIECES
@@ -506,6 +507,7 @@ TE DEVUELVE UNA PIEZA","THE BOARD IS BROKEN
 IT GIVES YOU A PIECE BACK"
 EL TABLERO SE CIERRA,THE BOARD IS CLOSING IN
 EL TEMPLO PURIFICA,THE TEMPLE PURIFIES
+EL VENENO SE COBRA SU PIEZA,THE POISON CLAIMS A PIECE
 EL VIDENTE ANULA %s,THE SEER CANCELS %s
 EL VIDENTE ANULA UN GAMBIT DEL RIVAL,THE SEER CANCELS A RIVAL GAMBIT
 EL VIDENTE RIVAL TE ANULA UN GAMBIT,THE RIVAL SEER CANCELS ONE OF YOUR GAMBITS
@@ -812,6 +814,7 @@ THE CURSE IS BROKEN"
 "HERENCIA MALDITA:
 PIERDES TODO TU ORO","CURSED INHERITANCE:
 YOU LOSE ALL YOUR GOLD"
+HILOS: LA MARIONETA SE MUEVE,STRINGS: THE PUPPET MOVES
 Has abandonado. Esto es lo que llegaste a hacer.,You gave up. Here is how far you got.
 "Has perdido tu rey: la RUN se acaba.
 
@@ -910,6 +913,8 @@ Juega 3 cartas,Play 3 cards
 "Juego de iniciativa: busca jaques y horquillas (atacar dos piezas a la vez) y avanza rápido. Si tiene varios movimientos, guarda el jaque para el último.","Initiative play: looks for checks and forks (attacking two pieces at once) and advances quickly. With several moves, it saves the check for the last one."
 "Juego de sacrificio: cuando ataca no le importa perder piezas, y repone las bajas con piezas baratas.","Sacrificial play: when it attacks it doesn't mind losing pieces, and replaces its losses with cheap ones."
 Jugaras con el desde el proximo combate,You will play with it from the next battle
+LA BRUJA INVOCA UN PEÓN,THE WITCH SUMMONS A PAWN
+LA MANADA MUERDE,THE PACK BITES
 LA MARCHA DE LOS CAÍDOS,THE MARCH OF THE FALLEN
 LA PARTIDA SE GUARDA,THE GAME IS SAVED
 LA PARTIDA SE GUARDA SOLA AL EMPEZAR CADA TURNO,THE GAME SAVES ITSELF AT THE START OF EACH TURN
@@ -1241,6 +1246,7 @@ PEAJE: EL RIVAL NO TIENE ORO,TOLL: THE RIVAL HAS NO GOLD
 PEAJE: EL RIVAL TE COBRA %d,TOLL: THE RIVAL CHARGES YOU %d
 PEAJE: NO TIENES ORO QUE PAGAR,TOLL: YOU HAVE NO GOLD TO PAY
 PEGASO,PEGASUS
+PEGASO: +1 MOVIMIENTO EXTRA,PEGASUS: +1 EXTRA MOVE
 PELOTON DESPLEGADO,SQUAD DEPLOYED
 PEON RAPIDO ACTIVADO,FAST PAWN ACTIVATED
 PERMANENTE: viene en todas tus runs,PERMANENT: comes in every run
@@ -1924,7 +1930,9 @@ x%d medallas,x%d medals
 Lo que ganes se queda: las piezas y cartas nuevas pasan a tu COLECCION.","Battle won! This is your PRIZE: it can be gold, a new piece, medals or a CHEST with several things inside.
 
 Whatever you win stays: new pieces and cards go to your COLLECTION."
+¡EJECUTADA!,EXECUTED!
 ¡ENCADENADA!,CHAINED!
+¡ENVENENADA!,POISONED!
 ¡HAS LLEGADO AL FINAL!,YOU REACHED THE END!
 ¡HILOS! MUEVES UNA PIEZA RIVAL,STRINGS! YOU MOVE AN ENEMY PIECE
 "¡Has ganado!

@@ -9,9 +9,9 @@ extends RefCounted
 #    cada turno tuyo, MENOS el primero: si no, el oro inicial dejaria de ser
 #    el que dice su tabla.
 #  - Inventario de 6 huecos. Vender devuelve la mitad del precio (minimo 1).
-#  - Despliegas en las 8 casillas alrededor de tu rey: vacias, pisables y NO
-#    amenazadas por el rival. El peon solo en tu mitad del tablero (si no,
-#    con el rey adelantado nacian peones a un paso de coronar).
+#  - Despliegas en las 8 casillas alrededor de tu rey y de tus abanderados:
+#    vacias, pisables y NO amenazadas por el rival. El peon solo en tu mitad
+#    del tablero (si no, con el rey adelantado naceria a un paso de coronar).
 #  - Como mucho 2 despliegues por turno. La pieza desplegada no se mueve ese
 #    turno.
 # =========================================================
@@ -101,23 +101,29 @@ func puede_desplegar_mas(bando: String) -> bool:
 	return int(despliegues[bando]) < limite_despliegues
 
 
-# Donde podria ir una pieza de ese tipo ahora mismo.
+# Donde podria ir una pieza de ese tipo ahora mismo: alrededor del rey y de
+# cada abanderado propio.
 static func casillas_despliegue(t: TableroEstado, bando: String, tipo: String) -> Array[Vector2i]:
 	var out: Array[Vector2i] = []
 	var rey: Vector2i = t.rey_de(bando)
 	if rey == Vector2i(-1, -1):
 		return out
+	var centros: Array[Vector2i] = [rey]
+	for c: Vector2i in t.casillas_de(bando):
+		if t.pieza_en(c).tipo == "abanderado":
+			centros.append(c)
 	var rival: String = Bando.contrario(bando)
-	for dy: int in [-1, 0, 1]:
-		for dx: int in [-1, 0, 1]:
-			var c: Vector2i = rey + Vector2i(dx, dy)
-			if (dx == 0 and dy == 0) or not t.transitable(c) or t.hay_pieza(c):
-				continue
-			if tipo == "peon" and not _en_su_mitad(t, bando, c):
-				continue
-			if Movimientos.casilla_amenazada(t, c, rival):
-				continue
-			out.append(c)
+	for centro: Vector2i in centros:
+		for dy: int in [-1, 0, 1]:
+			for dx: int in [-1, 0, 1]:
+				var c: Vector2i = centro + Vector2i(dx, dy)
+				if (dx == 0 and dy == 0) or c in out or not t.transitable(c) or t.hay_pieza(c):
+					continue
+				if tipo == "peon" and not _en_su_mitad(t, bando, c):
+					continue
+				if Movimientos.casilla_amenazada(t, c, rival):
+					continue
+				out.append(c)
 	return out
 
 

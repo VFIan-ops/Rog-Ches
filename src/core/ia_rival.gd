@@ -8,7 +8,7 @@ extends RefCounted
 #  Un turno suyo, en orden: comprar() -> desplegar() -> elegir_jugada()
 #  hasta que se le acaben los movimientos.
 #
-#  Todavia sin cartas, rasgos ni piezas especiales (fase 6). Como piensa:
+#  Todavia sin cartas ni rasgos. Como piensa:
 #  - Dificultad: FACIL juega al azar; NORMAL mira el cambio en la casilla
 #    de destino; DIFICIL mira la mejor captura que te deja (2 jugadas).
 #  - Puntuacion de jugada: lo que come x5, menos el riesgo, mas lo que
@@ -66,10 +66,23 @@ func jugar_turno(c: Combate) -> void:
 	while not c.acabado and c.turno.bando == bando and tope > 0:
 		tope -= 1
 		var j: Array = elegir_jugada(c)
-		if j.is_empty():
-			c.terminar_turno()
+		if j.is_empty() or not hacer(c, j):
+			if c.cadena != Vector2i(-1, -1):
+				c.terminar_cadena()
+			else:
+				c.terminar_turno()
 			return
-		c.jugar(j[0], j[1])
+
+
+# Hace lo que devuelve elegir_jugada: [desde, hasta] (mover),
+# [desde, objetivo, accion] (ejecutar / encadenar) o
+# [marionetista, objetivo, "hilos", destino].
+static func hacer(c: Combate, j: Array) -> bool:
+	if j.size() == 2:
+		return c.jugar(j[0], j[1])
+	if j[2] == Habilidades.HILOS:
+		return c.usar_hilos(j[0], j[1], j[3])
+	return c.hacer_accion(j[0], j[1])
 
 
 # ------------------------------------------------------------ comprar
@@ -193,28 +206,57 @@ func casilla_despliegue(c: Combate, indice: int) -> Vector2i:
 
 # ------------------------------------------------------------ mover
 
-# [desde, hasta] de la jugada elegida, o [] si no puede mover.
+# Lo elegido (ver hacer()), o [] si no puede hacer nada.
 func elegir_jugada(c: Combate) -> Array:
 	var todas: Array = []
+	var acciones: Array = []
 	for desde: Vector2i in c.tablero.casillas_de(bando):
 		for hasta: Vector2i in c.jugadas(desde):
 			todas.append([desde, hasta])
-	if todas.is_empty():
+		var acc: Dictionary = c.acciones(desde)
+		for objetivo: Vector2i in acc:
+			if acc[objetivo] == Habilidades.HILOS:
+				for destino: Vector2i in c.destinos_hilos(desde, objetivo):
+					acciones.append([desde, objetivo, Habilidades.HILOS, destino])
+			else:
+				acciones.append([desde, objetivo, acc[objetivo]])
+	if todas.is_empty() and acciones.is_empty():
 		return []
-	todas = _dejar_sitio_al_rey(c.tablero, todas)
-	var huida: Array = _salvar_rey(c, todas)
-	if not huida.is_empty():
-		return huida
+	if not todas.is_empty():
+		todas = _dejar_sitio_al_rey(c.tablero, todas)
+		var huida: Array = _salvar_rey(c, todas)
+		if not huida.is_empty():
+			return huida
+	todas.append_array(acciones)
 	if dificultad == Dificultad.FACIL:
 		return todas[rng.randi_range(0, todas.size() - 1)]
 	var mejor: Array = todas[0]
 	var mejor_s: float = -INF
 	for j: Array in todas:
-		var s: float = puntuar(c, j[0], j[1])
+		var s: float = puntuar(c, j[0], j[1]) if j.size() == 2 else puntuar_accion(c, j)
 		if s > mejor_s:
 			mejor_s = s
 			mejor = j
 	return mejor
+
+
+# Ejecutar es comer sin moverse; encadenar vale como amenazar (y es lo unico
+# que hace un grillete sin presa); los hilos, solo si se comen a una suya.
+func puntuar_accion(c: Combate, j: Array) -> float:
+	var t: TableroEstado = c.tablero
+	var v: Pieza = t.pieza_en(j[1])
+	var s: float = rng.randf() * 2.0
+	match j[2]:
+		Habilidades.EJECUTAR:
+			return s + valor(v.tipo) * 5.0
+		Habilidades.ENCADENAR:
+			return s + valor(v.tipo) * 2.5 + 3.0
+		Habilidades.HILOS:
+			var comida: Pieza = t.pieza_en(j[3])
+			if comida == null:
+				return -INF
+			return s + valor(comida.tipo) * 5.0
+	return -INF
 
 
 func puntuar(c: Combate, desde: Vector2i, hasta: Vector2i) -> float:

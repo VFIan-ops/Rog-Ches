@@ -15,9 +15,9 @@ extends RefCounted
 #  de movimiento, o el jaque se calcula mal (ojo con los reyes especiales).
 # =========================================================
 
-# Tipos que ya se pueden jugar. La tienda solo ofrece estos. Falta el
-# grillete: sin su cadena (una habilidad, fase 6b) no se mueve nunca.
+# Tipos que ya se pueden jugar. La tienda solo ofrece estos.
 const TIPOS: Array[String] = [
+	"grillete",
 	"peon", "caballo", "alfil", "torre", "reina", "rey",
 	"peon_chino", "asesino", "abanderado", "lobo", "baby_alfil", "bruja",
 	"torre_ornamentada", "arana", "rosa_de_los_vientos", "emperador",
@@ -119,7 +119,19 @@ static func pseudo(t: TableroEstado, desde: Vector2i) -> Array[Vector2i]:
 		"abanderado":
 			return _a_vacias(t, desde, OCHO)   # no come
 		"grillete":
-			return []                          # solo por su cadena (fase 6b)
+			# solo por su cadena, hasta 3 casillas hacia la presa; si llega, se
+			# la come (encadenar es una accion: Habilidades)
+			var out3: Array[Vector2i] = []
+			var presa: Vector2i = presa_de(t, desde)
+			if presa == Vector2i(-1, -1):
+				return out3
+			var paso := Vector2i(signi(presa.x - desde.x), signi(presa.y - desde.y))
+			for i: int in range(1, PASOS_GRILLETE + 1):
+				var c: Vector2i = desde + paso * i
+				out3.append(c)
+				if c == presa:
+					break
+			return out3
 	push_warning("Movimientos: tipo sin movimiento: %s" % p.tipo)
 	return []
 
@@ -148,8 +160,11 @@ static func ataca(t: TableroEstado, desde: Vector2i, objetivo: Vector2i) -> bool
 				return false
 			var aterriza: Vector2i = objetivo + d
 			return t.transitable(objetivo) and t.transitable(aterriza) and not t.hay_pieza(aterriza)
-		"abanderado", "grillete":
+		"abanderado":
 			return false
+		"grillete":
+			var presa2: Vector2i = presa_de(t, desde)
+			return presa2 == objetivo and maxi(absi(d.x), absi(d.y)) <= PASOS_GRILLETE
 	# Las demas comen donde andan. Si en 'objetivo' hay una pieza suya, pseudo
 	# no lo incluiria: se pregunta con una pieza rival de mentira.
 	var o: Pieza = t.pieza_en(objetivo)
@@ -159,6 +174,30 @@ static func ataca(t: TableroEstado, desde: Vector2i, objetivo: Vector2i) -> bool
 		sim.colocar(objetivo, "peon", Bando.contrario(p.bando))
 		return objetivo in pseudo(sim, desde)
 	return objetivo in pseudo(t, desde)
+
+
+const PASOS_GRILLETE := 3
+
+
+# La casilla de la presa del grillete de 'g' si la cadena sigue valida (en
+# linea recta o diagonal, sin nada en medio, rival y no rey), o (-1, -1).
+static func presa_de(t: TableroEstado, g: Vector2i) -> Vector2i:
+	var gp: Pieza = t.pieza_en(g)
+	if gp == null or gp.presa == null:
+		return Vector2i(-1, -1)
+	var c: Vector2i = t.casilla_de(gp.presa)
+	if c == Vector2i(-1, -1) or gp.presa.bando == gp.bando or gp.presa.es_rey():
+		return Vector2i(-1, -1)
+	var d: Vector2i = c - g
+	if d == Vector2i.ZERO or (d.x != 0 and d.y != 0 and absi(d.x) != absi(d.y)):
+		return Vector2i(-1, -1)
+	var paso := Vector2i(signi(d.x), signi(d.y))
+	var m: Vector2i = g + paso
+	while m != c:
+		if t.hay_pieza(m) or not t.transitable(m):
+			return Vector2i(-1, -1)
+		m += paso
+	return c
 
 
 static func junto_a_rosa(t: TableroEstado, c: Vector2i) -> bool:
@@ -225,8 +264,11 @@ static func deja_rey_a_salvo(t: TableroEstado, desde: Vector2i, hasta: Vector2i)
 # el tipo y devuelve bool) se miran solo algunas piezas: la infanteria.
 static func tiene_jugada(t: TableroEstado, bando: String, filtro: Callable = Callable()) -> bool:
 	for desde: Vector2i in t.casillas_de(bando):
-		if filtro.is_valid() and not bool(filtro.call(t.pieza_en(desde).tipo)):
+		var p: Pieza = t.pieza_en(desde)
+		if filtro.is_valid() and not bool(filtro.call(p.tipo)):
 			continue
+		if p.congelada > 0 or Habilidades.encadenada(t, p):
+			continue   # helada o encadenada: no cuenta
 		if not legales(t, desde).is_empty():
 			return true
 	return false

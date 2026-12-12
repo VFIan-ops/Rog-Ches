@@ -24,6 +24,11 @@ signal turno_cambiado(numero: int, bando: String)
 signal ahogado(bando: String)
 signal terminado(ganador: String, motivo: String)
 signal desplegada(casilla: Vector2i, pieza: Pieza)
+# Habilidades
+signal cambiada(casilla: Vector2i, pieza: Pieza)       # aprendiz que asciende
+signal estado_cambiado                                  # veneno, hielo, cadenas, hilos
+signal accion_hecha(desde: Vector2i, objetivo: Vector2i, tipo: String)
+signal aviso(texto: String, bando: String)              # para el HUD ("" = los dos)
 
 const MOTIVO_MATE := "mate"
 const MOTIVO_REY_CAIDO := "rey_caido"
@@ -39,6 +44,10 @@ var jaque_cierra_turno_de: Array[String] = [Bando.BLANCAS]
 # En que se convierte un peon al coronar (la carta Promocion Exclusiva lo
 # cambia a arconte).
 var corona_a: String = "reina"
+
+# Peon chino que esta encadenando saltos: solo el puede mover, y solo
+# comiendo, hasta que no pueda o se termine la cadena. (-1, -1) = ninguno.
+var cadena: Vector2i = Vector2i(-1, -1)
 
 var acabado: bool = false
 var ganador: String = ""   # "" con tablas
@@ -61,10 +70,55 @@ func empezar() -> void:
 func jugadas(desde: Vector2i) -> Array[Vector2i]:
 	if acabado:
 		return []
+	if cadena != Vector2i(-1, -1):
+		return Habilidades.saltos_chino(self, desde) if desde == cadena else ([] as Array[Vector2i])
 	var p: Pieza = tablero.pieza_en(desde)
-	if p == null or p.bando != turno.bando or p.recien_desplegada or not turno.puede_mover_tipo(p.tipo):
+	if not Habilidades.puede_actuar(self, p):
 		return []
 	return Movimientos.legales(tablero, desde)
+
+
+# Acciones de habilidad de esa pieza: casilla -> tipo (Habilidades).
+func acciones(desde: Vector2i) -> Dictionary:
+	if acabado:
+		return {}
+	return Habilidades.acciones(self, desde)
+
+
+# Ejecutar (asesino) o encadenar (grillete).
+func hacer_accion(desde: Vector2i, objetivo: Vector2i) -> bool:
+	var tipo: String = acciones(desde).get(objetivo, "")
+	if tipo == "" or tipo == Habilidades.HILOS:
+		return false
+	var quien: String = turno.bando
+	if not Habilidades.hacer_accion(self, desde, objetivo):
+		return false
+	accion_hecha.emit(desde, objetivo, tipo)
+	_despues_de_jugar(quien)
+	return true
+
+
+func destinos_hilos(marionetista: Vector2i, objetivo: Vector2i) -> Array[Vector2i]:
+	if acciones(marionetista).get(objetivo, "") != Habilidades.HILOS:
+		return []
+	return Habilidades.destinos_hilos(self, marionetista, objetivo)
+
+
+func usar_hilos(marionetista: Vector2i, objetivo: Vector2i, destino: Vector2i) -> bool:
+	var quien: String = turno.bando
+	if acabado or not Habilidades.usar_hilos(self, marionetista, objetivo, destino):
+		return false
+	accion_hecha.emit(marionetista, objetivo, Habilidades.HILOS)
+	_despues_de_jugar(quien)
+	return true
+
+
+# El jugador deja la cadena del peon chino (o ya no puede saltar mas).
+func terminar_cadena() -> void:
+	if cadena == Vector2i(-1, -1):
+		return
+	cadena = Vector2i(-1, -1)
+	_despues_de_jugar(turno.bando)
 
 
 func jugar(desde: Vector2i, hasta: Vector2i) -> bool:
@@ -72,21 +126,46 @@ func jugar(desde: Vector2i, hasta: Vector2i) -> bool:
 		return false
 	var p: Pieza = tablero.pieza_en(desde)
 	var quien: String = p.bando
-	turno.gastar(p.tipo)
+	var en_cadena: bool = cadena != Vector2i(-1, -1)
+	if not en_cadena:
+		turno.gastar(p.tipo)   # los saltos de la cadena no gastan otra jugada
 	var capturada: Pieza = Movimientos.aplicar(tablero, desde, hasta)
 	jugada_hecha.emit(desde, hasta, capturada)
 	if p.tipo == "peon" and Movimientos.corona_en(tablero, quien, hasta):
 		p.tipo = corona_a
 		coronada.emit(hasta, p)
+	Habilidades.tras_jugada(self, desde, hasta, p, capturada)
+	cadena = Vector2i(-1, -1)
+	if capturada != null and p.tipo == "peon_chino" and tablero.pieza_en(hasta) == p \
+			and not Habilidades.saltos_chino(self, hasta).is_empty():
+		cadena = hasta
+	_despues_de_jugar(quien)
+	return true
 
+
+func _despues_de_jugar(quien: String) -> void:
+	if Habilidades.revisar_cadenas(tablero):
+		estado_cambiado.emit()
 	var rival: String = Bando.contrario(quien)
 	if _revisar_fin(rival):
-		return true
+		return
+	if cadena != Vector2i(-1, -1):
+		return   # el peon chino aun puede seguir saltando
 	if quien in jaque_cierra_turno_de and Movimientos.en_jaque(tablero, rival):
 		terminar_turno()
-	elif not turno.queda_algo_util(tablero):
+	elif not queda_algo_util():
 		terminar_turno()
-	return true
+
+
+# Lo de Turno.queda_algo_util mas las acciones de habilidad (un grillete sin
+# presa no tiene jugadas, pero puede encadenar).
+func queda_algo_util() -> bool:
+	if turno.queda_algo_util(tablero):
+		return true
+	for c: Vector2i in tablero.casillas_de(turno.bando):
+		if not acciones(c).is_empty():
+			return true
+	return false
 
 
 # Pieza del inventario al tablero. No gasta movimiento, pero cuenta para el
@@ -114,6 +193,8 @@ func casillas_despliegue(indice: int) -> Array[Vector2i]:
 func terminar_turno() -> void:
 	if acabado:
 		return
+	cadena = Vector2i(-1, -1)
+	Habilidades.al_acabar_turno(self, turno.bando)
 	turno.pasar()
 	_al_empezar_turno()
 	if turno.bando == Bando.BLANCAS and tormenta.al_empezar_ronda(tablero, turno.numero):
@@ -166,6 +247,9 @@ func _al_empezar_turno() -> void:
 	economia.al_empezar_turno(bando)
 	if bando == Bando.BLANCAS:
 		tienda.al_empezar_turno_jugador(turno.numero)
+		if turno.numero > 1 and Habilidades.pasar_ronda(self) > 0:
+			Habilidades.revisar_cadenas(tablero)
+	Habilidades.al_empezar_turno(self, bando)
 
 
 func _acabar(p_ganador: String, p_motivo: String) -> void:
