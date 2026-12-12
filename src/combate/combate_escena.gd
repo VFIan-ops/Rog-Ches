@@ -14,7 +14,15 @@ extends Node2D
 #  LOS REYES: arriba, sobre el tablero, se elige tu rey y el del
 #  rival; cambiarlo empieza otra partida. Hasta que haya menus (fase 8) es la
 #  forma de probarlos. La eleccion dura mientras el juego esta abierto.
+#
+#  EN LA RUN: si hay una run con rival elegido (EstadoRun.actual),
+#  los reyes, los gambits y la dificultad salen de ahi y no hay
+#  desplegables: arriba se dice contra quien juegas. Al acabar, el resultado
+#  va a la run y el boton lleva de vuelta a la Encrucijada (o repite, con
+#  tablas). Fuera de la run es la partida libre de siempre; Esc vuelve.
 # =========================================================
+
+const ENCRUCIJADA := "res://src/run/encrucijada.tscn"
 
 static var rey_jugador: String = "estandar"
 static var rey_rival: String = "estandar"
@@ -34,6 +42,9 @@ var elige_rival: OptionButton
 var elige_gambits: Dictionary = {}   # bando -> Array[OptionButton]
 var cartas: PanelCartas
 var carta_grande: CartaGrande
+var run: EstadoRun = null
+var info_run: Label
+var _resultado: String = ""   # en la run: "gana", "pierde" o "tablas"
 
 @onready var tablero: TableroVista = $Tablero
 @onready var hud: HudCombate = $HUD
@@ -43,13 +54,17 @@ var carta_grande: CartaGrande
 
 func _ready() -> void:
 	hud.fin_turno_pulsado.connect(_fin_turno)
-	hud.otra_partida_pulsada.connect(nueva_partida)
+	hud.otra_partida_pulsada.connect(_al_pulsar_final)
 	inventario.elegido.connect(_al_elegir_inventario)
 	inventario.aviso.connect(func(t: String) -> void: hud.mensaje(t))
 	tienda.aviso.connect(func(t: String) -> void: hud.mensaje(t))
 	tablero.despliegue_cancelado.connect(func() -> void: inventario.soltar())
-	_montar_selector()
-	_montar_gambits()
+	if EstadoRun.actual != null and EstadoRun.actual.activa and not EstadoRun.actual.rival.is_empty():
+		run = EstadoRun.actual
+		_montar_info_run()
+	else:
+		_montar_selector()
+		_montar_gambits()
 	_montar_cartas()
 	nueva_partida()
 
@@ -217,19 +232,55 @@ func elegir_rey(bando: String, id: String) -> void:
 	nueva_partida()
 
 
+# Arriba, en la run: contra quien juegas y en que punto vas.
+func _montar_info_run() -> void:
+	info_run = Label.new()
+	info_run.name = "InfoRun"
+	info_run.position = Vector2(330, 6)
+	info_run.size = Vector2(512, 40)
+	info_run.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	info_run.add_theme_font_size_override("font_size", 15)
+	info_run.add_theme_color_override("font_color", Color(1, 0.85, 0.3))
+	hud.add_child(info_run)
+	var r: Dictionary = run.rival
+	var gs: Array[String] = []
+	for g: String in r["gambits"]:
+		gs.append(Catalogo.gambit(g).nombre.to_upper())
+	var linea1: String = (tr("JEFE: %s") if r["es_jefe"] else tr("RIVAL: %s")) % tr(String(r["nombre"])).to_upper()
+	var linea2: String = tr("COMBATE %d DE %d") % [mini(run.combates + 1, run.combates_por_jefe()), run.combates_por_jefe()] if not r["es_jefe"] else tr("COMBATE CONTRA EL JEFE")
+	if not gs.is_empty():
+		linea2 += "  -  " + tr("GAMBITS: %s") % ", ".join(gs)
+	info_run.text = linea1 + "\n" + linea2
+
+
 func nueva_partida(montaje: TableroEstado = null) -> void:
 	var humanos: Array[String] = [Bando.BLANCAS]
 	if not rival_al_azar:
 		humanos.append(Bando.NEGRAS)
+	_resultado = ""
+	var rb: String = rey_jugador
+	var rn: String = rey_rival
+	var gb: Array = gambits_jugador
+	var gn: Array = gambits_rival
+	var dif: IARival.Dificultad = dificultad
+	if run != null:
+		rb = run.rey
+		rn = String(run.rival["rey"])
+		gb = []
+		gn = run.rival["gambits"]
+		dif = int(run.rival["dificultad"]) as IARival.Dificultad
 	combate = Combate.new(montaje if montaje != null else Montajes.inicio())
-	ia = IARival.new(dificultad)
+	ia = IARival.new(dif)
+	if run != null:
+		ia.tienda.favoritas.assign(run.rival["favoritas"])
+		ia.tienda.rareza_max = int(run.rival["rareza_max"])
 	ia.preparar(combate)
-	combate.poner_rey(Bando.BLANCAS, rey_jugador)
+	combate.poner_rey(Bando.BLANCAS, rb)
 	# el rival estandar se queda con el oro de la dificultad; un jefe, con el suyo
-	combate.poner_rey(Bando.NEGRAS, rey_rival, rey_rival != "estandar")
+	combate.poner_rey(Bando.NEGRAS, rn, rn != "estandar")
 	# el tercer hueco solo cuenta con el Soberano
-	combate.poner_gambits(Bando.BLANCAS, gambits_jugador.slice(0, Gambits.huecos(combate.tablero, Bando.BLANCAS)))
-	combate.poner_gambits(Bando.NEGRAS, gambits_rival.slice(0, Gambits.huecos(combate.tablero, Bando.NEGRAS)))
+	combate.poner_gambits(Bando.BLANCAS, gb.slice(0, Gambits.huecos(combate.tablero, Bando.BLANCAS)))
+	combate.poner_gambits(Bando.NEGRAS, gn.slice(0, Gambits.huecos(combate.tablero, Bando.NEGRAS)))
 	for o: OptionButton in [elige_rey, elige_rival]:
 		if o != null:
 			for i: int in o.item_count:
@@ -266,8 +317,8 @@ func nueva_partida(montaje: TableroEstado = null) -> void:
 	combate.empezar()
 	_refrescar_gambits()
 	var lineas: Array[String] = []
-	var def: ReyDef = Catalogo.rey(rey_jugador)
-	if def != null and rey_jugador != "estandar":
+	var def: ReyDef = Catalogo.rey(rb)
+	if def != null and rb != "estandar":
 		lineas.append_array([tr(def.nombre), tr(def.pasiva_txt)])
 	# y lo que ha anulado el Vidente, en el mismo mensaje (uno taparia al otro)
 	for b: String in [Bando.BLANCAS, Bando.NEGRAS]:
@@ -360,7 +411,35 @@ func _al_terminar(ganador: String, motivo: String) -> void:
 			sub = tr("JAQUE MATE")
 		Combate.MOTIVO_TORMENTA:
 			sub = tr("LA TORMENTA SE LO HA LLEVADO")
-	hud.final(titulo + ("\n" + sub if sub != "" else ""))
+	var texto: String = titulo + ("\n" + sub if sub != "" else "")
+	if run == null:
+		hud.final(texto)
+		return
+	# en la run el resultado cuenta en cuanto se acaba la partida
+	if ganador == "":
+		_resultado = "tablas"
+		hud.final(texto, "REPETIR")
+	elif ganador == Bando.BLANCAS:   # en la run tu eres las blancas
+		_resultado = "gana"
+		run.ganar()
+		hud.final(texto, "SEGUIR")
+	else:
+		_resultado = "pierde"
+		run.perder()
+		hud.final(texto + "\n" + tr("FIN DE LA RUN"), "VOLVER")
+
+
+func _al_pulsar_final() -> void:
+	if run == null or _resultado == "tablas":
+		nueva_partida()
+	else:
+		get_tree().change_scene_to_file(ENCRUCIJADA)
+
+
+# Esc en la partida libre: vuelta a la pantalla de la run.
+func _unhandled_input(ev: InputEvent) -> void:
+	if run == null and ev is InputEventKey and ev.pressed and (ev as InputEventKey).keycode == KEY_ESCAPE:
+		get_tree().change_scene_to_file(ENCRUCIJADA)
 
 
 func _al_abrir_sobre(bando: String, ids: Array[String]) -> void:

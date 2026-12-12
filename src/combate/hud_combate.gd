@@ -74,7 +74,8 @@ func mensaje(texto: String, segundos: float = 1.2) -> void:
 	_tw_msg.tween_property(_mensaje, "modulate:a", 0.0, 0.35)
 
 
-func final(texto: String) -> void:
+func final(texto: String, boton: String = "OTRA PARTIDA") -> void:
 	_final_txt.text = texto
+	_otra.text = tr(boton)
 	_final.show()
 	_fin_turno.disabled = true

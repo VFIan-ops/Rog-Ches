@@ -242,6 +242,30 @@ Cartas (`Cartas`):
   círculo claro, número naranja con los turnos que le quedan a la bomba,
   marco morado con "!" y una "M" con su número.
 
+### La run
+
+En `src/run/`, sin nodos salvo la pantalla:
+
+| Fichero | Qué hace |
+|---|---|
+| `rivales.gd` | `Rivales`: las 10 plantillas de rival (`PLANTILLAS`: piezas favoritas fijas y con probabilidad, y el peso de cada gambit). `rodar(id, amenaza, nivel, rng)` da una tirada concreta: la amenaza (1-3) es lo que promete la ficha, y el nivel de fuerza (1-5, `NIVELES_FUERZA`) fija la dificultad de la IA, la rareza máxima de su tienda y los gambits. `rodar_jefe(rey, nivel_jefe, rng)`: 4 favoritas (alguna legendaria) y 2 gambits fuertes (3 con el Soberano) |
+| `estado_run.gd` | `EstadoRun`: rey, jefe, `nivel_jefe` (1-4), combates desde el último jefe (3 antes del primero, 2 antes de los demás) y victorias. `opciones()` da 3 rivales, o el jefe solo, y se tiran una vez por paso; `elegir(i)`; `ganar()` (vencer al jefe desbloquea su rey y sube de escalón; tras el de nivel 4, run completada); `perder()` acaba la run, no hay vidas. `amenaza_minima()` y `fuerza()` hacen que los primeros combates sean más suaves |
+| `encrucijada.gd` | la pantalla: sin run, eliges rey (de los desbloqueados) y EMPEZAR RUN o PARTIDA LIBRE; con run, las fichas de los rivales y LUCHAR. Se monta por código |
+
+- Todo el azar de la run va con un `RandomNumberGenerator` que se pasa: con
+  la misma semilla sale la misma tirada (lo necesitan las pruebas y lo
+  necesitará el guardado).
+- `EstadoRun.actual` y `EstadoRun.reyes_desbloqueados` son estáticos, así
+  que duran mientras el juego está abierto; el guardado llega en la 7d.
+- `combate_escena` mira `EstadoRun.actual`: con una run y un rival elegido
+  no hay desplegables, y los reyes, los gambits del rival, la dificultad y la
+  tienda del rival salen del rival. Su tienda saca sus favoritas un 35 % de
+  las veces (`Tienda.favoritas`) y no ofrece nada por encima de
+  `Tienda.rareza_max`.
+- Al acabar la partida el resultado se apunta en la run (tú eres las
+  blancas); con tablas se repite el combate. En la partida libre, Esc vuelve
+  a la Encrucijada.
+
 ### Los datos
 
 Todo lo que es balance vive en `datos/` como `.tres`, uno por cosa:
@@ -268,7 +292,8 @@ las pruebas headless sin montar nada.
 
 ### El combate en pantalla
 
-`src/combate/combate.tscn` es la escena principal por ahora.
+La escena principal es la Encrucijada (`src/run/encrucijada.tscn`);
+`src/combate/combate.tscn` es el combate, de la run o de la partida libre.
 
 | Fichero | Qué hace |
 |---|---|
@@ -344,7 +369,7 @@ inventario en pantalla), 5 (IA del rival), 6a (movimiento de las piezas
 especiales), 6b (habilidades de las piezas), 6c (los 15 reyes), 6d1
 (cartas, primera tanda: 40 de 92), 6d2 (segunda tanda: 69 de 92, efectos
 que duran y la IA con cartas), 6d3 (las 92, con tótem, fuente y cartas de
-dos casillas) y 6e (los 20 gambits) hechas: la fase 6 está completa.
-Siguiente: fase 7, la run (Encrucijada, draft, recompensas, jefes y
-guardado).
+dos casillas) y 6e (los 20 gambits) hechas: la fase 6 está completa. 7a (la
+run: Encrucijada con 3 rivales, jefes que desbloquean su rey, perder acaba la
+run) hecha. Siguiente: 7b, las recompensas y el draft.
 El plan por fases está en `docs/PLAN.md`.

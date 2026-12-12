@@ -40,6 +40,11 @@ var rebaja: int = 0
 var gratis: Array[bool] = [false, false, false]
 # Los sobres tiran de otro dado: asi no cambian las piezas de una semilla.
 var rng_sobres := RandomNumberGenerator.new()
+# Rival de la run: sus piezas favoritas salen mas a menudo y no
+# ofrece nada por encima de su rareza maxima (-1 = sin tope).
+var favoritas: Array[String] = []
+var rareza_max: int = -1
+const PROB_FAVORITA := 0.35
 
 
 func _init(semilla: int = -1) -> void:
@@ -130,9 +135,18 @@ func reroll(eco: Economia, bando: String, ronda: int) -> bool:
 func _sortear(ronda: int, vetadas: Array[String]) -> String:
 	var p: Dictionary = pesos(ronda)
 	# Rarezas sin nada que ofrecer (o todo vetado) no entran en el sorteo.
+	if not favoritas.is_empty() and rng.randf() < PROB_FAVORITA:
+		var libres_fav: Array[String] = []
+		for id: String in favoritas:
+			if not id in vetadas and Catalogo.pieza(id) != null and Catalogo.pieza(id).en_tienda:
+				libres_fav.append(id)
+		if not libres_fav.is_empty():
+			return libres_fav[rng.randi() % libres_fav.size()]
 	var candidatas: Dictionary = {}
 	var total: float = 0.0
 	for r: String in Rareza.ORDEN:
+		if rareza_max >= 0 and Rareza.indice(r) > rareza_max:
+			continue
 		var libres: Array[String] = []
 		for id: String in ofertables(r):
 			if not id in vetadas:
