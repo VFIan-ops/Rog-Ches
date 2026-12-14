@@ -337,7 +337,8 @@ desde el menú, aunque haya un combate de la run a medias).
 | `carta_grande.gd` | `CartaGrande`: la carta en grande sobre el tablero, con USAR, VENDER y CERRAR. Si pide pieza, `TableroVista.preparar_carta()` marca las que valen y el clic la usa; un clic fuera no la gasta |
 | `montajes.gd` | posiciones de salida: `inicio()` (los reyes solos, la de RogChess) y `clasico()` (para pruebas) |
 
-Arte: `assets/arte/piezas/<tipo>_<bando>.png` (72×120, misma caja para todos
+Arte: cómo se prepara y qué hay en cada carpeta, en `assets/arte/LEEME.md`.
+Piezas: `assets/arte/piezas/<tipo>_<bando>.png` (72×120, misma caja para todos
 para que apoyen igual; la araña, 100×120, y la rosa de los vientos, 76×120,
 son más anchas y tienen la caja ensanchada por igual a los dos lados) y
 `assets/arte/tablero/`. Los reyes de clase están en
@@ -357,8 +358,8 @@ vea nítida como el pixel art.
 
 | Fichero | Qué hace |
 |---|---|
-| `src/ui/ui.gd` | `Ui` (estático): las piezas de interfaz que montan en código todas las pantallas (`texto`, `boton`, `icono`, `hueco`, `fondo`, `marco_dorado`) y los colores del juego (`ORO`, `CREMA`, `APAGADO`, `FONDO`) |
-| `src/menus/menu_principal.gd` | `MenuPrincipal`: TUTORIAL (arriba, con "¿PRIMERA VEZ? EMPIEZA POR EL TUTORIAL", hasta que lo hagas), CONTINUAR RUN (con una run a medias) o NUEVA RUN, TIENDA DE MEDALLAS (la Encrucijada abierta en la tienda: `Encrucijada.abrir_en_tienda`), PARTIDA LIBRE y COLECCIÓN; abajo, en una fila, OPCIONES, CRÉDITOS (`PanelCreditos`) y SALIR (no sale en la web). Carga el progreso la primera vez |
+| `src/ui/ui.gd` | `Ui` (estático): las piezas de interfaz que montan en código todas las pantallas (`texto`, `boton`, `icono`, `hueco`, `fondo` (la madera de pantalla entera), `medallas`, `marco_dorado` (lo elegido), `caja` (un dibujo en nueve trozos) y `marco` (el panel con marco dorado)), los colores del juego (`ORO`, `CREMA`, `APAGADO`) y el arte de la interfaz (`TEX_BOTON`, `TEX_MARCO`, `TEX_FONDO`...) |
+| `src/menus/menu_principal.gd` | `MenuPrincipal`: el salón animado (`FONDOS`) y el logo, que entra en dos mitades y se junta (debajo aparece CHESS). Portada con botones de piedra: JUGAR, COLECCIÓN, OPCIONES y SALIR (no sale en la web); CRÉDITOS (`PanelCreditos`) en la esquina y las medallas arriba. JUGAR (`abrir_jugar`) aparta el logo y abre el submenú: TUTORIAL (el primero, con "¿PRIMERA VEZ? EMPIEZA POR EL TUTORIAL", hasta que lo hagas), CONTINUAR RUN (con una run a medias) o NUEVA RUN, TIENDA DE MEDALLAS (la Encrucijada abierta en la tienda: `Encrucijada.abrir_en_tienda`), PARTIDA LIBRE y VOLVER (`atras`, también con Esc). Carga el progreso la primera vez |
 | `src/menus/coleccion.gd` | `Coleccion`: pestañas REYES, PIEZAS, CARTAS y GAMBITS con todo lo del juego (por rareza; los reyes, por nivel), lo que no tienes apagado, y a la derecha la ficha de lo que pulses: qué hace y cómo se consigue. `Coleccion.estado(tipo, id)`: "tuyo" (para siempre), "run" (en la run en curso), "especial" (pieza que no sale en la tienda) o "bloqueado". VOLVER o Esc vuelven al menú |
 | `src/menus/tutorial.gd` | `Tutorial` (`tutorial.tscn`): 6 lecciones (`LECCIONES`: rey, comprar, desplegar, infantería, capturar y mate) sobre `combate.tscn` en `modo_tutorial`: reyes estándar, sin gambits ni desplegables, el rival pasa el turno (`rival_pasivo`) y la tienda ofrece solo `piezas_tienda`; en la de comprar se da `ORO_EXTRA`. `montaje(leccion)` y `cumplida(leccion, combate)` son estáticas, para probarlas sin pantalla; `_process` mira si se ha cumplido, saca "¡BIEN!" y pasa a la siguiente. Al acabar, `Progreso.tutorial_hecho` y el cartel final; con él puesto, el combate de debajo deja de recoger Esc (si no, la pausa quedaría tapada y los botones del cartel no responderían) |
 | `src/menus/guia.gd` | `Guia` (CanvasLayer 20): el cartel que explica una pantalla la primera vez que la ves (`GUIAS`: Encrucijada, premio, tienda de medallas, combate de la run y colección). Se cierra con ENTENDIDO o Esc. `Guia.mostrar(padre, id)` devuelve null si ya se vio; las vistas van a `Progreso.guias_vistas`. `Guia.activas = false` en las pruebas: lo pone `correr_pruebas.gd` y las pruebas de guías lo encienden |
@@ -428,9 +429,11 @@ Ojo con los nombres: dos hijos con el mismo nombre se renombran solos
 - Para cambiar de pantalla, siempre `Ui.ir_a(self, RUTA)`, nunca
   `change_scene_to_file`: pasa por el fundido del autoload `Transicion` (en
   headless cambia de golpe) y quita la pausa.
-- El aspecto de los botones sale de `Ui.tema()`, que `Transicion` pone en la
-  ventana: oscuros con borde, dorados al pasar el ratón y al pulsar. Los
-  `Ui.boton` además suenan al pasar por encima (`encima`).
+- El aspecto de los botones y los paneles sale de `Ui.tema()`, que
+  `Transicion` pone en la ventana: botones de madera con filo dorado que se
+  iluminan al pasar el ratón, paneles con marco dorado y los interruptores
+  sin caja. Las pantallas llevan detrás `Ui.fondo()`. Los `Ui.boton` además
+  suenan al pasar por encima (`encima`).
 - CRÉDITOS (`src/menus/panel_creditos.gd`): si entra arte, música o sonido de
   otro autor, añádelo a `PanelCreditos.SECCIONES` y a
   `assets/audio/CREDITOS.md`.
@@ -492,5 +495,7 @@ run), 7b (tu equipo de la run y los premios: draft, directo y cofre), 7c
 completa. 8a (menú principal, opciones y pausa), 8b (la colección) y 8c (el
 tutorial y las guías) hechas: la fase 8 está completa. 9a (los efectos de
 sonido y el volumen), 9b (la música), 9c (los efectos visuales) y 9d (el
-pulido) hechas: la fase 9 está completa. Siguiente: 10, exportación y beta.
+pulido) hechas: la fase 9 está completa. 10a (el tema de la interfaz y el
+menú principal con su arte) hecha. Siguiente: 10b, el
+combate con su arte.
 El plan por fases está en `docs/PLAN.md`.

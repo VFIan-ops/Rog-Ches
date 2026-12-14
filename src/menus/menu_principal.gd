@@ -4,13 +4,16 @@ extends Control
 # =========================================================
 #  MENU PRINCIPAL: la escena con la que arranca el juego.
 #
-#  CONTINUAR RUN (si hay una a medias) o NUEVA RUN llevan a la Encrucijada;
-#  TIENDA DE MEDALLAS, a la Encrucijada abierta en la tienda; PARTIDA LIBRE,
-#  al combate de pruebas (con los desplegables de reyes y gambits);
-#  COLECCION, a ver todo lo del juego y lo que tienes;
-#  OPCIONES abre el panel encima; CREDITOS igual; SALIR cierra el juego.
-#  TUTORIAL lleva a las lecciones; hasta hacerlo, arriba sale
-#  "¿PRIMERA VEZ? EMPIEZA POR EL TUTORIAL".
+#  Detras, el salon animado (FONDOS, FPS fotogramas por segundo). El logo
+#  entra en dos mitades, el caballo por la derecha y ROG por la izquierda; se
+#  juntan en el centro y debajo aparece CHESS.
+#
+#  Portada: JUGAR, COLECCION, OPCIONES y SALIR (fuera de la web), con
+#  CREDITOS en la esquina y las medallas arriba.
+#  JUGAR aparta el logo a los lados y abre el submenu de partida: CONTINUAR
+#  RUN (si hay una a medias) o NUEVA RUN, TIENDA DE MEDALLAS, PARTIDA LIBRE,
+#  TUTORIAL y VOLVER (tambien con Esc). Hasta hacer el tutorial, va el primero
+#  y encima sale "¿PRIMERA VEZ? EMPIEZA POR EL TUTORIAL".
 #
 #  Carga el progreso la primera vez (como la Encrucijada).
 # =========================================================
@@ -20,18 +23,88 @@ const COMBATE := "res://src/combate/combate.tscn"
 const COLECCION := "res://src/menus/coleccion.tscn"
 const TUTORIAL := "res://src/menus/tutorial.tscn"
 
-var _caja: VBoxContainer
+const FONDOS: Array[Texture2D] = [
+	preload("res://assets/arte/interfaz/menu/fondo_01.webp"),
+	preload("res://assets/arte/interfaz/menu/fondo_02.webp"),
+	preload("res://assets/arte/interfaz/menu/fondo_03.webp"),
+	preload("res://assets/arte/interfaz/menu/fondo_04.webp"),
+	preload("res://assets/arte/interfaz/menu/fondo_05.webp"),
+	preload("res://assets/arte/interfaz/menu/fondo_06.webp"),
+	preload("res://assets/arte/interfaz/menu/fondo_07.webp"),
+	preload("res://assets/arte/interfaz/menu/fondo_08.webp"),
+	preload("res://assets/arte/interfaz/menu/fondo_09.webp"),
+	preload("res://assets/arte/interfaz/menu/fondo_10.webp"),
+]
+const FPS := 5.0
+const TEX_CABALLO := preload("res://assets/arte/interfaz/menu/logo_caballo.png")
+const TEX_ROG := preload("res://assets/arte/interfaz/menu/logo_rog.png")
+const TEX_CHESS := preload("res://assets/arte/interfaz/menu/logo_chess.png")
+const TEX_PIEDRA := preload("res://assets/arte/interfaz/menu/boton_piedra.png")
+const TEX_PIEDRA_PULSADO := preload("res://assets/arte/interfaz/menu/boton_piedra_pulsado.png")
+
+# Donde queda cada parte del logo, centrada en x (la y es la de arriba).
+const Y_CABALLO := 41.0
+const Y_ROG := 168.0
+const Y_CHESS := 301.0
+const FUERA := 60.0             # cuanto pasa del borde la mitad apartada
+const RETARDO := 0.3            # antes de que el logo empiece a juntarse
+const DURACION := 1.0           # el viaje de cada mitad
+const RETARDO_SUBMENU := 0.5    # deja salir el logo antes de cambiar de botones
+const ESCALA_ENCIMA := 1.06
+
+var _fondo: TextureRect
+var _t_fondo: float = 0.0
+var _caballo: TextureRect
+var _rog: TextureRect
+var _chess: TextureRect
+var _tw_logo: Tween
+var _portada: VBoxContainer
+var _submenu: VBoxContainer
+var _medallas: MarginContainer
+var _bloqueo: Control
+var en_submenu: bool = false
 
 
 func _ready() -> void:
-	add_child(Ui.fondo())
-	_caja = VBoxContainer.new()
-	_caja.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_caja.offset_top = 20
-	_caja.offset_bottom = -20
-	_caja.alignment = BoxContainer.ALIGNMENT_CENTER
-	_caja.add_theme_constant_override("separation", 6)
-	add_child(_caja)
+	_fondo = TextureRect.new()
+	_fondo.name = "Fondo"
+	_fondo.texture = FONDOS[0]
+	_fondo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_fondo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	_fondo.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_fondo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_fondo)
+	_caballo = _parte_logo(TEX_CABALLO, "LogoCaballo", Y_CABALLO)
+	_rog = _parte_logo(TEX_ROG, "LogoRog", Y_ROG)
+	_chess = _parte_logo(TEX_CHESS, "LogoChess", Y_CHESS)
+	_portada = _columna("Portada")
+	_portada.offset_top = Y_CHESS + 48
+	_submenu = _columna("Submenu")
+	_submenu.alignment = BoxContainer.ALIGNMENT_CENTER
+	_submenu.hide()
+	_medallas = MarginContainer.new()
+	_medallas.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	_medallas.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	for lado: String in ["right", "top"]:
+		_medallas.add_theme_constant_override("margin_" + lado, 16)
+	add_child(_medallas)
+	var esquina := MarginContainer.new()
+	esquina.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+	esquina.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	esquina.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	for lado: String in ["right", "bottom"]:
+		esquina.add_theme_constant_override("margin_" + lado, 16)
+	add_child(esquina)
+	var cred := Ui.boton("CRÉDITOS", creditos, "Creditos")
+	cred.custom_minimum_size = Vector2(140, 36)
+	cred.add_theme_font_size_override("font_size", 16)
+	esquina.add_child(cred)
+	_bloqueo = Control.new()
+	_bloqueo.name = "Bloqueo"
+	_bloqueo.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_bloqueo.mouse_filter = Control.MOUSE_FILTER_STOP
+	_bloqueo.hide()
+	add_child(_bloqueo)
 	if not Progreso.cargado:
 		Progreso.cargar()
 	Sonido.musica("menu")
@@ -39,61 +112,119 @@ func _ready() -> void:
 	if aj != null:
 		aj.connect("idioma_cambiado", _al_cambiar_idioma)
 	refrescar()
+	_entrar_logo()
+
+
+func _process(delta: float) -> void:
+	_t_fondo += delta
+	_fondo.texture = FONDOS[int(_t_fondo * FPS) % FONDOS.size()]
+
+
+func _unhandled_input(ev: InputEvent) -> void:
+	if en_submenu and ev is InputEventKey and ev.pressed and (ev as InputEventKey).keycode == KEY_ESCAPE:
+		get_viewport().set_input_as_handled()
+		atras()
 
 
 func _al_cambiar_idioma(_codigo: String) -> void:
 	refrescar()
 
 
+# Rehace los botones (con el idioma o el progreso nuevos) sin cambiar de vista.
 func refrescar() -> void:
-	for n: Node in _caja.get_children():
-		_caja.remove_child(n)
-		n.queue_free()
-	_caja.add_child(Ui.texto("ROGCHESS", 72, Ui.ORO, true))
-	_caja.add_child(Ui.texto(tr("MEDALLAS: %d") % Progreso.medallas, 20, Ui.CREMA, true))
-	var sep := Control.new()
-	sep.custom_minimum_size = Vector2(0, 16 if Progreso.tutorial_hecho else 4)
-	_caja.add_child(sep)
+	for caja: Container in [_portada, _submenu, _medallas]:
+		for n: Node in caja.get_children():
+			caja.remove_child(n)
+			n.queue_free()
+	_medallas.add_child(Ui.medallas(Progreso.medallas, 24))
+	_portada.add_child(_boton("JUGAR", abrir_jugar, "Jugar"))
+	_portada.add_child(_boton("COLECCIÓN", coleccion, "Coleccion"))
+	_portada.add_child(_boton("OPCIONES", opciones, "Opciones"))
+	if OS.get_name() != "Web":
+		_portada.add_child(_boton("SALIR", salir, "Salir"))
 	if not Progreso.tutorial_hecho:
 		var aviso := Ui.texto("¿PRIMERA VEZ? EMPIEZA POR EL TUTORIAL", 16, Ui.ORO, true)
 		aviso.name = "AvisoTutorial"
-		_caja.add_child(aviso)
-		_caja.add_child(_boton("TUTORIAL", tutorial, "Tutorial"))
+		_submenu.add_child(aviso)
+		_submenu.add_child(_boton("TUTORIAL", tutorial, "Tutorial", true))
 	var run: EstadoRun = EstadoRun.actual
-	var hay_run: bool = run != null and run.activa
-	if hay_run:
+	if run != null and run.activa:
 		var rey: ReyDef = Catalogo.rey(run.rey)
-		var b := _boton("CONTINUAR RUN", jugar, "Continuar")
-		_caja.add_child(b)
-		_caja.add_child(Ui.texto(tr("%s - %d VICTORIAS") % [tr(rey.nombre).to_upper(), run.victorias], 14, Ui.APAGADO, true))
+		_submenu.add_child(_boton("CONTINUAR RUN", jugar, "Continuar", true))
+		_submenu.add_child(Ui.texto(tr("%s - %d VICTORIAS") % [tr(rey.nombre).to_upper(), run.victorias], 14, Ui.CREMA, true))
 	else:
-		_caja.add_child(_boton("NUEVA RUN", jugar, "Jugar"))
-	_caja.add_child(_boton("TIENDA DE MEDALLAS", tienda, "Tienda"))
-	_caja.add_child(_boton("COLECCIÓN", coleccion, "Coleccion"))
-	_caja.add_child(_boton("PARTIDA LIBRE", partida_libre, "Libre"))
+		_submenu.add_child(_boton("NUEVA RUN", jugar, "NuevaRun", true))
+	_submenu.add_child(_boton("TIENDA DE MEDALLAS", tienda, "Tienda", true))
+	_submenu.add_child(_boton("PARTIDA LIBRE", partida_libre, "Libre", true))
 	if Progreso.tutorial_hecho:
-		_caja.add_child(_boton("TUTORIAL", tutorial, "Tutorial"))
-	# lo de menos uso, en una fila abajo (en columna ya no cabia)
-	var fila := HBoxContainer.new()
-	fila.alignment = BoxContainer.ALIGNMENT_CENTER
-	fila.add_theme_constant_override("separation", 8)
-	_caja.add_child(fila)
-	var pequenos: Array[Button] = [_boton("OPCIONES", opciones, "Opciones"), _boton("CRÉDITOS", creditos, "Creditos")]
-	if OS.get_name() != "Web":
-		pequenos.append(_boton("SALIR", salir, "Salir"))
-	for b: Button in pequenos:
-		b.custom_minimum_size = Vector2(150, 40)
-		b.add_theme_font_size_override("font_size", 18)
-		fila.add_child(b)
+		_submenu.add_child(_boton("TUTORIAL", tutorial, "Tutorial", true))
+	_submenu.add_child(_boton("VOLVER", atras, "Volver", true))
 
 
-func _boton(t: String, al_pulsar: Callable, nombre: String) -> Button:
-	var b := Ui.boton(t, al_pulsar, nombre)
-	b.custom_minimum_size = Vector2(300, 40)
-	b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	b.add_theme_font_size_override("font_size", 22)
-	return b
+# ---------------------------------------------------------------- vistas
 
+func abrir_jugar() -> void:
+	en_submenu = true
+	_portada.hide()
+	_chess.hide()
+	var ancho: float = get_viewport_rect().size.x
+	_mover_logo(ancho + FUERA, -_rog.size.x - FUERA, 0.0)
+	_mostrar_tras_logo(_submenu)
+
+
+func atras() -> void:
+	en_submenu = false
+	_submenu.hide()
+	_juntar_logo(0.0)
+	_mostrar_tras_logo(_portada)
+
+
+# El logo arranca apartado y se junta en el centro.
+func _entrar_logo() -> void:
+	var ancho: float = get_viewport_rect().size.x
+	_caballo.position.x = ancho + FUERA
+	_rog.position.x = -_rog.size.x - FUERA
+	_juntar_logo(RETARDO)
+
+
+func _juntar_logo(espera: float) -> void:
+	_chess.hide()
+	var centro: float = get_viewport_rect().size.x * 0.5
+	_mover_logo(centro - _caballo.size.x * 0.5, centro - _rog.size.x * 0.5, espera)
+	_tw_logo.chain().tween_callback(_mostrar_chess)
+
+
+func _mover_logo(x_caballo: float, x_rog: float, espera: float) -> void:
+	if _tw_logo != null and _tw_logo.is_valid():
+		_tw_logo.kill()
+	_tw_logo = create_tween().set_parallel(true).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_tw_logo.tween_property(_caballo, "position:x", x_caballo, DURACION).set_delay(espera)
+	_tw_logo.tween_property(_rog, "position:x", x_rog, DURACION).set_delay(espera)
+
+
+# CHESS sube un poco mientras aparece, ya con el logo junto.
+func _mostrar_chess() -> void:
+	if en_submenu:
+		return
+	_chess.show()
+	_chess.modulate.a = 0.0
+	_chess.position.y = Y_CHESS + 8
+	var tw := create_tween().set_parallel(true)
+	tw.tween_property(_chess, "modulate:a", 1.0, 0.28)
+	tw.tween_property(_chess, "position:y", Y_CHESS, 0.28).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+
+
+# Mientras el logo se mueve no se puede pulsar nada; luego salen los botones.
+func _mostrar_tras_logo(caja: Control) -> void:
+	_bloqueo.show()
+	var tw := create_tween()
+	tw.tween_interval(RETARDO_SUBMENU)
+	tw.tween_callback(func() -> void:
+		_bloqueo.hide()
+		caja.show())
+
+
+# ---------------------------------------------------------------- acciones
 
 func jugar() -> void:
 	Ui.ir_a(self, ENCRUCIJADA)
@@ -135,3 +266,48 @@ func creditos() -> PanelCreditos:
 
 func salir() -> void:
 	get_tree().quit()
+
+
+# ---------------------------------------------------------------- piezas
+
+func _parte_logo(tex: Texture2D, nombre: String, y: float) -> TextureRect:
+	var r := TextureRect.new()
+	r.name = nombre
+	r.texture = tex
+	r.size = tex.get_size()
+	r.position = Vector2((get_viewport_rect().size.x - r.size.x) * 0.5, y)
+	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(r)
+	return r
+
+
+func _columna(nombre: String) -> VBoxContainer:
+	var c := VBoxContainer.new()
+	c.name = nombre
+	c.set_anchors_preset(Control.PRESET_FULL_RECT)
+	c.add_theme_constant_override("separation", 10)
+	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(c)
+	return c
+
+
+# Los botones del menu son placas de piedra que crecen un poco al pasar el
+# raton; los del submenu, algo mas anchos.
+func _boton(t: String, al_pulsar: Callable, nombre: String, ancho: bool = false) -> Button:
+	var b := Ui.boton(t, al_pulsar, nombre)
+	b.custom_minimum_size = Vector2(280, 54) if ancho else Vector2(200, 50)
+	b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	b.add_theme_font_size_override("font_size", 22 if ancho else 20)
+	b.add_theme_stylebox_override("normal", Ui.caja(TEX_PIEDRA))
+	b.add_theme_stylebox_override("hover", Ui.caja(TEX_PIEDRA, Ui.BRILLO))
+	b.add_theme_stylebox_override("pressed", Ui.caja(TEX_PIEDRA_PULSADO, Ui.BRILLO))
+	b.add_theme_stylebox_override("hover_pressed", Ui.caja(TEX_PIEDRA_PULSADO, Ui.BRILLO))
+	b.add_theme_color_override("font_color", Color.WHITE)
+	b.mouse_entered.connect(_crecer.bind(b, ESCALA_ENCIMA))
+	b.mouse_exited.connect(_crecer.bind(b, 1.0))
+	return b
+
+
+func _crecer(b: Button, escala: float) -> void:
+	b.pivot_offset = b.size * 0.5
+	b.create_tween().tween_property(b, "scale", Vector2.ONE * escala, 0.12)

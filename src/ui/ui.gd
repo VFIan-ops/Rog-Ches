@@ -3,14 +3,24 @@ extends RefCounted
 
 # =========================================================
 #  PIEZAS DE INTERFAZ: lo que montan en codigo todas las
-#  pantallas (Encrucijada, menu, opciones, pausa), con los colores del
-#  juego. Estatico: Ui.texto("HOLA", 20, Ui.ORO, true).
+#  pantallas (Encrucijada, menu, opciones, pausa), con los colores y el
+#  arte del juego. Estatico: Ui.texto("HOLA", 20, Ui.ORO, true).
 # =========================================================
 
 const ORO := Color(1, 0.85, 0.3)
 const CREMA := Color(1, 0.95, 0.8)
 const APAGADO := Color(0.45, 0.35, 0.38)
-const FONDO := Color(0.231, 0.102, 0.122)
+
+# El arte de la interfaz: madera con filo dorado (botones), marco dorado
+# (paneles), el fondo de pantalla de madera y burdeos y la medalla.
+const TEX_BOTON := preload("res://assets/arte/interfaz/boton_madera.png")
+const TEX_BOTON_PULSADO := preload("res://assets/arte/interfaz/boton_madera_pulsado.png")
+const TEX_MARCO := preload("res://assets/arte/interfaz/marco_dorado.png")
+const TEX_FONDO := preload("res://assets/arte/interfaz/fondo_pantalla.webp")
+const TEX_MEDALLA := preload("res://assets/arte/interfaz/medalla.png")
+const BRILLO := Color(1.3, 1.2, 1.05)      # al pasar el raton
+const MARCADO := Color(1.6, 1.35, 0.9)     # lo elegido, que se vea a la primera
+const GRIS := Color(0.55, 0.5, 0.5)        # desactivado
 
 
 static func texto(t: String, tam: int, color: Color, centrado: bool = false) -> Label:
@@ -45,33 +55,50 @@ static func ir_a(nodo: Node, ruta: String) -> void:
 		nodo.get_tree().change_scene_to_file(ruta)
 
 
-# El tema comun: botones oscuros con borde, dorado al pasar el raton y al
-# pulsar. Lo pone el autoload Transicion en la ventana.
+# El tema comun: botones de madera con filo dorado (se iluminan al pasar el
+# raton) y paneles con marco dorado. Lo pone el autoload Transicion en la
+# ventana.
 static func tema() -> Theme:
 	var t := Theme.new()
-	var caja := func(fondo: Color, borde: Color, ancho: int) -> StyleBoxFlat:
-		var s := StyleBoxFlat.new()
-		s.bg_color = fondo
-		s.border_color = borde
-		s.set_border_width_all(ancho)
-		s.set_corner_radius_all(2)
-		s.content_margin_left = 10
-		s.content_margin_right = 10
-		s.content_margin_top = 4
-		s.content_margin_bottom = 4
-		return s
-	t.set_stylebox("normal", "Button", caja.call(Color(0.13, 0.08, 0.08), Color(0.32, 0.2, 0.17), 1))
-	t.set_stylebox("hover", "Button", caja.call(Color(0.19, 0.11, 0.1), ORO, 2))
-	t.set_stylebox("pressed", "Button", caja.call(Color(0.22, 0.13, 0.1), ORO, 3))
-	t.set_stylebox("hover_pressed", "Button", caja.call(Color(0.22, 0.13, 0.1), ORO, 3))
-	t.set_stylebox("disabled", "Button", caja.call(Color(0.1, 0.06, 0.06), Color(0.2, 0.13, 0.12), 1))
+	t.set_stylebox("normal", "Button", caja(TEX_BOTON))
+	t.set_stylebox("hover", "Button", caja(TEX_BOTON, BRILLO))
+	t.set_stylebox("pressed", "Button", caja(TEX_BOTON_PULSADO, BRILLO))
+	t.set_stylebox("hover_pressed", "Button", caja(TEX_BOTON_PULSADO, BRILLO))
+	t.set_stylebox("disabled", "Button", caja(TEX_BOTON, GRIS))
 	t.set_stylebox("focus", "Button", StyleBoxEmpty.new())
+	t.set_stylebox("panel", "PanelContainer", marco())
+	# Los interruptores heredarian la madera del boton: van sin caja.
+	for estado: String in ["normal", "hover", "pressed", "hover_pressed", "disabled", "focus"]:
+		var nada := StyleBoxEmpty.new()
+		nada.set_content_margin_all(4)
+		t.set_stylebox(estado, "CheckButton", nada)
 	t.set_color("font_color", "Button", CREMA)
 	t.set_color("font_hover_color", "Button", ORO)
 	t.set_color("font_pressed_color", "Button", ORO)
 	t.set_color("font_hover_pressed_color", "Button", ORO)
 	t.set_color("font_disabled_color", "Button", APAGADO)
 	return t
+
+
+# Un dibujo estirado por los bordes (nueve trozos): las esquinas no se
+# deforman. El tinte multiplica el color; por encima de 1 aclara.
+static func caja(tex: Texture2D, tinte: Color = Color.WHITE, borde: int = 14) -> StyleBoxTexture:
+	var s := StyleBoxTexture.new()
+	s.texture = tex
+	s.modulate_color = tinte
+	s.set_texture_margin_all(borde)
+	s.content_margin_left = 14
+	s.content_margin_right = 14
+	s.content_margin_top = 4
+	s.content_margin_bottom = 4
+	return s
+
+
+# El panel de siempre: fondo oscuro con marco dorado.
+static func marco() -> StyleBoxTexture:
+	var s := caja(TEX_MARCO, Color.WHITE, 12)
+	s.set_content_margin_all(6)
+	return s
 
 
 # Cada boton suena a lo suyo: VOLVER y MENU a puerta, las pestanas a tick,
@@ -100,21 +127,38 @@ static func hueco() -> Control:
 	return h
 
 
-# Fondo de pantalla entera, que no se come los clics.
-static func fondo(color: Color = FONDO) -> ColorRect:
-	var f := ColorRect.new()
-	f.color = color
+# Fondo de pantalla entera (madera con el centro burdeos), que no se come
+# los clics.
+static func fondo() -> TextureRect:
+	var f := TextureRect.new()
+	f.name = "Fondo"
+	f.texture = TEX_FONDO
+	f.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	f.stretch_mode = TextureRect.STRETCH_SCALE
 	f.set_anchors_preset(Control.PRESET_FULL_RECT)
 	f.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return f
 
 
-# Lo marcado, con un borde dorado: el gris de pulsado casi no se ve.
+# Las medallas que tienes: la medalla y el numero.
+static func medallas(n: int, tam: int = 20) -> HBoxContainer:
+	var fila := HBoxContainer.new()
+	fila.name = "Medallas"
+	fila.add_theme_constant_override("separation", 6)
+	var m := TextureRect.new()
+	m.texture = TEX_MEDALLA
+	m.custom_minimum_size = Vector2(tam, tam * 1.5)
+	m.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	m.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	fila.add_child(m)
+	var l := texto(str(n), tam + 4, ORO)
+	l.name = "Cuenta"
+	fila.add_child(l)
+	return fila
+
+
+# Lo marcado (un boton que se queda pulsado), bien encendido: el pulsado
+# normal casi no se distingue.
 static func marco_dorado(b: Button) -> void:
-	var marco := StyleBoxFlat.new()
-	marco.bg_color = Color(0.2, 0.12, 0.1)
-	marco.set_border_width_all(3)
-	marco.border_color = ORO
-	marco.set_content_margin_all(6)
-	b.add_theme_stylebox_override("pressed", marco)
-	b.add_theme_stylebox_override("hover_pressed", marco)
+	b.add_theme_stylebox_override("pressed", caja(TEX_BOTON_PULSADO, MARCADO))
+	b.add_theme_stylebox_override("hover_pressed", caja(TEX_BOTON_PULSADO, MARCADO))

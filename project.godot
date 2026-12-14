@@ -16,6 +16,7 @@ run/main_scene="res://src/menus/menu_principal.tscn"
 config/use_custom_user_dir=true
 config/custom_user_dir_name="RogChess"
 config/features=PackedStringArray("4.5", "GL Compatibility")
+config/icon="res://assets/arte/interfaz/icono.png"
 run/max_fps=60
 
 [autoload]

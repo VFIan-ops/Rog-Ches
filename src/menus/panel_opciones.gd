@@ -36,11 +36,7 @@ func _ready() -> void:
 	var panel := PanelContainer.new()
 	panel.custom_minimum_size = Vector2(440, 0)
 	panel.set_anchors_preset(Control.PRESET_CENTER)
-	var estilo := StyleBoxFlat.new()   # opaco: lo de debajo no se transparenta
-	estilo.bg_color = Color(0.13, 0.07, 0.08)
-	estilo.set_border_width_all(2)
-	estilo.border_color = Ui.ORO
-	panel.add_theme_stylebox_override("panel", estilo)
+	panel.add_theme_stylebox_override("panel", Ui.marco())   # opaco: lo de debajo no se transparenta
 	add_child(panel)
 	var margen := MarginContainer.new()
 	for lado: String in ["left", "right", "top", "bottom"]:

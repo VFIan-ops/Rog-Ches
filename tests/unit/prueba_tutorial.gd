@@ -119,10 +119,10 @@ func prueba_menu_recomienda_el_tutorial() -> String:
 		motivo = "sin tutorial hecho no lo recomienda"
 	Progreso.tutorial_hecho = true
 	m.refrescar()
-	# lo borrado con queue_free sigue colgando hasta el fotograma: se mira la caja
+	# lo borrado con queue_free sigue colgando hasta el fotograma: se mira el submenu
 	var aviso: bool = false
 	var boton: bool = false
-	for n: Node in m._caja.get_children():
+	for n: Node in m._submenu.get_children():
 		aviso = aviso or n.name == "AvisoTutorial"
 		boton = boton or n.name == "Tutorial"
 	if motivo == "bien" and (aviso or not boton):

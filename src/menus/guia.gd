@@ -75,11 +75,7 @@ func _ready() -> void:
 	add_child(velo)
 	var panel := PanelContainer.new()
 	panel.custom_minimum_size = Vector2(620, 0)
-	var estilo := StyleBoxFlat.new()
-	estilo.bg_color = Color(0.13, 0.07, 0.08)
-	estilo.set_border_width_all(2)
-	estilo.border_color = Ui.ORO
-	panel.add_theme_stylebox_override("panel", estilo)
+	panel.add_theme_stylebox_override("panel", Ui.marco())
 	velo.add_child(panel)
 	var margen := MarginContainer.new()
 	for lado: String in ["left", "right", "top", "bottom"]:

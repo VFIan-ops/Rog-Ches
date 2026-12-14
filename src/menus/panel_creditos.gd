@@ -30,15 +30,23 @@ func _init() -> void:
 
 
 func _ready() -> void:
+	var centro := CenterContainer.new()
+	centro.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(centro)
+	var panel := PanelContainer.new()
+	panel.add_theme_stylebox_override("panel", Ui.marco())
+	centro.add_child(panel)
+	var margen := MarginContainer.new()
+	for lado: String in ["left", "right", "top", "bottom"]:
+		margen.add_theme_constant_override("margin_" + lado, 18)
+	panel.add_child(margen)
 	var caja := VBoxContainer.new()
-	caja.set_anchors_preset(Control.PRESET_FULL_RECT)
-	caja.alignment = BoxContainer.ALIGNMENT_CENTER
-	caja.add_theme_constant_override("separation", 6)
-	add_child(caja)
-	caja.add_child(Ui.texto("CRÉDITOS", 36, Ui.ORO, true))
+	caja.add_theme_constant_override("separation", 3)
+	margen.add_child(caja)
+	caja.add_child(Ui.texto("CRÉDITOS", 32, Ui.ORO, true))
 	for sec: Array in SECCIONES:
 		var sep := Control.new()
-		sep.custom_minimum_size = Vector2(0, 8)
+		sep.custom_minimum_size = Vector2(0, 6)
 		caja.add_child(sep)
 		caja.add_child(Ui.texto(String(sec[0]), 20, Ui.ORO, true))
 		for i: int in range(1, sec.size()):
@@ -46,7 +54,7 @@ func _ready() -> void:
 			l.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 			caja.add_child(l)
 	var sep2 := Control.new()
-	sep2.custom_minimum_size = Vector2(0, 12)
+	sep2.custom_minimum_size = Vector2(0, 8)
 	caja.add_child(sep2)
 	var b := Ui.boton("VOLVER", cerrar, "Volver")
 	b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER

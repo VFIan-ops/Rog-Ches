@@ -30,4 +30,25 @@
     - ✅ **9b**: la música (una por pantalla, la del jefe y la tormenta, victoria y derrota).
     - ✅ **9c**: efectos visuales (piezas que se deslizan, capturas, temblores, la tormenta).
     - ✅ **9d**: pulido general (fundidos entre pantallas, estilo de botones, créditos, confirmar abandonar).
-10. Exportación y beta. Después, el 1 contra 1.
+10. Arte e interfaz, por tandas. La referencia es la build final del juego
+    (14-12-2026): mismo aspecto y mismas pantallas. El arte se trae reducido al
+    tamaño al que se ve (ver `assets/arte/LEEME.md`), nunca a tamaño original.
+    - ✅ **10a**: la base. El tema de la interfaz (marcos de madera y oro, botones
+      de madera), el fondo de madera de las pantallas y el menú
+      principal con el salón animado, el logo que se junta y los botones de
+      piedra (JUGAR abre el submenú de partida).
+    - **10b**: el combate. Mesa de madera, tablero con marco y coordenadas, barra de
+      arriba (turno, despliegues, cartas, oro), tienda en vitrina, ficha de la
+      pieza al pasar el ratón, inventario abajo y huecos de gambits.
+    - **10c**: piezas, cartas, sobres y gambits con su arte y los marcos de cada
+      rareza (tienda, inventario, carta en grande, colección).
+    - **10d**: la run con las pantallas de la build: equipo inicial, ELIGE TU CAMINO
+      (mapa con los tres rivales y el jefe), recompensas, tienda de medallas y
+      resumen al acabar. Antes de tocar reglas, decidir con el usuario lo que
+      cambia: piezas sorteadas al empezar, mazo de 20 cartas, terrenos y
+      tamaños de tablero, favoritos.
+    - **10e**: colección (pestañas y "tu configuración"), opciones, pausa, guías y
+      créditos con el mismo arte.
+11. Exportación y beta: tamaño de la build web, carga, prueba en navegadores.
+    Después, el 1 contra 1 (fuera de la build del concurso: no puede llevar
+    servidor).

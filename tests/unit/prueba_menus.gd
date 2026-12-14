@@ -20,7 +20,7 @@ func prueba_menu_sin_run_ofrece_nueva_run() -> String:
 	var m: MenuPrincipal = MENU.instantiate()
 	_arbol().root.add_child(m)
 	var motivo: String = "bien"
-	for n: String in ["Jugar", "Tienda", "Libre", "Opciones", "Coleccion"]:
+	for n: String in ["Jugar", "NuevaRun", "Tienda", "Libre", "Opciones", "Coleccion", "Creditos"]:
 		if m.find_child(n, true, false) == null:
 			motivo = "falta el boton %s" % n
 	if m.find_child("Continuar", true, false) != null:
@@ -34,7 +34,7 @@ func prueba_menu_con_run_ofrece_continuar() -> String:
 	EstadoRun.actual = EstadoRun.nueva("estandar", 3)
 	var m: MenuPrincipal = MENU.instantiate()
 	_arbol().root.add_child(m)
-	var motivo: String = "bien" if m.find_child("Continuar", true, false) != null and m.find_child("Jugar", true, false) == null else "con run no sale CONTINUAR"
+	var motivo: String = "bien" if m.find_child("Continuar", true, false) != null and m.find_child("NuevaRun", true, false) == null else "con run no sale CONTINUAR"
 	m.free()
 	_limpiar()
 	return motivo
@@ -193,10 +193,56 @@ func prueba_creditos_desde_el_menu() -> String:
 
 func prueba_tema_de_botones() -> String:
 	var t: Theme = Ui.tema()
-	var hover: StyleBoxFlat = t.get_stylebox("hover", "Button") as StyleBoxFlat
-	if hover == null or hover.border_color != Ui.ORO:
-		return "el tema no pone el borde dorado"
+	var normal: StyleBoxTexture = t.get_stylebox("normal", "Button") as StyleBoxTexture
+	var hover: StyleBoxTexture = t.get_stylebox("hover", "Button") as StyleBoxTexture
+	if normal == null or normal.texture != Ui.TEX_BOTON or hover == null or hover.modulate_color != Ui.BRILLO:
+		return "los botones no son de madera o no se iluminan"
+	var panel: StyleBoxTexture = t.get_stylebox("panel", "PanelContainer") as StyleBoxTexture
+	if panel == null or panel.texture != Ui.TEX_MARCO:
+		return "los paneles no llevan el marco dorado"
 	var raiz: Window = _arbol().root
 	if raiz.get_node_or_null("Transicion") != null and raiz.theme == null:
 		return "la ventana no lleva el tema"
 	return "bien"
+
+
+# ---------------------------------------------------------------- arte (10a)
+
+func prueba_jugar_abre_el_submenu_y_volver_lo_cierra() -> String:
+	_limpiar()
+	var m: MenuPrincipal = MENU.instantiate()
+	_arbol().root.add_child(m)
+	var motivo: String = "bien"
+	var portada: Control = m.find_child("Portada", true, false)
+	var submenu: Control = m.find_child("Submenu", true, false)
+	if not portada.visible or submenu.visible:
+		motivo = "no arranca en la portada"
+	m.abrir_jugar()
+	if motivo == "bien" and (not m.en_submenu or portada.visible):
+		motivo = "JUGAR no deja la portada"
+	if motivo == "bien" and submenu.find_child("NuevaRun", true, false) == null:
+		motivo = "el submenu no ofrece NUEVA RUN"
+	m.atras()
+	if motivo == "bien" and (m.en_submenu or submenu.visible):
+		motivo = "VOLVER no cierra el submenu"
+	m.free()
+	return motivo
+
+
+func prueba_el_menu_ensena_las_medallas() -> String:
+	_limpiar()
+	Progreso.medallas = 7
+	var m: MenuPrincipal = MENU.instantiate()
+	_arbol().root.add_child(m)
+	var cuenta: Label = m.find_child("Cuenta", true, false)
+	var motivo: String = "bien" if cuenta != null and cuenta.text == "7" else "no salen las medallas"
+	m.free()
+	_limpiar()
+	return motivo
+
+
+func prueba_las_pantallas_llevan_el_fondo_de_madera() -> String:
+	var f: TextureRect = Ui.fondo()
+	var motivo: String = "bien" if f.texture == Ui.TEX_FONDO and f.mouse_filter == Control.MOUSE_FILTER_IGNORE else "el fondo no es el de madera"
+	f.free()
+	return motivo
