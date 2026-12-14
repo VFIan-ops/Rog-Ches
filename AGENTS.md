@@ -265,6 +265,11 @@ En `src/run/`, sin nodos salvo la pantalla:
 - Las pruebas guardan en `user://pruebas_progreso.save`: lo pone
   `tests/correr_pruebas.gd` y lo borra al final, así que nunca pisan el
   guardado del juego.
+- `user://` es una carpeta propia (`config/custom_user_dir_name` en
+  `project.godot`; en Windows, `%APPDATA%\RogChess`). No cambies eso: la
+  carpeta por defecto de Godot va por el nombre del proyecto y se mezclaría
+  con la de otros proyectos que se llamen igual. En la web, cada web tiene
+  su propio almacenamiento.
 - `combate_escena` mira `EstadoRun.actual`: con una run y un rival elegido
   no hay desplegables: tus gambits son los equipados, y el rey, los gambits,
   la dificultad y la tienda del rival salen de su tirada. Su tienda saca sus favoritas un 35 % de
