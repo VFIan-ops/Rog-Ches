@@ -103,8 +103,13 @@ func _comprar(i: int) -> void:
 		return
 	if not combate.economia.hay_hueco(bando):
 		aviso.emit("INVENTARIO LLENO")
-	elif not combate.tienda.comprar(i, combate.economia, bando):
-		aviso.emit("NO TIENES ORO SUFICIENTE")
+	else:
+		var tipo: String = combate.tienda.huecos[i]
+		if not combate.tienda.comprar(i, combate.economia, bando):
+			aviso.emit("NO TIENES ORO SUFICIENTE")
+		elif tipo != "":
+			var r: String = Catalogo.pieza(tipo).rareza
+			Sonido.efecto("comprar", "" if r == Rareza.COMUN else r)
 
 
 func _cambiar() -> void:
@@ -112,6 +117,8 @@ func _cambiar() -> void:
 		return
 	if not combate.tienda.reroll(combate.economia, bando, combate.turno.numero):
 		aviso.emit("NO TIENES ORO SUFICIENTE")
+	else:
+		Sonido.efecto("cambiar_tienda")
 
 
 func _comprar_sobre(i: int) -> void:
@@ -119,5 +126,9 @@ func _comprar_sobre(i: int) -> void:
 		return
 	if not combate.economia.hay_hueco_carta(bando):
 		aviso.emit("NO TE CABEN MÁS CARTAS")
-	elif combate.comprar_sobre(i).is_empty():
-		aviso.emit("NO TIENES ORO SUFICIENTE")
+	else:
+		var sid: String = combate.tienda.sobres[i]
+		if combate.comprar_sobre(i).is_empty():
+			aviso.emit("NO TIENES ORO SUFICIENTE")
+		else:
+			Sonido.efecto("comprar_sobre", String(SOBRES.get(sid, ["", Rareza.COMUN])[1]))

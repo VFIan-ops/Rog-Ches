@@ -36,8 +36,7 @@ func prueba_lecciones_se_pueden_cumplir() -> String:
 	c = _combate("rey")
 	if Tutorial.cumplida("comprar", c) or Tutorial.cumplida("desplegar", c):
 		return "comprar: cumplida sin comprar"
-	# como la pantalla: con el oro de salida solo llega para el peon
-	c.economia.ganar(B, Tutorial.ORO_EXTRA)
+	c.economia.ganar(B, Tutorial.ORO_EXTRA)   # como en la leccion
 	var hueco: int = c.tienda.huecos.find(c.tienda.huecos.filter(func(h: String) -> bool: return h != "").front())
 	if hueco < 0 or not c.tienda.comprar(hueco, c.economia, B) or not Tutorial.cumplida("comprar", c):
 		return "comprar: comprar no la cumple"

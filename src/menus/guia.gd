@@ -53,6 +53,7 @@ static func mostrar(padre: Node, id: String) -> Guia:
 	Progreso.guardar()
 	var g := Guia.new(id)
 	padre.add_child(g)
+	Sonido.efecto("guia")
 	return g
 
 

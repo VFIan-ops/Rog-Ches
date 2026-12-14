@@ -30,7 +30,18 @@ static func boton(t: String, al_pulsar: Callable, nombre: String) -> Button:
 	b.custom_minimum_size = Vector2(200, 46)
 	b.focus_mode = Control.FOCUS_NONE
 	b.pressed.connect(al_pulsar)
+	b.pressed.connect(Sonido.efecto.bind(sonido_de_boton(nombre)))
 	return b
+
+# Cada boton suena a lo suyo: VOLVER y MENU a puerta, las pestanas a tick,
+# el resto a madera.
+# a tick, el resto a madera.
+static func sonido_de_boton(nombre: String) -> String:
+	if nombre in ["Volver", "Menu", "VolverMenu", "SalirMenu"]:
+		return "volver"
+	if nombre.begins_with("Pestana_"):
+		return "pestana"
+	return "boton"
 
 
 static func icono(tex: Texture2D, lado: int) -> TextureRect:

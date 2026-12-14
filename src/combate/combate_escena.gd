@@ -25,6 +25,10 @@ extends Node2D
 #  PAUSA: Esc para la partida (SEGUIR, OPCIONES, SALIR AL MENU).
 #  Salir de un combate de la run lo deja a medias: se repite al volver.
 #
+#  SONIDO: _conectar_sonidos() pide a Sonido lo que pasa en el
+#  combate (mover, capturar, desplegar por rareza, coronar, cartas, sobres,
+#  jaque dado o recibido, tormenta, meteorito); los avisos suenan a error.
+#
 #  TUTORIAL: con modo_tutorial no hay desplegables, los dos reyes
 #  son el estandar, sin gambits, y el rival no hace nada (pasa el turno).
 #  La escena del tutorial (src/menus/tutorial.gd) pone cada leccion con
@@ -77,8 +81,9 @@ func _ready() -> void:
 	hud.fin_turno_pulsado.connect(_fin_turno)
 	hud.otra_partida_pulsada.connect(_al_pulsar_final)
 	inventario.elegido.connect(_al_elegir_inventario)
-	inventario.aviso.connect(func(t: String) -> void: hud.mensaje(t))
-	tienda.aviso.connect(func(t: String) -> void: hud.mensaje(t))
+	inventario.aviso.connect(_avisar_error)
+	tienda.aviso.connect(_avisar_error)
+	tablero.pieza_seleccionada.connect(func(_c: Vector2i) -> void: Sonido.efecto("seleccionar"))
 	tablero.despliegue_cancelado.connect(func() -> void: inventario.soltar())
 	var libre: bool = forzar_libre
 	forzar_libre = false
@@ -113,8 +118,8 @@ func _montar_cartas() -> void:
 		carta_grande.mostrar(combate, cartas.bando, i))
 	carta_grande.usar.connect(_usar_carta)
 	carta_grande.vender.connect(func(i: int) -> void:
-		if combate.turno.bando == cartas.bando:
-			combate.economia.vender_carta(cartas.bando, i)
+		if combate.turno.bando == cartas.bando and combate.economia.vender_carta(cartas.bando, i) > 0:
+			Sonido.efecto("monedas")
 		carta_grande.cerrar_carta())
 	tablero.carta_cancelada.connect(func() -> void: cartas.refrescar())
 	tablero.carta_pide_segundo.connect(func() -> void:
@@ -127,7 +132,7 @@ func _usar_carta(i: int) -> void:
 		return
 	var motivo: String = combate.puede_usar_carta(i)
 	if motivo != "":
-		hud.mensaje(motivo)
+		_avisar_error(motivo)
 		return
 	carta_grande.cerrar_carta()
 	var id: String = combate.economia.cartas[combate.turno.bando][i]
@@ -362,6 +367,7 @@ func nueva_partida(montaje: TableroEstado = null) -> void:
 	var vista: Vector2 = get_viewport_rect().size
 	var centro := Vector2(586, vista.y / 2.0)
 	tablero.position = (centro - tablero.tamano() / 2.0).round()
+	_conectar_sonidos()
 	combate.empezar()
 	_refrescar_gambits()
 	var lineas: Array[String] = []
@@ -374,6 +380,25 @@ func nueva_partida(montaje: TableroEstado = null) -> void:
 			lineas.append(tr("EL VIDENTE ANULA %s") % Catalogo.gambit(g).nombre.to_upper())
 	if not lineas.is_empty():
 		hud.mensaje("\n".join(lineas), 2.5)
+
+
+func _avisar_error(texto: String) -> void:
+	hud.mensaje(texto)
+	Sonido.efecto("error")
+
+
+func _conectar_sonidos() -> void:
+	combate.desplegada.connect(func(_c: Vector2i, p: Pieza) -> void:
+		var def: PiezaDef = Catalogo.pieza(p.tipo)
+		Sonido.efecto("desplegar", def.rareza if def != null else Rareza.COMUN))
+	combate.coronada.connect(func(_c: Vector2i, _p: Pieza) -> void: Sonido.efecto("coronar"))
+	combate.carta_usada.connect(func(_b: String, id: String) -> void:
+		var def: CartaDef = Catalogo.carta(id)
+		var r: String = def.rareza if def != null else Rareza.COMUN
+		Sonido.efecto("carta", "" if r == Rareza.COMUN else r))
+	combate.sobre_abierto.connect(func(_b: String, _ids: Array[String]) -> void: Sonido.efecto("abrir_sobre"))
+	combate.tormenta.anillo_caido.connect(func(_a: int, _cs: Array[Vector2i]) -> void: Sonido.efecto("tormenta"))
+	combate.meteorito.connect(func(_c: Vector2i) -> void: Sonido.efecto("meteorito"))
 
 
 func _al_elegir_inventario(indice: int) -> void:
@@ -392,12 +417,15 @@ func _fin_turno() -> void:
 		combate.terminar_turno()
 
 
-func _al_jugar(_desde: Vector2i, hasta: Vector2i, _comida: Pieza) -> void:
+func _al_jugar(_desde: Vector2i, hasta: Vector2i, comida: Pieza) -> void:
+	Sonido.efecto("capturar" if comida != null else "mover")
 	if combate.acabado:
 		return
 	var p: Pieza = combate.tablero.pieza_en(hasta)
 	if p == null or not Movimientos.en_jaque(combate.tablero, Bando.contrario(p.bando)):
 		return
+	# jaque: el tuyo suena a ataque, el del rival a peligro
+	Sonido.efecto("jaque_dado" if p.bando in tablero.bandos_humanos else "jaque_recibido")
 	# La senal llega antes de que Combate cierre el turno por el jaque.
 	if p.bando in combate.jaque_cierra_turno_de and p.bando in tablero.bandos_humanos:
 		hud.mensaje("JAQUE: TERMINA TU TURNO")
@@ -498,7 +526,8 @@ func _al_terminar(ganador: String, motivo: String) -> void:
 		hud.final(texto, "REPETIR")
 	elif ganador == Bando.BLANCAS:   # en la run tu eres las blancas
 		_resultado = "gana"
-		run.ganar()
+		if String(run.ganar().get("jefe", "")) != "":
+			Sonido.efecto("jefe_vencido")
 		Progreso.guardar()
 		hud.final(texto, "SEGUIR")
 	else:

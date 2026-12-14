@@ -366,6 +366,7 @@ func _marcar(si: bool, i: int) -> void:
 func coger() -> void:
 	var run: EstadoRun = EstadoRun.actual
 	if run != null and run.cobrar(_elegidos.duplicate()):
+		Sonido.efecto("premio")
 		refrescar()
 
 
@@ -568,6 +569,7 @@ func _oferta(o: Dictionary, i: int, run: EstadoRun) -> Control:
 
 func comprar(i: int) -> void:
 	if Progreso.comprar(i, EstadoRun.actual):
+		Sonido.efecto("desbloquear")
 		refrescar()
 
 

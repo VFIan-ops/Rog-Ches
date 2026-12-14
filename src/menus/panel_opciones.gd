@@ -11,6 +11,7 @@ extends ColorRect
 #
 #  BORRAR PROGRESO pide dos pulsaciones: la primera solo pregunta.
 #  VOLVER A VER LAS GUIAS hace que las guias salgan otra vez.
+#  EFECTOS: el volumen de los sonidos, de 0 a 100.
 # =========================================================
 
 signal cerrado
@@ -79,6 +80,21 @@ func _montar() -> void:
 	completa.button_pressed = bool(aj.get("pantalla_completa")) if aj != null else true
 	completa.toggled.connect(_pantalla_completa)
 	_caja.add_child(completa)
+	var fila_vol := HBoxContainer.new()
+	fila_vol.alignment = BoxContainer.ALIGNMENT_CENTER
+	fila_vol.add_theme_constant_override("separation", 12)
+	_caja.add_child(fila_vol)
+	fila_vol.add_child(Ui.texto("EFECTOS", 18, Ui.CREMA))
+	var vol := HSlider.new()
+	vol.name = "VolumenEfectos"
+	vol.min_value = 0
+	vol.max_value = 100
+	vol.step = 10
+	vol.custom_minimum_size = Vector2(220, 24)
+	vol.focus_mode = Control.FOCUS_NONE
+	vol.value = roundf((float(aj.get("volumen_efectos")) if aj != null else 0.8) * 100.0)
+	vol.value_changed.connect(poner_volumen_efectos)
+	fila_vol.add_child(vol)
 	var guias := Ui.boton("GUÍAS ACTIVADAS" if Progreso.guias_vistas.is_empty() else "VOLVER A VER LAS GUÍAS", volver_a_ver_guias, "Guias")
 	guias.disabled = Progreso.guias_vistas.is_empty()
 	_caja.add_child(guias)
@@ -104,6 +120,14 @@ func _pantalla_completa(si: bool) -> void:
 	var aj: Node = _ajustes()
 	if aj != null:
 		aj.call("poner_pantalla_completa", si)
+
+
+# 0 a 100. Suena uno de prueba para oir como queda.
+func poner_volumen_efectos(v: float) -> void:
+	var aj: Node = _ajustes()
+	if aj != null:
+		aj.call("poner_volumen_efectos", v / 100.0)
+	Sonido.efecto("boton")
 
 
 func volver_a_ver_guias() -> void:

@@ -76,5 +76,6 @@ func _pulsar(i: int) -> void:
 func _vender_elegida() -> void:
 	if seleccion < 0:
 		return
-	combate.economia.vender(bando, seleccion)
+	if combate.economia.vender(bando, seleccion) > 0:
+		Sonido.efecto("monedas")
 	soltar()

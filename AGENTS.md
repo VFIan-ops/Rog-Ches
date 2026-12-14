@@ -21,7 +21,8 @@ pregunta antes de inventarla.
 | `src/combate/`, `src/run/`, `src/menus/` | escenas y su lógica de vista |
 | `src/fx/` | efectos visuales, uno por fichero, escuchan señales del core |
 | `src/ui/` | componentes reutilizables y el Theme |
-| `src/autoload/` | `Debug` (y más adelante `Ajustes`, `Textos`, `Audio`, `Progreso`) |
+| `src/audio/` | `Sonido` (estático): por donde se piden los sonidos |
+| `src/autoload/` | `Debug`, `Ajustes` (idioma, pantalla completa y volumen) y `Audio` (hace sonar lo que pide `Sonido`) |
 | `assets/` | solo arte y audio **finales y a tamaño de juego** |
 | `tests/unit/` | pruebas headless; `tests/escena/` las que necesitan ventana |
 
@@ -373,6 +374,30 @@ espera colgada guardaría el combate en memoria para siempre. Salir de un
 combate de la run lo deja a medias: se repite al volver. En la Encrucijada,
 Esc cierra la tienda o vuelve al menú.
 
+### Sonido
+
+- Se pide por el nombre de lo que pasa: `Sonido.efecto("mover")`,
+  `Sonido.efecto("desplegar", "rara")`. Los ficheros están en
+  `assets/audio/sfx/` con ese nombre, en OGG mono: `mover_1.ogg` y
+  `mover_2.ogg` = uno al azar; `desplegar_rara.ogg` = variante (si falta,
+  suena `desplegar`). Pedir uno que no existe no suena y no falla. De dónde
+  sale cada uno, con autor, licencia y enlace: `assets/audio/CREDITOS.md`.
+- `Sonido` apunta lo pedido en `Sonido.pedidos`: las pruebas miran eso
+  (`tests/unit/prueba_sonido.gd`, que también comprueba que existen todos
+  los que se usan; si añades uno, añádelo a `USADOS`).
+- El autoload `Audio` monta el índice con `ResourceLoader.list_directory`
+  (funciona también exportado), crea los buses `Musica` y `Efectos` y toca en
+  12 voces con el tono un poco al azar. En headless no suena: el servidor de
+  audio no mezcla y los sonidos se quedarían cargados al cerrar.
+- Dónde se piden: `CombateEscena._conectar_sonidos()` y `_al_jugar` (mover,
+  capturar, jaque dado o recibido, desplegar por rareza, coronar, carta por
+  rareza, sobre, tormenta y meteorito), `PanelTienda` (comprar por rareza,
+  sobre y cambiar), vender (monedas), avisos (error), `Ui.boton` (todo botón,
+  según `Ui.sonido_de_boton`: VOLVER y MENÚ a puerta, las pestañas a tick),
+  la Encrucijada (premio y desbloquear), jefe vencido y `Guia`.
+- Volumen: `Ajustes.volumen_efectos` y `volumen_musica` (de 0 a 1, en
+  `ajustes.cfg`); en Opciones, el deslizador EFECTOS.
+
 ### Idioma
 
 - Por defecto castellano (`Ajustes.IDIOMA_DEFECTO`), aunque el sistema esté en
@@ -425,6 +450,6 @@ run: Encrucijada con 3 rivales, jefes que desbloquean su rey, perder acaba la
 run), 7b (tu equipo de la run y los premios: draft, directo y cofre), 7c
 (las medallas y su tienda) y 7d (el guardado) hechas: la fase 7 está
 completa. 8a (menú principal, opciones y pausa), 8b (la colección) y 8c (el
-tutorial y las guías) hechas: la fase 8 está completa. Siguiente: 9,
-efectos, sonido y pulido.
+tutorial y las guías) hechas: la fase 8 está completa. 9a (los efectos de
+sonido y el volumen) hecha. Siguiente: 9b, la música.
 El plan por fases está en `docs/PLAN.md`.
