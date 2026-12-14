@@ -19,7 +19,7 @@ pregunta antes de inventarla.
 | `src/data/` | tipos de recurso (`PiezaDef`, `CartaDef`, `GambitDef`, `ReyDef`...) |
 | `datos/` | los `.tres` con los datos del juego. Balancear = editar aquí, no código |
 | `src/combate/`, `src/run/`, `src/menus/` | escenas y su lógica de vista |
-| `src/fx/` | efectos visuales, uno por fichero, escuchan señales del core |
+| `src/fx/` | efectos visuales: `Fx` (estático) con `estallido`, `anillo`, `destello`, `temblor` y `rebote`; nodos que se borran solos |
 | `src/ui/` | componentes reutilizables y el Theme |
 | `src/audio/` | `Sonido` (estático): por donde se piden los sonidos |
 | `src/autoload/` | `Debug`, `Ajustes` (idioma, pantalla completa y volumen) y `Audio` (hace sonar lo que pide `Sonido`) |
@@ -362,7 +362,7 @@ vea nítida como el pixel art.
 | `src/menus/coleccion.gd` | `Coleccion`: pestañas REYES, PIEZAS, CARTAS y GAMBITS con todo lo del juego (por rareza; los reyes, por nivel), lo que no tienes apagado, y a la derecha la ficha de lo que pulses: qué hace y cómo se consigue. `Coleccion.estado(tipo, id)`: "tuyo" (para siempre), "run" (en la run en curso), "especial" (pieza que no sale en la tienda) o "bloqueado". VOLVER o Esc vuelven al menú |
 | `src/menus/tutorial.gd` | `Tutorial` (`tutorial.tscn`): 6 lecciones (`LECCIONES`: rey, comprar, desplegar, infantería, capturar y mate) sobre `combate.tscn` en `modo_tutorial`: reyes estándar, sin gambits ni desplegables, el rival pasa el turno (`rival_pasivo`) y la tienda ofrece solo `piezas_tienda`; en la de comprar se da `ORO_EXTRA`. `montaje(leccion)` y `cumplida(leccion, combate)` son estáticas, para probarlas sin pantalla; `_process` mira si se ha cumplido, saca "¡BIEN!" y pasa a la siguiente. Al acabar, `Progreso.tutorial_hecho` y el cartel final; con él puesto, el combate de debajo deja de recoger Esc (si no, la pausa quedaría tapada y los botones del cartel no responderían) |
 | `src/menus/guia.gd` | `Guia` (CanvasLayer 20): el cartel que explica una pantalla la primera vez que la ves (`GUIAS`: Encrucijada, premio, tienda de medallas, combate de la run y colección). Se cierra con ENTENDIDO o Esc. `Guia.mostrar(padre, id)` devuelve null si ya se vio; las vistas van a `Progreso.guias_vistas`. `Guia.activas = false` en las pruebas: lo pone `correr_pruebas.gd` y las pruebas de guías lo encienden |
-| `src/menus/panel_opciones.gd` | `PanelOpciones`: capa encima de quien la abre (menú o pausa), con `PROCESS_MODE_ALWAYS` para que funcione en pausa. Idioma, pantalla completa (`Ajustes.poner_pantalla_completa`), VOLVER A VER LAS GUÍAS y BORRAR PROGRESO con dos pulsaciones (`Progreso.borrar()`; solo desde el menú). Usa `/root/Ajustes` si existe: en las pruebas con `--script` no hay autoloads |
+| `src/menus/panel_opciones.gd` | `PanelOpciones`: capa encima de quien la abre (menú o pausa), con `PROCESS_MODE_ALWAYS` para que funcione en pausa. Idioma, pantalla completa (`Ajustes.poner_pantalla_completa`), MÚSICA y EFECTOS, TEMBLOR DE PANTALLA, VOLVER A VER LAS GUÍAS y BORRAR PROGRESO con dos pulsaciones (`Progreso.borrar()`; solo desde el menú). Usa `/root/Ajustes` si existe. Ojo: con `--script` los autoloads sí se cargan (Godot 4.5); `correr_pruebas.gd` hace que Ajustes guarde en `user://pruebas_ajustes.cfg` y lo borra al acabar, así las pruebas no tocan los ajustes del jugador |
 
 En el combate, Esc pausa (`CombateEscena.pausar()`: `get_tree().paused` y
 la capa `Pausa` con SEGUIR, OPCIONES y SALIR AL MENÚ). Con el juego en
@@ -407,6 +407,21 @@ Esc cierra la tienda o vuelve al menú.
   `assets/audio/cortinillas/victoria.ogg` y luego pasa a la pista. Derrota y
   tablas: `cortinilla("derrota")` y luego silencio. Las pruebas miran
   `Sonido.musica_actual` y `Sonido.cortinilla_ultima`.
+
+### Efectos visuales
+
+`TableroVista` tiene una capa de efectos (`capa_fx`, encima de todo) y le pide
+a `Fx`: rebote al aterrizar (mover y desplegar); chispas al capturar (del
+color del que cae, y rojas) con un temblor pequeño; una onda del color de la
+rareza al desplegar (y chispas si es épica o legendaria); onda, chispas y
+destello dorados al coronar; onda roja y temblor en jaque; destello morado
+por casilla y temblor fuerte cuando cae un anillo de la tormenta; explosión
+naranja con el meteorito; onda azul donde cae una habilidad; y chispas
+doradas al ganar (`celebrar()`). Nada espera a los efectos. `Fx.temblores`
+apaga los temblores (Opciones: TEMBLOR DE PANTALLA, `Ajustes.temblor`).
+Ojo con los nombres: dos hijos con el mismo nombre se renombran solos
+(`@Caja@12`), así que las pruebas los cuentan por tipo (`Fx.Onda`, `Fx.Caja`,
+`CPUParticles2D`).
 
 ### Idioma
 
@@ -461,6 +476,6 @@ run), 7b (tu equipo de la run y los premios: draft, directo y cofre), 7c
 (las medallas y su tienda) y 7d (el guardado) hechas: la fase 7 está
 completa. 8a (menú principal, opciones y pausa), 8b (la colección) y 8c (el
 tutorial y las guías) hechas: la fase 8 está completa. 9a (los efectos de
-sonido y el volumen) y 9b (la música) hechas. Siguiente: 9c, los efectos
-visuales.
+sonido y el volumen), 9b (la música) y 9c (los efectos visuales) hechas.
+Siguiente: 9d, el pulido general.
 El plan por fases está en `docs/PLAN.md`.

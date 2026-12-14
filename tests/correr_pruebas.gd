@@ -18,8 +18,14 @@ const CARPETA := "res://tests/unit"
 # escena colgada de ella no recibe _ready.
 func _initialize() -> void:
 	await process_frame
-	# Con --script no hay autoloads: se pone a mano el idioma por defecto del
-	# juego (Ajustes.IDIOMA_DEFECTO), o saldria el del sistema.
+	# Los autoloads SI estan con --script (Godot 4.5), y Ajustes ya ha cargado
+	# los del jugador: lo que las pruebas cambien se guarda aparte y se borra.
+	var aj: Node = root.get_node_or_null("Ajustes")
+	if aj != null:
+		aj.set("ruta", "user://pruebas_ajustes.cfg")
+	Fx.temblores = true
+	# Se pone a mano el idioma por defecto del juego (Ajustes.IDIOMA_DEFECTO),
+	# o saldria el del sistema.
 	TranslationServer.set_locale("es")
 	# El guardado de las pruebas va aparte: nunca pisa el del juego.
 	Progreso.ruta = "user://pruebas_progreso.save"
@@ -52,5 +58,6 @@ func _initialize() -> void:
 		quit(1)
 		return
 	Progreso.borrar()
+	DirAccess.remove_absolute("user://pruebas_ajustes.cfg")
 	print(">> RESULTADO: bien" if fallos == 0 else ">> RESULTADO: MAL en %d" % fallos)
 	quit(0 if fallos == 0 else 1)

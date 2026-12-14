@@ -64,6 +64,7 @@ var _casillas_despliegue: Array[Vector2i] = []
 var _sprites: Dictionary = {}       # Vector2i -> Sprite2D
 var _capa_piezas: Node2D
 var _capa_marcas: Node2D
+var capa_fx: Node2D   # efectos visuales, encima de todo
 var _acciones: Dictionary = {}           # casilla -> accion de la pieza elegida
 var _marioneta: Vector2i = SIN_CASILLA   # pieza rival elegida con los hilos
 # Modo carta: la carta del hueco 'carta' espera a que toques una
@@ -83,6 +84,10 @@ func _ready() -> void:
 	_capa_marcas.z_index = 1
 	_capa_marcas.draw.connect(_dibujar_marcas)
 	add_child(_capa_marcas)
+	capa_fx = Node2D.new()
+	capa_fx.name = "Fx"
+	capa_fx.z_index = 2
+	add_child(capa_fx)
 
 
 func montar(c: Combate) -> void:
@@ -112,7 +117,12 @@ func montar(c: Combate) -> void:
 	c.accion_hecha.connect(func(_d: Vector2i, _o: Vector2i, _t: String) -> void: _deseleccionar())
 	c.jugada_hecha.connect(_tras_jugada)
 	c.turno_cambiado.connect(func(_n: int, _b: String) -> void: _deseleccionar())
-	c.tormenta.anillo_caido.connect(func(_a: int, _cs: Array[Vector2i]) -> void: queue_redraw())
+	c.tormenta.anillo_caido.connect(_al_caer_anillo)
+	c.meteorito.connect(_al_caer_meteorito)
+	c.accion_hecha.connect(_al_accion)
+	for n: Node in capa_fx.get_children():
+		capa_fx.remove_child(n)
+		n.queue_free()
 	queue_redraw()
 
 
@@ -237,6 +247,12 @@ func pulsar(c: Vector2i) -> void:
 # Tras una jugada del peon chino que puede seguir saltando, queda elegido.
 func _tras_jugada(_d: Vector2i, _h: Vector2i, _p: Pieza) -> void:
 	_repintar()
+	# jaque: onda roja en el rey amenazado y un temblor pequeno
+	for b: String in [Bando.BLANCAS, Bando.NEGRAS]:
+		var rey: Vector2i = combate.tablero.rey_de(b)
+		if rey != SIN_CASILLA and Movimientos.en_jaque(combate.tablero, b):
+			Fx.anillo(capa_fx, _centro_de(rey), COLOR_SANGRE, 42.0, 5.0, 0.6)
+			Fx.temblor(self, 3.0)
 
 
 func _seguir_cadena() -> void:
@@ -474,14 +490,25 @@ func _crear_sprite(c: Vector2i, p: Pieza) -> void:
 
 
 # Llega antes que _al_mover: el sprite de 'c' aun es el de la victima.
-func _al_capturar(c: Vector2i, _p: Pieza) -> void:
+func _al_capturar(c: Vector2i, p: Pieza) -> void:
 	var comida: Sprite2D = _sprites.get(c, null) as Sprite2D
 	if comida == null:
 		return
 	_sprites.erase(c)
-	var tw_c := comida.create_tween()
+	var tw_c := comida.create_tween().set_parallel()
 	tw_c.tween_property(comida, "modulate:a", 0.0, DURACION_JUGADA)
-	tw_c.tween_callback(comida.queue_free)
+	tw_c.tween_property(comida, "scale", comida.scale * 1.25, DURACION_JUGADA)
+	tw_c.chain().tween_callback(comida.queue_free)
+	# chispas del color del que cae, cuando llega el que come
+	var color: Color = Color(0.95, 0.9, 0.78) if p.bando == Bando.BLANCAS else Color(0.35, 0.2, 0.22)
+	var capa: Node2D = capa_fx
+	var centro: Vector2 = _centro_de(c)
+	var tw := create_tween()
+	tw.tween_interval(DURACION_JUGADA * 0.8)
+	tw.tween_callback(func() -> void:
+		Fx.estallido(capa, centro, color, 18, 240.0)
+		Fx.estallido(capa, centro, COLOR_SANGRE, 8, 180.0)
+		Fx.temblor(self, 4.0, 0.2))
 
 
 func _al_mover(desde: Vector2i, hasta: Vector2i) -> void:
@@ -491,6 +518,7 @@ func _al_mover(desde: Vector2i, hasta: Vector2i) -> void:
 		_sprites[hasta] = s
 		var tw := s.create_tween()
 		tw.tween_property(s, "position", _pos_pieza(hasta), DURACION_JUGADA).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		Fx.rebote(s, DURACION_JUGADA)
 	_ultima = [desde, hasta]
 	queue_redraw()
 
@@ -503,6 +531,7 @@ func _al_retirar(c: Vector2i, _p: Pieza) -> void:
 	var tw := s.create_tween()
 	tw.tween_property(s, "modulate", Color(COLOR_AVISO, 0.0), 0.4)
 	tw.tween_callback(s.queue_free)
+	Fx.estallido(capa_fx, _centro_de(c), COLOR_AVISO, 14, 120.0)
 
 
 func _al_poner(c: Vector2i, p: Pieza) -> void:
@@ -515,11 +544,54 @@ func _al_poner(c: Vector2i, p: Pieza) -> void:
 	var tw := s.create_tween().set_parallel()
 	tw.tween_property(s, "modulate:a", 1.0, DURACION_JUGADA)
 	tw.tween_property(s, "position", _pos_pieza(c), DURACION_JUGADA).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	Fx.rebote(s, DURACION_JUGADA)
+	# aparece con una onda del color de su rareza; las buenas, con chispas
+	var def: PiezaDef = Catalogo.pieza(p.tipo)
+	var rareza: String = def.rareza if def != null else Rareza.COMUN
+	var color: Color = Rareza.COLOR.get(rareza, Color.WHITE)
+	Fx.anillo(capa_fx, _centro_de(c), color, 38.0)
+	if Rareza.indice(rareza) >= Rareza.indice(Rareza.EPICA):
+		Fx.estallido(capa_fx, _centro_de(c), color, 20, 150.0)
 	queue_redraw()
 
 
 func _al_coronar(c: Vector2i, p: Pieza) -> void:
+	Fx.anillo(capa_fx, _centro_de(c), COLOR_ORO, 48.0, 5.0, 0.6)
+	Fx.estallido(capa_fx, _centro_de(c), COLOR_ORO, 22, 170.0)
+	Fx.destello(capa_fx, Rect2(origen(c), Vector2(LADO, LADO)), Color(COLOR_ORO, 0.55))
 	var s: Sprite2D = sprite_en(c)
 	if s != null:
 		s.texture = _textura_vista(p)
 		s.offset = Vector2(0, -s.texture.get_height() / 2.0) if s.texture != null else Vector2.ZERO
+
+
+# La tormenta cierra un anillo: las casillas se iluminan de morado y el
+# tablero tiembla.
+func _al_caer_anillo(_a: int, casillas: Array[Vector2i]) -> void:
+	for c: Vector2i in casillas:
+		Fx.destello(capa_fx, Rect2(origen(c), Vector2(LADO, LADO)), Color(COLOR_AVISO, 0.7), 0.6)
+	Fx.temblor(self, 8.0, 0.4)
+	queue_redraw()
+
+
+func _al_caer_meteorito(c: Vector2i) -> void:
+	Fx.destello(capa_fx, Rect2(origen(c), Vector2(LADO, LADO)), Color(COLOR_BOMBA, 0.8), 0.5)
+	Fx.estallido(capa_fx, _centro_de(c), COLOR_BOMBA, 28, 220.0)
+	Fx.anillo(capa_fx, _centro_de(c), COLOR_BOMBA, 70.0, 6.0, 0.5)
+	Fx.temblor(self, 10.0, 0.4)
+
+
+# Al ganar: chispas doradas por todo el tablero.
+func celebrar() -> void:
+	var tam: Vector2 = tamano()
+	for i: int in 6:
+		var pos := Vector2(randf_range(0.15, 0.85) * tam.x, randf_range(0.15, 0.85) * tam.y)
+		var tw := create_tween()
+		tw.tween_interval(i * 0.15)
+		tw.tween_callback(func() -> void: Fx.estallido(capa_fx, pos, COLOR_ORO, 24, 200.0))
+
+
+# Habilidades (disparos, hechizos...): una onda donde caen.
+func _al_accion(_d: Vector2i, objetivo: Vector2i, _tipo: String) -> void:
+	if combate != null and combate.tablero.dentro(objetivo):
+		Fx.anillo(capa_fx, _centro_de(objetivo), COLOR_DISPARO, 30.0)

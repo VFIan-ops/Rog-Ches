@@ -528,6 +528,7 @@ func _al_terminar(ganador: String, motivo: String) -> void:
 	var texto: String = titulo + ("\n" + sub if sub != "" else "")
 	var gana_humano: bool = ganador != "" and (ganador in tablero.bandos_humanos or not rival_al_azar)
 	if gana_humano:
+		tablero.celebrar()
 		Sonido.cortinilla("victoria_jefe" if es_jefe() else "victoria", "victoria")
 	else:
 		Sonido.cortinilla("derrota")

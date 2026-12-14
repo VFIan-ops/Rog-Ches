@@ -7,10 +7,11 @@ extends ColorRect
 #  quien la abra (menu o pausa); VOLVER la cierra y emite 'cerrado'.
 #
 #  Los ajustes los guarda el autoload Ajustes (user://ajustes.cfg). Sin el
-#  (pruebas headless con --script) se cambia el idioma a mano y no se guarda.
+#  (una escena suelta, sin autoloads) se cambia el idioma a mano y no se guarda.
 #
 #  BORRAR PROGRESO pide dos pulsaciones: la primera solo pregunta.
 #  VOLVER A VER LAS GUIAS hace que las guias salgan otra vez.
+#  TEMBLOR DE PANTALLA apaga los temblores del tablero.
 #  MUSICA y EFECTOS: los volumenes, de 0 a 100.
 # =========================================================
 
@@ -46,7 +47,7 @@ func _ready() -> void:
 		margen.add_theme_constant_override("margin_" + lado, 24)
 	panel.add_child(margen)
 	_caja = VBoxContainer.new()
-	_caja.add_theme_constant_override("separation", 14)
+	_caja.add_theme_constant_override("separation", 10)
 	margen.add_child(_caja)
 	_montar()
 	# centrado de verdad cuando ya tiene tamano
@@ -80,6 +81,14 @@ func _montar() -> void:
 	completa.button_pressed = bool(aj.get("pantalla_completa")) if aj != null else true
 	completa.toggled.connect(_pantalla_completa)
 	_caja.add_child(completa)
+	var temblor := CheckButton.new()
+	temblor.name = "Temblor"
+	temblor.text = tr("TEMBLOR DE PANTALLA")
+	temblor.focus_mode = Control.FOCUS_NONE
+	temblor.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	temblor.button_pressed = Fx.temblores
+	temblor.toggled.connect(poner_temblor)
+	_caja.add_child(temblor)
 	_deslizador("MÚSICA", "VolumenMusica", float(aj.get("volumen_musica")) if aj != null else 0.7, poner_volumen_musica)
 	_deslizador("EFECTOS", "VolumenEfectos", float(aj.get("volumen_efectos")) if aj != null else 0.8, poner_volumen_efectos)
 	var guias := Ui.boton("GUÍAS ACTIVADAS" if Progreso.guias_vistas.is_empty() else "VOLVER A VER LAS GUÍAS", volver_a_ver_guias, "Guias")
@@ -101,6 +110,14 @@ func poner_idioma(codigo: String) -> void:
 	else:
 		TranslationServer.set_locale(codigo)
 	_montar()
+
+
+func poner_temblor(si: bool) -> void:
+	var aj: Node = _ajustes()
+	if aj != null:
+		aj.call("poner_temblor", si)
+	else:
+		Fx.temblores = si
 
 
 func _pantalla_completa(si: bool) -> void:

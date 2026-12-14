@@ -28,6 +28,6 @@
 9. Efectos, sonido y pulido, por tandas:
     - ✅ **9a**: el sonido (efectos del combate, de la tienda, de los botones y de la run) y el volumen en opciones.
     - ✅ **9b**: la música (una por pantalla, la del jefe y la tormenta, victoria y derrota).
-    - 9c: efectos visuales (piezas que se deslizan, capturas, temblores, la tormenta).
+    - ✅ **9c**: efectos visuales (piezas que se deslizan, capturas, temblores, la tormenta).
     - 9d: pulido general.
 10. Exportación y beta. Después, el 1 contra 1.
