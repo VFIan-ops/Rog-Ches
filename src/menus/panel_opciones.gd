@@ -10,6 +10,7 @@ extends ColorRect
 #  (pruebas headless con --script) se cambia el idioma a mano y no se guarda.
 #
 #  BORRAR PROGRESO pide dos pulsaciones: la primera solo pregunta.
+#  VOLVER A VER LAS GUIAS hace que las guias salgan otra vez.
 # =========================================================
 
 signal cerrado
@@ -78,6 +79,9 @@ func _montar() -> void:
 	completa.button_pressed = bool(aj.get("pantalla_completa")) if aj != null else true
 	completa.toggled.connect(_pantalla_completa)
 	_caja.add_child(completa)
+	var guias := Ui.boton("GUÍAS ACTIVADAS" if Progreso.guias_vistas.is_empty() else "VOLVER A VER LAS GUÍAS", volver_a_ver_guias, "Guias")
+	guias.disabled = Progreso.guias_vistas.is_empty()
+	_caja.add_child(guias)
 	if con_borrar:
 		var borrar := Ui.boton("¿SEGURO? PULSA OTRA VEZ" if _confirmando else "BORRAR PROGRESO", borrar_progreso, "Borrar")
 		borrar.add_theme_color_override("font_color", Color(1, 0.5, 0.45))
@@ -100,6 +104,12 @@ func _pantalla_completa(si: bool) -> void:
 	var aj: Node = _ajustes()
 	if aj != null:
 		aj.call("poner_pantalla_completa", si)
+
+
+func volver_a_ver_guias() -> void:
+	Progreso.guias_vistas.clear()
+	Progreso.guardar()
+	_montar()
 
 
 func borrar_progreso() -> void:

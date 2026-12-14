@@ -20,6 +20,9 @@ extends RefCounted
 #  pantalla; el combate de la run, al acabar. Si cierras a mitad de un
 #  combate, al volver ese combate empieza de nuevo contra el mismo rival
 #  (no se puede salir de una derrota cerrando el juego).
+#
+#  EL TUTORIAL Y LAS GUIAS: si ya hiciste el tutorial y que guias
+#  ya has visto (src/menus/guia.gd) tambien se guardan aqui.
 # =========================================================
 
 const OFERTAS := 5
@@ -39,6 +42,8 @@ static var comprados: Dictionary = {"pieza": [], "carta": [], "gambit": []}
 # Ofertas de la tienda: [{tipo, id, precio, comprado}]. Duran hasta comprarlas
 # o cambiarlas.
 static var ofertas: Array = []
+static var tutorial_hecho: bool = false
+static var guias_vistas: Array[String] = []
 static var rng := RandomNumberGenerator.new()
 
 const VERSION := 1
@@ -52,6 +57,8 @@ static func reiniciar() -> void:
 	reyes_desbloqueados.assign(["estandar"])
 	comprados = {"pieza": [], "carta": [], "gambit": []}
 	ofertas = []
+	tutorial_hecho = false
+	guias_vistas.clear()
 	EstadoRun.actual = null
 
 
@@ -182,6 +189,8 @@ static func a_dict() -> Dictionary:
 		"reyes": Array(reyes_desbloqueados),
 		"comprados": comprados.duplicate(true),
 		"ofertas": ofertas.duplicate(true),
+		"tutorial": tutorial_hecho,
+		"guias": Array(guias_vistas).duplicate(),
 		"run": run.a_dict() if run != null else {},
 	}
 
@@ -198,6 +207,8 @@ static func desde_dict(d: Dictionary) -> bool:
 	for tipo: String in comprados:
 		(comprados[tipo] as Array).assign(c.get(tipo, []))
 	ofertas = (d.get("ofertas", []) as Array).duplicate(true)
+	tutorial_hecho = bool(d.get("tutorial", false))
+	guias_vistas.assign(d.get("guias", []))
 	var run: Dictionary = d.get("run", {})
 	EstadoRun.actual = EstadoRun.desde_dict(run) if not run.is_empty() else null
 	return true

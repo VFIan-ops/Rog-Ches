@@ -95,6 +95,7 @@ func _ready() -> void:
 	raiz.add_child(pie)
 	pie.add_child(Ui.boton("VOLVER", volver, "Volver"))
 	elegir_pestana(pestana)
+	Guia.mostrar(self, "coleccion")
 
 
 func _unhandled_input(ev: InputEvent) -> void:

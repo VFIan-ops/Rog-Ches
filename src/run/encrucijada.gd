@@ -90,12 +90,16 @@ func refrescar() -> void:
 	var run: EstadoRun = EstadoRun.actual
 	if viendo_tienda:
 		_pantalla_tienda(run)
+		Guia.mostrar(self, "tienda")
 	elif run == null or not run.activa:
 		_pantalla_inicio(run)
+		Guia.mostrar(self, "encrucijada")
 	elif not run.premio.is_empty():
 		_pantalla_premio(run)
+		Guia.mostrar(self, "premio")
 	else:
 		_pantalla_run(run)
+		Guia.mostrar(self, "encrucijada")
 
 
 # ------------------------------------------------------------ sin run

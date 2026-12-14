@@ -24,6 +24,12 @@ extends Node2D
 #
 #  PAUSA: Esc para la partida (SEGUIR, OPCIONES, SALIR AL MENU).
 #  Salir de un combate de la run lo deja a medias: se repite al volver.
+#
+#  TUTORIAL: con modo_tutorial no hay desplegables, los dos reyes
+#  son el estandar, sin gambits, y el rival no hace nada (pasa el turno).
+#  La escena del tutorial (src/menus/tutorial.gd) pone cada leccion con
+#  nueva_partida(montaje) y mira si se ha cumplido; aqui no sale el cartel
+#  del final.
 # =========================================================
 
 const ENCRUCIJADA := "res://src/run/encrucijada.tscn"
@@ -40,6 +46,9 @@ static var gambits_jugador: Array = ["", "", ""]
 static var gambits_rival: Array = ["", "", ""]
 
 @export var rival_al_azar: bool = true
+# El rival pasa el turno sin hacer nada (el tutorial).
+@export var rival_pasivo: bool = false
+@export var modo_tutorial: bool = false
 @export var pausa_rival: float = 0.45
 @export var dificultad: IARival.Dificultad = IARival.Dificultad.NORMAL
 
@@ -56,6 +65,7 @@ var _resultado: String = ""   # en la run: "gana", "pierde" o "tablas"
 var pausa: CanvasLayer = null
 var _esperas: Array[Timer] = []
 var _saliendo: bool = false
+var piezas_tienda: Array[String] = []   # tutorial: lo que ofrece tu tienda ([] = todo)
 
 @onready var tablero: TableroVista = $Tablero
 @onready var hud: HudCombate = $HUD
@@ -75,6 +85,9 @@ func _ready() -> void:
 	if not libre and EstadoRun.actual != null and EstadoRun.actual.activa and not EstadoRun.actual.rival.is_empty():
 		run = EstadoRun.actual
 		_montar_info_run()
+		Guia.mostrar(self, "combate")
+	elif modo_tutorial:
+		rival_pasivo = true
 	else:
 		_montar_selector()
 		_montar_gambits()
@@ -288,7 +301,12 @@ func nueva_partida(montaje: TableroEstado = null) -> void:
 	var gb: Array = gambits_jugador
 	var gn: Array = gambits_rival
 	var dif: IARival.Dificultad = dificultad
-	if run != null:
+	if modo_tutorial:
+		rb = "estandar"
+		rn = "estandar"
+		gb = []
+		gn = []
+	elif run != null:
 		rb = run.rey
 		rn = String(run.rival["rey"])
 		gb = run.equipados
@@ -302,6 +320,8 @@ func nueva_partida(montaje: TableroEstado = null) -> void:
 		# tu tienda solo ofrece tu equipo y tus sobres sacan de tu mazo
 		combate.tienda.permitidas.assign(run.piezas)
 		combate.tienda.mazo.assign(run.mazo)
+	if not piezas_tienda.is_empty():
+		combate.tienda.permitidas.assign(piezas_tienda)
 	ia.preparar(combate)
 	combate.poner_rey(Bando.BLANCAS, rb)
 	# el rival estandar se queda con el oro de la dificultad; un jefe, con el suyo
@@ -387,7 +407,15 @@ func _al_jugar(_desde: Vector2i, hasta: Vector2i, _comida: Pieza) -> void:
 
 func _al_cambiar_turno(_n: int, bando: String) -> void:
 	if rival_al_azar and not bando in tablero.bandos_humanos and not combate.acabado:
-		_mover_rival()
+		if rival_pasivo:
+			_pasar_rival.call_deferred(combate)
+		else:
+			_mover_rival()
+
+
+func _pasar_rival(este: Combate) -> void:
+	if este == combate and not este.acabado and not este.turno.bando in tablero.bandos_humanos:
+		este.terminar_turno()
 
 
 func _al_ahogarse(bando: String) -> void:
@@ -459,6 +487,8 @@ func _al_terminar(ganador: String, motivo: String) -> void:
 		Combate.MOTIVO_TORMENTA:
 			sub = tr("LA TORMENTA SE LO HA LLEVADO")
 	var texto: String = titulo + ("\n" + sub if sub != "" else "")
+	if modo_tutorial:
+		return
 	if run == null:
 		hud.final(texto)
 		return

@@ -21,9 +21,9 @@
     - ✅ **7b**: recompensas al ganar (draft de cartas, piezas y gambits; directo; cofres) y el equipo de la run (piezas, mazo y gambits que llevas a cada combate).
     - ✅ **7c**: medallas y la tienda de medallas (lo permanente entre runs).
     - ✅ **7d**: guardado (progreso y run a medias) y continuar.
-8. Menús, colección, tutorial y opciones, por tandas:
+8. ✅ Menús, colección, tutorial y opciones, por tandas:
     - ✅ **8a**: menú principal (continuar, nueva run, tienda de medallas, partida libre, opciones, salir), opciones (idioma, pantalla completa, borrar progreso) y pausa en combate.
     - ✅ **8b**: la colección (todo lo del juego, con lo que tienes y lo que no).
-    - 8c: el tutorial.
+    - ✅ **8c**: el tutorial (6 lecciones prácticas) y guías la primera vez que ves cada pantalla.
 9. Efectos, sonido y pulido.
 10. Exportación y beta. Después, el 1 contra 1.

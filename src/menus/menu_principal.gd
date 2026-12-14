@@ -9,6 +9,8 @@ extends Control
 #  al combate de pruebas (con los desplegables de reyes y gambits);
 #  COLECCION, a ver todo lo del juego y lo que tienes;
 #  OPCIONES abre el panel encima; SALIR cierra el juego.
+#  TUTORIAL lleva a las lecciones; hasta hacerlo, arriba sale
+#  "¿PRIMERA VEZ? EMPIEZA POR EL TUTORIAL".
 #
 #  Carga el progreso la primera vez (como la Encrucijada).
 # =========================================================
@@ -16,6 +18,7 @@ extends Control
 const ENCRUCIJADA := "res://src/run/encrucijada.tscn"
 const COMBATE := "res://src/combate/combate.tscn"
 const COLECCION := "res://src/menus/coleccion.tscn"
+const TUTORIAL := "res://src/menus/tutorial.tscn"
 
 var _caja: VBoxContainer
 
@@ -24,10 +27,10 @@ func _ready() -> void:
 	add_child(Ui.fondo())
 	_caja = VBoxContainer.new()
 	_caja.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_caja.offset_top = 60
-	_caja.offset_bottom = -40
+	_caja.offset_top = 20
+	_caja.offset_bottom = -20
 	_caja.alignment = BoxContainer.ALIGNMENT_CENTER
-	_caja.add_theme_constant_override("separation", 12)
+	_caja.add_theme_constant_override("separation", 8)
 	add_child(_caja)
 	if not Progreso.cargado:
 		Progreso.cargar()
@@ -48,8 +51,13 @@ func refrescar() -> void:
 	_caja.add_child(Ui.texto("ROGCHESS", 72, Ui.ORO, true))
 	_caja.add_child(Ui.texto(tr("MEDALLAS: %d") % Progreso.medallas, 20, Ui.CREMA, true))
 	var sep := Control.new()
-	sep.custom_minimum_size = Vector2(0, 24)
+	sep.custom_minimum_size = Vector2(0, 24 if Progreso.tutorial_hecho else 4)
 	_caja.add_child(sep)
+	if not Progreso.tutorial_hecho:
+		var aviso := Ui.texto("¿PRIMERA VEZ? EMPIEZA POR EL TUTORIAL", 16, Ui.ORO, true)
+		aviso.name = "AvisoTutorial"
+		_caja.add_child(aviso)
+		_caja.add_child(_boton("TUTORIAL", tutorial, "Tutorial"))
 	var run: EstadoRun = EstadoRun.actual
 	var hay_run: bool = run != null and run.activa
 	if hay_run:
@@ -62,6 +70,8 @@ func refrescar() -> void:
 	_caja.add_child(_boton("TIENDA DE MEDALLAS", tienda, "Tienda"))
 	_caja.add_child(_boton("COLECCIÓN", coleccion, "Coleccion"))
 	_caja.add_child(_boton("PARTIDA LIBRE", partida_libre, "Libre"))
+	if Progreso.tutorial_hecho:
+		_caja.add_child(_boton("TUTORIAL", tutorial, "Tutorial"))
 	_caja.add_child(_boton("OPCIONES", opciones, "Opciones"))
 	if OS.get_name() != "Web":
 		_caja.add_child(_boton("SALIR", salir, "Salir"))
@@ -69,7 +79,7 @@ func refrescar() -> void:
 
 func _boton(t: String, al_pulsar: Callable, nombre: String) -> Button:
 	var b := Ui.boton(t, al_pulsar, nombre)
-	b.custom_minimum_size = Vector2(300, 50)
+	b.custom_minimum_size = Vector2(300, 44)
 	b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	b.add_theme_font_size_override("font_size", 22)
 	return b
@@ -82,6 +92,10 @@ func jugar() -> void:
 func tienda() -> void:
 	Encrucijada.abrir_en_tienda = true
 	get_tree().change_scene_to_file(ENCRUCIJADA)
+
+
+func tutorial() -> void:
+	get_tree().change_scene_to_file(TUTORIAL)
 
 
 func coleccion() -> void:

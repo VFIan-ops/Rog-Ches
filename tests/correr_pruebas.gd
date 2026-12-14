@@ -24,6 +24,8 @@ func _initialize() -> void:
 	# El guardado de las pruebas va aparte: nunca pisa el del juego.
 	Progreso.ruta = "user://pruebas_progreso.save"
 	Progreso.cargado = true
+	# Las guias taparian las pantallas: sus pruebas las encienden.
+	Guia.activas = false
 	var fallos: int = 0
 	var total: int = 0
 	for fichero: String in DirAccess.get_files_at(CARPETA):
