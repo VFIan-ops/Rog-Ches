@@ -28,6 +28,8 @@ extends Node2D
 #
 #  PAUSA: Esc o el engranaje de la barra paran la partida (SEGUIR,
 #  OPCIONES, SALIR AL MENU).
+#  TECLADO: los atajos (pasar turno, cambiar la tienda, el inventario...)
+#  los lleva AtajosCombate, un hijo de la escena.
 #  Salir de un combate de la run lo deja a medias: se repite al volver.
 #
 #  SONIDO: _conectar_sonidos() pide a Sonido lo que pasa en el
@@ -120,6 +122,7 @@ func _ready() -> void:
 		for b: String in gambits:
 			(gambits[b] as GambitsMesa).elegible = true
 	_montar_cartas()
+	add_child(AtajosCombate.new(self))
 	nueva_partida()
 
 
@@ -167,13 +170,20 @@ func _montar_cartas() -> void:
 		carta_grande.mostrar(combate, cartas.bando, i))
 	carta_grande.usar.connect(_usar_carta)
 	carta_grande.vender.connect(func(i: int) -> void:
-		if combate.turno.bando == cartas.bando and combate.economia.vender_carta(cartas.bando, i) > 0:
-			Sonido.efecto("monedas")
+		vender_carta(i)
 		carta_grande.cerrar_carta())
 	tablero.carta_cancelada.connect(func() -> void: cartas.refrescar())
 	tablero.carta_pide_segundo.connect(func() -> void:
 		var id2: String = combate.economia.cartas[combate.turno.bando][tablero.carta]
 		hud.mensaje("ELIGE A DÓNDE VA" if id2 == "ojo_del_vidente" else "ELIGE LA SEGUNDA PIEZA", 0.9))
+
+
+# Vende la carta del hueco i, en tu turno.
+func vender_carta(i: int) -> bool:
+	if combate.acabado or combate.turno.bando != cartas.bando or combate.economia.vender_carta(cartas.bando, i) <= 0:
+		return false
+	Sonido.efecto("monedas")
+	return true
 
 
 func _usar_carta(i: int) -> void:

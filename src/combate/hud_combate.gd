@@ -3,8 +3,9 @@ extends CanvasLayer
 
 # La barra de arriba (la pausa, de quien es el turno en una pastilla marfil
 # o pizarra, la ronda, que movimientos quedan y el oro), el boton de PASAR
-# TURNO, los mensajes que cruzan el tablero y el cartel del final. Los nodos
-# estan puestos en combate.tscn: aqui se visten y se rellenan.
+# TURNO (con su tecla dibujada), los mensajes que cruzan el tablero y el
+# cartel del final. Los nodos estan puestos en combate.tscn: aqui se visten
+# y se rellenan.
 
 signal fin_turno_pulsado
 signal otra_partida_pulsada
@@ -35,6 +36,7 @@ var _tw_msg: Tween
 func _ready() -> void:
 	(get_node("Barra") as Panel).add_theme_stylebox_override("panel", ArteCombate.placa(42))
 	ArteCombate.boton_placa(_fin_turno, Disposicion.PASAR.size.y)
+	Tecla.en(_fin_turno, "pasar_turno", Tecla.DENTRO)
 	for l: Label in [_ronda, _movs]:
 		l.add_theme_color_override("font_color", ArteCombate.CREMA)
 		l.add_theme_color_override("font_shadow_color", ArteCombate.SOMBRA)
@@ -92,6 +94,10 @@ func refrescar() -> void:
 	_movs.text = "  ·  ".join(partes)
 	_oro.text = str(combate.economia.oro[mio])
 	_fin_turno.disabled = not humano or combate.acabado
+
+
+func boton_pasar() -> Button:
+	return _fin_turno
 
 
 func mensaje(texto: String, segundos: float = 1.2) -> void:

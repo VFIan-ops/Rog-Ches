@@ -30,7 +30,7 @@ const GUIAS := {
 		"LO QUE COMPRES ENTRA EN TODAS TUS RUNS.",
 		"SI NO TE GUSTA NADA, CAMBIA LAS OFERTAS POR 1 MEDALLA."],
 	"combate": ["EL COMBATE",
-		"EMPIEZAS SOLO CON TU REY. COMPRA PIEZAS EN LA TIENDA (DERECHA) Y DESPLIÉGALAS DESDE EL INVENTARIO (BAJO EL TABLERO, O CON TAB) JUNTO A TU REY.",
+		"EMPIEZAS SOLO CON TU REY. COMPRA PIEZAS EN LA TIENDA (DERECHA) Y DESPLIÉGALAS DESDE EL INVENTARIO (BAJO EL TABLERO, O CON SU TECLA) JUNTO A TU REY.",
 		"CADA TURNO: UN MOVIMIENTO NORMAL Y UNO DE INFANTERÍA PARA LAS PIEZAS COMUNES.",
 		"GANA CON JAQUE MATE. DESDE LA RONDA 30, LA TORMENTA CIERRA EL TABLERO.",
 		"ESC PARA PAUSAR."],
@@ -41,6 +41,8 @@ const GUIAS := {
 
 # Las pruebas las apagan para que no salgan en medio.
 static var activas: bool = true
+# Mientras haya una abierta, los atajos del combate no hacen nada.
+const GRUPO := "guias"
 
 
 static func vista(id: String) -> bool:
@@ -66,6 +68,7 @@ var id: String = ""
 func _init(p_id: String = "") -> void:
 	id = p_id
 	name = "Guia"
+	add_to_group(GRUPO)
 	layer = 20
 	process_mode = Node.PROCESS_MODE_ALWAYS
 

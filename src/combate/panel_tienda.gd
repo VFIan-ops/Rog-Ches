@@ -93,6 +93,7 @@ func _ready() -> void:
 	_reroll.mouse_entered.connect(_sonar_encima)
 	add_child(_reroll)
 	_unico(_reroll)
+	Tecla.en(_reroll, "cambiar_tienda", Tecla.IZQUIERDA)
 	_precio_reroll = ArteCombate.precio(10, 14)
 	_precio_reroll.position = Vector2(size.x - 48, 4)
 	_precio_reroll.size = Vector2(40, 18)
@@ -282,6 +283,10 @@ func _cambiar() -> void:
 		for f: int in [1, 2, 3, 0]:
 			tw.tween_callback(func() -> void: _reroll.icon = REROLL[f])
 			tw.tween_interval(0.05)
+
+
+func boton_cambiar() -> Button:
+	return _reroll
 
 
 func _comprar_sobre(i: int) -> void:

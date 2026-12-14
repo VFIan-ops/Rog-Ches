@@ -2,7 +2,8 @@ class_name CartaGrande
 extends Control
 
 # La carta en grande, encima del tablero: su cara (CaraCarta, a la escala de
-# la ilustracion) y debajo USAR, VENDER y CERRAR.
+# la ilustracion) y debajo USAR, VENDER y CERRAR. USAR y VENDER llevan
+# dibujada su tecla (AtajosCombate).
 
 signal usar(indice: int)
 signal vender(indice: int)
@@ -19,6 +20,7 @@ func _ready() -> void:
 	col.add_theme_constant_override("separation", 8)
 	add_child(col)
 	cara = CaraCarta.new()
+	cara.size_flags_horizontal = Control.SIZE_SHRINK_CENTER   # la fila de botones es mas ancha
 	col.add_child(cara)
 	var fila := HBoxContainer.new()
 	fila.add_theme_constant_override("separation", 6)
@@ -30,6 +32,8 @@ func _ready() -> void:
 	_usar.pressed.connect(func() -> void: usar.emit(indice))
 	_vender.pressed.connect(func() -> void: vender.emit(indice))
 	cerrar.pressed.connect(cerrar_carta)
+	Tecla.en(_usar, "usar", Tecla.DENTRO)
+	Tecla.en(_vender, "vender", Tecla.DENTRO)
 	size = col.get_combined_minimum_size()
 	hide()
 
@@ -61,6 +65,14 @@ func mostrar(c: Combate, bando: String, i: int) -> void:
 	# centrada sobre el tablero
 	size = (get_child(0) as Control).get_combined_minimum_size()
 	position = (Disposicion.TABLERO.get_center() - size / 2.0).round()
+
+
+func boton_usar() -> Button:
+	return _usar
+
+
+func boton_vender() -> Button:
+	return _vender
 
 
 func cerrar_carta() -> void:

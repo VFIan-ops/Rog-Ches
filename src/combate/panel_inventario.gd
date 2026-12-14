@@ -3,13 +3,14 @@ extends Control
 
 # =========================================================
 #  EL INVENTARIO, bajo el tablero: una pestana plegada (INVENTARIO, cuantas
-#  piezas y cartas llevas, y TAB) que al pulsarla, o con TAB, abre hacia
-#  arriba el cajon, encima del borde de abajo del tablero.
+#  piezas y cartas llevas, y su tecla) que al pulsarla, o con la tecla
+#  (AtajosCombate), abre hacia arriba el cajon, encima del borde de abajo
+#  del tablero.
 #
 #  El cajon tiene dos pestanas: PIEZAS (los seis huecos; pulsar uno lo elige
 #  para desplegar, el tablero marca donde puede ir y deja venderlo; volver a
 #  pulsarlo lo suelta) y CARTAS (PanelCartas). Al elegir algo se pliega,
-#  para que se vea el tablero.
+#  para que se vea el tablero. Cada hueco lleva dibujada su tecla (1..6).
 # =========================================================
 
 signal elegido(indice: int)   # -1 = nada
@@ -20,6 +21,7 @@ var combate: Combate
 var bando: String = Bando.BLANCAS
 var seleccion: int = -1
 var abierto: bool = false
+var pestana: String = "piezas"
 var cartas: PanelCartas
 var _huecos: Array[Button] = []
 var _vender: Button
@@ -78,6 +80,7 @@ func _montar_cajon() -> void:
 	_vender.add_theme_font_size_override("font_size", 14)
 	_vender.pressed.connect(_vender_elegida)
 	cabecera.add_child(_vender)
+	Tecla.en(_vender, "vender", Tecla.DENTRO)
 	_fila_piezas = HBoxContainer.new()
 	_fila_piezas.name = "Piezas"
 	_fila_piezas.position = Vector2(_x_casillas(), 44)
@@ -91,6 +94,7 @@ func _montar_cajon() -> void:
 				encima.emit("pieza", String(combate.economia.items(bando)[i])))
 		b.mouse_exited.connect(func() -> void: encima.emit("", ""))
 		_fila_piezas.add_child(b)
+		Tecla.en(b, "hueco_%d" % (i + 1), Tecla.ESQUINA)
 		_huecos.append(b)
 	cartas = PanelCartas.new()
 	cartas.position = Vector2(_x_casillas(), 44)
@@ -128,7 +132,7 @@ func _montar_lengueta() -> void:
 	fila.add_child(Ui.hueco_ancho())
 	_cuenta_piezas = _cuenta(fila, ArteCombate.ICONO_PIEZA)
 	_cuenta_cartas = _cuenta(fila, ArteCombate.ICONO_CARTA)
-	var tecla := ArteCombate.texto("TAB", 13, ArteCombate.GRIS)
+	var tecla := Tecla.new("inventario")
 	tecla.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	fila.add_child(tecla)
 
@@ -144,12 +148,6 @@ func _cuenta(fila: HBoxContainer, icono: Texture2D) -> Label:
 	l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	fila.add_child(l)
 	return l
-
-
-func _unhandled_input(ev: InputEvent) -> void:
-	if ev is InputEventKey and ev.pressed and not ev.echo and (ev as InputEventKey).keycode == KEY_TAB:
-		get_viewport().set_input_as_handled()
-		alternar()
 
 
 func alternar() -> void:
@@ -170,6 +168,7 @@ func cerrar() -> void:
 
 
 func ver(p: String) -> void:
+	pestana = p
 	_fila_piezas.visible = p == "piezas"
 	_vender.visible = p == "piezas"
 	_despliegues.visible = p == "piezas"
@@ -236,8 +235,29 @@ func _pulsar(i: int) -> void:
 
 
 func _vender_elegida() -> void:
-	if seleccion < 0:
-		return
-	if combate.economia.vender(bando, seleccion) > 0:
-		Sonido.efecto("monedas")
+	if seleccion >= 0:
+		vender(seleccion)
+
+
+# Vende la pieza del hueco i, en tu turno.
+func vender(i: int) -> bool:
+	if combate == null or combate.acabado or combate.turno.bando != bando:
+		return false
+	if combate.economia.vender(bando, i) <= 0:
+		return false
+	Sonido.efecto("monedas")
 	soltar()
+	return true
+
+
+func boton_vender() -> Button:
+	return _vender
+
+
+func boton_pestana(p: String) -> Button:
+	return _pestanas.get(p) as Button
+
+
+# Los seis huecos de una pestana: los de las piezas o los de las cartas.
+func huecos_de(p: String) -> Array[Button]:
+	return _huecos if p == "piezas" else cartas.huecos

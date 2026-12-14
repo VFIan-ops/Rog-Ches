@@ -4,8 +4,9 @@ extends CapaMenu
 # =========================================================
 #  OPCIONES, y la PAUSA del combate, que es la misma pantalla. Una
 #  fila por ajuste: IDIOMA, PANTALLA COMPLETA, TEMBLOR DE PANTALLA (los del
-#  tablero), MUSICA y EFECTOS (de 0 a 100) y GUIAS (VOLVER A VERLAS hace que
-#  salgan otra vez). Abajo, desde el menu, BORRAR PROGRESO, que pide dos
+#  tablero), MUSICA y EFECTOS (de 0 a 100), GUIAS (VOLVER A VERLAS hace que
+#  salgan otra vez) y CONTROLES (abre PanelControles, las teclas del
+#  combate). Abajo, desde el menu, BORRAR PROGRESO, que pide dos
 #  pulsaciones, y VOLVER; en la pausa, SALIR AL MENU ('salir') y SEGUIR.
 #
 #  Los ajustes los guarda el autoload Ajustes (user://ajustes.cfg). Sin el
@@ -17,7 +18,7 @@ signal salir
 
 const IDIOMAS: Dictionary = preload("res://src/autoload/ajustes.gd").IDIOMAS
 const Y_FILAS := 128.0
-const ENTRE_FILAS := 62.0
+const ENTRE_FILAS := 58.0
 const Y_PIE := 548.0
 
 var en_pausa: bool = false
@@ -63,6 +64,9 @@ func _montar() -> void:
 	var todas := Progreso.guias_vistas.is_empty()
 	var guias := placa("ACTIVADAS" if todas else "VOLVER A VERLAS", volver_a_ver_guias, "Guias", hueco_valor(y), SUAVE if todas else Color.WHITE)
 	guias.disabled = todas
+	y += ENTRE_FILAS
+	etiqueta("CONTROLES", y)
+	placa("VER Y CAMBIAR", abrir_controles, "Controles", hueco_valor(y))
 	var izquierda := Rect2(CX - 330, Y_PIE, 320, PLACA.y)
 	var derecha := Rect2(CX + 10, Y_PIE, 320, PLACA.y)
 	if en_pausa:
@@ -130,6 +134,15 @@ func poner_volumen_efectos(v: float) -> void:
 	if aj != null:
 		aj.call("poner_volumen_efectos", v)
 	Sonido.efecto("boton")
+
+
+# CONTROLES va encima, y mientras esta abierta lo de aqui no se ve.
+func abrir_controles() -> PanelControles:
+	var p := PanelControles.new()
+	_raiz.hide()
+	p.cerrado.connect(func() -> void: _raiz.show())
+	add_child(p)
+	return p
 
 
 func volver_a_ver_guias() -> void:

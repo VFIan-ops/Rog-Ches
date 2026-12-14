@@ -4,7 +4,7 @@ extends HBoxContainer
 # Las cartas del jugador, en el cajon del inventario: seis casillas con la
 # ilustracion de cada carta en el marco de su rareza (el nombre lo dice la
 # ficha al pasar el raton). Pulsar una la ensena en grande (CartaGrande),
-# que es donde se usa o se vende.
+# que es donde se usa o se vende. Cada hueco lleva dibujada su tecla.
 
 signal elegida(indice: int)
 signal encima(id: String)   # para la ficha; "" = nada
@@ -28,6 +28,7 @@ func _ready() -> void:
 				encima.emit(String(combate.economia.cartas[bando][i])))
 		b.mouse_exited.connect(func() -> void: encima.emit(""))
 		add_child(b)
+		Tecla.en(b, "hueco_%d" % (i + 1), Tecla.ESQUINA)
 		huecos.append(b)
 
 

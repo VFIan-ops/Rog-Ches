@@ -60,6 +60,28 @@
       arde), hielo (resbala), santuario (portales que también cruzan las
       líneas) y niebla (cada bando ve alrededor de sus piezas; la IA también
       juega sin ver).
+    - ✅ **10h**: atajos de teclado en el combate, como en la build: ESPACIO
+      pasa el turno, R cambia la tienda, TAB abre el inventario y cambia de
+      pestaña, 1-6 eligen un hueco, A usa la carta abierta y S vende. Cada
+      botón lleva dibujada su tecla y se cambian en Opciones > CONTROLES.
+    - **10i**: eventos de la tienda: Caído en combate y Desertor (una pieza
+      caída vuelve a mitad de precio) y el mercado negro (un trueque de
+      piezas tuyas por una mejor).
+    - **10j**: los jefes con su puesta en escena: la presentación antes de
+      pelear (su ejército, la pasiva primero), su ficha en el camino y el
+      escenario de cada uno (fondo, colores de la mesa y atrezo animado).
+    - **10k**: los efectos visuales propios de cartas, gambits y estados
+      (cadenas, cura, flecha, Fulgur, Gelu, hilos, manada, Rex Moritur,
+      Sacro, Tabula, Vidua, teletransporte, resbalón, veneno...).
+    - **10l**: lo que queda por revisar: la herradura del Rey Caballero,
+      guardar un combate a medias y lo que traía el tutorial (práctica en
+      6x6, primer gambit, jefe del tutorial).
+    - **10m**: las misiones del combate (tres a la vez, con oro de premio y
+      otra cuando se cumple una; tecla M) y los dos iconos de efectos de la
+      barra de arriba (lo que tienes activo tú y lo que tiene el rival).
+    - **10n**: los sobres en la mesa: las cartas salen del sobre a la mesa y
+      cada una se usa, se guarda o se vende (A, D, S); las que no caben van
+      a una bandeja (B) en vez de venderse solas.
 11. Exportación y beta: tamaño de la build web, carga, prueba en navegadores.
     Después, el 1 contra 1 (fuera de la build del concurso: no puede llevar
     servidor).
