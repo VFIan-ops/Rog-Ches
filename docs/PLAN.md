@@ -40,7 +40,7 @@
     - ✅ **10b**: el combate. Mesa de madera, tablero con marco y coordenadas, barra de
       arriba (turno, movimientos, oro), tienda en vitrina, ficha de lo que hay
       bajo el ratón, inventario en un cajón bajo el tablero y huecos de gambits.
-    - **10c**: piezas, cartas, sobres y gambits con su arte y los marcos de cada
+    - ✅ **10c**: piezas, cartas, sobres y gambits con su arte y los marcos de cada
       rareza (tienda, inventario, carta en grande, colección).
     - **10d**: la run con las pantallas de la build: equipo inicial, ELIGE TU CAMINO
       (mapa con los tres rivales y el jefe), recompensas, tienda de medallas y

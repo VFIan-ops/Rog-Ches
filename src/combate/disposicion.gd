@@ -20,7 +20,7 @@ const TIENDA := Rect2(814, 54, 326, 258)
 const FICHA := Rect2(818, 318, 322, 266)
 const PASAR := Rect2(940, 596, 200, 36)
 const PESTANA := Rect2(150, 601, 500, 32)
-const CAJON_ALTO := 120.0
+const CAJON_ALTO := 124.0
 const INFO := Rect2(8, 54, 116, 116)
 # Centro de cada columna de gambits y de cada hueco: con dos huecos van en
 # los dos de abajo; con tres (el Soberano), en los tres.

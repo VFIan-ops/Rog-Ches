@@ -80,16 +80,11 @@ func _montar_cajon() -> void:
 	cabecera.add_child(_vender)
 	_fila_piezas = HBoxContainer.new()
 	_fila_piezas.name = "Piezas"
-	_fila_piezas.position = Vector2(12, 42)
+	_fila_piezas.position = Vector2(_x_casillas(), 44)
 	_fila_piezas.add_theme_constant_override("separation", 6)
 	_cajon.add_child(_fila_piezas)
 	for i: int in Economia.HUECOS:
-		var b := Button.new()
-		b.name = "Inv%d" % i
-		b.custom_minimum_size = Vector2(74, 66)
-		b.focus_mode = Control.FOCUS_NONE
-		b.expand_icon = true
-		b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		var b := CasillaRareza.boton("Inv%d" % i)
 		b.pressed.connect(_pulsar.bind(i))
 		b.mouse_entered.connect(func() -> void:
 			if combate != null and i < combate.economia.items(bando).size():
@@ -98,7 +93,7 @@ func _montar_cajon() -> void:
 		_fila_piezas.add_child(b)
 		_huecos.append(b)
 	cartas = PanelCartas.new()
-	cartas.position = Vector2(12, 42)
+	cartas.position = Vector2(_x_casillas(), 44)
 	cartas.encima.connect(func(id: String) -> void: encima.emit("carta" if id != "" else "", id))
 	_cajon.add_child(cartas)
 	# los de la escena los buscan con %Inv0, %Vender
@@ -106,6 +101,12 @@ func _montar_cajon() -> void:
 		if owner != null:
 			n.owner = owner
 			n.unique_name_in_owner = true
+
+
+# Las seis casillas, centradas en el cajon.
+func _x_casillas() -> float:
+	var ancho: float = Economia.HUECOS * CasillaRareza.TAM.x + (Economia.HUECOS - 1) * 6.0
+	return roundf((size.x - ancho) / 2.0)
 
 
 func _montar_lengueta() -> void:
@@ -202,11 +203,13 @@ func refrescar() -> void:
 	var mi_turno: bool = combate.turno.bando == bando and not combate.acabado
 	for i: int in _huecos.size():
 		var b: Button = _huecos[i]
+		var casilla: CasillaRareza = b.get_node("Casilla")
 		if i < inv.size():
-			b.icon = TableroVista.textura_de(Pieza.new(String(inv[i]), bando))
+			var tipo: String = inv[i]
+			casilla.poner(Catalogo.pieza(tipo).rareza, TableroVista.textura_de(Pieza.new(tipo, bando)))
 			b.disabled = not mi_turno
 		else:
-			b.icon = null
+			casilla.poner("", null)
 			b.disabled = true
 		b.modulate = Color(1.0, 0.9, 0.5) if i == seleccion else Color.WHITE
 	if seleccion >= 0 and seleccion < inv.size():

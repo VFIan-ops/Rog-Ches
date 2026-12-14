@@ -42,6 +42,7 @@ func _ready() -> void:
 	_icono.size = Vector2(28, 28)
 	_icono.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_icono.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_icono.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	_icono.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_icono)
 	_nombre = ArteCombate.texto("", 18)
@@ -135,7 +136,7 @@ func carta(id: String) -> void:
 	var texto: String = tr(def.texto)
 	if def.duracion != "":
 		texto += "\n\n" + def.duracion_texto()
-	_poner(null, tr(def.nombre).to_upper(), tr(Rareza.NOMBRE[def.rareza]).to_upper(), Rareza.COLOR[def.rareza], texto, false)
+	_poner(Arte.carta(id), tr(def.nombre).to_upper(), tr(Rareza.NOMBRE[def.rareza]).to_upper(), Rareza.COLOR[def.rareza], texto, false)
 
 
 func gambit(id: String, anulado: bool = false) -> void:
@@ -143,7 +144,7 @@ func gambit(id: String, anulado: bool = false) -> void:
 	var texto: String = tr(def.descripcion)
 	if anulado:
 		texto += "\n\n" + tr("ANULADO POR EL VIDENTE")
-	_poner(null, tr(def.nombre).to_upper(), tr("GAMBIT"), Ui.ORO, texto, false)
+	_poner(Arte.gambit(id), tr(def.nombre).to_upper(), tr("GAMBIT"), Ui.ORO, texto, false)
 
 
 func _poner(tex: Texture2D, nombre: String, rareza: String, color: Color, texto: String, con_rejilla: bool) -> void:

@@ -159,9 +159,12 @@ func prueba_pantalla_de_coleccion() -> String:
 	else:
 		c.mostrar("duelo")
 		var estado: Label = c.find_child("Estado", true, false)
-		var desc: Label = c.find_child("Descripcion", true, false)
-		if desc == null or desc.text == "" or estado == null or not "BLOQUEADO" in estado.text:
-			motivo = "la ficha no dice que hace y que esta bloqueada"
+		var cara: CaraCarta = c.find_child("Cara", true, false) as CaraCarta
+		var casilla: CasillaRareza = rejilla.get_child(0).get_child(0) as CasillaRareza
+		if cara == null or cara.id != "duelo" or estado == null or not "BLOQUEADO" in estado.text:
+			motivo = "la ficha no ensena la carta y que esta bloqueada"
+		elif casilla == null or casilla.textura == null:
+			motivo = "las cartas no van en la casilla de su rareza con su dibujo"
 		else:
 			c.elegir_pestana("rey")
 			if rejilla.get_child_count() != Catalogo.todos("reyes").size():

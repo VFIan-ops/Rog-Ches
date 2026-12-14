@@ -13,6 +13,9 @@ extends Control
 #  Lo bloqueado se ve apagado, pero se puede mirar: la ficha de la derecha
 #  dice que hace y cuanto cuesta en la tienda de medallas.
 #
+#  Las piezas y las cartas van en la casilla de su rareza (CasillaRareza),
+#  los gambits con su moneda y la ficha de una carta es su cara entera.
+#
 #  Se abre desde el menu principal; VOLVER o Esc vuelven.
 # =========================================================
 
@@ -197,6 +200,10 @@ static func textura(tipo: String, id: String) -> Texture2D:
 			ruta = "res://assets/arte/piezas/rey_blancas.png" if id == "estandar" else "res://assets/arte/piezas/reyes/%s_blancas.png" % id
 		"pieza":
 			ruta = "res://assets/arte/piezas/%s_blancas.png" % id
+		"carta":
+			return Arte.carta(id)
+		"gambit":
+			return Arte.gambit(id)
 	return load(ruta) as Texture2D if ruta != "" and ResourceLoader.exists(ruta) else null
 
 
@@ -207,28 +214,38 @@ func _casilla(tipo: String, id: String) -> Button:
 	b.name = id
 	b.focus_mode = Control.FOCUS_NONE
 	b.toggle_mode = true
-	var con_icono: bool = tipo == "rey" or tipo == "pieza"
-	b.custom_minimum_size = Vector2(144, 96 if con_icono else 52)
-	if con_icono:
-		b.clip_text = true
-		b.add_theme_font_size_override("font_size", 13)
-	else:
-		# los nombres largos de carta, a dos lineas
-		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		b.add_theme_font_size_override("font_size", 13)
-	b.text = tr(_nombre(tipo, id)).to_upper()
-	if con_icono:
-		b.icon = textura(tipo, id)
-		b.expand_icon = true
-		b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		b.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
-	var color: Color = Rareza.COLOR.get(rareza_de(tipo, id), Ui.CREMA)
-	b.add_theme_color_override("font_color", color)
-	b.add_theme_color_override("font_pressed_color", color)
-	b.add_theme_color_override("font_hover_color", color)
+	b.custom_minimum_size = Vector2(144, 100)
 	Ui.marco_dorado(b)
-	if estado(tipo, id) == "bloqueado":
-		b.modulate = Color(0.45, 0.4, 0.42)
+	var bloqueado: bool = estado(tipo, id) == "bloqueado"
+	# el dibujo arriba, centrado, y el nombre debajo
+	var dibujo: Control
+	match tipo:
+		"pieza", "carta":
+			var c := CasillaRareza.new()
+			c.poner(rareza_de(tipo, id), textura(tipo, id), "lamina" if tipo == "carta" else "pieza")
+			c.apagada = bloqueado
+			dibujo = c
+		_:
+			var t := TextureRect.new()
+			t.texture = textura(tipo, id)
+			t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+			t.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+			t.size = CasillaRareza.TAM
+			t.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			if bloqueado:
+				t.modulate = Color(0.5, 0.47, 0.5)
+			dibujo = t
+	dibujo.position = Vector2(roundf((144 - CasillaRareza.TAM.x) / 2.0), 6)
+	b.add_child(dibujo)
+	var l := Ui.texto(tr(_nombre(tipo, id)).to_upper(), 13, Rareza.COLOR.get(rareza_de(tipo, id), Ui.CREMA), true)
+	l.clip_text = true
+	l.position = Vector2(6, 77)
+	l.size = Vector2(132, 18)
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if bloqueado:
+		l.modulate = Color(0.6, 0.55, 0.55)
+	b.add_child(l)
 	b.pressed.connect(mostrar.bind(id))
 	return b
 
@@ -244,9 +261,21 @@ func mostrar(id: String) -> void:
 		return
 	var tipo: String = pestana
 	var rareza: String = rareza_de(tipo, id)
+	if tipo == "carta":
+		# la cara entera ya dice nombre, rareza, duracion y que hace
+		var cara := CaraCarta.new(0.5)
+		cara.name = "Cara"
+		cara.poner(id)
+		cara.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		_ficha.add_child(cara)
+		_ficha.add_child(Ui.hueco())
+		_ficha.add_child(_nota(tipo, id))
+		return
 	var tex: Texture2D = textura(tipo, id)
 	if tex != null:
-		_ficha.add_child(Ui.icono(tex, 96))
+		var icono := Ui.icono(tex, 96)
+		icono.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+		_ficha.add_child(icono)
 	var nombre := Ui.texto(tr(_nombre(tipo, id)).to_upper(), 24, Rareza.COLOR.get(rareza, Ui.ORO), true)
 	nombre.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_ficha.add_child(nombre)
@@ -260,11 +289,6 @@ func mostrar(id: String) -> void:
 				tr("ORO: %d AL EMPEZAR, %d POR TURNO") % [r.oro_inicial, r.oro_turno]]
 		"pieza":
 			desc = tr(Catalogo.pieza(id).descripcion)
-		"carta":
-			var c: CartaDef = Catalogo.carta(id)
-			desc = tr(c.texto)
-			if c.duracion != "":
-				desc += "\n\n" + c.duracion_texto()
 		"gambit":
 			desc = tr(Catalogo.gambit(id).descripcion)
 	var cuerpo := Ui.texto(desc, 15, Ui.CREMA)
@@ -273,6 +297,11 @@ func mostrar(id: String) -> void:
 	cuerpo.custom_minimum_size = Vector2(290, 0)
 	_ficha.add_child(cuerpo)
 	_ficha.add_child(Ui.hueco())
+	_ficha.add_child(_nota(tipo, id))
+
+
+# Abajo de la ficha: si es tuyo, de la run, especial o como conseguirlo.
+func _nota(tipo: String, id: String) -> Label:
 	var est: String = estado(tipo, id)
 	var nota: String
 	match est:
@@ -288,4 +317,4 @@ func mostrar(id: String) -> void:
 	l.name = "Estado"
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	l.custom_minimum_size = Vector2(290, 0)
-	_ficha.add_child(l)
+	return l

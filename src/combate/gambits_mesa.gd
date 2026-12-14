@@ -6,8 +6,8 @@ extends Control
 #  hexagono (marfil los tuyos, pizarra los del rival) unidos por un surco.
 #  Con dos huecos se usan los dos de abajo; con el Soberano, los tres.
 #
-#  Cada hueco lleva las iniciales de su gambit; el anulado por el Vidente va
-#  en gris. En la partida libre, pulsar un hueco abre la lista para elegir
+#  Cada hueco lleva la moneda de su gambit (Arte.gambit); el anulado por el
+#  Vidente va en gris. En la partida libre, pulsar un hueco abre la lista para elegir
 #  (cambiarlo empieza otra partida); en la run y en el tutorial solo se mira.
 # =========================================================
 
@@ -18,7 +18,6 @@ const RANURA := {
 	"blancas": preload("res://assets/arte/combate/ranura_tuya.png"),
 	"negras": preload("res://assets/arte/combate/ranura_rival.png"),
 }
-const TINTA := {"blancas": Color("2a1a10"), "negras": Color("fbeabf")}
 const SURCO := Color(0.06, 0.03, 0.02, 0.55)
 const SURCO_LUZ := Color(0.85, 0.65, 0.35, 0.18)
 const APAGADO := Color(0.45, 0.45, 0.5, 0.8)
@@ -54,15 +53,11 @@ func _ready() -> void:
 		b.pressed.connect(_pulsar.bind(i))
 		b.mouse_entered.connect(func() -> void: encima.emit(_id(i), _id(i) in _anulados))
 		b.mouse_exited.connect(func() -> void: encima.emit("", false))
-		var l := Label.new()
-		l.name = "Iniciales"
-		l.add_theme_font_size_override("font_size", 16)
-		l.add_theme_color_override("font_color", TINTA[bando])
-		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		l.size = b.size
-		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		b.add_child(l)
+		var moneda := TextureRect.new()
+		moneda.name = "Moneda"
+		moneda.size = b.size
+		moneda.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		b.add_child(moneda)
 		add_child(b)
 		_huecos.append(b)
 	_lista = PopupMenu.new()
@@ -98,7 +93,7 @@ func poner(ids: Array, huecos: int, anulados: Array) -> void:
 		var b: TextureButton = _huecos[i]
 		b.visible = i >= desde
 		var id: String = _ids[i]
-		(b.get_node("Iniciales") as Label).text = GambitsMesa.iniciales(id)
+		(b.get_node("Moneda") as TextureRect).texture = Arte.gambit(id) if id != "" else null
 		b.modulate = APAGADO if id != "" and id in anulados else Color.WHITE
 		b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if elegible else Control.CURSOR_ARROW
 
@@ -129,17 +124,3 @@ func _pulsar(i: int) -> void:
 	if bando == Bando.NEGRAS:
 		_lista.position.x -= int(b.size.x) + 200
 	_lista.popup()
-
-
-# "Tormenta de acero" -> "TA"; una sola palabra, sus dos primeras letras.
-static func iniciales(id: String) -> String:
-	if id == "":
-		return ""
-	var palabras: PackedStringArray = Catalogo.gambit(id).nombre.to_upper().split(" ", false)
-	var grandes: Array[String] = []
-	for p: String in palabras:
-		if p.length() > 2:
-			grandes.append(p)
-	if grandes.size() >= 2:
-		return grandes[0].left(1) + grandes[1].left(1)
-	return (grandes[0] if not grandes.is_empty() else palabras[0]).left(2)

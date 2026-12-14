@@ -1,9 +1,10 @@
 class_name PanelCartas
-extends GridContainer
+extends HBoxContainer
 
-# Las cartas del jugador, en el cajon del inventario: seis huecos con el
-# nombre de la carta en el color de su rareza. Pulsar una la ensena en grande
-# (CartaGrande), que es donde se usa o se vende.
+# Las cartas del jugador, en el cajon del inventario: seis casillas con la
+# ilustracion de cada carta en el marco de su rareza (el nombre lo dice la
+# ficha al pasar el raton). Pulsar una la ensena en grande (CartaGrande),
+# que es donde se usa o se vende.
 
 signal elegida(indice: int)
 signal encima(id: String)   # para la ficha; "" = nada
@@ -15,18 +16,12 @@ var huecos: Array[Button] = []
 
 func _init() -> void:
 	name = "Cartas"
-	columns = 3
-	add_theme_constant_override("h_separation", 6)
-	add_theme_constant_override("v_separation", 6)
+	add_theme_constant_override("separation", 6)
 
 
 func _ready() -> void:
 	for i: int in Economia.HUECOS_CARTAS:
-		var b := Button.new()
-		b.custom_minimum_size = Vector2(152, 30)
-		b.focus_mode = Control.FOCUS_NONE
-		b.clip_text = true
-		b.add_theme_font_size_override("font_size", 14)
+		var b := CasillaRareza.boton("Carta%d" % i)
 		b.pressed.connect(func() -> void: elegida.emit(i))
 		b.mouse_entered.connect(func() -> void:
 			if combate != null and i < combate.economia.cartas[bando].size():
@@ -50,12 +45,11 @@ func refrescar() -> void:
 	var lista: Array = combate.economia.cartas[bando]
 	for i: int in huecos.size():
 		var b: Button = huecos[i]
+		var casilla: CasillaRareza = b.get_node("Casilla")
 		if i < lista.size():
-			var def: CartaDef = Catalogo.carta(String(lista[i]))
-			b.text = tr(def.nombre).to_upper()
+			var id: String = lista[i]
+			casilla.poner(Catalogo.carta(id).rareza, Arte.carta(id), "lamina")
 			b.disabled = false
-			b.add_theme_color_override("font_color", Rareza.COLOR[def.rareza])
-			b.add_theme_color_override("font_hover_color", Rareza.COLOR[def.rareza].lightened(0.3))
 		else:
-			b.text = ""
+			casilla.poner("", null)
 			b.disabled = true

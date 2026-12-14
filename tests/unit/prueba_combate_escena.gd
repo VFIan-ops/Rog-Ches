@@ -288,9 +288,10 @@ func prueba_comprar_sobre_desde_la_tienda() -> String:
 	var fila: Node = esc.get_node("HUD/Tienda").find_child("Sobres", true, false)
 	(fila.get_child(0) as Button).pressed.emit()
 	var n: int = c.economia.cartas[Bando.BLANCAS].size()
-	var texto: String = (esc.get("cartas") as PanelCartas).huecos[0].text
+	var casilla: CasillaRareza = (esc.get("cartas") as PanelCartas).huecos[0].get_node("Casilla")
+	var dibujo: bool = casilla.textura != null and casilla.rareza != ""
 	esc.free()
-	return "bien" if n >= 2 and texto != "" else "cartas %d, primer hueco '%s'" % [n, texto]
+	return "bien" if n >= 2 and dibujo else "cartas %d, el primer hueco sin dibujo" % n
 
 
 # ------------------------------------------------------------ arte (10b)
@@ -362,8 +363,8 @@ func prueba_los_huecos_de_gambits_eligen_en_la_partida_libre() -> String:
 	var id: String = Gambits.IMPLEMENTADOS[0]
 	mesa.elegido.emit(0, id)
 	var c: Combate = esc.get("combate")
-	var lleva: String = (mesa.get_node("Hueco1/Iniciales") as Label).text
-	var ok: bool = mesa.elegible and lleva == GambitsMesa.iniciales(id) and c != null
+	var lleva: Texture2D = (mesa.get_node("Hueco1/Moneda") as TextureRect).texture
+	var ok: bool = mesa.elegible and lleva == Arte.gambit(id) and lleva != null and c != null
 	esc.free()
 	CombateEscena.gambits_jugador = antes
-	return "bien" if ok else "el hueco no lleva el gambit elegido ('%s')" % lleva
+	return "bien" if ok else "el hueco no lleva la moneda del gambit elegido"
