@@ -21,5 +21,7 @@ rápido.
 |---|---|
 | `interfaz/` | lo común: `boton_madera` (y `_pulsado`), `marco_dorado` (paneles), `fondo_pantalla` (madera y burdeos, detrás de las pantallas), `medalla` e `icono` (el del juego) |
 | `interfaz/menu/` | el menú principal: el salón (`fondo_01` a `fondo_10`, los fotogramas de su animación), el logo en tres partes (`logo_caballo`, `logo_rog`, `logo_chess`) y los botones de piedra |
+| `combate/` | la pantalla de combate: `mesa` (el fondo), `marco_tablero` (se dibuja en 25 trozos, ver `MarcoTablero`), `placa` (placa oscura con doble filo: barra, PASAR TURNO, pestaña del inventario), `madera` y `marco_fino` (ficha y cajón), las ranuras de gambits (`ranura_tuya`, `ranura_rival`), la vitrina de la tienda (`vitrina`, `cristal` por encima, `cojin_<rareza>`, `reroll_1` a `_4`, `bolsa`) y los iconos (`moneda`, `moneda_chica`, `engranaje`, `icono_pieza`, `icono_carta`) |
 | `piezas/` | las piezas (72×120) y los reyes de clase (`reyes/`) |
+| `sobres/` | un dibujo por sobre, con el id del sobre de nombre (58 de alto) |
 | `tablero/` | las casillas |

@@ -200,9 +200,15 @@ func prueba_tema_de_botones() -> String:
 	var panel: StyleBoxTexture = t.get_stylebox("panel", "PanelContainer") as StyleBoxTexture
 	if panel == null or panel.texture != Ui.TEX_MARCO:
 		return "los paneles no llevan el marco dorado"
-	var raiz: Window = _arbol().root
-	if raiz.get_node_or_null("Transicion") != null and raiz.theme == null:
-		return "la ventana no lleva el tema"
+	# llega tambien a lo que cuelga de una CanvasLayer (combate, pausa)
+	var capa := CanvasLayer.new()
+	var b := Button.new()
+	capa.add_child(b)
+	_arbol().root.add_child(capa)
+	var caja: StyleBoxTexture = b.get_theme_stylebox("normal") as StyleBoxTexture
+	capa.free()
+	if caja == null or caja.texture != Ui.TEX_BOTON:
+		return "un boton en una CanvasLayer no lleva el tema"
 	return "bien"
 
 

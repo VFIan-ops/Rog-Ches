@@ -8,8 +8,9 @@ extends CanvasLayer
 #  escena y se aclara DENTRO segundos. Mientras, el velo se come los clics
 #  (no hay dobles cambios). En headless (pruebas) cambia sin fundido.
 #
-#  Al arrancar pone Ui.tema() en la ventana: todos los botones del juego
-#  llevan el mismo estilo (borde dorado al pasar el raton).
+#  Al arrancar mezcla Ui.tema() con el tema por defecto del motor: asi lo
+#  llevan todos los controles, tambien los que cuelgan de una CanvasLayer
+#  (combate, pausa, guias), adonde el tema de la ventana no llega.
 # =========================================================
 
 const FUERA := 0.15
@@ -28,7 +29,7 @@ func _ready() -> void:
 	_velo.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_velo.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_velo)
-	get_tree().root.theme = Ui.tema()
+	ThemeDB.get_default_theme().merge_with(Ui.tema())
 
 
 func ir_a(ruta: String) -> void:

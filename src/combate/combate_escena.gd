@@ -5,24 +5,29 @@ extends Node2D
 #  La escena de combate: monta un Combate, lo ensena con TableroVista y
 #  HudCombate y traduce lo que pasa en mensajes.
 #
-#  Se empieza con los reyes solos: lo demas se compra en la tienda (derecha)
-#  y se despliega desde el inventario (izquierda) junto al rey.
+#  Se empieza con los reyes solos: lo demas se compra en la tienda (derecha,
+#  arriba) y se despliega desde el inventario (el cajon bajo el tablero)
+#  junto al rey. Donde va cada cosa lo dice Disposicion; la ficha (derecha,
+#  abajo) explica aquello por lo que pasa el raton.
 #
 #  EL RIVAL: las negras las juega IARival (src/core/ia_rival.gd), con pausas
 #  para que se vea lo que hace. Con rival_al_azar = false no juega nadie por
 #  ellas: se juega a dos con el raton, util para probar reglas a mano.
 #
-#  LOS REYES: en la partida libre, arriba, sobre el tablero, se elige tu rey
+#  LOS REYES: en la partida libre, arriba a la izquierda, se elige tu rey
 #  y el del rival; cambiarlo empieza otra partida. Es la forma de probarlos.
+#  Los gambits, en los huecos de la mesa a cada lado del tablero (GambitsMesa).
 #  La eleccion dura mientras el juego esta abierto.
 #
 #  EN LA RUN: si hay una run con rival elegido (EstadoRun.actual),
 #  los reyes, los gambits y la dificultad salen de ahi y no hay
-#  desplegables: arriba se dice contra quien juegas. Al acabar, el resultado
+#  desplegables: arriba a la izquierda se dice contra quien juegas y los
+#  huecos de la mesa ensenan los gambits de cada uno. Al acabar, el resultado
 #  va a la run y el boton lleva de vuelta a la Encrucijada (o repite, con
 #  tablas). Fuera de la run es la partida libre de siempre.
 #
-#  PAUSA: Esc para la partida (SEGUIR, OPCIONES, SALIR AL MENU).
+#  PAUSA: Esc o el engranaje de la barra paran la partida (SEGUIR,
+#  OPCIONES, SALIR AL MENU).
 #  Salir de un combate de la run lo deja a medias: se repite al volver.
 #
 #  SONIDO: _conectar_sonidos() pide a Sonido lo que pasa en el
@@ -47,8 +52,8 @@ static var forzar_libre: bool = false
 
 static var rey_jugador: String = "estandar"
 static var rey_rival: String = "estandar"
-# Gambits: se eligen debajo del tablero, 2 huecos (3 con el
-# Soberano). Como los reyes, duran mientras el juego esta abierto.
+# Gambits: se eligen en los huecos de la mesa, 2 (3 con el Soberano).
+# Como los reyes, duran mientras el juego esta abierto.
 static var gambits_jugador: Array = ["", "", ""]
 static var gambits_rival: Array = ["", "", ""]
 
@@ -63,9 +68,10 @@ var combate: Combate
 var ia: IARival
 var elige_rey: OptionButton
 var elige_rival: OptionButton
-var elige_gambits: Dictionary = {}   # bando -> Array[OptionButton]
+var gambits: Dictionary = {}   # bando -> GambitsMesa
 var cartas: PanelCartas
 var carta_grande: CartaGrande
+var marco: MarcoTablero
 var run: EstadoRun = null
 var info_run: Label
 var _resultado: String = ""   # en la run: "gana", "pierde" o "tablas"
@@ -77,17 +83,24 @@ var piezas_tienda: Array[String] = []   # tutorial: lo que ofrece tu tienda ([] 
 @onready var tablero: TableroVista = $Tablero
 @onready var hud: HudCombate = $HUD
 @onready var tienda: PanelTienda = $HUD/Tienda
-@onready var inventario: PanelInventario = $HUD/Panel/Margen/Columna/Inventario
+@onready var inventario: PanelInventario = $HUD/Inventario
+@onready var ficha: FichaCombate = $HUD/Ficha
 
 
 func _ready() -> void:
+	marco = MarcoTablero.new()
+	add_child(marco)
+	move_child(marco, tablero.get_index())
 	hud.fin_turno_pulsado.connect(_fin_turno)
 	hud.otra_partida_pulsada.connect(_al_pulsar_final)
+	hud.pausa_pulsada.connect(pausar)
 	inventario.elegido.connect(_al_elegir_inventario)
 	inventario.aviso.connect(_avisar_error)
 	tienda.aviso.connect(_avisar_error)
 	tablero.pieza_seleccionada.connect(func(_c: Vector2i) -> void: Sonido.efecto("seleccionar"))
 	tablero.despliegue_cancelado.connect(func() -> void: inventario.soltar())
+	_conectar_ficha()
+	_montar_gambits()
 	var libre: bool = forzar_libre
 	forzar_libre = false
 	if not libre and EstadoRun.actual != null and EstadoRun.actual.activa and not EstadoRun.actual.rival.is_empty():
@@ -98,25 +111,49 @@ func _ready() -> void:
 		rival_pasivo = true
 	else:
 		_montar_selector()
-		_montar_gambits()
+		for b: String in gambits:
+			(gambits[b] as GambitsMesa).elegible = true
 	_montar_cartas()
 	nueva_partida()
 
 
-# Las cartas: el panel va debajo del inventario y la carta grande
+# La ficha explica lo que hay bajo el raton: piezas del tablero, de la
+# tienda y del inventario, sobres, cartas y gambits.
+func _conectar_ficha() -> void:
+	tablero.encima.connect(func(c: Vector2i) -> void:
+		var p: Pieza = combate.tablero.pieza_en(c) if combate != null and c != TableroVista.SIN_CASILLA else null
+		if p == null:
+			ficha.vacia()
+		else:
+			ficha.pieza(p.tipo, p.bando, String(combate.reyes[p.bando]) if p.es_rey() else ""))
+	tienda.encima.connect(_ficha_de)
+	inventario.encima.connect(_ficha_de)
+
+
+func _ficha_de(tipo: String, id: String) -> void:
+	match tipo:
+		"pieza":
+			ficha.pieza(id)
+		"sobre":
+			var info: Array = PanelTienda.SOBRES.get(id, [id, Rareza.COMUN])
+			ficha.sobre(id, PanelTienda.nombre_sobre(id), String(info[1]), PanelTienda.textura_sobre(id))
+		"carta":
+			ficha.carta(id)
+		_:
+			ficha.vacia()
+
+
+# Las cartas: el panel va en el cajon del inventario y la carta grande
 # encima del tablero.
 func _montar_cartas() -> void:
-	cartas = PanelCartas.new()
-	cartas.name = "Cartas"
-	var columna: Node = inventario.get_parent()
-	columna.add_child(cartas)
-	columna.move_child(cartas, inventario.get_index() + 1)
+	cartas = inventario.cartas
 	carta_grande = CartaGrande.new()
 	carta_grande.name = "CartaGrande"
 	hud.add_child(carta_grande)
 	hud.move_child(carta_grande, hud.get_node("Mensaje").get_index())
 	cartas.elegida.connect(func(i: int) -> void:
 		inventario.soltar()
+		inventario.cerrar()
 		tablero.preparar_carta(-1)
 		carta_grande.mostrar(combate, cartas.bando, i))
 	carta_grande.usar.connect(_usar_carta)
@@ -160,14 +197,11 @@ static func ids_de_reyes() -> Array[String]:
 	return ids
 
 
+# Arriba a la izquierda: tu rey y el del rival, uno debajo del otro.
 func _montar_selector() -> void:
-	var fila := HBoxContainer.new()
-	fila.name = "Reyes"
-	fila.position = Vector2(344, 14)
-	fila.add_theme_constant_override("separation", 10)
-	hud.add_child(fila)
-	elige_rey = _opcion_rey(fila, "TU REY", rey_jugador)
-	elige_rival = _opcion_rey(fila, "RIVAL", rey_rival)
+	var col := _columna_info("Reyes")
+	elige_rey = _opcion_rey(col, "TU REY", rey_jugador)
+	elige_rival = _opcion_rey(col, "RIVAL", rey_rival)
 	elige_rey.item_selected.connect(func(i: int) -> void:
 		rey_jugador = elige_rey.get_item_metadata(i)
 		nueva_partida())
@@ -176,84 +210,69 @@ func _montar_selector() -> void:
 		nueva_partida())
 
 
-# Dos filas debajo del tablero: tus gambits y los del rival.
+func _columna_info(nombre: String) -> VBoxContainer:
+	var col := VBoxContainer.new()
+	col.name = nombre
+	col.position = Disposicion.INFO.position
+	col.size = Disposicion.INFO.size
+	col.add_theme_constant_override("separation", 2)
+	_poner_bajo_los_carteles(col)
+	return col
+
+
+# Los huecos de la mesa, a cada lado del tablero.
 func _montar_gambits() -> void:
-	var y: float = 580.0
 	for b: String in [Bando.BLANCAS, Bando.NEGRAS]:
-		var fila := HBoxContainer.new()
-		fila.name = "Gambits_" + b
-		fila.position = Vector2(330, y)
-		fila.add_theme_constant_override("separation", 6)
-		hud.add_child(fila)
-		var l := Label.new()
-		l.text = "TUS GAMBITS" if b == Bando.BLANCAS else "GAMBITS RIVAL"
-		l.custom_minimum_size = Vector2(100, 0)
-		l.add_theme_font_size_override("font_size", 13)
-		l.add_theme_color_override("font_color", Color(1, 0.85, 0.3))
-		fila.add_child(l)
-		var lista: Array[OptionButton] = []
-		for hueco: int in Gambits.HUECOS_SOBERANO:
-			var o := OptionButton.new()
-			o.custom_minimum_size = Vector2(118, 26)
-			o.focus_mode = Control.FOCUS_NONE
-			o.add_theme_font_size_override("font_size", 13)
-			o.fit_to_longest_item = false
-			o.clip_text = true
-			o.add_item("—")
-			o.set_item_metadata(0, "")
-			for id: String in Gambits.IMPLEMENTADOS:
-				var g: GambitDef = Catalogo.gambit(id)
-				o.add_item(g.nombre.to_upper())
-				o.set_item_metadata(o.item_count - 1, id)
-				o.set_item_tooltip(o.item_count - 1, tr(g.descripcion))
-			o.item_selected.connect(_al_elegir_gambit.bind(b, hueco))
-			fila.add_child(o)
-			lista.append(o)
-		elige_gambits[b] = lista
-		y += 30.0
+		var g := GambitsMesa.new(b)
+		g.elegido.connect(_al_elegir_gambit.bind(b))
+		g.encima.connect(func(id: String, anulado: bool) -> void:
+			if id == "":
+				ficha.vacia()
+			else:
+				ficha.gambit(id, anulado))
+		_poner_bajo_los_carteles(g)
+		gambits[b] = g
 
 
-func _al_elegir_gambit(i: int, b: String, hueco: int) -> void:
+func _al_elegir_gambit(hueco: int, id: String, b: String) -> void:
 	var lista: Array = gambits_jugador if b == Bando.BLANCAS else gambits_rival
-	lista[hueco] = elige_gambits[b][hueco].get_item_metadata(i)
+	lista[hueco] = id
 	nueva_partida()
 
 
-# Pone cada desplegable en lo que se lleva: el tercer hueco solo con el
-# Soberano, y en gris (con su aviso) el que ha anulado el Vidente.
-func _refrescar_gambits() -> void:
-	for b: String in elige_gambits:
-		var elegidos: Array = gambits_jugador if b == Bando.BLANCAS else gambits_rival
+# Pone en cada hueco lo que lleva cada bando: el tercero solo con el
+# Soberano, y en gris el que ha anulado el Vidente.
+func _refrescar_gambits(gb: Array, gn: Array) -> void:
+	for b: String in gambits:
 		var huecos: int = Gambits.huecos(combate.tablero, b)
-		for hueco: int in Gambits.HUECOS_SOBERANO:
-			var o: OptionButton = elige_gambits[b][hueco]
-			o.visible = hueco < huecos
-			var id: String = String(elegidos[hueco])
-			for i: int in o.item_count:
-				if o.get_item_metadata(i) == id:
-					o.select(i)
-			var anulado: bool = id != "" and id in (combate.gambits_anulados[b] as Array)
-			o.modulate = Color(0.45, 0.45, 0.5, 0.8) if anulado else Color.WHITE
-			o.tooltip_text = tr("ANULADO POR EL VIDENTE") if anulado else ""
+		var elegidos: Array = gb if b == Bando.BLANCAS else gn
+		(gambits[b] as GambitsMesa).poner(elegidos.slice(0, huecos), huecos, combate.gambits_anulados[b])
 
 
-func _opcion_rey(fila: HBoxContainer, titulo: String, actual: String) -> OptionButton:
-	var l := Label.new()
-	l.text = titulo
-	l.add_theme_color_override("font_color", Color(1, 0.85, 0.3))
-	fila.add_child(l)
+func _opcion_rey(col: VBoxContainer, titulo: String, actual: String) -> OptionButton:
+	col.add_child(ArteCombate.texto(titulo, 13, Ui.ORO))
 	var o := OptionButton.new()
-	o.custom_minimum_size = Vector2(190, 0)
+	# los nombres largos (REY DE LA FORTALEZA) van en dos lineas
+	o.custom_minimum_size = Vector2(0, 40)
 	o.focus_mode = Control.FOCUS_NONE
+	o.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	o.fit_to_longest_item = false
+	o.add_theme_font_size_override("font_size", 13)
+	o.add_theme_constant_override("line_spacing", -4)
+	ArteCombate.boton_placa(o, 40)
+	for estado: String in ["normal", "hover", "pressed", "hover_pressed", "disabled"]:
+		var s: StyleBox = o.get_theme_stylebox(estado)
+		s.content_margin_left = 8
+		s.content_margin_right = 4
 	for id: String in ids_de_reyes():
 		var def: ReyDef = Catalogo.rey(id)
-		o.add_item(def.nombre)
+		o.add_item(def.nombre.to_upper())
 		var i: int = o.item_count - 1
 		o.set_item_metadata(i, id)
 		o.set_item_tooltip(i, "%s\n%s" % [tr(def.movimiento_txt), tr(def.pasiva_txt)])
 		if id == actual:
 			o.select(i)
-	fila.add_child(o)
+	col.add_child(o)
 	return o
 
 
@@ -266,37 +285,24 @@ func elegir_rey(bando: String, id: String) -> void:
 	nueva_partida()
 
 
-# Arriba, en la run: contra quien juegas y en que punto vas.
+# Arriba a la izquierda, en la run: contra quien juegas y en que punto vas.
 func _montar_info_run() -> void:
 	var r: Dictionary = run.rival
 	var linea1: String = (tr("JEFE: %s") if r["es_jefe"] else tr("RIVAL: %s")) % tr(String(r["nombre"])).to_upper()
 	var linea2: String = tr("COMBATE %d DE %d") % [mini(run.combates + 1, run.combates_por_jefe()), run.combates_por_jefe()] if not r["es_jefe"] else tr("COMBATE CONTRA EL JEFE")
-	info_run = _cartel("InfoRun", 6, linea1 + "\n" + linea2)
-	# debajo del tablero, donde fuera de la run van los desplegables
-	var abajo: String = "%s: %s\n%s: %s" % [
-		tr("TUS GAMBITS"), _nombres_gambits(run.equipados),
-		tr("GAMBITS RIVAL"), _nombres_gambits(r["gambits"])]
-	_cartel("GambitsRun", 584, abajo)
+	info_run = ArteCombate.texto(linea1 + "\n" + linea2, 14, Ui.ORO)
+	info_run.name = "InfoRun"
+	info_run.add_theme_constant_override("line_spacing", -4)
+	info_run.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART   # antes que el tamano: si no, no encoge
+	info_run.position = Disposicion.INFO.position
+	info_run.size = Disposicion.INFO.size
+	_poner_bajo_los_carteles(info_run)
 
 
-func _cartel(nombre: String, y: float, texto: String) -> Label:
-	var l := Label.new()
-	l.name = nombre
-	l.position = Vector2(330, y)
-	l.size = Vector2(512, 40)
-	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	l.add_theme_font_size_override("font_size", 15)
-	l.add_theme_color_override("font_color", Color(1, 0.85, 0.3))
-	l.text = texto
-	hud.add_child(l)
-	return l
-
-
-func _nombres_gambits(ids: Array) -> String:
-	var gs: Array[String] = []
-	for g: String in ids:
-		gs.append(Catalogo.gambit(g).nombre.to_upper())
-	return ", ".join(gs) if not gs.is_empty() else tr("NINGUNO")
+# Lo que se anade al HUD va debajo de la tienda, los mensajes y el final.
+func _poner_bajo_los_carteles(n: Control) -> void:
+	hud.add_child(n)
+	hud.move_child(n, tienda.get_index())
 
 
 func nueva_partida(montaje: TableroEstado = null) -> void:
@@ -369,14 +375,14 @@ func nueva_partida(montaje: TableroEstado = null) -> void:
 	combate.desplegada.connect(func(_c: Vector2i, _p: Pieza) -> void: hud.refrescar())
 	combate.aviso.connect(func(texto: String, _b: String) -> void: hud.mensaje(texto))
 	combate.accion_hecha.connect(func(_d: Vector2i, _o: Vector2i, _t: String) -> void: hud.refrescar())
-	# Centrado entre el panel de la izquierda y la tienda
-	var vista: Vector2 = get_viewport_rect().size
-	var centro := Vector2(586, vista.y / 2.0)
-	tablero.position = (centro - tablero.tamano() / 2.0).round()
+	var casillas: Rect2 = Disposicion.tablero(tablero.tamano())
+	tablero.position = casillas.position
+	marco.poner(casillas, combate.tablero.ancho, combate.tablero.alto)
+	ficha.vacia()
 	_conectar_sonidos()
 	Sonido.musica("jefe" if es_jefe() else "combate")
 	combate.empezar()
-	_refrescar_gambits()
+	_refrescar_gambits(gb, gn)
 	var lineas: Array[String] = []
 	var def: ReyDef = Catalogo.rey(rb)
 	if def != null and rb != "estandar":

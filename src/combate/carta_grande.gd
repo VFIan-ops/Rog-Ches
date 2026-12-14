@@ -3,7 +3,7 @@ extends PanelContainer
 
 # La carta en grande, encima del tablero: nombre, rareza, duracion, texto y
 # los botones USAR, VENDER y CERRAR. La cara la compone el juego con los
-# datos (CartaDef); el dibujo de cada carta llegara con el arte (fase 9).
+# datos (CartaDef).
 
 signal usar(indice: int)
 signal vender(indice: int)
@@ -94,7 +94,7 @@ func mostrar(c: Combate, bando: String, i: int) -> void:
 	show()
 	# centrada sobre el tablero
 	reset_size()
-	position = (Vector2(586, 340) - size / 2.0).round()
+	position = (Disposicion.TABLERO.get_center() - size / 2.0).round()
 
 
 func cerrar_carta() -> void:

@@ -1,234 +1,129 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=10 format=3]
 
 [ext_resource type="Script" path="res://src/combate/combate_escena.gd" id="1_esc"]
 [ext_resource type="Script" path="res://src/combate/tablero_vista.gd" id="2_tab"]
 [ext_resource type="Script" path="res://src/combate/hud_combate.gd" id="3_hud"]
 [ext_resource type="Script" path="res://src/combate/panel_inventario.gd" id="4_inv"]
 [ext_resource type="Script" path="res://src/combate/panel_tienda.gd" id="5_tie"]
+[ext_resource type="Script" path="res://src/combate/ficha_combate.gd" id="6_fic"]
+[ext_resource type="Texture2D" path="res://assets/arte/combate/mesa.webp" id="7_mes"]
+[ext_resource type="Texture2D" path="res://assets/arte/combate/engranaje.png" id="8_eng"]
+[ext_resource type="Texture2D" path="res://assets/arte/combate/moneda.png" id="9_mon"]
 
 [node name="Combate" type="Node2D"]
 script = ExtResource("1_esc")
 
-[node name="Fondo" type="ColorRect" parent="."]
+[node name="Fondo" type="TextureRect" parent="."]
 offset_right = 1152.0
 offset_bottom = 640.0
 mouse_filter = 2
-color = Color(0.231, 0.102, 0.122, 1)
+texture = ExtResource("7_mes")
+expand_mode = 1
 
 [node name="Tablero" type="Node2D" parent="."]
-position = Vector2(330, 64)
+position = Vector2(165, 89)
 script = ExtResource("2_tab")
 
 [node name="HUD" type="CanvasLayer" parent="."]
 script = ExtResource("3_hud")
 
-[node name="Panel" type="PanelContainer" parent="HUD"]
-offset_left = 16.0
-offset_top = 16.0
-offset_right = 314.0
-offset_bottom = 624.0
+[node name="Barra" type="Panel" parent="HUD"]
+offset_left = 6.0
+offset_top = 5.0
+offset_right = 1146.0
+offset_bottom = 47.0
 mouse_filter = 1
 
-[node name="Margen" type="MarginContainer" parent="HUD/Panel"]
-layout_mode = 2
-theme_override_constants/margin_left = 16
-theme_override_constants/margin_top = 16
-theme_override_constants/margin_right = 16
-theme_override_constants/margin_bottom = 16
-
-[node name="Columna" type="VBoxContainer" parent="HUD/Panel/Margen"]
-layout_mode = 2
-theme_override_constants/separation = 6
-
-[node name="Ronda" type="Label" parent="HUD/Panel/Margen/Columna"]
+[node name="Pausa" type="TextureButton" parent="HUD/Barra"]
 unique_name_in_owner = true
-layout_mode = 2
-theme_override_font_sizes/font_size = 24
-text = "RONDA 1"
-
-[node name="Quien" type="Label" parent="HUD/Panel/Margen/Columna"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.85, 0.3, 1)
-text = "TU TURNO"
-
-[node name="Movimientos" type="Label" parent="HUD/Panel/Margen/Columna"]
-unique_name_in_owner = true
-layout_mode = 2
-text = "NORMAL: 1
-INFANTERÍA: 1
-EXTRA: 0"
-
-[node name="Inventario" type="VBoxContainer" parent="HUD/Panel/Margen/Columna"]
-layout_mode = 2
-theme_override_constants/separation = 8
-script = ExtResource("4_inv")
-
-[node name="Titulo" type="Label" parent="HUD/Panel/Margen/Columna/Inventario"]
-layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.85, 0.3, 1)
-text = "INVENTARIO"
-
-[node name="Rejilla" type="GridContainer" parent="HUD/Panel/Margen/Columna/Inventario"]
-layout_mode = 2
-theme_override_constants/h_separation = 6
-theme_override_constants/v_separation = 6
-columns = 3
-
-[node name="Inv0" type="Button" parent="HUD/Panel/Margen/Columna/Inventario/Rejilla"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(56, 56)
-layout_mode = 2
+offset_left = 8.0
+offset_top = 8.0
+offset_right = 35.0
+offset_bottom = 34.0
 focus_mode = 0
-icon_alignment = 1
-expand_icon = true
+texture_normal = ExtResource("8_eng")
 
-[node name="Inv1" type="Button" parent="HUD/Panel/Margen/Columna/Inventario/Rejilla"]
+[node name="Estado" type="HBoxContainer" parent="HUD/Barra"]
+offset_left = 42.0
+offset_top = 8.0
+offset_right = 1046.0
+offset_bottom = 34.0
+mouse_filter = 2
+theme_override_constants/separation = 14
+
+[node name="Pastilla" type="PanelContainer" parent="HUD/Barra/Estado"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(56, 56)
+custom_minimum_size = Vector2(120, 0)
 layout_mode = 2
-focus_mode = 0
-icon_alignment = 1
-expand_icon = true
-
-[node name="Inv2" type="Button" parent="HUD/Panel/Margen/Columna/Inventario/Rejilla"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(56, 56)
-layout_mode = 2
-focus_mode = 0
-icon_alignment = 1
-expand_icon = true
-
-[node name="Inv3" type="Button" parent="HUD/Panel/Margen/Columna/Inventario/Rejilla"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(56, 56)
-layout_mode = 2
-focus_mode = 0
-icon_alignment = 1
-expand_icon = true
-
-[node name="Inv4" type="Button" parent="HUD/Panel/Margen/Columna/Inventario/Rejilla"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(56, 56)
-layout_mode = 2
-focus_mode = 0
-icon_alignment = 1
-expand_icon = true
-
-[node name="Inv5" type="Button" parent="HUD/Panel/Margen/Columna/Inventario/Rejilla"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(56, 56)
-layout_mode = 2
-focus_mode = 0
-icon_alignment = 1
-expand_icon = true
-
-[node name="FilaVender" type="HBoxContainer" parent="HUD/Panel/Margen/Columna/Inventario"]
-layout_mode = 2
-theme_override_constants/separation = 10
-
-[node name="Vender" type="Button" parent="HUD/Panel/Margen/Columna/Inventario/FilaVender"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(120, 32)
-layout_mode = 2
-focus_mode = 0
-text = "VENDER"
-
-[node name="Despliegues" type="Label" parent="HUD/Panel/Margen/Columna/Inventario/FilaVender"]
-unique_name_in_owner = true
-layout_mode = 2
-size_flags_vertical = 4
-text = "DESPLIEGUES: 0/2"
-
-[node name="Hueco" type="Control" parent="HUD/Panel/Margen/Columna"]
-layout_mode = 2
-size_flags_vertical = 3
 mouse_filter = 2
 
-[node name="FinTurno" type="Button" parent="HUD/Panel/Margen/Columna"]
+[node name="Quien" type="Label" parent="HUD/Barra/Estado/Pastilla"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 48)
 layout_mode = 2
-text = "FIN DE TURNO"
+theme_override_font_sizes/font_size = 17
+text = "TU TURNO"
+horizontal_alignment = 1
+vertical_alignment = 1
 
-[node name="Tienda" type="PanelContainer" parent="HUD"]
-offset_left = 858.0
-offset_top = 16.0
-offset_right = 1136.0
-offset_bottom = 624.0
-mouse_filter = 1
+[node name="Ronda" type="Label" parent="HUD/Barra/Estado"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "RONDA 1"
+vertical_alignment = 1
+
+[node name="Movimientos" type="Label" parent="HUD/Barra/Estado"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 16
+text = "NORMAL 1  ·  INFANTERÍA 1  ·  EXTRA 0"
+vertical_alignment = 1
+clip_text = true
+
+[node name="Moneda" type="TextureRect" parent="HUD/Barra"]
+offset_left = 1060.0
+offset_top = 13.0
+offset_right = 1076.0
+offset_bottom = 29.0
+mouse_filter = 2
+texture = ExtResource("9_mon")
+
+[node name="Oro" type="Label" parent="HUD/Barra"]
+unique_name_in_owner = true
+offset_left = 1080.0
+offset_top = 8.0
+offset_right = 1132.0
+offset_bottom = 34.0
+theme_override_font_sizes/font_size = 20
+text = "15"
+vertical_alignment = 1
+
+[node name="Tienda" type="Control" parent="HUD"]
 script = ExtResource("5_tie")
 
-[node name="Margen" type="MarginContainer" parent="HUD/Tienda"]
-layout_mode = 2
-theme_override_constants/margin_left = 16
-theme_override_constants/margin_top = 16
-theme_override_constants/margin_right = 16
-theme_override_constants/margin_bottom = 16
+[node name="Ficha" type="Control" parent="HUD"]
+script = ExtResource("6_fic")
 
-[node name="Columna" type="VBoxContainer" parent="HUD/Tienda/Margen"]
-layout_mode = 2
-theme_override_constants/separation = 12
+[node name="Inventario" type="Control" parent="HUD"]
+script = ExtResource("4_inv")
 
-[node name="Titulo" type="Label" parent="HUD/Tienda/Margen/Columna"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 24
-text = "TIENDA"
-
-[node name="Oro" type="Label" parent="HUD/Tienda/Margen/Columna"]
+[node name="FinTurno" type="Button" parent="HUD"]
 unique_name_in_owner = true
-layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.85, 0.3, 1)
-text = "ORO: 15"
-
-[node name="Hueco0" type="Button" parent="HUD/Tienda/Margen/Columna"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 80)
-layout_mode = 2
+offset_left = 940.0
+offset_top = 596.0
+offset_right = 1140.0
+offset_bottom = 632.0
 focus_mode = 0
-theme_override_constants/icon_max_width = 44
-alignment = 0
-text = "PIEZA
-10"
-
-[node name="Hueco1" type="Button" parent="HUD/Tienda/Margen/Columna"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 80)
-layout_mode = 2
-focus_mode = 0
-theme_override_constants/icon_max_width = 44
-alignment = 0
-text = "PIEZA
-10"
-
-[node name="Hueco2" type="Button" parent="HUD/Tienda/Margen/Columna"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 80)
-layout_mode = 2
-focus_mode = 0
-theme_override_constants/icon_max_width = 44
-alignment = 0
-text = "PIEZA
-10"
-
-[node name="Hueco" type="Control" parent="HUD/Tienda/Margen/Columna"]
-layout_mode = 2
-size_flags_vertical = 3
-mouse_filter = 2
-
-[node name="Reroll" type="Button" parent="HUD/Tienda/Margen/Columna"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 44)
-layout_mode = 2
-focus_mode = 0
-text = "CAMBIAR (10)"
+theme_override_font_sizes/font_size = 20
+text = "PASAR TURNO"
 
 [node name="Mensaje" type="Label" parent="HUD"]
 unique_name_in_owner = true
-offset_left = 330.0
-offset_top = 260.0
-offset_right = 842.0
-offset_bottom = 380.0
+offset_left = 165.0
+offset_top = 269.0
+offset_right = 645.0
+offset_bottom = 389.0
 mouse_filter = 2
 theme_override_colors/font_color = Color(1, 0.95, 0.8, 1)
 theme_override_colors/font_outline_color = Color(0.1, 0.03, 0.05, 1)
@@ -248,30 +143,39 @@ grow_horizontal = 2
 grow_vertical = 2
 color = Color(0.05, 0.02, 0.03, 0.72)
 
-[node name="Centro" type="VBoxContainer" parent="HUD/Final"]
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -200.0
-offset_top = -90.0
-offset_right = 200.0
-offset_bottom = 90.0
+[node name="Centro" type="CenterContainer" parent="HUD/Final"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+
+[node name="Panel" type="PanelContainer" parent="HUD/Final/Centro"]
+layout_mode = 2
+
+[node name="Margen" type="MarginContainer" parent="HUD/Final/Centro/Panel"]
+layout_mode = 2
+theme_override_constants/margin_left = 40
+theme_override_constants/margin_top = 28
+theme_override_constants/margin_right = 40
+theme_override_constants/margin_bottom = 28
+
+[node name="Columna" type="VBoxContainer" parent="HUD/Final/Centro/Panel/Margen"]
+layout_mode = 2
 theme_override_constants/separation = 24
 alignment = 1
 
-[node name="FinalTexto" type="Label" parent="HUD/Final/Centro"]
+[node name="FinalTexto" type="Label" parent="HUD/Final/Centro/Panel/Margen/Columna"]
 unique_name_in_owner = true
+custom_minimum_size = Vector2(360, 0)
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.85, 0.3, 1)
 theme_override_font_sizes/font_size = 36
 text = "HAS GANADO"
 horizontal_alignment = 1
+autowrap_mode = 2
 
-[node name="OtraPartida" type="Button" parent="HUD/Final/Centro"]
+[node name="OtraPartida" type="Button" parent="HUD/Final/Centro/Panel/Margen/Columna"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(240, 52)
 layout_mode = 2

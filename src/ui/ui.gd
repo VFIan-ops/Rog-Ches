@@ -127,6 +127,14 @@ static func hueco() -> Control:
 	return h
 
 
+# Lo mismo a lo ancho, para empujar a la derecha lo que va detras en una fila.
+static func hueco_ancho() -> Control:
+	var h := Control.new()
+	h.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return h
+
+
 # Fondo de pantalla entera (madera con el centro burdeos), que no se come
 # los clics.
 static func fondo() -> TextureRect:

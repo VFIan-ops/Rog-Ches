@@ -17,10 +17,11 @@ signal pieza_seleccionada(casilla: Vector2i)
 signal despliegue_cancelado   # clic fuera de las casillas marcadas
 signal carta_cancelada       # clic fuera de las piezas que pide la carta
 signal carta_pide_segundo    # Duelo, Intercambio...: ya tiene la primera casilla
+signal encima(casilla: Vector2i)   # el raton pasa a otra casilla (SIN_CASILLA = fuera)
 
-const LADO := 64
-const ESCALA_PIEZA := 0.55          # tamano del sprite dentro de la casilla
-const BASE_PIEZA := 58.0            # altura, dentro de la casilla, donde apoya la pieza
+const LADO := 60
+const ESCALA_PIEZA := 0.52          # tamano del sprite dentro de la casilla
+const BASE_PIEZA := 54.0            # altura, dentro de la casilla, donde apoya la pieza
 const DURACION_JUGADA := 0.18
 const SIN_CASILLA := Vector2i(-1, -1)
 
@@ -72,6 +73,7 @@ var _marioneta: Vector2i = SIN_CASILLA   # pieza rival elegida con los hilos
 var carta: int = -1
 var _objetivos_carta: Array[Vector2i] = []
 var _primero_carta: Vector2i = SIN_CASILLA   # primera casilla de las cartas de dos
+var _encima: Vector2i = SIN_CASILLA
 
 
 func _ready() -> void:
@@ -271,6 +273,14 @@ func _repintar() -> void:
 
 
 func _unhandled_input(e: InputEvent) -> void:
+	if e is InputEventMouseMotion and combate != null:
+		var bajo: Vector2i = casilla_en(to_local(get_global_mouse_position()))
+		if not combate.tablero.dentro(bajo):
+			bajo = SIN_CASILLA
+		if bajo != _encima:
+			_encima = bajo
+			encima.emit(bajo)
+		return
 	var b := e as InputEventMouseButton
 	if b == null or not b.pressed:
 		return

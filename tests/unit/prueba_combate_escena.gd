@@ -288,6 +288,82 @@ func prueba_comprar_sobre_desde_la_tienda() -> String:
 	var fila: Node = esc.get_node("HUD/Tienda").find_child("Sobres", true, false)
 	(fila.get_child(0) as Button).pressed.emit()
 	var n: int = c.economia.cartas[Bando.BLANCAS].size()
-	var texto: String = (esc.get("cartas") as PanelCartas).get_child(1).get_child(0).text
+	var texto: String = (esc.get("cartas") as PanelCartas).huecos[0].text
 	esc.free()
 	return "bien" if n >= 2 and texto != "" else "cartas %d, primer hueco '%s'" % [n, texto]
+
+
+# ------------------------------------------------------------ arte (10b)
+
+func prueba_el_marco_rodea_el_tablero() -> String:
+	var esc: Node = _montar()
+	var tab: TableroVista = esc.get_node("Tablero")
+	var marco: MarcoTablero = esc.get("marco")
+	var casillas := Rect2(tab.position, tab.tamano())
+	var ok: bool = marco.casillas == casillas and Rect2(marco.position, marco.size).encloses(casillas) \
+		and casillas == Disposicion.TABLERO
+	esc.free()
+	return "bien" if ok else "el marco no va alrededor del tablero (%s)" % casillas
+
+
+func prueba_el_cajon_del_inventario() -> String:
+	var esc: Node = _montar()
+	var c: Combate = esc.get("combate")
+	var inv: PanelInventario = esc.get("inventario")
+	var motivo: String = "bien"
+	if inv.abierto:
+		motivo = "el cajon empieza abierto"
+	else:
+		inv.alternar()
+		if not inv.abierto:
+			motivo = "la pestana no abre el cajon"
+		else:
+			c.economia.oro[Bando.BLANCAS] = 100
+			(esc.get_node("%Hueco0") as Button).pressed.emit()
+			(esc.get_node("%Inv0") as Button).pressed.emit()
+			if inv.abierto:
+				motivo = "al elegir una pieza el cajon no se pliega"
+	esc.free()
+	return motivo
+
+
+func prueba_la_ficha_explica_lo_de_debajo_del_raton() -> String:
+	var esc: Node = _montar_clasico()
+	var tab: TableroVista = esc.get_node("Tablero")
+	var ficha: FichaCombate = esc.get("ficha")
+	var nombre: Label = ficha.get_node("Nombre")
+	tab.encima.emit(Vector2i(0, 7))   # la torre blanca de la esquina
+	var torre: String = nombre.text
+	(esc.get("tienda") as PanelTienda).encima.emit("sobre", "starter_pack")
+	var sobre: String = nombre.text
+	(esc.get("gambits")[Bando.NEGRAS] as GambitsMesa).encima.emit("", false)
+	var vacia: String = nombre.text
+	esc.free()
+	if torre != TranslationServer.translate(Catalogo.pieza("torre").nombre).to_upper():
+		return "sobre la torre la ficha dice '%s'" % torre
+	if sobre != PanelTienda.nombre_sobre("starter_pack"):
+		return "sobre el sobre la ficha dice '%s'" % sobre
+	return "bien" if vacia == TranslationServer.translate("FICHA") else "sin nada debajo dice '%s'" % vacia
+
+
+func prueba_la_rejilla_de_movimientos() -> String:
+	var torre: Array = FichaCombate.patron("torre")
+	if (torre[0] as Array).size() != 12 or not Vector2i(3, 0) in torre[0] or not (torre[1] as Array).is_empty():
+		return "la torre mueve a %s y captura en %s" % [torre[0], torre[1]]
+	var peon: Array = FichaCombate.patron("peon")
+	var ok: bool = peon[0] == [Vector2i(3, 2)] and Vector2i(2, 2) in peon[1] and Vector2i(4, 2) in peon[1]
+	return "bien" if ok else "el peon mueve a %s y captura en %s" % [peon[0], peon[1]]
+
+
+func prueba_los_huecos_de_gambits_eligen_en_la_partida_libre() -> String:
+	var esc: Node = _montar()
+	var mesa: GambitsMesa = esc.get("gambits")[Bando.BLANCAS]
+	var antes: Array = CombateEscena.gambits_jugador.duplicate()
+	var id: String = Gambits.IMPLEMENTADOS[0]
+	mesa.elegido.emit(0, id)
+	var c: Combate = esc.get("combate")
+	var lleva: String = (mesa.get_node("Hueco1/Iniciales") as Label).text
+	var ok: bool = mesa.elegible and lleva == GambitsMesa.iniciales(id) and c != null
+	esc.free()
+	CombateEscena.gambits_jugador = antes
+	return "bien" if ok else "el hueco no lleva el gambit elegido ('%s')" % lleva
