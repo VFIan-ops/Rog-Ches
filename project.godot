@@ -23,6 +23,7 @@ run/max_fps=60
 Debug="*res://src/autoload/debug.gd"
 Ajustes="*res://src/autoload/ajustes.gd"
 Audio="*res://src/autoload/audio.gd"
+Transicion="*res://src/autoload/transicion.gd"
 
 [debug]
 

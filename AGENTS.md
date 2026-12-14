@@ -22,7 +22,7 @@ pregunta antes de inventarla.
 | `src/fx/` | efectos visuales: `Fx` (estático) con `estallido`, `anillo`, `destello`, `temblor` y `rebote`; nodos que se borran solos |
 | `src/ui/` | componentes reutilizables y el Theme |
 | `src/audio/` | `Sonido` (estático): por donde se piden los sonidos |
-| `src/autoload/` | `Debug`, `Ajustes` (idioma, pantalla completa y volumen) y `Audio` (hace sonar lo que pide `Sonido`) |
+| `src/autoload/` | `Debug`, `Ajustes` (idioma, pantalla completa, volumen y temblor), `Audio` (hace sonar lo que pide `Sonido`) y `Transicion` (fundido entre pantallas y tema común) |
 | `assets/` | solo arte y audio **finales y a tamaño de juego** |
 | `tests/unit/` | pruebas headless; `tests/escena/` las que necesitan ventana |
 
@@ -358,7 +358,7 @@ vea nítida como el pixel art.
 | Fichero | Qué hace |
 |---|---|
 | `src/ui/ui.gd` | `Ui` (estático): las piezas de interfaz que montan en código todas las pantallas (`texto`, `boton`, `icono`, `hueco`, `fondo`, `marco_dorado`) y los colores del juego (`ORO`, `CREMA`, `APAGADO`, `FONDO`) |
-| `src/menus/menu_principal.gd` | `MenuPrincipal`: TUTORIAL (arriba, con "¿PRIMERA VEZ? EMPIEZA POR EL TUTORIAL", hasta que lo hagas), CONTINUAR RUN (con una run a medias) o NUEVA RUN, TIENDA DE MEDALLAS (la Encrucijada abierta en la tienda: `Encrucijada.abrir_en_tienda`), PARTIDA LIBRE, COLECCIÓN, OPCIONES y SALIR (no sale en la web). Carga el progreso la primera vez |
+| `src/menus/menu_principal.gd` | `MenuPrincipal`: TUTORIAL (arriba, con "¿PRIMERA VEZ? EMPIEZA POR EL TUTORIAL", hasta que lo hagas), CONTINUAR RUN (con una run a medias) o NUEVA RUN, TIENDA DE MEDALLAS (la Encrucijada abierta en la tienda: `Encrucijada.abrir_en_tienda`), PARTIDA LIBRE y COLECCIÓN; abajo, en una fila, OPCIONES, CRÉDITOS (`PanelCreditos`) y SALIR (no sale en la web). Carga el progreso la primera vez |
 | `src/menus/coleccion.gd` | `Coleccion`: pestañas REYES, PIEZAS, CARTAS y GAMBITS con todo lo del juego (por rareza; los reyes, por nivel), lo que no tienes apagado, y a la derecha la ficha de lo que pulses: qué hace y cómo se consigue. `Coleccion.estado(tipo, id)`: "tuyo" (para siempre), "run" (en la run en curso), "especial" (pieza que no sale en la tienda) o "bloqueado". VOLVER o Esc vuelven al menú |
 | `src/menus/tutorial.gd` | `Tutorial` (`tutorial.tscn`): 6 lecciones (`LECCIONES`: rey, comprar, desplegar, infantería, capturar y mate) sobre `combate.tscn` en `modo_tutorial`: reyes estándar, sin gambits ni desplegables, el rival pasa el turno (`rival_pasivo`) y la tienda ofrece solo `piezas_tienda`; en la de comprar se da `ORO_EXTRA`. `montaje(leccion)` y `cumplida(leccion, combate)` son estáticas, para probarlas sin pantalla; `_process` mira si se ha cumplido, saca "¡BIEN!" y pasa a la siguiente. Al acabar, `Progreso.tutorial_hecho` y el cartel final; con él puesto, el combate de debajo deja de recoger Esc (si no, la pausa quedaría tapada y los botones del cartel no responderían) |
 | `src/menus/guia.gd` | `Guia` (CanvasLayer 20): el cartel que explica una pantalla la primera vez que la ves (`GUIAS`: Encrucijada, premio, tienda de medallas, combate de la run y colección). Se cierra con ENTENDIDO o Esc. `Guia.mostrar(padre, id)` devuelve null si ya se vio; las vistas van a `Progreso.guias_vistas`. `Guia.activas = false` en las pruebas: lo pone `correr_pruebas.gd` y las pruebas de guías lo encienden |
@@ -423,6 +423,21 @@ Ojo con los nombres: dos hijos con el mismo nombre se renombran solos
 (`@Caja@12`), así que las pruebas los cuentan por tipo (`Fx.Onda`, `Fx.Caja`,
 `CPUParticles2D`).
 
+### Pulido
+
+- Para cambiar de pantalla, siempre `Ui.ir_a(self, RUTA)`, nunca
+  `change_scene_to_file`: pasa por el fundido del autoload `Transicion` (en
+  headless cambia de golpe) y quita la pausa.
+- El aspecto de los botones sale de `Ui.tema()`, que `Transicion` pone en la
+  ventana: oscuros con borde, dorados al pasar el ratón y al pulsar. Los
+  `Ui.boton` además suenan al pasar por encima (`encima`).
+- CRÉDITOS (`src/menus/panel_creditos.gd`): si entra arte, música o sonido de
+  otro autor, añádelo a `PanelCreditos.SECCIONES` y a
+  `assets/audio/CREDITOS.md`.
+- ABANDONAR RUN pide dos pulsaciones, como BORRAR PROGRESO.
+- Comprobado con 60 partidas IA contra IA (reyes, gambits y dificultad al
+  azar): todas acaban y sin un solo error.
+
 ### Idioma
 
 - Por defecto castellano (`Ajustes.IDIOMA_DEFECTO`), aunque el sistema esté en
@@ -476,6 +491,6 @@ run), 7b (tu equipo de la run y los premios: draft, directo y cofre), 7c
 (las medallas y su tienda) y 7d (el guardado) hechas: la fase 7 está
 completa. 8a (menú principal, opciones y pausa), 8b (la colección) y 8c (el
 tutorial y las guías) hechas: la fase 8 está completa. 9a (los efectos de
-sonido y el volumen), 9b (la música) y 9c (los efectos visuales) hechas.
-Siguiente: 9d, el pulido general.
+sonido y el volumen), 9b (la música), 9c (los efectos visuales) y 9d (el
+pulido) hechas: la fase 9 está completa. Siguiente: 10, exportación y beta.
 El plan por fases está en `docs/PLAN.md`.

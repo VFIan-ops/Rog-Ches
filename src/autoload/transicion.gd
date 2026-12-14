@@ -1,0 +1,52 @@
+extends CanvasLayer
+
+# =========================================================
+#  TRANSICION (autoload): fundido a oscuro entre pantallas y el
+#  tema comun de la interfaz.
+#
+#  Ui.ir_a(nodo, ruta) pasa por aqui: se oscurece FUERA segundos, cambia de
+#  escena y se aclara DENTRO segundos. Mientras, el velo se come los clics
+#  (no hay dobles cambios). En headless (pruebas) cambia sin fundido.
+#
+#  Al arrancar pone Ui.tema() en la ventana: todos los botones del juego
+#  llevan el mismo estilo (borde dorado al pasar el raton).
+# =========================================================
+
+const FUERA := 0.15
+const DENTRO := 0.22
+
+var _velo: ColorRect
+var _yendo: bool = false
+
+
+func _ready() -> void:
+	layer = 100
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	_velo = ColorRect.new()
+	_velo.name = "Velo"
+	_velo.color = Color(0.05, 0.02, 0.03, 0.0)
+	_velo.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_velo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_velo)
+	get_tree().root.theme = Ui.tema()
+
+
+func ir_a(ruta: String) -> void:
+	if DisplayServer.get_name() == "headless":
+		get_tree().paused = false
+		get_tree().change_scene_to_file(ruta)
+		return
+	if _yendo:
+		return
+	_yendo = true
+	_velo.mouse_filter = Control.MOUSE_FILTER_STOP
+	var tw := create_tween()
+	tw.tween_property(_velo, "color:a", 1.0, FUERA)
+	tw.tween_callback(func() -> void:
+		get_tree().paused = false
+		get_tree().change_scene_to_file(ruta))
+	tw.tween_interval(0.05)
+	tw.tween_property(_velo, "color:a", 0.0, DENTRO)
+	tw.tween_callback(func() -> void:
+		_velo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_yendo = false)

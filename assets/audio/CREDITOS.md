@@ -15,6 +15,7 @@ Pixabay. Ninguna obliga a acreditar, pero se apuntan igual.
 | capturar | Piece Capture | el_boss | CC0 | https://freesound.org/people/el_boss/sounds/546120/ |
 | cambiar_tienda | Board Start | el_boss | CC0 | https://freesound.org/people/el_boss/sounds/546117/ |
 | boton | Piece Placement | el_boss | CC0 | https://freesound.org/people/el_boss/sounds/546119/ |
+| encima (pasar el ratón por un botón) | UI hover item | steaq | CC0 | https://freesound.org/people/steaq/sounds/757328/ |
 | coronar, meteorito | pack "Game Sounds" | NearTheAtmoshphere | CC0 | https://freesound.org/people/NearTheAtmoshphere/packs/38106/ |
 | error | ui-mistake | StavSounds | CC0 | https://freesound.org/people/StavSounds/sounds/701703/ |
 | abrir_sobre_1, _2, _3 | Packaging Paper Tear Short | afleetingspeck | CC0 | https://freesound.org/people/afleetingspeck/sounds/140461/ |

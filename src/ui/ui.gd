@@ -31,11 +31,51 @@ static func boton(t: String, al_pulsar: Callable, nombre: String) -> Button:
 	b.focus_mode = Control.FOCUS_NONE
 	b.pressed.connect(al_pulsar)
 	b.pressed.connect(Sonido.efecto.bind(sonido_de_boton(nombre)))
+	b.mouse_entered.connect(Sonido.efecto.bind("encima", "", 0.35))
 	return b
+
+
+# Cambia de pantalla con fundido (autoload Transicion); sin el, de golpe.
+static func ir_a(nodo: Node, ruta: String) -> void:
+	var t: Node = nodo.get_tree().root.get_node_or_null("Transicion")
+	if t != null:
+		t.call("ir_a", ruta)
+	else:
+		nodo.get_tree().paused = false
+		nodo.get_tree().change_scene_to_file(ruta)
+
+
+# El tema comun: botones oscuros con borde, dorado al pasar el raton y al
+# pulsar. Lo pone el autoload Transicion en la ventana.
+static func tema() -> Theme:
+	var t := Theme.new()
+	var caja := func(fondo: Color, borde: Color, ancho: int) -> StyleBoxFlat:
+		var s := StyleBoxFlat.new()
+		s.bg_color = fondo
+		s.border_color = borde
+		s.set_border_width_all(ancho)
+		s.set_corner_radius_all(2)
+		s.content_margin_left = 10
+		s.content_margin_right = 10
+		s.content_margin_top = 4
+		s.content_margin_bottom = 4
+		return s
+	t.set_stylebox("normal", "Button", caja.call(Color(0.13, 0.08, 0.08), Color(0.32, 0.2, 0.17), 1))
+	t.set_stylebox("hover", "Button", caja.call(Color(0.19, 0.11, 0.1), ORO, 2))
+	t.set_stylebox("pressed", "Button", caja.call(Color(0.22, 0.13, 0.1), ORO, 3))
+	t.set_stylebox("hover_pressed", "Button", caja.call(Color(0.22, 0.13, 0.1), ORO, 3))
+	t.set_stylebox("disabled", "Button", caja.call(Color(0.1, 0.06, 0.06), Color(0.2, 0.13, 0.12), 1))
+	t.set_stylebox("focus", "Button", StyleBoxEmpty.new())
+	t.set_color("font_color", "Button", CREMA)
+	t.set_color("font_hover_color", "Button", ORO)
+	t.set_color("font_pressed_color", "Button", ORO)
+	t.set_color("font_hover_pressed_color", "Button", ORO)
+	t.set_color("font_disabled_color", "Button", APAGADO)
+	return t
+
 
 # Cada boton suena a lo suyo: VOLVER y MENU a puerta, las pestanas a tick,
 # el resto a madera.
-# a tick, el resto a madera.
 static func sonido_de_boton(nombre: String) -> String:
 	if nombre in ["Volver", "Menu", "VolverMenu", "SalirMenu"]:
 		return "volver"

@@ -211,9 +211,9 @@ func terminar() -> void:
 
 func ir_a_la_run() -> void:
 	get_tree().paused = false
-	get_tree().change_scene_to_file(ENCRUCIJADA)
+	Ui.ir_a(self, ENCRUCIJADA)
 
 
 func salir_al_menu() -> void:
 	get_tree().paused = false
-	get_tree().change_scene_to_file(MENU)
+	Ui.ir_a(self, MENU)

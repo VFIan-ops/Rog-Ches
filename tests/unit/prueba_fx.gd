@@ -3,7 +3,7 @@ extends RefCounted
 # Efectos visuales (fase 9c). Lo que se mira es que se crean y donde: que
 # se vean bonitos lo dicen las capturas.
 
-const ESCENA := preload("res://src/combate/Combate.tscn")
+const ESCENA := preload("res://src/combate/combate.tscn")
 
 
 func _arbol() -> SceneTree:

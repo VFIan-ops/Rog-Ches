@@ -169,3 +169,34 @@ func prueba_pantalla_de_coleccion() -> String:
 	c.free()
 	Coleccion.pestana = "rey"
 	return motivo
+
+
+# ------------------------------------------------------------ pulido (9d)
+
+func prueba_creditos_desde_el_menu() -> String:
+	_limpiar()
+	var m: MenuPrincipal = MENU.instantiate()
+	_arbol().root.add_child(m)
+	var motivo: String = "bien"
+	if m.find_child("Creditos", true, false) == null:
+		motivo = "no hay boton de creditos"
+	else:
+		var p: PanelCreditos = m.creditos()
+		var texto: String = ""
+		for l: Node in p.find_children("*", "Label", true, false):
+			texto += (l as Label).text + "\n"
+		if not "Jersey" in texto or not "Godot" in texto or not "DeusLower" in texto:
+			motivo = "faltan creditos: %s" % texto
+	m.free()
+	return motivo
+
+
+func prueba_tema_de_botones() -> String:
+	var t: Theme = Ui.tema()
+	var hover: StyleBoxFlat = t.get_stylebox("hover", "Button") as StyleBoxFlat
+	if hover == null or hover.border_color != Ui.ORO:
+		return "el tema no pone el borde dorado"
+	var raiz: Window = _arbol().root
+	if raiz.get_node_or_null("Transicion") != null and raiz.theme == null:
+		return "la ventana no lleva el tema"
+	return "bien"

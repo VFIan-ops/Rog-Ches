@@ -558,7 +558,7 @@ func _al_pulsar_final() -> void:
 	if run == null or _resultado == "tablas":
 		nueva_partida()
 	else:
-		get_tree().change_scene_to_file(ENCRUCIJADA)
+		Ui.ir_a(self, ENCRUCIJADA)
 
 
 # La capa de la pausa. Con el juego en pausa la escena ya no recibe teclas:
@@ -623,7 +623,7 @@ func _opciones() -> void:
 func salir_al_menu() -> void:
 	seguir()
 	Progreso.guardar()
-	get_tree().change_scene_to_file(MENU)
+	Ui.ir_a(self, MENU)
 
 
 func _al_abrir_sobre(bando: String, ids: Array[String]) -> void:

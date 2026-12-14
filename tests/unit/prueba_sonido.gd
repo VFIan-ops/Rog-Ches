@@ -10,7 +10,7 @@ const USADOS: Array[String] = ["seleccionar", "mover", "capturar", "coronar", "c
 	"comprar_rara", "comprar_epica", "comprar_legendaria", "carta", "carta_rara", "carta_epica",
 	"carta_legendaria", "cambiar_tienda", "abrir_sobre", "monedas", "tormenta", "meteorito",
 	"premio", "desbloquear", "jefe_vencido", "guia", "jaque_dado", "jaque_recibido", "boton",
-	"error", "pestana", "volver", "desplegar_comun", "desplegar_rara", "desplegar_epica",
+	"error", "pestana", "volver", "encima", "desplegar_comun", "desplegar_rara", "desplegar_epica",
 	"desplegar_legendaria", "comprar_sobre_comun", "comprar_sobre_rara", "comprar_sobre_epica",
 	"comprar_sobre_legendaria"]
 

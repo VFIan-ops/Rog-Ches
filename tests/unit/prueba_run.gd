@@ -294,7 +294,12 @@ func prueba_pantalla_de_encrucijada() -> String:
 			motivo = "al empezar no salen 3 rivales"
 		else:
 			esc.abandonar()
-			if EstadoRun.actual.activa or esc.find_child("Empezar", true, false) == null:
+			if not EstadoRun.actual.activa:
+				motivo = "abandona a la primera, sin preguntar"
+			esc.abandonar()
+			if motivo != "bien":
+				pass
+			elif EstadoRun.actual.activa or esc.find_child("Empezar", true, false) == null:
 				motivo = "abandonar no vuelve a la eleccion de rey"
 	esc.free()
 	_limpiar()

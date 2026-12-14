@@ -105,7 +105,7 @@ func _unhandled_input(ev: InputEvent) -> void:
 
 
 func volver() -> void:
-	get_tree().change_scene_to_file(MENU)
+	Ui.ir_a(self, MENU)
 
 
 func elegir_pestana(p: String) -> void:

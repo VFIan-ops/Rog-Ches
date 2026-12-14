@@ -40,6 +40,7 @@ const COFRE := {"comun": "COFRE COMÚN", "rara": "COFRE RARO", "epica": "COFRE �
 static var rey_elegido: String = "estandar"
 # El menu principal la abre directamente en la tienda de medallas.
 static var abrir_en_tienda: bool = false
+var _confirmando_abandono: bool = false
 
 var _caja: VBoxContainer
 var _elegidos: Array[int] = []   # en un draft, los que has marcado
@@ -74,7 +75,7 @@ func _unhandled_input(ev: InputEvent) -> void:
 
 
 func ir_al_menu() -> void:
-	get_tree().change_scene_to_file(MENU)
+	Ui.ir_a(self, MENU)
 
 
 # Cada cambio de pantalla deja el progreso guardado en disco.
@@ -234,7 +235,9 @@ func _pantalla_run(run: EstadoRun) -> void:
 	menu.custom_minimum_size = Vector2(110, 46)
 	menu.size_flags_vertical = Control.SIZE_SHRINK_END
 	pie.add_child(menu)
-	var aband := Ui.boton("ABANDONAR RUN", abandonar, "Abandonar")
+	var aband := Ui.boton("¿SEGURO? PULSA OTRA VEZ" if _confirmando_abandono else "ABANDONAR RUN", abandonar, "Abandonar")
+	if _confirmando_abandono:
+		aband.add_theme_color_override("font_color", Color(1, 0.5, 0.45))
 	aband.size_flags_vertical = Control.SIZE_SHRINK_END
 	pie.add_child(aband)
 
@@ -594,14 +597,20 @@ func luchar(i: int) -> void:
 		# Con el rival ya en disco: si cierras a mitad del combate, al volver
 		# se repite contra el mismo (no se puede huir de el cerrando).
 		Progreso.guardar()
-		get_tree().change_scene_to_file(COMBATE)
+		Ui.ir_a(self, COMBATE)
 
 
 func _volver_al_combate() -> void:
-	get_tree().change_scene_to_file(COMBATE)
+	Ui.ir_a(self, COMBATE)
 
 
+# Dos pulsaciones: la primera solo pregunta.
 func abandonar() -> void:
+	if not _confirmando_abandono:
+		_confirmando_abandono = true
+		refrescar()
+		return
+	_confirmando_abandono = false
 	if EstadoRun.actual != null:
 		EstadoRun.actual.perder()
 	refrescar()
