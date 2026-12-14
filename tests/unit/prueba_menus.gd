@@ -57,7 +57,7 @@ func prueba_borrar_progreso_pide_confirmar() -> String:
 	_limpiar()
 	Progreso.ganar_medallas(8)
 	EstadoRun.actual = EstadoRun.nueva("estandar", 5)
-	var p := PanelOpciones.new(true)
+	var p := PanelOpciones.new()
 	_arbol().root.add_child(p)
 	p.borrar_progreso()
 	var motivo: String = "bien"
@@ -295,4 +295,74 @@ func prueba_las_pantallas_llevan_el_fondo_de_madera() -> String:
 	var f: TextureRect = Ui.fondo()
 	var motivo: String = "bien" if f.texture == Ui.TEX_FONDO and f.mouse_filter == Control.MOUSE_FILTER_IGNORE else "el fondo no es el de madera"
 	f.free()
+	return motivo
+
+
+# ---------------------------------------------------------------- opciones (10e)
+
+func prueba_la_pausa_es_la_pantalla_de_opciones() -> String:
+	_limpiar()
+	var esc: CombateEscena = COMBATE.instantiate()
+	esc.rival_al_azar = false
+	_arbol().root.add_child(esc)
+	esc.pausar()
+	var motivo: String = "bien"
+	var panel: PanelOpciones = esc.pausa.find_child("Opciones", true, false)
+	if panel == null or not panel.en_pausa:
+		motivo = "la pausa no lleva las opciones"
+	else:
+		for n: String in ["Idioma", "PantallaCompleta", "Temblor", "VolumenMusica", "VolumenEfectos", "Guias", "SalirMenu", "Seguir"]:
+			if panel.find_child(n, true, false) == null:
+				motivo = "falta %s en la pausa" % n
+		if panel.find_child("Borrar", true, false) != null:
+			motivo = "en la pausa se puede borrar el progreso"
+		elif motivo == "bien":
+			(panel.find_child("Seguir", true, false) as Button).pressed.emit()
+			if _arbol().paused or esc.pausa != null:
+				motivo = "SEGUIR no quita la pausa"
+	esc.free()
+	_limpiar()
+	return motivo
+
+
+func prueba_la_placa_del_idioma_da_la_vuelta() -> String:
+	_limpiar()
+	var p := PanelOpciones.new()
+	_arbol().root.add_child(p)
+	(p.find_child("Idioma", true, false) as Button).pressed.emit()
+	var en: bool = TranslationServer.get_locale().begins_with("en")
+	(p.find_child("Idioma", true, false) as Button).pressed.emit()
+	var motivo: String = "bien" if en and TranslationServer.get_locale().begins_with("es") else "la placa no cambia el idioma"
+	p.free()
+	return motivo
+
+
+func prueba_barra_de_volumen() -> String:
+	var b := BarraVolumen.new(0.5)
+	b.size = Vector2(200, 26)
+	_arbol().root.add_child(b)
+	var avisos: Array[float] = []
+	b.cambiado.connect(func(v: float) -> void: avisos.append(v))
+	b.poner(0.53)
+	b.poner(0.55)
+	b.poner(2.0)
+	var motivo: String = "bien"
+	if avisos.size() != 2 or not is_equal_approx(avisos[0], 0.55) or avisos[1] != 1.0 or b.valor != 1.0:
+		motivo = "la barra no va de 5 en 5 o se sale: %s" % str(avisos)
+	b.free()
+	return motivo
+
+
+func prueba_esc_cierra_los_creditos() -> String:
+	_limpiar()
+	var p := PanelCreditos.new()
+	_arbol().root.add_child(p)
+	var cerrado: Array[bool] = [false]
+	p.cerrado.connect(func() -> void: cerrado[0] = true)
+	var tecla := InputEventKey.new()
+	tecla.keycode = KEY_ESCAPE
+	tecla.pressed = true
+	p._unhandled_input(tecla)
+	var motivo: String = "bien" if cerrado[0] and p.is_queued_for_deletion() else "Esc no cierra los creditos"
+	p.free()
 	return motivo

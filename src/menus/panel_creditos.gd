@@ -1,14 +1,13 @@
 class_name PanelCreditos
-extends ColorRect
+extends CapaMenu
 
 # =========================================================
 #  CREDITOS: quien ha hecho cada cosa que no es nuestra. Capa
-#  encima del menu, como Opciones; VOLVER la cierra. El detalle fichero a
-#  fichero esta en assets/audio/CREDITOS.md y assets/fuentes/LEEME.md: si
-#  entra un sonido o una pista de otro autor, se anade aqui tambien.
+#  encima del menu, como Opciones; VOLVER o Esc la cierran. El detalle
+#  fichero a fichero esta en assets/audio/CREDITOS.md y
+#  assets/fuentes/LEEME.md: si entra un sonido o una pista de otro autor, se
+#  anade aqui tambien.
 # =========================================================
-
-signal cerrado
 
 # [titulo, lineas...]; los nombres propios no se traducen.
 const SECCIONES := [
@@ -19,56 +18,39 @@ const SECCIONES := [
 		"DRAGON-STUDIO, Soumages, GregorQuendel (Pixabay)"],
 	["MOTOR", "Godot Engine - godotengine.org/license"],
 ]
+const CAJA := Rect2(126, 112, 900, 416)
 
 
 func _init() -> void:
-	name = "Creditos"
-	color = Color(0.05, 0.02, 0.03, 0.9)
-	set_anchors_preset(Control.PRESET_FULL_RECT)
-	mouse_filter = Control.MOUSE_FILTER_STOP
-	process_mode = Node.PROCESS_MODE_ALWAYS
+	super("Creditos")
 
 
 func _ready() -> void:
-	var centro := CenterContainer.new()
-	centro.set_anchors_preset(Control.PRESET_FULL_RECT)
-	add_child(centro)
-	var panel := PanelContainer.new()
-	panel.add_theme_stylebox_override("panel", Ui.marco())
-	centro.add_child(panel)
-	var margen := MarginContainer.new()
-	for lado: String in ["left", "right", "top", "bottom"]:
-		margen.add_theme_constant_override("margin_" + lado, 18)
-	panel.add_child(margen)
+	_vaciar()
+	titulo("CRÉDITOS")
 	var caja := VBoxContainer.new()
-	caja.add_theme_constant_override("separation", 3)
-	margen.add_child(caja)
-	caja.add_child(Ui.texto("CRÉDITOS", 32, Ui.ORO, true))
-	for sec: Array in SECCIONES:
-		var sep := Control.new()
-		sep.custom_minimum_size = Vector2(0, 6)
-		caja.add_child(sep)
-		caja.add_child(Ui.texto(String(sec[0]), 20, Ui.ORO, true))
-		for i: int in range(1, sec.size()):
-			var l := Ui.texto(String(sec[i]), 16, Ui.CREMA, true)
-			l.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-			caja.add_child(l)
-	var sep2 := Control.new()
-	sep2.custom_minimum_size = Vector2(0, 8)
-	caja.add_child(sep2)
-	var b := Ui.boton("VOLVER", cerrar, "Volver")
-	b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	caja.add_child(b)
+	caja.name = "Secciones"
+	caja.position = CAJA.position
+	caja.size = CAJA.size
+	caja.alignment = BoxContainer.ALIGNMENT_CENTER
+	caja.add_theme_constant_override("separation", 0)
+	caja.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_raiz.add_child(caja)
+	for i: int in SECCIONES.size():
+		var sec: Array = SECCIONES[i]
+		if i > 0:
+			var hueco := Control.new()
+			hueco.custom_minimum_size = Vector2(0, 10)
+			caja.add_child(hueco)
+		caja.add_child(_linea(String(sec[0]), 22, Ui.ORO, true))
+		for j: int in range(1, sec.size()):
+			caja.add_child(_linea(String(sec[j]), 16, Color.WHITE, false))
+	placa("VOLVER", cerrar, "Volver", Rect2(Vector2(CX - PLACA.x / 2.0, 556), PLACA))
 
 
-func _unhandled_input(ev: InputEvent) -> void:
-	if ev is InputEventKey and ev.pressed and (ev as InputEventKey).keycode == KEY_ESCAPE:
-		get_viewport().set_input_as_handled()
-		cerrar()
-
-
-func cerrar() -> void:
-	if is_queued_for_deletion():
-		return
-	cerrado.emit()
-	queue_free()
+func _linea(texto: String, tam: int, color_texto: Color, traducir: bool) -> Label:
+	var l := Ui.texto(texto, tam, color_texto, true)
+	if not traducir:
+		l.text = texto
+		l.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	return contorno(l)

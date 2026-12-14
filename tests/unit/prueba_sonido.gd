@@ -187,7 +187,7 @@ func prueba_combate_tormenta_y_final() -> String:
 
 
 func prueba_opciones_tienen_los_dos_volumenes() -> String:
-	var p := PanelOpciones.new(false)
+	var p := PanelOpciones.new()
 	(Engine.get_main_loop() as SceneTree).root.add_child(p)
 	var ok: bool = p.find_child("VolumenMusica", true, false) != null and p.find_child("VolumenEfectos", true, false) != null
 	p.free()

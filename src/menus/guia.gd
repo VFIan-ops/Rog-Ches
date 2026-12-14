@@ -57,6 +57,8 @@ static func mostrar(padre: Node, id: String) -> Guia:
 	return g
 
 
+const ANCHO := 640.0
+
 var id: String = ""
 
 
@@ -67,38 +69,45 @@ func _init(p_id: String = "") -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 
 
+# Velo oscuro y, en medio, una placa de madera con el marco dorado fino: el
+# titulo en oro, las lineas y ENTENDIDO en una placa de piedra. La madera
+# sigue al tamano del texto.
 func _ready() -> void:
 	var velo := ColorRect.new()
-	velo.color = Color(0.05, 0.02, 0.03, 0.7)
+	velo.color = Color(0.05, 0.04, 0.08, 0.72)
 	velo.set_anchors_preset(Control.PRESET_FULL_RECT)
 	velo.mouse_filter = Control.MOUSE_FILTER_STOP
 	add_child(velo)
+	var madera: Control = ArteCombate.placa_madera(Vector2(ANCHO, 200))
+	velo.add_child(madera)
 	var panel := PanelContainer.new()
-	panel.custom_minimum_size = Vector2(620, 0)
-	panel.add_theme_stylebox_override("panel", Ui.marco())
+	var margen := StyleBoxEmpty.new()
+	margen.set_content_margin_all(28)
+	margen.content_margin_bottom = 24
+	panel.add_theme_stylebox_override("panel", margen)
 	velo.add_child(panel)
-	var margen := MarginContainer.new()
-	for lado: String in ["left", "right", "top", "bottom"]:
-		margen.add_theme_constant_override("margin_" + lado, 22)
-	panel.add_child(margen)
 	var caja := VBoxContainer.new()
 	caja.add_theme_constant_override("separation", 10)
-	margen.add_child(caja)
+	panel.add_child(caja)
 	var datos: Array = GUIAS.get(id, ["", ""])
-	caja.add_child(Ui.texto(String(datos[0]), 28, Ui.ORO, true))
+	caja.add_child(CapaMenu.contorno(Ui.texto(String(datos[0]), 32, Ui.ORO, true)))
 	for i: int in range(1, datos.size()):
-		var l := Ui.texto(String(datos[i]), 16, Ui.CREMA, true)
+		var l := ArteCombate.texto(String(datos[i]), 18)
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		l.custom_minimum_size = Vector2(576, 0)
+		l.custom_minimum_size = Vector2(ANCHO - 56, 0)
 		caja.add_child(l)
 	var b := Ui.boton("ENTENDIDO", cerrar, "Entendido")
-	b.custom_minimum_size = Vector2(200, 44)
+	Ui.piedra(b, 20)
+	b.custom_minimum_size = Vector2(240, 46)
 	b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	caja.add_child(b)
-	var centrar := func() -> void:
+	var colocar := func() -> void:
 		panel.position = ((velo.size - panel.size) / 2.0).round()
-	panel.resized.connect(centrar)
-	velo.resized.connect(centrar)
+		madera.position = panel.position
+		madera.size = panel.size
+	panel.resized.connect(colocar)
+	velo.resized.connect(colocar)
 
 
 func _unhandled_input(ev: InputEvent) -> void:

@@ -58,7 +58,8 @@ static func boton_placa(b: Button, alto: float) -> void:
 	b.add_theme_color_override("font_disabled_color", GRIS)
 
 
-# Madera con el marco dorado fino: la ficha y el cajon del inventario.
+# Madera con el marco dorado fino: la ficha, el cajon del inventario y las
+# guias. Lo de dentro sigue al tamano de la placa si luego cambia.
 static func placa_madera(caja: Vector2) -> Control:
 	var placa_m := Control.new()
 	placa_m.name = "Madera"
@@ -69,7 +70,7 @@ static func placa_madera(caja: Vector2) -> Control:
 	tela.texture = MADERA
 	tela.stretch_mode = TextureRect.STRETCH_TILE
 	tela.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	tela.size = caja
+	tela.set_anchors_preset(Control.PRESET_FULL_RECT)
 	tela.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	placa_m.add_child(tela)
 	var marco := NinePatchRect.new()
@@ -77,7 +78,7 @@ static func placa_madera(caja: Vector2) -> Control:
 	marco.draw_center = false
 	for lado: int in [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM]:
 		marco.set_patch_margin(lado, 18)
-	marco.size = caja
+	marco.set_anchors_preset(Control.PRESET_FULL_RECT)
 	marco.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	placa_m.add_child(marco)
 	return placa_m

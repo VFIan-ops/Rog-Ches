@@ -1,102 +1,98 @@
 class_name PanelOpciones
-extends ColorRect
+extends CapaMenu
 
 # =========================================================
-#  OPCIONES: idioma, pantalla completa y, desde el menu principal,
-#  borrar el progreso. Es una capa que tapa la pantalla y se pone encima de
-#  quien la abra (menu o pausa); VOLVER la cierra y emite 'cerrado'.
+#  OPCIONES, y la PAUSA del combate, que es la misma pantalla. Una
+#  fila por ajuste: IDIOMA, PANTALLA COMPLETA, TEMBLOR DE PANTALLA (los del
+#  tablero), MUSICA y EFECTOS (de 0 a 100) y GUIAS (VOLVER A VERLAS hace que
+#  salgan otra vez). Abajo, desde el menu, BORRAR PROGRESO, que pide dos
+#  pulsaciones, y VOLVER; en la pausa, SALIR AL MENU ('salir') y SEGUIR.
 #
 #  Los ajustes los guarda el autoload Ajustes (user://ajustes.cfg). Sin el
-#  (una escena suelta, sin autoloads) se cambia el idioma a mano y no se guarda.
-#
-#  BORRAR PROGRESO pide dos pulsaciones: la primera solo pregunta.
-#  VOLVER A VER LAS GUIAS hace que las guias salgan otra vez.
-#  TEMBLOR DE PANTALLA apaga los temblores del tablero.
-#  MUSICA y EFECTOS: los volumenes, de 0 a 100.
+#  (una escena suelta, sin autoloads) se cambian a mano y no se guardan.
 # =========================================================
 
-signal cerrado
 signal progreso_borrado
+signal salir
 
-var con_borrar: bool = true
+const IDIOMAS: Dictionary = preload("res://src/autoload/ajustes.gd").IDIOMAS
+const Y_FILAS := 128.0
+const ENTRE_FILAS := 62.0
+const Y_PIE := 548.0
+
+var en_pausa: bool = false
+var nota: String = ""          # la linea de debajo del titulo en la pausa
 var _confirmando: bool = false
-var _caja: VBoxContainer
 
 
-func _init(p_con_borrar: bool = true) -> void:
-	con_borrar = p_con_borrar
-	name = "Opciones"
-	color = Color(0.05, 0.02, 0.03, 0.85)
-	set_anchors_preset(Control.PRESET_FULL_RECT)
-	mouse_filter = Control.MOUSE_FILTER_STOP
-	process_mode = Node.PROCESS_MODE_ALWAYS   # tambien con el juego en pausa
+func _init(p_en_pausa: bool = false, p_nota: String = "") -> void:
+	super("Opciones")
+	en_pausa = p_en_pausa
+	nota = p_nota
 
 
 func _ready() -> void:
-	var panel := PanelContainer.new()
-	panel.custom_minimum_size = Vector2(440, 0)
-	panel.set_anchors_preset(Control.PRESET_CENTER)
-	panel.add_theme_stylebox_override("panel", Ui.marco())   # opaco: lo de debajo no se transparenta
-	add_child(panel)
-	var margen := MarginContainer.new()
-	for lado: String in ["left", "right", "top", "bottom"]:
-		margen.add_theme_constant_override("margin_" + lado, 24)
-	panel.add_child(margen)
-	_caja = VBoxContainer.new()
-	_caja.add_theme_constant_override("separation", 10)
-	margen.add_child(_caja)
 	_montar()
-	# centrado de verdad cuando ya tiene tamano
-	panel.resized.connect(func() -> void: panel.position = (size - panel.size) / 2.0)
 
 
 func _montar() -> void:
-	for n: Node in _caja.get_children():
-		_caja.remove_child(n)
-		n.queue_free()
-	_caja.add_child(Ui.texto("OPCIONES", 32, Ui.ORO, true))
-	_caja.add_child(Ui.texto("IDIOMA", 18, Ui.CREMA, true))
-	var fila := HBoxContainer.new()
-	fila.alignment = BoxContainer.ALIGNMENT_CENTER
-	fila.add_theme_constant_override("separation", 12)
-	_caja.add_child(fila)
-	for codigo: String in ["es", "en"]:
-		var b := Ui.boton({"es": "ESPAÑOL", "en": "ENGLISH"}[codigo], poner_idioma.bind(codigo), "Idioma_" + codigo)
-		b.custom_minimum_size = Vector2(150, 42)
-		b.toggle_mode = true
-		b.button_pressed = TranslationServer.get_locale().begins_with(codigo)
-		b.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED   # cada idioma en el suyo
-		Ui.marco_dorado(b)
-		fila.add_child(b)
-	var completa := CheckButton.new()
-	completa.name = "PantallaCompleta"
-	completa.text = tr("PANTALLA COMPLETA")
-	completa.focus_mode = Control.FOCUS_NONE
-	completa.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_vaciar()
+	if _confirmando:
+		titulo("OPCIONES", "SE PIERDEN LA RUN, LAS MEDALLAS Y TODO LO DESBLOQUEADO", PELIGRO)
+	else:
+		titulo("PAUSA" if en_pausa else "OPCIONES", nota)
 	var aj: Node = _ajustes()
-	completa.button_pressed = bool(aj.get("pantalla_completa")) if aj != null else true
-	completa.toggled.connect(_pantalla_completa)
-	_caja.add_child(completa)
-	var temblor := CheckButton.new()
-	temblor.name = "Temblor"
-	temblor.text = tr("TEMBLOR DE PANTALLA")
-	temblor.focus_mode = Control.FOCUS_NONE
-	temblor.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	temblor.button_pressed = Fx.temblores
-	temblor.toggled.connect(poner_temblor)
-	_caja.add_child(temblor)
-	_deslizador("MÚSICA", "VolumenMusica", float(aj.get("volumen_musica")) if aj != null else 0.7, poner_volumen_musica)
-	_deslizador("EFECTOS", "VolumenEfectos", float(aj.get("volumen_efectos")) if aj != null else 0.8, poner_volumen_efectos)
-	var guias := Ui.boton("GUÍAS ACTIVADAS" if Progreso.guias_vistas.is_empty() else "VOLVER A VER LAS GUÍAS", volver_a_ver_guias, "Guias")
-	guias.disabled = Progreso.guias_vistas.is_empty()
-	_caja.add_child(guias)
-	if con_borrar:
-		var borrar := Ui.boton("¿SEGURO? PULSA OTRA VEZ" if _confirmando else "BORRAR PROGRESO", borrar_progreso, "Borrar")
-		borrar.add_theme_color_override("font_color", Color(1, 0.5, 0.45))
-		_caja.add_child(borrar)
-		if _confirmando:
-			_caja.add_child(Ui.texto("SE PIERDEN LA RUN, LAS MEDALLAS Y TODO LO DESBLOQUEADO", 14, Ui.APAGADO, true))
-	_caja.add_child(Ui.boton("VOLVER", cerrar, "Volver"))
+	var y := Y_FILAS
+	etiqueta("IDIOMA", y)
+	var codigo: String = TranslationServer.get_locale().left(2)
+	var idioma := placa(String(IDIOMAS.get(codigo, IDIOMAS["es"])), _siguiente_idioma, "Idioma", hueco_valor(y), Ui.ORO)
+	idioma.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED   # cada idioma en el suyo
+	y += ENTRE_FILAS
+	var completa: bool = bool(aj.get("pantalla_completa")) if aj != null else true
+	_interruptor("PANTALLA COMPLETA", "PantallaCompleta", completa, ["ACTIVADA", "DESACTIVADA"], _pantalla_completa, y)
+	y += ENTRE_FILAS
+	_interruptor("TEMBLOR DE PANTALLA", "Temblor", Fx.temblores, ["ACTIVADO", "DESACTIVADO"], poner_temblor, y)
+	y += ENTRE_FILAS
+	etiqueta("MÚSICA", y)
+	barra("VolumenMusica", float(aj.get("volumen_musica")) if aj != null else 0.7, y, poner_volumen_musica)
+	y += ENTRE_FILAS
+	etiqueta("EFECTOS", y)
+	barra("VolumenEfectos", float(aj.get("volumen_efectos")) if aj != null else 0.8, y, poner_volumen_efectos)
+	y += ENTRE_FILAS
+	etiqueta("GUÍAS", y)
+	var todas := Progreso.guias_vistas.is_empty()
+	var guias := placa("ACTIVADAS" if todas else "VOLVER A VERLAS", volver_a_ver_guias, "Guias", hueco_valor(y), SUAVE if todas else Color.WHITE)
+	guias.disabled = todas
+	var izquierda := Rect2(CX - 330, Y_PIE, 320, PLACA.y)
+	var derecha := Rect2(CX + 10, Y_PIE, 320, PLACA.y)
+	if en_pausa:
+		placa("SALIR AL MENÚ", salir.emit, "SalirMenu", izquierda, Ui.ORO)
+		placa("SEGUIR", cerrar, "Seguir", derecha)
+	else:
+		placa("¿SEGURO? PULSA OTRA VEZ" if _confirmando else "BORRAR PROGRESO", borrar_progreso, "Borrar", izquierda, PELIGRO)
+		placa("VOLVER", cerrar, "Volver", derecha)
+
+
+# Una fila de si o no: la placa dice como esta y al pulsarla cambia.
+func _interruptor(texto: String, nombre: String, encendido: bool, textos: Array, al_cambiar: Callable, y: float) -> void:
+	etiqueta(texto, y)
+	var b := placa("", func() -> void: pass, nombre, hueco_valor(y))
+	b.set_meta("encendido", encendido)
+	var pintar := func() -> void:
+		var si: bool = b.get_meta("encendido")
+		b.text = tr(String(textos[0] if si else textos[1]))
+		b.add_theme_color_override("font_color", Color.WHITE if si else SUAVE)
+	pintar.call()
+	b.pressed.connect(func() -> void:
+		b.set_meta("encendido", not b.get_meta("encendido"))
+		pintar.call()
+		al_cambiar.call(b.get_meta("encendido")))
+
+
+func _siguiente_idioma() -> void:
+	var codigos: Array = IDIOMAS.keys()
+	var i: int = codigos.find(TranslationServer.get_locale().left(2))
+	poner_idioma(String(codigos[(i + 1) % codigos.size()]))
 
 
 func poner_idioma(codigo: String) -> void:
@@ -122,38 +118,17 @@ func _pantalla_completa(si: bool) -> void:
 		aj.call("poner_pantalla_completa", si)
 
 
-func _deslizador(titulo: String, nombre: String, valor: float, al_cambiar: Callable) -> void:
-	var fila := HBoxContainer.new()
-	fila.alignment = BoxContainer.ALIGNMENT_CENTER
-	fila.add_theme_constant_override("separation", 12)
-	_caja.add_child(fila)
-	var l := Ui.texto(titulo, 18, Ui.CREMA)
-	l.custom_minimum_size = Vector2(100, 0)
-	fila.add_child(l)
-	var vol := HSlider.new()
-	vol.name = nombre
-	vol.min_value = 0
-	vol.max_value = 100
-	vol.step = 10
-	vol.custom_minimum_size = Vector2(220, 24)
-	vol.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	vol.focus_mode = Control.FOCUS_NONE
-	vol.value = roundf(valor * 100.0)
-	vol.value_changed.connect(al_cambiar)
-	fila.add_child(vol)
-
-
 func poner_volumen_musica(v: float) -> void:
 	var aj: Node = _ajustes()
 	if aj != null:
-		aj.call("poner_volumen_musica", v / 100.0)
+		aj.call("poner_volumen_musica", v)
 
 
-# 0 a 100. Suena uno de prueba para oir como queda.
+# Suena uno de prueba para oir como queda.
 func poner_volumen_efectos(v: float) -> void:
 	var aj: Node = _ajustes()
 	if aj != null:
-		aj.call("poner_volumen_efectos", v / 100.0)
+		aj.call("poner_volumen_efectos", v)
 	Sonido.efecto("boton")
 
 
@@ -172,11 +147,6 @@ func borrar_progreso() -> void:
 	Progreso.borrar()
 	progreso_borrado.emit()
 	_montar()
-
-
-func cerrar() -> void:
-	cerrado.emit()
-	queue_free()
 
 
 func _ajustes() -> Node:

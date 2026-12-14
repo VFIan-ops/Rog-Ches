@@ -109,14 +109,14 @@ func prueba_tormenta_y_jaque_tienen_efecto() -> String:
 
 
 func prueba_opcion_de_temblor() -> String:
-	var p := PanelOpciones.new(false)
+	var p := PanelOpciones.new()
 	_arbol().root.add_child(p)
-	var c: CheckButton = p.find_child("Temblor", true, false)
+	var c: Button = p.find_child("Temblor", true, false)
 	var motivo: String = "bien"
 	if c == null:
 		motivo = "no esta la opcion"
 	else:
-		c.button_pressed = false
+		c.pressed.emit()
 		if Fx.temblores:
 			motivo = "apagarla no apaga los temblores"
 	Fx.temblores = true

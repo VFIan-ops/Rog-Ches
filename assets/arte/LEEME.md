@@ -20,7 +20,7 @@ rápido.
 | Carpeta | Qué hay |
 |---|---|
 | `interfaz/` | lo común: `boton_madera` (y `_pulsado`), `marco_dorado` (paneles), `fondo_pantalla` (madera y burdeos, detrás de las pantallas), `medalla` e `icono` (el del juego) |
-| `interfaz/menu/` | el menú principal: el salón (`fondo_01` a `fondo_10`, los fotogramas de su animación), el logo en tres partes (`logo_caballo`, `logo_rog`, `logo_chess`) y los botones de piedra |
+| `interfaz/menu/` | el menú principal: el salón (`fondo_01` a `fondo_10`, los fotogramas de su animación), el logo en tres partes (`logo_caballo`, `logo_rog`, `logo_chess`) y los botones de piedra, que usan también las opciones, la pausa, los créditos y las guías (`Ui.piedra`) |
 | `combate/` | la pantalla de combate: `mesa` (el fondo), `marco_tablero` (se dibuja en 25 trozos, ver `MarcoTablero`), `placa` (placa oscura con doble filo: barra, PASAR TURNO, pestaña del inventario), `madera` y `marco_fino` (ficha y cajón), las ranuras de gambits (`ranura_tuya`, `ranura_rival`), la vitrina de la tienda (`vitrina`, `cristal` por encima, `cojin_<rareza>`, `reroll_1` a `_4`, `bolsa`) y los iconos (`moneda`, `moneda_chica`, `engranaje`, `icono_pieza`, `icono_carta`) |
 | `cartas/` | la ilustración de cada carta, con el id de la carta de nombre: 194×166 (la ventana de la cara) y 215×335 las legendarias (a sangre). WebP con pérdida; el marco y los textos los dibuja `CaraCarta` |
 | `gambits/` | la moneda de cada gambit, con el id del gambit de nombre (45×56) |

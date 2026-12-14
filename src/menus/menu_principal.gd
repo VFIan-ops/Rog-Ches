@@ -39,8 +39,6 @@ const FPS := 5.0
 const TEX_CABALLO := preload("res://assets/arte/interfaz/menu/logo_caballo.png")
 const TEX_ROG := preload("res://assets/arte/interfaz/menu/logo_rog.png")
 const TEX_CHESS := preload("res://assets/arte/interfaz/menu/logo_chess.png")
-const TEX_PIEDRA := preload("res://assets/arte/interfaz/menu/boton_piedra.png")
-const TEX_PIEDRA_PULSADO := preload("res://assets/arte/interfaz/menu/boton_piedra_pulsado.png")
 
 # Donde queda cada parte del logo, centrada en x (la y es la de arriba).
 const Y_CABALLO := 41.0
@@ -252,7 +250,7 @@ func partida_libre() -> void:
 
 
 func opciones() -> PanelOpciones:
-	var p := PanelOpciones.new(true)
+	var p := PanelOpciones.new()
 	p.progreso_borrado.connect(refrescar)
 	add_child(p)
 	return p
@@ -297,12 +295,7 @@ func _boton(t: String, al_pulsar: Callable, nombre: String, ancho: bool = false)
 	var b := Ui.boton(t, al_pulsar, nombre)
 	b.custom_minimum_size = Vector2(280, 54) if ancho else Vector2(200, 50)
 	b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	b.add_theme_font_size_override("font_size", 22 if ancho else 20)
-	b.add_theme_stylebox_override("normal", Ui.caja(TEX_PIEDRA))
-	b.add_theme_stylebox_override("hover", Ui.caja(TEX_PIEDRA, Ui.BRILLO))
-	b.add_theme_stylebox_override("pressed", Ui.caja(TEX_PIEDRA_PULSADO, Ui.BRILLO))
-	b.add_theme_stylebox_override("hover_pressed", Ui.caja(TEX_PIEDRA_PULSADO, Ui.BRILLO))
-	b.add_theme_color_override("font_color", Color.WHITE)
+	Ui.piedra(b, 22 if ancho else 20)
 	b.mouse_entered.connect(_crecer.bind(b, ESCALA_ENCIMA))
 	b.mouse_exited.connect(_crecer.bind(b, 1.0))
 	return b

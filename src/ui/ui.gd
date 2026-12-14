@@ -11,10 +11,13 @@ const ORO := Color(1, 0.85, 0.3)
 const CREMA := Color(1, 0.95, 0.8)
 const APAGADO := Color(0.45, 0.35, 0.38)
 
-# El arte de la interfaz: madera con filo dorado (botones), marco dorado
+# El arte de la interfaz: madera con filo dorado (botones), piedra con filo
+# dorado (los botones del menu, las opciones y las guias), marco dorado
 # (paneles), el fondo de pantalla de madera y burdeos y la medalla.
 const TEX_BOTON := preload("res://assets/arte/interfaz/boton_madera.png")
 const TEX_BOTON_PULSADO := preload("res://assets/arte/interfaz/boton_madera_pulsado.png")
+const TEX_PIEDRA := preload("res://assets/arte/interfaz/menu/boton_piedra.png")
+const TEX_PIEDRA_PULSADO := preload("res://assets/arte/interfaz/menu/boton_piedra_pulsado.png")
 const TEX_MARCO := preload("res://assets/arte/interfaz/marco_dorado.png")
 const TEX_FONDO := preload("res://assets/arte/interfaz/fondo_pantalla.webp")
 const TEX_MEDALLA := preload("res://assets/arte/interfaz/medalla.png")
@@ -163,6 +166,18 @@ static func medallas(n: int, tam: int = 20) -> HBoxContainer:
 	l.name = "Cuenta"
 	fila.add_child(l)
 	return fila
+
+
+# Viste un boton de placa de piedra: letra blanca, y al pasar el raton se
+# aclara la placa y la letra se vuelve dorada.
+static func piedra(b: Button, tam_letra: int = 20) -> void:
+	b.add_theme_stylebox_override("normal", caja(TEX_PIEDRA))
+	b.add_theme_stylebox_override("hover", caja(TEX_PIEDRA, BRILLO))
+	b.add_theme_stylebox_override("pressed", caja(TEX_PIEDRA_PULSADO, BRILLO))
+	b.add_theme_stylebox_override("hover_pressed", caja(TEX_PIEDRA_PULSADO, BRILLO))
+	b.add_theme_stylebox_override("disabled", caja(TEX_PIEDRA, GRIS))
+	b.add_theme_font_size_override("font_size", tam_letra)
+	b.add_theme_color_override("font_color", Color.WHITE)
 
 
 # Lo marcado (un boton que se queda pulsado), bien encendido: el pulsado

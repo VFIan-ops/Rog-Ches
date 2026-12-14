@@ -568,52 +568,29 @@ func _al_pulsar_final() -> void:
 		Ui.ir_a(self, ENCRUCIJADA)
 
 
-# La capa de la pausa. Con el juego en pausa la escena ya no recibe teclas:
-# es la capa (PROCESS_MODE_ALWAYS) la que recoge el Esc que la quita.
-class CapaPausa extends CanvasLayer:
-	var al_esc: Callable
-
-	func _unhandled_input(ev: InputEvent) -> void:
-		if ev is InputEventKey and ev.pressed and (ev as InputEventKey).keycode == KEY_ESCAPE:
-			get_viewport().set_input_as_handled()
-			al_esc.call()
-
-
-# Esc: pausa. El Esc que la quita lo recoge la capa (ver CapaPausa).
+# Esc: pausa.
 func _unhandled_input(ev: InputEvent) -> void:
 	if ev is InputEventKey and ev.pressed and (ev as InputEventKey).keycode == KEY_ESCAPE:
 		pausar()
 
 
+# La pausa es la pantalla de opciones con SALIR AL MENU y SEGUIR, en una
+# capa encima de todo. Con el juego en pausa la escena ya no recibe teclas:
+# el Esc que la quita lo recoge el panel (PROCESS_MODE_ALWAYS).
 func pausar() -> void:
 	if pausa != null:
 		return
 	get_tree().paused = true
-	var capa := CapaPausa.new()
-	capa.al_esc = seguir
-	pausa = capa
+	pausa = CanvasLayer.new()
 	pausa.name = "Pausa"
 	pausa.layer = 10
 	pausa.process_mode = Node.PROCESS_MODE_ALWAYS
 	add_child(pausa)
-	var velo := ColorRect.new()
-	velo.color = Color(0.05, 0.02, 0.03, 0.75)
-	velo.set_anchors_preset(Control.PRESET_FULL_RECT)
-	velo.mouse_filter = Control.MOUSE_FILTER_STOP
-	pausa.add_child(velo)
-	var caja := VBoxContainer.new()
-	caja.set_anchors_preset(Control.PRESET_FULL_RECT)
-	caja.alignment = BoxContainer.ALIGNMENT_CENTER
-	caja.add_theme_constant_override("separation", 14)
-	velo.add_child(caja)
-	caja.add_child(Ui.texto("PAUSA", 40, Ui.ORO, true))
-	for b: Button in [Ui.boton("SEGUIR", seguir, "Seguir"), Ui.boton("OPCIONES", _opciones, "Opciones"),
-			Ui.boton("SALIR AL MENÚ", salir_al_menu, "SalirMenu")]:
-		b.custom_minimum_size = Vector2(260, 48)
-		b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-		caja.add_child(b)
-	if run != null:
-		caja.add_child(Ui.texto("SI SALES, ESTE COMBATE EMPIEZA DE NUEVO AL VOLVER", 14, Ui.APAGADO, true))
+	var nota: String = "SI SALES, ESTE COMBATE EMPIEZA DE NUEVO AL VOLVER" if run != null else ""
+	var panel := PanelOpciones.new(true, nota)
+	panel.cerrado.connect(seguir)
+	panel.salir.connect(salir_al_menu)
+	pausa.add_child(panel)
 
 
 func seguir() -> void:
@@ -621,10 +598,6 @@ func seguir() -> void:
 		pausa.queue_free()
 		pausa = null
 	get_tree().paused = false
-
-
-func _opciones() -> void:
-	pausa.add_child(PanelOpciones.new(false))
 
 
 func salir_al_menu() -> void:

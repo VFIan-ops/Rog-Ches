@@ -139,7 +139,7 @@ func prueba_guia_sale_una_vez_y_se_guarda() -> String:
 	_arbol().root.add_child(padre)
 	var motivo: String = "bien"
 	var g: Guia = Guia.mostrar(padre, "encrucijada")
-	if g == null or g.find_child("Entendido", true, false) == null:
+	if g == null or g.find_child("Entendido", true, false) == null or g.find_child("Madera", true, false) == null:
 		motivo = "la primera vez no sale"
 	elif Guia.mostrar(padre, "encrucijada") != null:
 		motivo = "sale dos veces"
@@ -152,7 +152,7 @@ func prueba_guia_sale_una_vez_y_se_guarda() -> String:
 		if not Guia.vista("encrucijada"):
 			motivo = "no se guarda que se ha visto"
 		else:
-			var p := PanelOpciones.new(false)
+			var p := PanelOpciones.new()
 			padre.add_child(p)
 			p.volver_a_ver_guias()
 			if Guia.vista("encrucijada"):

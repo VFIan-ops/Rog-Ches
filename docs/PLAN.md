@@ -47,7 +47,10 @@
       jefe), recompensas, tienda de medallas y resumen al acabar. Antes de
       cada combate, la Colección con tu configuración: gambits y hasta 4
       piezas favoritas, que tu tienda ofrece más.
-    - **10e**: opciones, pausa, guías y créditos con el mismo arte.
+    - ✅ **10e**: opciones, pausa, guías y créditos con el mismo arte: velo
+      oscuro, filas con placas de piedra y barras de volumen, como en la
+      build; la pausa es la pantalla de opciones con SALIR AL MENÚ y SEGUIR;
+      las guías, en una placa de madera.
     - **10f**: terrenos (campos de batalla) y tamaños y formas de tablero, como en
       la build.
 11. Exportación y beta: tamaño de la build web, carga, prueba en navegadores.
