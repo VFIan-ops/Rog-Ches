@@ -325,6 +325,36 @@ func _al_azar(de: Array[String], n: int) -> Array[String]:
 	return out
 
 
+# ------------------------------------------------------------ guardado
+
+const CAMPOS := ["activa", "ganada", "rey", "jefe", "nivel_jefe", "combates", "victorias",
+	"ofertas", "rival", "ultimo", "premio", "medallas"]
+const LISTAS := ["jefes_vencidos", "piezas", "mazo", "gambits", "equipados"]
+
+
+# Todo lo de la run en un diccionario para el disco (Progreso.guardar). Con
+# el estado del dado: al cargar, lo que salga despues es lo mismo.
+func a_dict() -> Dictionary:
+	var d: Dictionary = {"rng_seed": rng.seed, "rng_state": rng.state}
+	for k: String in CAMPOS:
+		d[k] = get(k)
+	for k: String in LISTAS:
+		d[k] = Array(get(k))
+	return d.duplicate(true)
+
+
+static func desde_dict(d: Dictionary) -> EstadoRun:
+	var r := EstadoRun.new()
+	for k: String in CAMPOS:
+		if d.has(k):
+			r.set(k, d[k])
+	for k: String in LISTAS:
+		(r.get(k) as Array).assign(d.get(k, []))
+	r.rng.seed = int(d.get("rng_seed", 0))
+	r.rng.state = int(d.get("rng_state", 0))
+	return r
+
+
 # Perdiste: la run se acaba.
 func perder() -> void:
 	activa = false

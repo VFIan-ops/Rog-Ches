@@ -12,7 +12,14 @@ extends RefCounted
 #  todas las siguientes; un rey comprado se puede elegir al empezar.
 #
 #  Estatico y sin nodos (como Catalogo) para que el core y las pruebas lo
-#  usen sin montar nada. El guardado en disco llega en la 7d.
+#  usen sin montar nada.
+#
+#  EL GUARDADO: todo esto y la run en curso (EstadoRun.actual) van a un
+#  solo fichero, user://progreso.save, con store_var. La Encrucijada lo
+#  carga al abrirse la primera vez y lo guarda cada vez que cambia de
+#  pantalla; el combate de la run, al acabar. Si cierras a mitad de un
+#  combate, al volver ese combate empieza de nuevo contra el mismo rival
+#  (no se puede salir de una derrota cerrando el juego).
 # =========================================================
 
 const OFERTAS := 5
@@ -34,6 +41,10 @@ static var comprados: Dictionary = {"pieza": [], "carta": [], "gambit": []}
 static var ofertas: Array = []
 static var rng := RandomNumberGenerator.new()
 
+const VERSION := 1
+static var ruta: String = "user://progreso.save"   # las pruebas usan otra
+static var cargado: bool = false
+
 
 # Todo a cero (pruebas y, en la 7d, "borrar partida").
 static func reiniciar() -> void:
@@ -41,6 +52,7 @@ static func reiniciar() -> void:
 	reyes_desbloqueados.assign(["estandar"])
 	comprados = {"pieza": [], "carta": [], "gambit": []}
 	ofertas = []
+	EstadoRun.actual = null
 
 
 static func ganar_medallas(n: int) -> void:
@@ -158,3 +170,64 @@ static func comprar(i: int, run: EstadoRun = null) -> bool:
 		if run != null and run.activa:
 			run.anadir(tipo, id)
 	return true
+
+
+# ------------------------------------------------------------ guardado
+
+static func a_dict() -> Dictionary:
+	var run: EstadoRun = EstadoRun.actual
+	return {
+		"version": VERSION,
+		"medallas": medallas,
+		"reyes": Array(reyes_desbloqueados),
+		"comprados": comprados.duplicate(true),
+		"ofertas": ofertas.duplicate(true),
+		"run": run.a_dict() if run != null else {},
+	}
+
+
+static func desde_dict(d: Dictionary) -> bool:
+	if int(d.get("version", 0)) != VERSION:
+		return false
+	medallas = int(d.get("medallas", 0))
+	reyes_desbloqueados.assign(d.get("reyes", ["estandar"]))
+	if not "estandar" in reyes_desbloqueados:
+		reyes_desbloqueados.push_front("estandar")
+	comprados = {"pieza": [], "carta": [], "gambit": []}
+	var c: Dictionary = d.get("comprados", {})
+	for tipo: String in comprados:
+		(comprados[tipo] as Array).assign(c.get(tipo, []))
+	ofertas = (d.get("ofertas", []) as Array).duplicate(true)
+	var run: Dictionary = d.get("run", {})
+	EstadoRun.actual = EstadoRun.desde_dict(run) if not run.is_empty() else null
+	return true
+
+
+static func guardar() -> bool:
+	var f: FileAccess = FileAccess.open(ruta, FileAccess.WRITE)
+	if f == null:
+		push_warning("No se pudo guardar en %s" % ruta)
+		return false
+	f.store_var(a_dict())
+	f.close()
+	return true
+
+
+# Lee el fichero. false si no hay o no vale (y entonces no toca nada).
+static func cargar() -> bool:
+	cargado = true
+	if not FileAccess.file_exists(ruta):
+		return false
+	var f: FileAccess = FileAccess.open(ruta, FileAccess.READ)
+	if f == null:
+		return false
+	var d: Variant = f.get_var()
+	f.close()
+	return d is Dictionary and desde_dict(d)
+
+
+# Empezar de cero: borra el fichero y lo que hay en memoria.
+static func borrar() -> void:
+	reiniciar()
+	if FileAccess.file_exists(ruta):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(ruta))

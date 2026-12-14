@@ -58,10 +58,14 @@ func _ready() -> void:
 	_caja.offset_bottom = -20
 	_caja.add_theme_constant_override("separation", 8)
 	add_child(_caja)
+	if not Progreso.cargado:
+		Progreso.cargar()
 	refrescar()
 
 
+# Cada cambio de pantalla deja el progreso guardado en disco.
 func refrescar() -> void:
+	Progreso.guardar()
 	# Casi siempre se refresca desde un boton de la propia pantalla: liberarlo
 	# con free() a mitad de su senal 'pressed' puede tumbar el juego. Se saca
 	# del arbol ya (para que no se vea ni se encuentre) y se libera al acabar
@@ -181,9 +185,19 @@ func _pantalla_run(run: EstadoRun) -> void:
 	fila.add_theme_constant_override("separation", 18)
 	fila.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_caja.add_child(fila)
-	var ops: Array = run.opciones()
-	for i: int in ops.size():
-		fila.add_child(_ficha(ops[i], i))
+	if not run.rival.is_empty():
+		# cerraste a mitad de un combate: se vuelve a jugar contra el mismo
+		var aviso := VBoxContainer.new()
+		aviso.alignment = BoxContainer.ALIGNMENT_CENTER
+		aviso.add_theme_constant_override("separation", 16)
+		fila.add_child(aviso)
+		aviso.add_child(_texto(tr("TIENES UN COMBATE A MEDIAS CONTRA %s") % tr(String(run.rival["nombre"])).to_upper(), 22, CREMA, true))
+		aviso.add_child(_texto("EMPIEZA DE NUEVO, CONTRA EL MISMO RIVAL", 16, APAGADO, true))
+		aviso.add_child(_boton("VOLVER AL COMBATE", _volver_al_combate, "VolverCombate"))
+	else:
+		var ops: Array = run.opciones()
+		for i: int in ops.size():
+			fila.add_child(_ficha(ops[i], i))
 	var pie := HBoxContainer.new()
 	pie.add_theme_constant_override("separation", 8)
 	_caja.add_child(pie)
@@ -559,7 +573,14 @@ func _cambiar_ofertas() -> void:
 func luchar(i: int) -> void:
 	var run: EstadoRun = EstadoRun.actual
 	if run != null and run.elegir(i):
+		# Con el rival ya en disco: si cierras a mitad del combate, al volver
+		# se repite contra el mismo (no se puede huir de el cerrando).
+		Progreso.guardar()
 		get_tree().change_scene_to_file(COMBATE)
+
+
+func _volver_al_combate() -> void:
+	get_tree().change_scene_to_file(COMBATE)
 
 
 func abandonar() -> void:

@@ -598,3 +598,88 @@ func prueba_pantalla_tienda_de_medallas() -> String:
 	esc.free()
 	_limpiar()
 	return motivo
+
+
+# ------------------------------------------------------------ guardado (7d)
+
+func prueba_guardar_y_cargar_el_progreso() -> String:
+	_limpiar()
+	Progreso.ganar_medallas(9)
+	Progreso.desbloquear_rey("horda")
+	Progreso.comprados["carta"] = ["cura"]
+	Progreso.sortear_ofertas()
+	var ofs: Array = Progreso.ofertas.duplicate(true)
+	Progreso.guardar()
+	Progreso.reiniciar()
+	var motivo: String = "bien"
+	if not Progreso.cargar():
+		motivo = "no se carga"
+	elif Progreso.medallas != 9 or not "horda" in Progreso.reyes_desbloqueados:
+		motivo = "se pierden medallas o reyes"
+	elif not "cura" in Progreso.comprados["carta"] or Progreso.ofertas != ofs:
+		motivo = "se pierde lo comprado o las ofertas"
+	_limpiar()
+	return motivo
+
+
+func prueba_la_run_se_guarda_entera() -> String:
+	_limpiar()
+	var r := EstadoRun.nueva("monarca", 61)
+	_ganar(r)
+	r.elegir(0)
+	r.ganar()
+	r.anadir("gambit", "sacro")
+	EstadoRun.actual = r
+	var antes: Dictionary = r.a_dict()
+	Progreso.guardar()
+	Progreso.reiniciar()
+	Progreso.cargar()
+	var c: EstadoRun = EstadoRun.actual
+	var motivo: String = "bien"
+	if c == null:
+		motivo = "la run no vuelve"
+	elif c.a_dict() != antes:
+		motivo = "la run vuelve distinta"
+	elif not (c.piezas is Array[String]):
+		motivo = "las listas vuelven sin tipo"
+	else:
+		# y el dado sigue igual: los rivales de despues salen iguales
+		r.cobrar(range(int(r.premio.get("elegir", 0))))
+		c.cobrar(range(int(c.premio.get("elegir", 0))))
+		if r.opciones() != c.opciones():
+			motivo = "tras cargar salen otros rivales"
+	_limpiar()
+	return motivo
+
+
+func prueba_fichero_roto_no_rompe_nada() -> String:
+	_limpiar()
+	var f := FileAccess.open(Progreso.ruta, FileAccess.WRITE)
+	f.store_var("esto no es un guardado")
+	f.close()
+	Progreso.ganar_medallas(3)
+	var motivo: String = "bien"
+	if Progreso.cargar() or Progreso.medallas != 3:
+		motivo = "un fichero roto se da por bueno"
+	_limpiar()
+	Progreso.borrar()
+	return motivo
+
+
+func prueba_combate_a_medias_se_repite() -> String:
+	_limpiar()
+	EstadoRun.actual = EstadoRun.nueva("estandar", 63)
+	EstadoRun.actual.elegir(2)
+	Progreso.guardar()
+	Progreso.reiniciar()
+	Progreso.cargar()
+	var esc: Encrucijada = ENCRUCIJADA.instantiate()
+	(Engine.get_main_loop() as SceneTree).root.add_child(esc)
+	var motivo: String = "bien"
+	if esc.find_child("VolverCombate", true, false) == null:
+		motivo = "no ofrece volver al combate a medias"
+	elif esc.find_child("Luchar", true, false) != null:
+		motivo = "deja elegir otro rival"
+	esc.free()
+	_limpiar()
+	return motivo

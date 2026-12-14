@@ -21,6 +21,9 @@ func _initialize() -> void:
 	# Con --script no hay autoloads: se pone a mano el idioma por defecto del
 	# juego (Ajustes.IDIOMA_DEFECTO), o saldria el del sistema.
 	TranslationServer.set_locale("es")
+	# El guardado de las pruebas va aparte: nunca pisa el del juego.
+	Progreso.ruta = "user://pruebas_progreso.save"
+	Progreso.cargado = true
 	var fallos: int = 0
 	var total: int = 0
 	for fichero: String in DirAccess.get_files_at(CARPETA):
@@ -46,5 +49,6 @@ func _initialize() -> void:
 		print(">> RESULTADO: MAL en 0 (no se ha encontrado ninguna prueba)")
 		quit(1)
 		return
+	Progreso.borrar()
 	print(">> RESULTADO: bien" if fallos == 0 else ">> RESULTADO: MAL en %d" % fallos)
 	quit(0 if fallos == 0 else 1)

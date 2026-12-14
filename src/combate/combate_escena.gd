@@ -437,10 +437,12 @@ func _al_terminar(ganador: String, motivo: String) -> void:
 	elif ganador == Bando.BLANCAS:   # en la run tu eres las blancas
 		_resultado = "gana"
 		run.ganar()
+		Progreso.guardar()
 		hud.final(texto, "SEGUIR")
 	else:
 		_resultado = "pierde"
 		run.perder()
+		Progreso.guardar()
 		hud.final(texto + "\n" + tr("FIN DE LA RUN"), "VOLVER")
 
 
