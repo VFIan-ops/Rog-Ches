@@ -311,6 +311,7 @@ func jugar(desde: Vector2i, hasta: Vector2i) -> bool:
 	Habilidades.tras_jugada(self, desde, hasta, p, capturada)
 	Reyes.tras_jugada(self, hasta, p, capturada)
 	Reyes.resolver_pendientes(self)
+	Terreno.tras_jugada(self, hasta, p)
 	cadena = Vector2i(-1, -1)
 	Gambits.tras_captura(self, quien, hasta, p, capturada)
 	Gambits.resolver_pendientes(self)
@@ -518,6 +519,7 @@ func _al_empezar_turno() -> void:
 		tablero.pieza_en(c).recien_desplegada = false
 	Reyes.antes_del_ingreso(self, bando)
 	economia.al_empezar_turno(bando)
+	Terreno.al_empezar_turno(self, bando)
 	if bando == Bando.BLANCAS:
 		tienda.al_empezar_turno_jugador(turno.numero)
 		if turno.numero > 1 and Habilidades.pasar_ronda(self) > 0:

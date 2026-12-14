@@ -319,14 +319,19 @@ func _draw() -> void:
 		return
 	var t: TableroEstado = combate.tablero
 	var latido: float = 0.35 + 0.25 * sin(Time.get_ticks_msec() / 180.0)
+	var campo: Dictionary = ArteCampo.casillas(t)
 	for y: int in t.alto:
 		for x: int in t.ancho:
 			var c := Vector2i(x, y)
+			if not t.dentro(c):
+				continue   # hueco: no hay casilla
 			var r := Rect2(origen(c), Vector2(LADO, LADO))
 			if t.esta_bloqueada(c):
 				draw_rect(r, COLOR_BLOQUEADA)
 				continue
 			draw_texture_rect(TEX_CLARA if (x + y) % 2 == 0 else TEX_OSCURA, r, false)
+			if campo.has(c):
+				ArteCampo.pintar(self, r, campo[c], c, ArteCampo.orillas(campo, c))
 			if combate.tormenta.activa and Tormenta.anillo_de(t, c) == combate.tormenta.siguiente_anillo:
 				draw_rect(r, Color(COLOR_AVISO, latido))
 	# Sacro / Tabula Possesum: casillas que ese bando no puede pisar

@@ -8,7 +8,9 @@ extends RefCounted
 #  podra arbitrar con el mismo codigo.
 #
 #  Una casilla "bloqueada" existe pero no se puede pisar ni atravesar: la que
-#  se ha tragado la tormenta, terreno, etc.
+#  se ha tragado la tormenta o la que ha roto un meteorito. Los muros y el
+#  agua del terreno tampoco (terreno). Un hueco (las esquinas del octogono)
+#  no existe: es como fuera del tablero.
 # =========================================================
 
 signal pieza_movida(desde: Vector2i, hasta: Vector2i)
@@ -16,6 +18,9 @@ signal pieza_capturada(casilla: Vector2i, pieza: Pieza)
 signal pieza_puesta(casilla: Vector2i, pieza: Pieza)
 # Quitada sin captura: la tormenta, una explosion... (para que la vista la borre)
 signal pieza_retirada(casilla: Vector2i, pieza: Pieza)
+
+# El terreno que corta el paso.
+const NO_SE_PISA: Array[String] = ["muro", "agua"]
 
 var ancho: int
 var alto: int
@@ -37,6 +42,10 @@ var efectos: Dictionary = {}
 # puede pisar este turno (Sacro, Tabula Possesum).
 var gambits: Dictionary = {}
 var vetadas: Dictionary = {}
+# El terreno del campo (Terreno): casilla -> "muro", "agua", "pantano",
+# "templo" u "oro". Y las casillas que no existen (Forma.huecos).
+var terreno: Dictionary = {}
+var huecos: Dictionary = {}
 
 
 func _init(p_ancho: int = 8, p_alto: int = 8) -> void:
@@ -67,11 +76,11 @@ func pasiva(bando: String) -> String:
 
 
 func dentro(c: Vector2i) -> bool:
-	return c.x >= 0 and c.y >= 0 and c.x < ancho and c.y < alto
+	return c.x >= 0 and c.y >= 0 and c.x < ancho and c.y < alto and not huecos.has(c)
 
 
 func transitable(c: Vector2i) -> bool:
-	return dentro(c) and not _bloqueadas.has(c)
+	return dentro(c) and not _bloqueadas.has(c) and not String(terreno.get(c, "")) in NO_SE_PISA
 
 
 func bloquear(c: Vector2i) -> void:
@@ -168,6 +177,8 @@ func copiar() -> TableroEstado:
 		var n: Pieza = nuevas[p]
 		n.presa = nuevas.get(p.presa, null) as Pieza if p.presa != null else null
 	t._bloqueadas = _bloqueadas.duplicate()
+	t.terreno = terreno.duplicate()
+	t.huecos = huecos.duplicate()
 	t.mov_rey = mov_rey.duplicate()
 	t.pasiva_rey = pasiva_rey.duplicate()
 	t.efectos = efectos.duplicate(true)

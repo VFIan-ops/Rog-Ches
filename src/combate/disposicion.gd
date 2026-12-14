@@ -9,7 +9,8 @@ extends RefCounted
 #  y, debajo, la pestana del inventario. A la derecha, la tienda, la ficha y
 #  PASAR TURNO en la esquina. Los gambits van en la mesa, en columna: los
 #  tuyos a la izquierda del tablero y los del rival entre el tablero y la
-#  tienda. Arriba a la izquierda, los reyes (partida libre) o el rival (run).
+#  tienda. Arriba a la izquierda, los reyes (partida libre) o el rival (run);
+#  abajo a la izquierda, el terreno y el tablero (partida libre).
 # =========================================================
 
 const PANTALLA := Vector2(1152, 640)
@@ -22,6 +23,8 @@ const PASAR := Rect2(940, 596, 200, 36)
 const PESTANA := Rect2(150, 601, 500, 32)
 const CAJON_ALTO := 124.0
 const INFO := Rect2(8, 54, 116, 116)
+# Abajo a la izquierda, el terreno y el tablero (partida libre).
+const CAMPO := Rect2(8, 482, 116, 110)
 # Centro de cada columna de gambits y de cada hueco: con dos huecos van en
 # los dos de abajo; con tres (el Soberano), en los tres.
 const GAMBITS_X := {"blancas": 66.0, "negras": 741.0}

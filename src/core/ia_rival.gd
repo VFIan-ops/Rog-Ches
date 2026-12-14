@@ -13,7 +13,9 @@ extends RefCounted
 #    de destino; DIFICIL mira la mejor captura que te deja (2 jugadas).
 #  - Puntuacion de jugada: lo que come x5, menos el riesgo, mas lo que
 #    amenaza x2.5, +25 por dar jaque, avanzar, acercarse a tu rey, no
-#    emparedar a su rey y huir de la tormenta. Mas un poco de azar.
+#    emparedar a su rey, huir de la tormenta y el terreno
+#    (Terreno.valor_ia: el oro atrae, el pantano asusta). Mas un poco de
+#    azar.
 #  - Dos reglas antes de puntuar: dejarle sitio al rey cuando va justo y
 #    sacar al rey de la tormenta.
 #  - Compra la mejor pieza que pueda pagar de SU tienda (3 huecos, como la
@@ -383,6 +385,7 @@ func puntuar(c: Combate, desde: Vector2i, hasta: Vector2i) -> float:
 			else:
 				riesgo = maxf(0.0, mi_val - comida) * 2.5
 	score -= riesgo
+	score += Terreno.valor_ia(t, desde, hasta, mi_val)
 
 	# Amenazar: lo mejor que apunta desde ahi (si esta defendido, vale el cambio)
 	var amenaza: float = 0.0

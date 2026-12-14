@@ -56,6 +56,10 @@ static var rey_rival: String = "estandar"
 # Como los reyes, duran mientras el juego esta abierto.
 static var gambits_jugador: Array = ["", "", ""]
 static var gambits_rival: Array = ["", "", ""]
+# El campo de la partida libre ({lado, forma, terreno, variante}; vacio =
+# llanura de 8x8), que se elige en sus desplegables. En la run lo trae el
+# rival; el tutorial va siempre en llanura de 8x8.
+static var campo_libre: Dictionary = {}
 
 @export var rival_al_azar: bool = true
 # El rival pasa el turno sin hacer nada (el tutorial).
@@ -68,6 +72,8 @@ var combate: Combate
 var ia: IARival
 var elige_rey: OptionButton
 var elige_rival: OptionButton
+var elige_terreno: OptionButton
+var elige_tablero: OptionButton
 var gambits: Dictionary = {}   # bando -> GambitsMesa
 var cartas: PanelCartas
 var carta_grande: CartaGrande
@@ -122,7 +128,10 @@ func _ready() -> void:
 func _conectar_ficha() -> void:
 	tablero.encima.connect(func(c: Vector2i) -> void:
 		var p: Pieza = combate.tablero.pieza_en(c) if combate != null and c != TableroVista.SIN_CASILLA else null
-		if p == null:
+		var campo: String = Terreno.de_casilla(combate.tablero, c) if combate != null else ""
+		if p == null and campo != "":
+			ficha.terreno(campo)
+		elif p == null:
 			ficha.vacia()
 		else:
 			ficha.pieza(p.tipo, p.bando, String(combate.reyes[p.bando]) if p.es_rey() else ""))
@@ -208,6 +217,51 @@ func _montar_selector() -> void:
 	elige_rival.item_selected.connect(func(i: int) -> void:
 		rey_rival = elige_rival.get_item_metadata(i)
 		nueva_partida())
+	_montar_campo_libre()
+
+
+# Abajo a la izquierda: el terreno y el tablero de la partida libre. Cada
+# vez que se cambia algo se sortea cual de las colocaciones del terreno.
+func _montar_campo_libre() -> void:
+	var col := VBoxContainer.new()
+	col.name = "Campo"
+	col.position = Disposicion.CAMPO.position
+	col.size = Disposicion.CAMPO.size
+	col.add_theme_constant_override("separation", 2)
+	_poner_bajo_los_carteles(col)
+	var ids: Array = []
+	var nombres: Array = []
+	for id: String in Terreno.NOMBRES:
+		ids.append(id)
+		nombres.append(Terreno.nombre(id))
+	elige_terreno = _desplegable(col, "TERRENO", ids, nombres, String(campo_libre.get("terreno", Terreno.LLANURA)))
+	elige_terreno.add_theme_font_size_override("font_size", 12)   # FORTALEZA ABANDONADA, sin partir palabras
+	for i: int in ids.size():
+		elige_terreno.set_item_tooltip(i, tr(Terreno.texto(ids[i])))
+	ids = []
+	nombres = []
+	for lado: int in Forma.LADOS:
+		for f: String in Forma.NOMBRES:
+			if Forma.valida(f, lado):
+				ids.append({"lado": lado, "forma": f})
+				nombres.append(Forma.texto(f, lado, true))
+	var actual := {"lado": int(campo_libre.get("lado", 8)), "forma": String(campo_libre.get("forma", Forma.CUADRADO))}
+	elige_tablero = _desplegable(col, "TABLERO", ids, nombres, actual)
+	elige_terreno.item_selected.connect(func(i: int) -> void:
+		campo_libre["terreno"] = elige_terreno.get_item_metadata(i)
+		_nuevo_campo_libre())
+	elige_tablero.item_selected.connect(func(i: int) -> void:
+		campo_libre.merge(elige_tablero.get_item_metadata(i), true)
+		_nuevo_campo_libre())
+
+
+# Otra colocacion del terreno elegido que sirva en el tablero elegido.
+func _nuevo_campo_libre() -> void:
+	var m: Vector2i = Forma.medidas(String(campo_libre.get("forma", Forma.CUADRADO)), int(campo_libre.get("lado", 8)))
+	var azar := RandomNumberGenerator.new()
+	azar.randomize()
+	campo_libre["variante"] = Terreno.variante_al_azar(String(campo_libre.get("terreno", Terreno.LLANURA)), m.x, m.y, azar)
+	nueva_partida()
 
 
 func _columna_info(nombre: String) -> VBoxContainer:
@@ -250,6 +304,19 @@ func _refrescar_gambits(gb: Array, gn: Array) -> void:
 
 
 func _opcion_rey(col: VBoxContainer, titulo: String, actual: String) -> OptionButton:
+	var ids: Array = ids_de_reyes()
+	var nombres: Array = []
+	for id: String in ids:
+		nombres.append(Catalogo.rey(id).nombre.to_upper())
+	var o: OptionButton = _desplegable(col, titulo, ids, nombres, actual)
+	for i: int in ids.size():
+		var def: ReyDef = Catalogo.rey(ids[i])
+		o.set_item_tooltip(i, "%s\n%s" % [tr(def.movimiento_txt), tr(def.pasiva_txt)])
+	return o
+
+
+# Un desplegable con su rotulo encima: cada opcion lleva su id de metadato.
+func _desplegable(col: VBoxContainer, titulo: String, ids: Array, nombres: Array, actual: Variant) -> OptionButton:
 	col.add_child(ArteCombate.texto(titulo, 13, Ui.ORO))
 	var o := OptionButton.new()
 	# los nombres largos (REY DE LA FORTALEZA) van en dos lineas
@@ -264,13 +331,10 @@ func _opcion_rey(col: VBoxContainer, titulo: String, actual: String) -> OptionBu
 		var s: StyleBox = o.get_theme_stylebox(estado)
 		s.content_margin_left = 8
 		s.content_margin_right = 4
-	for id: String in ids_de_reyes():
-		var def: ReyDef = Catalogo.rey(id)
-		o.add_item(def.nombre.to_upper())
-		var i: int = o.item_count - 1
-		o.set_item_metadata(i, id)
-		o.set_item_tooltip(i, "%s\n%s" % [tr(def.movimiento_txt), tr(def.pasiva_txt)])
-		if id == actual:
+	for i: int in ids.size():
+		o.add_item(String(nombres[i]))
+		o.set_item_metadata(i, ids[i])
+		if ids[i] == actual:
 			o.select(i)
 	col.add_child(o)
 	return o
@@ -290,7 +354,8 @@ func _montar_info_run() -> void:
 	var r: Dictionary = run.rival
 	var linea1: String = (tr("JEFE: %s") if r["es_jefe"] else tr("RIVAL: %s")) % tr(String(r["nombre"])).to_upper()
 	var linea2: String = tr("COMBATE %d DE %d") % [mini(run.combates + 1, run.combates_por_jefe()), run.combates_por_jefe()] if not r["es_jefe"] else tr("COMBATE CONTRA EL JEFE")
-	info_run = ArteCombate.texto(linea1 + "\n" + linea2, 14, Ui.ORO)
+	var linea3: String = Terreno.nombre(String(r.get("terreno", Terreno.LLANURA)))
+	info_run = ArteCombate.texto(linea1 + "\n" + linea2 + "\n" + linea3, 14, Ui.ORO)
 	info_run.name = "InfoRun"
 	info_run.add_theme_constant_override("line_spacing", -4)
 	info_run.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART   # antes que el tamano: si no, no encoge
@@ -326,7 +391,10 @@ func nueva_partida(montaje: TableroEstado = null) -> void:
 		gb = run.equipados
 		gn = run.rival["gambits"]
 		dif = int(run.rival["dificultad"]) as IARival.Dificultad
-	combate = Combate.new(montaje if montaje != null else Montajes.inicio())
+	if montaje == null:
+		var campo: Dictionary = run.rival if run != null else ({} if modo_tutorial else campo_libre)
+		montaje = Montajes.campo(campo)
+	combate = Combate.new(montaje)
 	ia = IARival.new(dif)
 	if run != null:
 		ia.tienda.favoritas.assign(run.rival["favoritas"])
@@ -376,8 +444,14 @@ func nueva_partida(montaje: TableroEstado = null) -> void:
 	combate.desplegada.connect(func(_c: Vector2i, _p: Pieza) -> void: hud.refrescar())
 	combate.aviso.connect(func(texto: String, _b: String) -> void: hud.mensaje(texto))
 	combate.accion_hecha.connect(func(_d: Vector2i, _o: Vector2i, _t: String) -> void: hud.refrescar())
-	var casillas: Rect2 = Disposicion.tablero(tablero.tamano())
+	# Todos los tableros ocupan el mismo hueco: el de 8 va a su tamano y los
+	# demas se escalan (suavizados, que a escala no entera los pixeles bailan).
+	var escala: float = Disposicion.TABLERO.size.x / maxf(tablero.tamano().x, tablero.tamano().y)
+	tablero.scale = Vector2.ONE * escala
+	tablero.texture_filter = CanvasItem.TEXTURE_FILTER_PARENT_NODE if is_equal_approx(escala, 1.0) else CanvasItem.TEXTURE_FILTER_LINEAR
+	var casillas: Rect2 = Disposicion.tablero(tablero.tamano() * escala)
 	tablero.position = casillas.position
+	tablero.remove_meta("pos_base")   # el temblor vuelve aqui, no al sitio del tablero anterior
 	marco.poner(casillas, combate.tablero.ancho, combate.tablero.alto)
 	ficha.vacia()
 	_conectar_sonidos()

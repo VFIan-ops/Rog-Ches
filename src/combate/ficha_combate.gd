@@ -147,6 +147,11 @@ func gambit(id: String, anulado: bool = false) -> void:
 	_poner(Arte.gambit(id), tr(def.nombre).to_upper(), tr("GAMBIT"), Ui.ORO, texto, false)
 
 
+# Una casilla con terreno: el campo y su regla.
+func terreno(id: String) -> void:
+	_poner(null, Terreno.nombre(id), tr("TERRENO"), Ui.ORO, Terreno.texto(id), false)
+
+
 func _poner(tex: Texture2D, nombre: String, rareza: String, color: Color, texto: String, con_rejilla: bool) -> void:
 	_icono.texture = tex
 	_nombre.text = nombre

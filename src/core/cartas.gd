@@ -168,7 +168,7 @@ static func _vale(c: Combate, bando: String, id: String, casilla: Vector2i) -> b
 		"duelo", "intercambio_forzado", "ojo_del_vidente", "redireccion_rapida", "sacrificio_estrategico":
 			return not objetivos2(c, bando, id, casilla).is_empty()
 		"cura":
-			return _herida(t, p)
+			return herida(t, p)
 		"sangria":
 			for d: Vector2i in Movimientos.OCHO:
 				var v: Pieza = t.pieza_en(casilla + d)
@@ -196,7 +196,7 @@ static func _vale(c: Combate, bando: String, id: String, casilla: Vector2i) -> b
 			return p.tipo in Reyes.TORRES and not p.protegida
 		"cura_mas":
 			for q: Vector2i in _cerca(t, casilla, CURA_RADIO, bando):
-				if _herida(t, t.pieza_en(q)):
+				if herida(t, t.pieza_en(q)):
 					return true
 			return false
 		"lobo_alfa":
@@ -474,7 +474,7 @@ static func usar(c: Combate, bando: String, id: String, objetivo: Vector2i = Vec
 			_pocion(c, objetivo, p)
 		# ---- estados
 		"cura":
-			_curar(t, p)
+			curar(t, p)
 			c.estado_cambiado.emit()
 			c.aviso.emit("¡CURADA!", bando)
 		"casilla_trampa":
@@ -605,13 +605,13 @@ static func _usar_tanda_2(c: Combate, bando: String, id: String, objetivo: Vecto
 			c.aviso.emit("TREGUA: NADIE CAPTURA", bando)
 		"cura_mas":
 			for q: Vector2i in _cerca(t, objetivo, CURA_RADIO, bando):
-				_curar(t, t.pieza_en(q))
+				curar(t, t.pieza_en(q))
 			c.estado_cambiado.emit()
 			c.aviso.emit("¡CURADAS!", bando)
 		"cura_mas_mas":
 			for q: Vector2i in t.casillas_de(bando):
 				var cp: Pieza = t.pieza_en(q)
-				_curar(t, cp)
+				curar(t, cp)
 				cp.inmune = not cp.es_rey()
 			c.poner_efecto(bando, id, 2)
 			c.estado_cambiado.emit()
@@ -865,8 +865,8 @@ static func al_empezar_turno(c: Combate, bando: String) -> void:
 		if p.tipo == "fuente":
 			for d: Vector2i in Movimientos.OCHO:
 				var v: Pieza = t.pieza_en(q + d)
-				if v != null and v.bando == bando and _herida(t, v):
-					_curar(t, v)
+				if v != null and v.bando == bando and herida(t, v):
+					curar(t, v)
 					cambio = true
 		if p.mercenario > 0:
 			p.mercenario -= 1
@@ -925,11 +925,11 @@ static func al_perder(c: Combate, casilla: Vector2i, p: Pieza) -> void:
 		c.aviso.emit(Reyes.tr_fmt("RECOMPENSA: +%d DE ORO", n), cazador)
 
 
-static func _herida(t: TableroEstado, p: Pieza) -> bool:
+static func herida(t: TableroEstado, p: Pieza) -> bool:
 	return p != null and (p.veneno > 0 or p.congelada > 0 or Habilidades.encadenada(t, p))
 
 
-static func _curar(t: TableroEstado, p: Pieza) -> void:
+static func curar(t: TableroEstado, p: Pieza) -> void:
 	# Vulnus: el sangrado del rival no se cura
 	if not (p.sangra and t.tiene_gambit(Bando.contrario(p.bando), "vulnus")):
 		p.veneno = 0

@@ -36,7 +36,7 @@ static func casillas_del_anillo(t: TableroEstado, anillo: int) -> Array[Vector2i
 	var out: Array[Vector2i] = []
 	for y: int in t.alto:
 		for x: int in t.ancho:
-			if anillo_de(t, Vector2i(x, y)) == anillo:
+			if t.dentro(Vector2i(x, y)) and anillo_de(t, Vector2i(x, y)) == anillo:
 				out.append(Vector2i(x, y))
 	return out
 

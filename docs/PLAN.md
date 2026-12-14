@@ -51,8 +51,13 @@
       oscuro, filas con placas de piedra y barras de volumen, como en la
       build; la pausa es la pantalla de opciones con SALIR AL MENÚ y SEGUIR;
       las guías, en una placa de madera.
-    - **10f**: terrenos (campos de batalla) y tamaños y formas de tablero, como en
-      la build.
+    - ✅ **10f**: tamaños y formas de tablero (lado 6-10; cuadrado, octógono,
+      estrecho y ancho) y los terrenos sencillos (llanura, plaza de oro,
+      fortaleza, río, pantano y templo), como en la build. En la run cada
+      rival trae su campo y se ve en su ficha (los primeros, llanura de
+      8x8); en la partida libre se eligen en dos desplegables.
+    - **10g**: los terrenos que faltan: volcán, hielo, santuario (portales) y
+      niebla.
 11. Exportación y beta: tamaño de la build web, carga, prueba en navegadores.
     Después, el 1 contra 1 (fuera de la build del concurso: no puede llevar
     servidor).

@@ -145,7 +145,7 @@ func prueba_sanguis_y_vulnus() -> String:
 	c.jugar(Vector2i(0, 6), Vector2i(0, 2))
 	if not al_lado.sangra:
 		return "no sangra"
-	Cartas._curar(t, al_lado)
+	Cartas.curar(t, al_lado)
 	return "bien" if al_lado.sangra and al_lado.veneno > 0 else "se cura con Vulnus"
 
 

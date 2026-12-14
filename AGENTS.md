@@ -32,10 +32,12 @@ pregunta antes de inventarla.
 |---|---|---|
 | `Bando` | `src/core/bando.gd` | `BLANCAS`/`NEGRAS`, `contrario()`, `adelante()`. Blancas = jugador, suben (y menor) |
 | `Pieza` | `src/core/pieza.gd` | tipo, bando, `se_ha_movido`, `recien_desplegada`, `protegida` y los estados de las habilidades (`veneno`, `sangra`, `congelada`, `presa`, `capturas`, `hilos`) |
-| `TableroEstado` | `src/core/tablero_estado.gd` | piezas por casilla, casillas bloqueadas, `mover()`, `rey_de()`, `copiar()` para simular; el movimiento y la pasiva del rey de cada bando (`poner_rey()`, `mov_rey`, `pasiva_rey`) |
+| `TableroEstado` | `src/core/tablero_estado.gd` | piezas por casilla, casillas bloqueadas, `terreno` (casilla → muro, agua, pantano, templo u oro; muro y agua no se pisan) y `huecos` (casillas que no existen: `dentro()` da false), `mover()`, `rey_de()`, `copiar()` para simular; el movimiento y la pasiva del rey de cada bando (`poner_rey()`, `mov_rey`, `pasiva_rey`) |
 | `Movimientos` | `src/core/movimientos.gd` | movimiento y ataque de todas las piezas (`pseudo`, `ataca`), también del rey según su clase (`_rey`); jaque; legalidad; coronación; `aplicar()` para hacer una jugada (también la captura saltando del peón chino) |
 | `Turno` | `src/core/turno.gd` | de quién es, movimiento normal, infantería, extras y extras de caballo |
 | `Tormenta` | `src/core/tormenta.gd` | la muerte súbita: anillos desde la ronda 30, uno cada 3 rondas |
+| `Forma` | `src/core/forma.gd` | el tablero de cada combate: lado 6-10 y forma (cuadrado, octógono sin esquinas, estrecho y ancho, estos dos desde 8); `medidas()`, `huecos()`, `texto()` ("9×9 OCTÓGONO") y `sortear()` |
+| `Terreno` | `src/core/terreno.gd` | los campos y sus reglas: llanura, plaza de oro (+2 por pieza al empezar tu turno), fortaleza (muros), río (agua con puentes), pantano (envenena) y templo (cura). Las colocaciones (`MAPAS`, la mitad de arriba de un 8x8, girada para la otra mitad) se adaptan a cada medida; `poner()`, `sortear()` (solo colocaciones que dejen algo), `de_casilla()`, `valor_ia()` |
 | `Combate` | `src/core/combate.gd` | lo junta todo: `poner_rey()`, `empezar()`, `jugadas()`, `jugar()`, `desplegar()`, `usar_carta()`, `comprar_sobre()`, `terminar_turno()`, fin de partida |
 | `Economia` | `src/core/economia.gd` | oro, inventario de piezas (6 huecos), vender (mitad del precio), despliegue alrededor del rey, inventario de cartas (6 huecos) |
 | `Habilidades` | `src/core/habilidades.gd` | los poderes de las piezas (estático): lo que pasa tras una jugada, las acciones en vez de moverse y lo que hace el paso del tiempo |
@@ -255,7 +257,7 @@ En `src/run/`, sin nodos salvo la pantalla:
 | `encrucijada.gd` | `Encrucijada`, la pantalla de la run: decide qué vista toca y hace lo que piden sus botones (`empezar_run`, `continuar`, `luchar`, `coger`, `comprar`, `abandonar` con dos pulsaciones, `nueva_run`...). En `refrescar()` guarda y cambia la vista (nodo `Vista`): tienda de medallas (`viendo_tienda`), sin run la elección de rey, run acabada el resumen, run recién empezada el equipo inicial (`viendo_sorteo`), premio por cobrar la recompensa y si no el camino. `luchar(i)` y VOLVER AL COMBATE llevan a la Colección preparando (`Coleccion.preparando`), y de ahí al combate. Se monta por código |
 | `arte_run.gd` | `ArteRun` (estático): el arte de `assets/arte/run/` y lo común de las vistas: `pantalla(fondo)`, `titulo` (con su línea de debajo, `Subtitulo`), `medallas` (placa arriba a la derecha), `imagen`/`icono`, `rotulo`, `boton`, `cartel` (placa oscura con texto), `dibujo(tipo, id, lado)` (pieza o carta en su `CasillaRareza`, gambit con su moneda, rey) y `ficha(tipo, id)` (nombre, rareza y texto). `PANO_VITRINA` y `PANO_PREMIO` son el paño de cada fondo |
 | `vista_inicio.gd` | `VistaInicio`, sobre el salón: sin run, NUEVA RUN con tus reyes (`Rey_<id>`), su pasiva, EMPEZAR RUN, TIENDA DE MEDALLAS y MENÚ. Con la run recién empezada, TU EQUIPO INICIAL: la máquina (`Maquina`) gira sus 5 rodillos (`Rodillo0`..`4`) y para en las piezas sorteadas (`EstadoRun.sorteo_piezas()`); SIGUIENTE abre la caja con las 20 cartas del mazo por rareza (`sorteo_mazo()`) y EMPEZAR LA RUN (`Continuar`) va al camino |
-| `vista_camino.gd` | `VistaCamino`, ELIGE TU CAMINO: el jefe que espera (placa `Jefe`), las fichas de los rivales sobre el mapa (`Rivales`, `Ficha0`..: rey, nombre, amenaza en calaveras, dificultad, favoritas, gambits y premio) unidas a tu rey por un camino de puntos. Se pulsa una ficha (`elegir(i)`) y CONFIRMAR (`Luchar`). Con un combate a medias sale VOLVER AL COMBATE en vez de las fichas. Justo después de vencer a un jefe, la línea de debajo del título dice qué te ha dado y abajo sale la TIENDA DE MEDALLAS |
+| `vista_camino.gd` | `VistaCamino`, ELIGE TU CAMINO: el jefe que espera (placa `Jefe`), las fichas de los rivales sobre el mapa (`Rivales`, `Ficha0`..: rey con el mapa de su campo (`MiniCampo`) y la medida del tablero, nombre, amenaza en calaveras, dificultad, terreno (`Terreno`, su regla al pasar el ratón), favoritas, gambits y premio) unidas a tu rey por un camino de puntos. Se pulsa una ficha (`elegir(i)`) y CONFIRMAR (`Luchar`). Con un combate a medias sale VOLVER AL COMBATE en vez de las fichas. Justo después de vencer a un jefe, la línea de debajo del título dice qué te ha dado y abajo sale la TIENDA DE MEDALLAS |
 | `vista_premio.gd` | `VistaPremio`, la RECOMPENSA: cada objeto en su soporte (`Premio`, `Objeto0`..), que se marcan en un draft (`elegidos`); el cofre se abre antes de enseñar lo que trae; las medallas ganadas y COGER |
 | `vista_tienda.gd` | `VistaTienda`, la TIENDA DE MEDALLAS: 5 ofertas en su expositor (`Ofertas`, `Oferta0`..), cada una con su precio por botón (`Comprar`, COMPRADO si ya es tuya), VOLVER y CAMBIAR |
 | `vista_resumen.gd` | `VistaResumen`: la run acabada, tu rey (caído si perdiste) y el `Resumen` (rey, combates ganados, jefes vencidos, medallas ganadas); NUEVA RUN y MENÚ |
@@ -279,7 +281,9 @@ En `src/run/`, sin nodos salvo la pantalla:
   su propio almacenamiento.
 - `combate_escena` mira `EstadoRun.actual`: con una run y un rival elegido
   no hay desplegables: tus gambits son los equipados, y el rey, los gambits,
-  la dificultad y la tienda del rival salen de su tirada. Su tienda saca sus favoritas un 35 % de
+  la dificultad, la tienda y el campo (`lado`, `forma`, `terreno`,
+  `variante`; los `COMBATES_LLANOS` primeros, llanura de 8x8) del rival
+  salen de su tirada. Su tienda saca sus favoritas un 35 % de
   las veces (`Tienda.favoritas`) y no ofrece nada por encima de
   `Tienda.rareza_max`.
 - Al acabar la partida el resultado se apunta en la run (tú eres las
@@ -337,19 +341,20 @@ desde el menú, aunque haya un combate de la run a medias).
 
 | Fichero | Qué hace |
 |---|---|
-| `combate_escena.gd` | monta un `Combate`, conecta señales y saca mensajes. Arriba a la izquierda, dos desplegables eligen tu rey y el del rival (`rey_jugador` y `rey_rival`, estáticos; `elegir_rey()` para las pruebas) y empiezan otra partida; en la run, ahí va contra quién juegas (`InfoRun`). Los gambits de cada bando (`gambits_jugador` y `gambits_rival`, estáticos) se eligen en sus huecos de la mesa (`GambitsMesa`). Conecta la ficha con lo que hay bajo el ratón. El rival lo juega `IARival` con pausas (`dificultad` exportada, NORMAL por defecto); con `rival_al_azar = false` se juega a dos con el ratón |
-| `disposicion.gd` | `Disposicion`: dónde va cada cosa en la pantalla de combate (barra, tablero, tienda, ficha, PASAR TURNO, pestaña del inventario, columnas de gambits). `tablero(tam)` centra un tablero de otra medida en el sitio del de 8x8 |
+| `combate_escena.gd` | monta un `Combate`, conecta señales y saca mensajes. Arriba a la izquierda, dos desplegables eligen tu rey y el del rival (`rey_jugador` y `rey_rival`, estáticos; `elegir_rey()` para las pruebas) y empiezan otra partida, y abajo a la izquierda otros dos, el terreno y el tablero (`campo_libre`, estático); en la run, arriba va contra quién juegas y en qué terreno (`InfoRun`). Los tableros que no son de 8 se escalan para ocupar el mismo hueco. Los gambits de cada bando (`gambits_jugador` y `gambits_rival`, estáticos) se eligen en sus huecos de la mesa (`GambitsMesa`). Conecta la ficha con lo que hay bajo el ratón. El rival lo juega `IARival` con pausas (`dificultad` exportada, NORMAL por defecto); con `rival_al_azar = false` se juega a dos con el ratón |
+| `disposicion.gd` | `Disposicion`: dónde va cada cosa en la pantalla de combate (barra, tablero, tienda, ficha, PASAR TURNO, pestaña del inventario, columnas de gambits). `tablero(tam)` centra un tablero de otra medida en el sitio del de 8x8; `CAMPO`, los desplegables de terreno y tablero |
 | `marco_tablero.gd` | `MarcoTablero`: el marco dorado alrededor de las casillas, en 25 trozos (las cantoneras y los adornos a su tamaño, solo se estiran los tramos lisos), con las letras arriba y los números a la izquierda (el 1 abajo, en tu lado) |
 | `arte_combate.gd` | `ArteCombate`: las texturas de la pantalla y lo que se monta con ellas: `placa()` y `boton_placa()` (placa oscura con doble filo), `placa_madera()` (madera con marco fino), `texto()` (crema con sombra) y `precio()` (moneda y cifra) |
-| `ficha_combate.gd` | `FichaCombate`: la ficha de abajo a la derecha. `pieza()`, `sobre()`, `carta()`, `gambit()` y `vacia()`; en las piezas, la rejilla de 7x7 de `patron(tipo)` (verde mueve, rojo captura sin poder moverse) y en los sobres, una barra por rareza |
+| `ficha_combate.gd` | `FichaCombate`: la ficha de abajo a la derecha. `pieza()`, `sobre()`, `carta()`, `gambit()`, `terreno()` y `vacia()`; en las piezas, la rejilla de 7x7 de `patron(tipo)` (verde mueve, rojo captura sin poder moverse) y en los sobres, una barra por rareza |
 | `gambits_mesa.gd` | `GambitsMesa`: los huecos hexagonales de un bando unidos por un surco (2, o 3 con el Soberano; con 2 van abajo), con la moneda del gambit (`Arte.gambit`) y en gris el anulado. En la partida libre (`elegible`) un clic abre la lista |
-| `tablero_vista.gd` | `TableroVista`: casillas de 60 px, marcas y tormenta en `_draw`; piezas como `Sprite2D` con y_sort; `pulsar(casilla)` es el clic (público para las pruebas) y `encima` avisa de la casilla bajo el ratón. Dibuja también los estados: veneno (círculo verde con las rondas), congelada (casilla azulada), cadenas (raya discontinua), ejecutables (X roja), protegidas (escudo) y el contador de los aprendices |
+| `tablero_vista.gd` | `TableroVista`: casillas de 60 px, marcas, terreno (`ArteCampo`) y tormenta en `_draw` (los huecos no se pintan); piezas como `Sprite2D` con y_sort; `pulsar(casilla)` es el clic (público para las pruebas) y `encima` avisa de la casilla bajo el ratón. Dibuja también los estados: veneno (círculo verde con las rondas), congelada (casilla azulada), cadenas (raya discontinua), ejecutables (X roja), protegidas (escudo) y el contador de los aprendices |
 | `hud_combate.gd` | `HudCombate`: la barra de arriba (engranaje de pausa, pastilla del turno marfil o pizarra, ronda, movimientos con la cuenta de la pasiva de tu rey, oro), PASAR TURNO, mensajes y cartel final. Los nodos están en la escena, el script los viste y los rellena |
 | `panel_tienda.gd` | `PanelTienda`: la vitrina. Las 3 piezas sobre cojines de su rareza, los 2 sobres, los precios en el canto de las baldas, un resplandor por rareza, el cristal encima y el botón de cambiar con su precio. Los botones (`%Hueco0` a `2`, los de `Sobres`, `%Reroll`) son zonas sin dibujo; `encima` avisa a la ficha |
 | `panel_inventario.gd` | `PanelInventario`: la pestaña bajo el tablero (piezas y cartas que llevas) y el cajón que abre hacia arriba (clic o TAB) con las pestañas PIEZAS (6 casillas de rareza, VENDER y despliegues) y CARTAS (`PanelCartas`). Elegir un hueco pone el tablero en modo despliegue (`TableroVista.preparar_despliegue`) y pliega el cajón |
 | `panel_cartas.gd` | `PanelCartas`: las 6 cartas en el cajón, cada una con su ilustración en la casilla de su rareza (`huecos`; el nombre lo da la ficha) |
 | `carta_grande.gd` | `CartaGrande`: la cara de la carta (`CaraCarta`) sobre el tablero, con USAR, VENDER y CERRAR. Si pide pieza, `TableroVista.preparar_carta()` marca las que valen y el clic la usa; un clic fuera no la gasta |
-| `montajes.gd` | posiciones de salida: `inicio()` (los reyes solos, la de RogChess) y `clasico()` (para pruebas) |
+| `montajes.gd` | posiciones de salida: `campo(c)` (el tablero de un combate: medidas, huecos y terreno de `c`, y los reyes en el centro de su fila del fondo), `inicio()` (lo mismo en llanura de 8x8) y `clasico()` (para pruebas) |
+| `arte_campo.gd` | `ArteCampo`: el terreno dibujado a mano (agua, puentes, muro, pantano, templo, oro), en el tablero y en el mapa pequeño de la ficha del camino. Los puentes son las casillas junto al agua en su fila |
 
 Arte: cómo se prepara y qué hay en cada carpeta, en `assets/arte/LEEME.md`.
 Piezas: `assets/arte/piezas/<tipo>_<bando>.png` (72×120, misma caja para todos
@@ -520,7 +525,8 @@ sonido y el volumen), 9b (la música), 9c (los efectos visuales) y 9d (el
 pulido) hechas: la fase 9 está completa. 10a (el tema de la interfaz y el
 menú principal con su arte), 10b (el combate con su arte) y 10c (cartas,
 gambits y marcos de rareza con su arte), 10d (la run con las pantallas de
-la build y las favoritas) y 10e (opciones, pausa, guías y créditos con el
-mismo arte) hechas.
-Siguiente: 10f, terrenos y tamaños y formas de tablero.
+la build y las favoritas), 10e (opciones, pausa, guías y créditos con el
+mismo arte) y 10f (tamaños y formas de tablero y los terrenos sencillos)
+hechas.
+Siguiente: 10g, los terrenos que faltan (volcán, hielo, santuario y niebla).
 El plan por fases está en `docs/PLAN.md`.

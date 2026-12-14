@@ -6,8 +6,10 @@ extends Control
 #
 #  Arriba el titulo, el jefe que espera y cuanto falta, y tus medallas. En
 #  el mapa, una ficha por rival (3, o el jefe solo cuando le toca), unidas
-#  por un camino a tu rey, abajo. Cada ficha: su rey, nombre, amenaza (en
-#  calaveras), como juega, sus piezas favoritas, sus gambits y el premio.
+#  por un camino a tu rey, abajo. Cada ficha: su rey (a su izquierda el mapa
+#  de su campo y a su derecha la medida del tablero), nombre, amenaza (en
+#  calaveras), como juega, su terreno, sus piezas favoritas, sus gambits y
+#  el premio.
 #  Se pulsa una ficha y CONFIRMAR. Si cerraste a mitad de un combate, en vez
 #  de las fichas sale ese combate para volver a jugarlo.
 # =========================================================
@@ -16,6 +18,7 @@ const FICHA := Vector2(220, 302)
 const Y_FICHAS := 146.0
 const SEPARACION := 300.0
 const BASE := Vector2(576, 488)      # donde esta tu rey, abajo del mapa
+const VERDE_CAMPO := Color("a8d672")
 const NOMBRE_DIFICULTAD := {
 	IARival.Dificultad.FACIL: "FÁCIL", IARival.Dificultad.NORMAL: "NORMAL", IARival.Dificultad.DIFICIL: "DIFÍCIL",
 }
@@ -112,15 +115,25 @@ func _ficha(r: Dictionary, i: int) -> Button:
 	b.mouse_entered.connect(func() -> void: if elegido != i: b.modulate = Ui.BRILLO)
 	b.mouse_exited.connect(func() -> void: if elegido != i: b.modulate = Color.WHITE)
 	ArteRun.imagen(b, ArteRun.FICHA_RIVAL, Rect2(Vector2.ZERO, FICHA))
-	var rey := ArteRun.imagen(b, Encrucijada.textura_rey(String(r["rey"]), Bando.NEGRAS), Rect2(82, 16, 56, 62))
+	var rey := ArteRun.imagen(b, Encrucijada.textura_rey(String(r["rey"]), Bando.NEGRAS), Rect2(82, 14, 56, 60))
 	rey.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	ArteRun.rotulo(b, tr(String(r["nombre"])).to_upper(), Rect2(16, 78, 188, 34), 19, ArteRun.ROJO_JEFE if jefe else Ui.ORO, true)
+	# el campo: el mapa, la medida y el terreno (con su regla al pasar el raton)
+	var mapa := MiniCampo.new(r)
+	mapa.position = Vector2(24, 20)
+	b.add_child(mapa)
+	var forma: String = String(r.get("forma", Forma.CUADRADO))
+	var lado: int = int(r.get("lado", 8))
+	ArteRun.rotulo(b, Forma.texto(Forma.CUADRADO, lado) if forma == "octogono" else Forma.texto(forma, lado), Rect2(140, 20, 48, 48), 15, Ui.CREMA)
+	var terreno: String = String(r.get("terreno", Terreno.LLANURA))
+	b.tooltip_text = "%s · %s\n%s" % [Terreno.nombre(terreno), Forma.texto(forma, lado, true), tr(Terreno.texto(terreno))]
+	ArteRun.rotulo(b, tr(String(r["nombre"])).to_upper(), Rect2(16, 74, 188, 30), 19, ArteRun.ROJO_JEFE if jefe else Ui.ORO, true)
 	_calaveras(b, int(r["amenaza"]), jefe)
-	ArteRun.rotulo(b, tr("JUEGA EN %s") % tr(NOMBRE_DIFICULTAD[int(r["dificultad"])]), Rect2(16, 134, 188, 18), 13, Ui.CREMA)
+	ArteRun.rotulo(b, tr("JUEGA EN %s") % tr(NOMBRE_DIFICULTAD[int(r["dificultad"])]), Rect2(16, 124, 188, 16), 13, Ui.CREMA)
+	ArteRun.rotulo(b, Terreno.nombre(terreno), Rect2(16, 140, 188, 16), 12, VERDE_CAMPO).name = "Terreno"
 	var favoritas: Array[Control] = []
 	for p: String in r["favoritas"]:
-		favoritas.append(ArteRun.icono(TableroVista.textura_de(Pieza.new(p, Bando.NEGRAS)), Vector2(30, 36), tr(Catalogo.pieza(p).nombre).to_upper()))
-	_fila(b, favoritas, 156, 36)
+		favoritas.append(ArteRun.icono(TableroVista.textura_de(Pieza.new(p, Bando.NEGRAS)), Vector2(28, 34), tr(Catalogo.pieza(p).nombre).to_upper()))
+	_fila(b, favoritas, 160, 34)
 	if (r["gambits"] as Array).is_empty():
 		ArteRun.rotulo(b, tr("SIN GAMBITS"), Rect2(16, 198, 188, 26), 13, Color(Ui.CREMA, 0.55))
 	else:
@@ -130,14 +143,15 @@ func _ficha(r: Dictionary, i: int) -> Button:
 			gambits.append(ArteRun.icono(Arte.gambit(g), Vector2(24, 30), "%s\n%s" % [gd.nombre.to_upper(), tr(gd.descripcion)]))
 		_fila(b, gambits, 196, 30)
 	# el premio, en la madera de abajo
-	ArteRun.rotulo(b, Encrucijada.describir_premio(r.get("recompensa", {})), Rect2(18, 230, 184, 54), 14, Ui.CREMA, true)
+	var premio := ArteRun.rotulo(b, Encrucijada.describir_premio(r.get("recompensa", {})), Rect2(18, 222, 184, 48), 13, Ui.CREMA, true)
+	premio.add_theme_constant_override("line_spacing", -8)   # tres lineas caben en la madera
 	return b
 
 
 func _calaveras(padre: Control, n: int, jefe: bool) -> void:
 	var x0: float = 110 - n * 12
 	for k: int in n:
-		var c := ArteRun.imagen(padre, ArteRun.CALAVERA, Rect2(x0 + k * 24, 112, 20, 20))
+		var c := ArteRun.imagen(padre, ArteRun.CALAVERA, Rect2(x0 + k * 24, 104, 18, 18))
 		c.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		if jefe:
 			c.modulate = ArteRun.ROJO_JEFE
@@ -214,3 +228,31 @@ class Camino extends Control:
 			draw_dashed_line(p, codo, TINTA, 3.0, 8.0)
 			draw_dashed_line(codo, Vector2(hasta.x, codo.y), TINTA, 3.0, 8.0)
 		draw_dashed_line(Vector2(hasta.x, hasta.y - 14), hasta, TINTA, 3.0, 8.0)
+
+
+# El campo del rival en pequeno: casillas, huecos y terreno.
+class MiniCampo extends Control:
+	const LADO := 52.0
+	const CLARA := Color("e7c793")
+	const OSCURA := Color("8a5a35")
+
+	var _t: TableroEstado
+
+	func _init(rival: Dictionary) -> void:
+		_t = Montajes.campo(rival)
+		size = Vector2(LADO, LADO)
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+	func _draw() -> void:
+		var celda: float = floorf(LADO / maxf(_t.ancho, _t.alto))
+		var base := ((Vector2(LADO, LADO) - Vector2(_t.ancho, _t.alto) * celda) / 2.0).round()
+		var campo: Dictionary = ArteCampo.casillas(_t)
+		for y: int in _t.alto:
+			for x: int in _t.ancho:
+				var c := Vector2i(x, y)
+				if not _t.dentro(c):
+					continue
+				var r := Rect2(base + Vector2(x, y) * celda, Vector2(celda, celda))
+				draw_rect(r, CLARA if (x + y) % 2 == 0 else OSCURA)
+				if campo.has(c):
+					ArteCampo.pintar(self, r, campo[c], c, ArteCampo.orillas(campo, c))

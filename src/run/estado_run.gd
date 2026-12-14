@@ -21,6 +21,10 @@ extends RefCounted
 #  combate las ofrece mas a menudo. Los gambits y las favoritas se eligen en
 #  la Coleccion, antes de cada combate.
 #
+#  EL CAMPO: cada rival (el jefe tambien) trae su tablero (Forma: lado y
+#  forma) y su terreno (Terreno), que se ven en su ficha. Los primeros
+#  combates (COMBATES_LLANOS) van en llanura de 8x8.
+#
 #  Lo que dura entre runs (medallas, reyes desbloqueados, lo comprado) esta
 #  en Progreso. Cada premio trae medallas y el jefe, 7.
 # =========================================================
@@ -32,6 +36,7 @@ const OPCIONES := 3
 const EQUIPO_INICIAL := {"comun": 1, "rara": 2, "epica": 1, "legendaria": 1}
 const MAZO_INICIAL := {"comun": 8, "rara": 6, "epica": 4, "legendaria": 2}
 const MAX_FAVORITAS := 4
+const COMBATES_LLANOS := 2
 
 # Fuerza (1-5) segun la amenaza. Al principio de la run se comprime: los
 # primeros combates son mas suaves aunque elijas la amenaza alta (fila =
@@ -143,7 +148,7 @@ func opciones() -> Array:
 	if not ofertas.is_empty():
 		return ofertas
 	if toca_jefe():
-		ofertas = [Rivales.rodar_jefe(jefe, nivel_jefe, rng)]
+		ofertas = [_con_campo(Rivales.rodar_jefe(jefe, nivel_jefe, rng))]
 		return ofertas
 	var ids: Array = Rivales.PLANTILLAS.keys()
 	ids.sort()
@@ -152,9 +157,20 @@ func opciones() -> Array:
 		var id: String = String(ids.pop_at(rng.randi() % ids.size()))
 		# el primero siempre a la amenaza minima: siempre hay una salida suave
 		var am: int = minima if i == 0 else rng.randi_range(minima, 3)
-		ofertas.append(Rivales.rodar(id, am, fuerza(am), rng))
+		ofertas.append(_con_campo(Rivales.rodar(id, am, fuerza(am), rng)))
 	ofertas.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a["amenaza"]) < int(b["amenaza"]))
 	return ofertas
+
+
+# Le pone al rival su campo: "lado", "forma", "terreno" y "variante".
+func _con_campo(r: Dictionary) -> Dictionary:
+	if victorias < COMBATES_LLANOS:
+		r.merge({"lado": 8, "forma": Forma.CUADRADO, "terreno": Terreno.LLANURA, "variante": 0})
+	else:
+		r.merge(Forma.sortear(rng))
+		var m: Vector2i = Forma.medidas(String(r["forma"]), int(r["lado"]))
+		r.merge(Terreno.sortear(rng, m.x, m.y))
+	return r
 
 
 func elegir(i: int) -> bool:
