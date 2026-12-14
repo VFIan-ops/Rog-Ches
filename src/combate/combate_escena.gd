@@ -333,6 +333,7 @@ func nueva_partida(montaje: TableroEstado = null) -> void:
 		ia.tienda.rareza_max = int(run.rival["rareza_max"])
 		# tu tienda solo ofrece tu equipo y tus sobres sacan de tu mazo
 		combate.tienda.permitidas.assign(run.piezas)
+		combate.tienda.favoritas.assign(run.favoritas)
 		combate.tienda.mazo.assign(run.mazo)
 	if not piezas_tienda.is_empty():
 		combate.tienda.permitidas.assign(piezas_tienda)

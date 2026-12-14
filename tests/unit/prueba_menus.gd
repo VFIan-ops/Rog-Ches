@@ -174,6 +174,47 @@ func prueba_pantalla_de_coleccion() -> String:
 	return motivo
 
 
+# ---- preparar el combate (10d)
+
+func prueba_coleccion_prepara_el_combate() -> String:
+	_limpiar()
+	var run := EstadoRun.nueva("estandar", 12)
+	EstadoRun.actual = run
+	run.anadir("gambit", "gelu")   # el primero se equipa solo
+	run.elegir(0)
+	Coleccion.preparando = true
+	Coleccion.pestana = "pieza"
+	var c: Coleccion = COLECCION.instantiate()
+	_arbol().root.add_child(c)
+	var motivo: String = "bien"
+	var pieza: String = run.piezas[0]
+	if c.find_child("EmpezarCombate", true, false) == null or c.find_child("Volver", true, false) != null:
+		motivo = "preparando no sale EMPEZAR COMBATE en vez de VOLVER"
+	else:
+		c.mostrar(pieza)
+		var fav: Button = c.find_child("Favorita", true, false)
+		if fav == null:
+			motivo = "una pieza de tu equipo no se puede marcar como favorita"
+		else:
+			fav.pressed.emit()
+			var casilla: Node = c.find_child("Rejilla", true, false).find_child(pieza, false, false)
+			if run.favoritas != [pieza] or casilla == null or casilla.find_child("Estrella", false, false) == null:
+				motivo = "marcarla no la deja favorita con su estrella"
+			elif not "1/4" in (c.find_child("Configuracion", true, false) as Label).text:
+				motivo = "la configuracion no cuenta las favoritas"
+			else:
+				c.elegir_pestana("gambit")
+				c.mostrar("gelu")
+				(c.find_child("Equipar", true, false) as Button).pressed.emit()
+				if "gelu" in run.equipados:
+					motivo = "el gambit no se quita"
+	c.free()
+	Coleccion.preparando = false
+	Coleccion.pestana = "rey"
+	_limpiar()
+	return motivo
+
+
 # ------------------------------------------------------------ pulido (9d)
 
 func prueba_creditos_desde_el_menu() -> String:

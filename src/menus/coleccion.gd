@@ -17,20 +17,30 @@ extends Control
 #  los gambits con su moneda y la ficha de una carta es su cara entera.
 #
 #  Se abre desde el menu principal; VOLVER o Esc vuelven.
+#
+#  ANTES DE CADA COMBATE de la run se abre PREPARANDO: abajo, tu
+#  configuracion (favoritas, mazo y gambits) y EMPEZAR COMBATE en vez de
+#  VOLVER. En la ficha de una pieza de tu equipo se marca como FAVORITA (la
+#  estrella; tu tienda la ofrece mas) y en la de un gambit tuyo se equipa.
 # =========================================================
 
 const MENU := "res://src/menus/menu_principal.tscn"
+const COMBATE := "res://src/combate/combate.tscn"
 const PESTANAS := ["rey", "pieza", "carta", "gambit"]
 const TITULO := {"rey": "REYES", "pieza": "PIEZAS", "carta": "CARTAS", "gambit": "GAMBITS"}
 const COLUMNAS := 5
 
 static var pestana: String = "rey"
+# La abre la Encrucijada al elegir rival: se prepara el combate.
+static var preparando: bool = false
 
 var seleccion: String = ""
 var _rejilla: GridContainer
 var _ficha: VBoxContainer
 var _cuenta: Label
 var _botones_pestana: Dictionary = {}
+var _configuracion: Label
+var _accion: MarginContainer
 
 
 func _ready() -> void:
@@ -38,6 +48,8 @@ func _ready() -> void:
 	Sonido.musica("coleccion")
 	if not Progreso.cargado:
 		Progreso.cargar()
+	if preparando and (EstadoRun.actual == null or EstadoRun.actual.rival.is_empty()):
+		preparando = false
 	var raiz := VBoxContainer.new()
 	raiz.set_anchors_preset(Control.PRESET_FULL_RECT)
 	for lado: String in ["left", "top"]:
@@ -85,10 +97,23 @@ func _ready() -> void:
 	var panel := PanelContainer.new()
 	panel.custom_minimum_size = Vector2(320, 0)
 	cuerpo.add_child(panel)
+	# con scroll: una ficha larga no empuja el pie fuera de la pantalla. El
+	# boton de favorita o de equipar, debajo y siempre a la vista.
+	var columna := VBoxContainer.new()
+	panel.add_child(columna)
+	var desliza := ScrollContainer.new()
+	desliza.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	desliza.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	columna.add_child(desliza)
+	_accion = MarginContainer.new()
+	for lado: String in ["left", "right", "bottom"]:
+		_accion.add_theme_constant_override("margin_" + lado, 14)
+	columna.add_child(_accion)
 	var margen := MarginContainer.new()
+	margen.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	for lado: String in ["left", "right", "top", "bottom"]:
 		margen.add_theme_constant_override("margin_" + lado, 14)
-	panel.add_child(margen)
+	desliza.add_child(margen)
 	_ficha = VBoxContainer.new()
 	_ficha.name = "Ficha"
 	_ficha.add_theme_constant_override("separation", 8)
@@ -97,18 +122,74 @@ func _ready() -> void:
 	var pie := HBoxContainer.new()
 	pie.alignment = BoxContainer.ALIGNMENT_END
 	raiz.add_child(pie)
-	pie.add_child(Ui.boton("VOLVER", volver, "Volver"))
+	if preparando:
+		_configuracion = Ui.texto("", 18, Ui.CREMA)
+		_configuracion.name = "Configuracion"
+		_configuracion.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		_configuracion.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		pie.add_child(_configuracion)
+		var empezar := Ui.boton("EMPEZAR COMBATE", empezar_combate, "EmpezarCombate")
+		empezar.custom_minimum_size = Vector2(260, 46)
+		pie.add_child(empezar)
+		_contar()
+	else:
+		pie.add_child(Ui.boton("VOLVER", volver, "Volver"))
 	elegir_pestana(pestana)
 	Guia.mostrar(self, "coleccion")
 
 
+# Esc vuelve, salvo preparando: el rival ya esta elegido.
 func _unhandled_input(ev: InputEvent) -> void:
-	if ev is InputEventKey and ev.pressed and (ev as InputEventKey).keycode == KEY_ESCAPE:
+	if ev is InputEventKey and ev.pressed and (ev as InputEventKey).keycode == KEY_ESCAPE and not preparando:
 		volver()
 
 
 func volver() -> void:
 	Ui.ir_a(self, MENU)
+
+
+func empezar_combate() -> void:
+	preparando = false
+	Ui.ir_a(self, COMBATE)
+
+
+# ------------------------------------------------------------ preparando
+
+# La linea de abajo: favoritas, mazo y gambits que llevas.
+func _contar() -> void:
+	var run: EstadoRun = EstadoRun.actual
+	_configuracion.text = "%s:  %s  ·  %s  ·  %s" % [tr("TU CONFIGURACIÓN"),
+		tr("FAVORITAS %d/%d") % [run.favoritas.size(), EstadoRun.MAX_FAVORITAS],
+		tr("MAZO %d") % run.mazo.size(),
+		tr("GAMBITS %d/%d") % [run.equipados.size(), run.huecos_gambit()]]
+
+
+# El boton de la ficha: marcar favorita (pieza) o equipar (gambit). Solo
+# para lo que esta en tu equipo de la run.
+func _boton_equipo(tipo: String, id: String) -> Button:
+	var run: EstadoRun = EstadoRun.actual
+	var b: Button
+	if tipo == "pieza" and id in run.piezas:
+		var es: bool = id in run.favoritas
+		b = Ui.boton("QUITAR DE FAVORITAS" if es else "MARCAR COMO FAVORITA", _cambiar.bind(tipo, id), "Favorita")
+		b.disabled = not es and run.favoritas.size() >= EstadoRun.MAX_FAVORITAS
+	elif tipo == "gambit" and id in run.gambits:
+		var lleva: bool = id in run.equipados
+		b = Ui.boton("QUITAR" if lleva else "EQUIPAR", _cambiar.bind(tipo, id), "Equipar")
+		b.disabled = not lleva and run.equipados.size() >= run.huecos_gambit()
+	return b
+
+
+func _cambiar(tipo: String, id: String) -> void:
+	var run: EstadoRun = EstadoRun.actual
+	var hecho: bool = run.marcar_favorita(id) if tipo == "pieza" else run.equipar(id)
+	if not hecho:
+		return
+	Sonido.efecto("seleccionar")
+	Progreso.guardar()
+	elegir_pestana(pestana)
+	mostrar(id)
+	_contar()
 
 
 func elegir_pestana(p: String) -> void:
@@ -238,6 +319,14 @@ func _casilla(tipo: String, id: String) -> Button:
 			dibujo = t
 	dibujo.position = Vector2(roundf((144 - CasillaRareza.TAM.x) / 2.0), 6)
 	b.add_child(dibujo)
+	var run: EstadoRun = EstadoRun.actual
+	if tipo == "pieza" and run != null and run.activa and id in run.favoritas:
+		var estrella := TextureRect.new()
+		estrella.name = "Estrella"
+		estrella.texture = ArteRun.ESTRELLA
+		estrella.position = dibujo.position + Vector2(CasillaRareza.TAM.x - 14, -2)
+		estrella.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		b.add_child(estrella)
 	var l := Ui.texto(tr(_nombre(tipo, id)).to_upper(), 13, Rareza.COLOR.get(rareza_de(tipo, id), Ui.CREMA), true)
 	l.clip_text = true
 	l.position = Vector2(6, 77)
@@ -254,9 +343,10 @@ func mostrar(id: String) -> void:
 	seleccion = id
 	for n: Node in _rejilla.get_children():
 		(n as Button).set_pressed_no_signal(n.name == id)
-	for n: Node in _ficha.get_children():
-		_ficha.remove_child(n)
-		n.queue_free()
+	for caja: Node in [_ficha, _accion]:
+		for n: Node in caja.get_children():
+			caja.remove_child(n)
+			n.queue_free()
 	if id == "":
 		return
 	var tipo: String = pestana
@@ -298,6 +388,10 @@ func mostrar(id: String) -> void:
 	_ficha.add_child(cuerpo)
 	_ficha.add_child(Ui.hueco())
 	_ficha.add_child(_nota(tipo, id))
+	if preparando:
+		var b := _boton_equipo(tipo, id)
+		if b != null:
+			_accion.add_child(b)
 
 
 # Abajo de la ficha: si es tuyo, de la run, especial o como conseguirlo.

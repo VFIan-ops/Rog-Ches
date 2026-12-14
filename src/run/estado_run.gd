@@ -17,7 +17,9 @@ extends RefCounted
 #  contra un rival normal deja un PREMIO (draft, directo o cofre) que suma
 #  piezas, cartas o gambits; hasta cobrarlo no se elige el siguiente rival.
 #  De los gambits que tienes llevas equipados los de tus huecos (2, 3 con
-#  el Soberano).
+#  el Soberano). Hasta 4 de tus piezas pueden ser FAVORITAS: tu tienda del
+#  combate las ofrece mas a menudo. Los gambits y las favoritas se eligen en
+#  la Coleccion, antes de cada combate.
 #
 #  Lo que dura entre runs (medallas, reyes desbloqueados, lo comprado) esta
 #  en Progreso. Cada premio trae medallas y el jefe, 7.
@@ -29,6 +31,7 @@ const NIVEL_MAX := 4
 const OPCIONES := 3
 const EQUIPO_INICIAL := {"comun": 1, "rara": 2, "epica": 1, "legendaria": 1}
 const MAZO_INICIAL := {"comun": 8, "rara": 6, "epica": 4, "legendaria": 2}
+const MAX_FAVORITAS := 4
 
 # Fuerza (1-5) segun la amenaza. Al principio de la run se comprime: los
 # primeros combates son mas suaves aunque elijas la amenaza alta (fila =
@@ -53,6 +56,7 @@ var piezas: Array[String] = []    # las que tu tienda puede ofrecer
 var mazo: Array[String] = []      # las cartas que pueden salir en tus sobres
 var gambits: Array[String] = []   # los que tienes
 var equipados: Array[String] = [] # los que llevas al combate
+var favoritas: Array[String] = [] # piezas que tu tienda ofrece mas
 # Premio por cobrar: {"modo", "tipo", "items": [{"tipo", "id"}], "elegir"}
 var premio: Dictionary = {}
 var medallas: int = 0             # las ganadas en esta run
@@ -79,6 +83,23 @@ func _sortear_equipo() -> void:
 	for rareza: String in Rareza.ORDEN:
 		piezas.append_array(_al_azar(_libres("pieza", rareza), int(EQUIPO_INICIAL[rareza])))
 		mazo.append_array(_al_azar(_libres("carta", rareza), int(MAZO_INICIAL[rareza])))
+
+
+# Lo que salio en el sorteo del principio (sin lo comprado con medallas, que
+# se suma despues): lo ensena el equipo inicial.
+func sorteo_piezas() -> Array[String]:
+	return piezas.slice(0, _total(EQUIPO_INICIAL))
+
+
+func sorteo_mazo() -> Array[String]:
+	return mazo.slice(0, _total(MAZO_INICIAL))
+
+
+static func _total(reparto: Dictionary) -> int:
+	var n: int = 0
+	for k: String in reparto:
+		n += int(reparto[k])
+	return n
 
 
 func combates_por_jefe() -> int:
@@ -260,6 +281,18 @@ func equipar(id: String) -> bool:
 	return true
 
 
+# Marca o desmarca una pieza de tu equipo como favorita: tu tienda del
+# combate la ofrece mas a menudo (como a los rivales, Tienda.favoritas).
+func marcar_favorita(id: String) -> bool:
+	if id in favoritas:
+		favoritas.erase(id)
+		return true
+	if not id in piezas or favoritas.size() >= MAX_FAVORITAS:
+		return false
+	favoritas.append(id)
+	return true
+
+
 # Lo que aun no tienes de un tipo y rareza ("" = cualquiera).
 func _libres(tipo: String, rareza: String) -> Array[String]:
 	var out: Array[String] = []
@@ -329,7 +362,7 @@ func _al_azar(de: Array[String], n: int) -> Array[String]:
 
 const CAMPOS := ["activa", "ganada", "rey", "jefe", "nivel_jefe", "combates", "victorias",
 	"ofertas", "rival", "ultimo", "premio", "medallas"]
-const LISTAS := ["jefes_vencidos", "piezas", "mazo", "gambits", "equipados"]
+const LISTAS := ["jefes_vencidos", "piezas", "mazo", "gambits", "equipados", "favoritas"]
 
 
 # Todo lo de la run en un diccionario para el disco (Progreso.guardar). Con

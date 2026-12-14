@@ -289,9 +289,13 @@ func prueba_pantalla_de_encrucijada() -> String:
 		motivo = "sin run no sale la eleccion de rey"
 	else:
 		esc.empezar_run()
+		var maquina: bool = esc.find_child("Maquina", true, false) != null and esc.find_child("Rodillo4", true, false) != null
+		esc.continuar()
 		var fila: Node = esc.find_child("Rivales", true, false)
-		if EstadoRun.actual == null or fila == null or fila.get_child_count() != 3:
-			motivo = "al empezar no salen 3 rivales"
+		if not maquina:
+			motivo = "al empezar no sale la maquina del equipo inicial"
+		elif EstadoRun.actual == null or fila == null or fila.get_child_count() != 3:
+			motivo = "tras el equipo inicial no salen 3 rivales"
 		else:
 			esc.abandonar()
 			if not EstadoRun.actual.activa:
@@ -299,8 +303,12 @@ func prueba_pantalla_de_encrucijada() -> String:
 			esc.abandonar()
 			if motivo != "bien":
 				pass
-			elif EstadoRun.actual.activa or esc.find_child("Empezar", true, false) == null:
-				motivo = "abandonar no vuelve a la eleccion de rey"
+			elif EstadoRun.actual.activa or esc.find_child("Resumen", true, false) == null:
+				motivo = "abandonar no ensena el resumen de la run"
+			else:
+				esc.nueva_run()
+				if esc.find_child("Empezar", true, false) == null:
+					motivo = "NUEVA RUN no vuelve a la eleccion de rey"
 	esc.free()
 	_limpiar()
 	return motivo
@@ -398,6 +406,25 @@ func prueba_gambits_se_equipan_hasta_los_huecos() -> String:
 	return "bien" if s.equipados.size() == 3 else "el Soberano no lleva 3"
 
 
+func prueba_favoritas_hasta_cuatro_y_de_tu_equipo() -> String:
+	var r := EstadoRun.nueva("estandar", 43)
+	for i: int in EstadoRun.MAX_FAVORITAS:
+		if not r.marcar_favorita(r.piezas[i]):
+			return "no se marca la favorita %d" % (i + 1)
+	if r.marcar_favorita(r.piezas[EstadoRun.MAX_FAVORITAS]):
+		return "se marca una quinta"
+	var fuera: String = ""
+	for id: String in Catalogo.todos("piezas"):
+		if not id in r.piezas:
+			fuera = id
+			break
+	r.marcar_favorita(r.piezas[0])
+	if r.marcar_favorita(fuera):
+		return "se marca una pieza que no es de tu equipo"
+	var otra: EstadoRun = EstadoRun.desde_dict(r.a_dict())
+	return "bien" if otra.favoritas == r.favoritas and r.favoritas.size() == 3 else "las favoritas no se guardan"
+
+
 func prueba_tienda_solo_ofrece_tu_equipo() -> String:
 	var t := Tienda.new(9)
 	t.permitidas.assign(["peon", "caballo", "torre", "reina"])
@@ -424,6 +451,7 @@ func prueba_combate_lleva_tu_equipo() -> String:
 	EstadoRun.actual = EstadoRun.nueva("estandar", 43)
 	var r: EstadoRun = EstadoRun.actual
 	r.anadir("gambit", "sacro")
+	r.marcar_favorita(r.piezas[1])
 	r.elegir(0)
 	var esc: Node = COMBATE.instantiate()
 	esc.set("rival_al_azar", false)
@@ -434,6 +462,8 @@ func prueba_combate_lleva_tu_equipo() -> String:
 		motivo = "tu tienda no se limita a tu equipo"
 	elif Array(c.tienda.mazo) != Array(r.mazo):
 		motivo = "tus sobres no sacan de tu mazo"
+	elif Array(c.tienda.favoritas) != Array(r.favoritas):
+		motivo = "tu tienda no sabe tus favoritas"
 	elif not c.tablero.tiene_gambit(Bando.BLANCAS, "sacro"):
 		motivo = "no llevas tu gambit equipado"
 	esc.free()
@@ -461,7 +491,7 @@ func prueba_pantalla_de_premio() -> String:
 		if coger.disabled:
 			motivo = "COGER sigue apagado con 2 elegidas"
 		else:
-			esc.coger()
+			esc.coger((esc.vista as VistaPremio).elegidos)
 			if not r.premio.is_empty() or esc.find_child("Rivales", true, false) == null:
 				motivo = "tras coger no vuelve a los rivales"
 	esc.free()

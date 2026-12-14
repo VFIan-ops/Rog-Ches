@@ -25,6 +25,7 @@ rápido.
 | `cartas/` | la ilustración de cada carta, con el id de la carta de nombre: 194×166 (la ventana de la cara) y 215×335 las legendarias (a sangre). WebP con pérdida; el marco y los textos los dibuja `CaraCarta` |
 | `gambits/` | la moneda de cada gambit, con el id del gambit de nombre (45×56) |
 | `piezas/` | las piezas (72×120) y los reyes de clase (`reyes/`) |
+| `run/` | las pantallas de la run (ver `ArteRun`): los fondos `fondo_vitrina` (camino y tienda de medallas), `fondo_premio` (recompensa y resumen) y `fondo_salon` (equipo inicial), el `mapa` del camino, la `ficha_rival`, el `soporte` de cada premio, el `expositor` de cada oferta, la `maquina` (y `_tirada`, con la palanca abajo), la `caja_cerrada` y `_abierta` de las cartas, el `cofre` (tira de 8 fotogramas de 96×96) y los iconos `calavera` (amenaza) y `estrella` (favorita) |
 | `rareza/` | la casilla de cada rareza (ver `CasillaRareza`): `fondo_<rareza>` (54×60, lo de detrás) y `marco_<rareza>` (64×70, el marco de metal, hueco por dentro) |
 | `sobres/` | un dibujo por sobre, con el id del sobre de nombre (58 de alto) |
 | `tablero/` | las casillas |

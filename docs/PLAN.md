@@ -42,13 +42,14 @@
       bajo el ratón, inventario en un cajón bajo el tablero y huecos de gambits.
     - ✅ **10c**: piezas, cartas, sobres y gambits con su arte y los marcos de cada
       rareza (tienda, inventario, carta en grande, colección).
-    - **10d**: la run con las pantallas de la build: equipo inicial, ELIGE TU CAMINO
-      (mapa con los tres rivales y el jefe), recompensas, tienda de medallas y
-      resumen al acabar. Antes de tocar reglas, decidir con el usuario lo que
-      cambia: piezas sorteadas al empezar, mazo de 20 cartas, terrenos y
-      tamaños de tablero, favoritos.
-    - **10e**: colección (pestañas y "tu configuración"), opciones, pausa, guías y
-      créditos con el mismo arte.
+    - ✅ **10d**: la run con las pantallas de la build: equipo inicial (la máquina
+      y la caja de cartas), ELIGE TU CAMINO (mapa con los tres rivales y el
+      jefe), recompensas, tienda de medallas y resumen al acabar. Antes de
+      cada combate, la Colección con tu configuración: gambits y hasta 4
+      piezas favoritas, que tu tienda ofrece más.
+    - **10e**: opciones, pausa, guías y créditos con el mismo arte.
+    - **10f**: terrenos (campos de batalla) y tamaños y formas de tablero, como en
+      la build.
 11. Exportación y beta: tamaño de la build web, carga, prueba en navegadores.
     Después, el 1 contra 1 (fuera de la build del concurso: no puede llevar
     servidor).
