@@ -22,9 +22,10 @@ extends Control
 # =========================================================
 
 const COMBATE := "res://src/combate/combate.tscn"
-const ORO := Color(1, 0.85, 0.3)
-const CREMA := Color(1, 0.95, 0.8)
-const APAGADO := Color(0.45, 0.35, 0.38)
+const MENU := "res://src/menus/menu_principal.tscn"
+const ORO := Ui.ORO
+const CREMA := Ui.CREMA
+const APAGADO := Ui.APAGADO
 const NOMBRE_DIFICULTAD := {
 	IARival.Dificultad.FACIL: "FÁCIL", IARival.Dificultad.NORMAL: "NORMAL", IARival.Dificultad.DIFICIL: "DIFÍCIL",
 }
@@ -37,6 +38,8 @@ const ADJ := {
 const COFRE := {"comun": "COFRE COMÚN", "rara": "COFRE RARO", "epica": "COFRE ÉPICO", "legendaria": "COFRE LEGENDARIO"}
 
 static var rey_elegido: String = "estandar"
+# El menu principal la abre directamente en la tienda de medallas.
+static var abrir_en_tienda: bool = false
 
 var _caja: VBoxContainer
 var _elegidos: Array[int] = []   # en un draft, los que has marcado
@@ -45,11 +48,7 @@ var viendo_tienda: bool = false
 
 
 func _ready() -> void:
-	var fondo := ColorRect.new()
-	fondo.color = Color(0.231, 0.102, 0.122)
-	fondo.set_anchors_preset(Control.PRESET_FULL_RECT)
-	fondo.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(fondo)
+	add_child(Ui.fondo())
 	_caja = VBoxContainer.new()
 	_caja.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_caja.offset_left = 24
@@ -60,7 +59,22 @@ func _ready() -> void:
 	add_child(_caja)
 	if not Progreso.cargado:
 		Progreso.cargar()
+	viendo_tienda = abrir_en_tienda
+	abrir_en_tienda = false
 	refrescar()
+
+
+# Esc: de la tienda a la Encrucijada, y de ahi al menu.
+func _unhandled_input(ev: InputEvent) -> void:
+	if ev is InputEventKey and ev.pressed and (ev as InputEventKey).keycode == KEY_ESCAPE:
+		if viendo_tienda:
+			cerrar_tienda()
+		else:
+			ir_al_menu()
+
+
+func ir_al_menu() -> void:
+	get_tree().change_scene_to_file(MENU)
 
 
 # Cada cambio de pantalla deja el progreso guardado en disco.
@@ -87,8 +101,8 @@ func refrescar() -> void:
 # ------------------------------------------------------------ sin run
 
 func _pantalla_inicio(ultima: EstadoRun) -> void:
-	_caja.add_child(_texto("ROGCHESS", 48, ORO, true))
-	_caja.add_child(_texto(tr("MEDALLAS: %d") % Progreso.medallas, 20, ORO, true))
+	_caja.add_child(Ui.texto("NUEVA RUN", 40, ORO, true))
+	_caja.add_child(Ui.texto(tr("MEDALLAS: %d") % Progreso.medallas, 20, ORO, true))
 	if ultima != null:
 		var fin: String
 		if ultima.ganada:
@@ -97,8 +111,8 @@ func _pantalla_inicio(ultima: EstadoRun) -> void:
 			fin = tr("RUN TERMINADA: %d VICTORIAS") % ultima.victorias
 		if ultima.medallas > 0:
 			fin += "  -  " + txt_medallas(ultima.medallas, true)
-		_caja.add_child(_texto(fin, 22, CREMA, true))
-	_caja.add_child(_texto("ELIGE TU REY", 24, ORO, true))
+		_caja.add_child(Ui.texto(fin, 22, CREMA, true))
+	_caja.add_child(Ui.texto("ELIGE TU REY", 24, ORO, true))
 	var fila := HFlowContainer.new()
 	fila.alignment = FlowContainer.ALIGNMENT_CENTER
 	fila.add_theme_constant_override("h_separation", 10)
@@ -126,15 +140,15 @@ func _pantalla_inicio(ultima: EstadoRun) -> void:
 		fila.add_child(b)
 	var bloqueados: int = Catalogo.todos("reyes").size() - Progreso.reyes_desbloqueados.size()
 	if bloqueados > 0:
-		_caja.add_child(_texto(tr("VENCE A UN JEFE O COMPRA SU REY CON MEDALLAS (%d BLOQUEADOS)") % bloqueados, 16, APAGADO, true))
-	_caja.add_child(_hueco())
+		_caja.add_child(Ui.texto(tr("VENCE A UN JEFE O COMPRA SU REY CON MEDALLAS (%d BLOQUEADOS)") % bloqueados, 16, APAGADO, true))
+	_caja.add_child(Ui.hueco())
 	var botones := HBoxContainer.new()
 	botones.alignment = BoxContainer.ALIGNMENT_CENTER
 	botones.add_theme_constant_override("separation", 20)
 	_caja.add_child(botones)
-	botones.add_child(_boton("EMPEZAR RUN", empezar_run, "Empezar"))
-	botones.add_child(_boton("TIENDA DE MEDALLAS", abrir_tienda, "Tienda"))
-	botones.add_child(_boton("PARTIDA LIBRE", _partida_libre, "Libre"))
+	botones.add_child(Ui.boton("EMPEZAR RUN", empezar_run, "Empezar"))
+	botones.add_child(Ui.boton("TIENDA DE MEDALLAS", abrir_tienda, "Tienda"))
+	botones.add_child(Ui.boton("MENÚ", ir_al_menu, "Menu"))
 
 
 func _elegir_rey(id: String) -> void:
@@ -147,11 +161,6 @@ func empezar_run() -> void:
 	refrescar()
 
 
-# Solo sale sin run activa, asi que el combate arranca en modo libre.
-func _partida_libre() -> void:
-	get_tree().change_scene_to_file(COMBATE)
-
-
 # ------------------------------------------------------------ con run
 
 func _pantalla_run(run: EstadoRun) -> void:
@@ -161,16 +170,16 @@ func _pantalla_run(run: EstadoRun) -> void:
 	cabeza.add_theme_constant_override("separation", 30)
 	cabeza.alignment = BoxContainer.ALIGNMENT_CENTER
 	_caja.add_child(cabeza)
-	cabeza.add_child(_texto(tr("TU REY: %s") % tr(rey.nombre).to_upper(), 20, CREMA))
-	cabeza.add_child(_texto(tr("JEFE %d: %s") % [run.nivel_jefe, tr(jefe.nombre).to_upper()], 20, ORO))
-	cabeza.add_child(_texto(tr("VICTORIAS: %d") % run.victorias, 20, CREMA))
-	cabeza.add_child(_texto(tr("MEDALLAS: %d") % Progreso.medallas, 20, ORO))
+	cabeza.add_child(Ui.texto(tr("TU REY: %s") % tr(rey.nombre).to_upper(), 20, CREMA))
+	cabeza.add_child(Ui.texto(tr("JEFE %d: %s") % [run.nivel_jefe, tr(jefe.nombre).to_upper()], 20, ORO))
+	cabeza.add_child(Ui.texto(tr("VICTORIAS: %d") % run.victorias, 20, CREMA))
+	cabeza.add_child(Ui.texto(tr("MEDALLAS: %d") % Progreso.medallas, 20, ORO))
 	var paso: String
 	if run.toca_jefe():
 		paso = tr("¡TOCA EL JEFE!")
 	else:
 		paso = tr("COMBATE %d DE %d ANTES DEL JEFE") % [run.combates + 1, run.combates_por_jefe()]
-	_caja.add_child(_texto(paso, 26, ORO, true))
+	_caja.add_child(Ui.texto(paso, 26, ORO, true))
 	if not run.ultimo.is_empty() and String(run.ultimo["jefe"]) != "":
 		var nombre: String = tr(Catalogo.rey(String(run.ultimo["jefe"])).nombre).to_upper()
 		var aviso: String = tr("HAS VENCIDO A %s") % nombre
@@ -178,7 +187,7 @@ func _pantalla_run(run: EstadoRun) -> void:
 			aviso += ". " + tr("REY DESBLOQUEADO")
 		if int(run.ultimo.get("medallas", 0)) > 0:
 			aviso += ". " + txt_medallas(int(run.ultimo["medallas"]), true)
-		_caja.add_child(_texto(aviso, 18, CREMA, true))
+		_caja.add_child(Ui.texto(aviso, 18, CREMA, true))
 	var fila := HBoxContainer.new()
 	fila.name = "Rivales"
 	fila.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -191,9 +200,9 @@ func _pantalla_run(run: EstadoRun) -> void:
 		aviso.alignment = BoxContainer.ALIGNMENT_CENTER
 		aviso.add_theme_constant_override("separation", 16)
 		fila.add_child(aviso)
-		aviso.add_child(_texto(tr("TIENES UN COMBATE A MEDIAS CONTRA %s") % tr(String(run.rival["nombre"])).to_upper(), 22, CREMA, true))
-		aviso.add_child(_texto("EMPIEZA DE NUEVO, CONTRA EL MISMO RIVAL", 16, APAGADO, true))
-		aviso.add_child(_boton("VOLVER AL COMBATE", _volver_al_combate, "VolverCombate"))
+		aviso.add_child(Ui.texto(tr("TIENES UN COMBATE A MEDIAS CONTRA %s") % tr(String(run.rival["nombre"])).to_upper(), 22, CREMA, true))
+		aviso.add_child(Ui.texto("EMPIEZA DE NUEVO, CONTRA EL MISMO RIVAL", 16, APAGADO, true))
+		aviso.add_child(Ui.boton("VOLVER AL COMBATE", _volver_al_combate, "VolverCombate"))
 	else:
 		var ops: Array = run.opciones()
 		for i: int in ops.size():
@@ -204,25 +213,29 @@ func _pantalla_run(run: EstadoRun) -> void:
 	_montar_equipo(pie, run)
 	# la tienda de medallas se abre al vencer a un jefe
 	if not run.ultimo.is_empty() and String(run.ultimo["jefe"]) != "":
-		var tb := _boton("TIENDA DE MEDALLAS", abrir_tienda, "Tienda")
+		var tb := Ui.boton("TIENDA DE MEDALLAS", abrir_tienda, "Tienda")
 		tb.size_flags_vertical = Control.SIZE_SHRINK_END
 		pie.add_child(tb)
-	var aband := _boton("ABANDONAR RUN", abandonar, "Abandonar")
+	var menu := Ui.boton("MENÚ", ir_al_menu, "Menu")
+	menu.custom_minimum_size = Vector2(110, 46)
+	menu.size_flags_vertical = Control.SIZE_SHRINK_END
+	pie.add_child(menu)
+	var aband := Ui.boton("ABANDONAR RUN", abandonar, "Abandonar")
 	aband.size_flags_vertical = Control.SIZE_SHRINK_END
 	pie.add_child(aband)
 
 
 # Tu equipo: piezas, cartas del mazo y gambits (pulsar = poner o quitar).
 func _montar_equipo(fila: Container, run: EstadoRun) -> void:
-	fila.add_child(_texto("TU EQUIPO", 16, ORO))
+	fila.add_child(Ui.texto("TU EQUIPO", 16, ORO))
 	var ps: Array[String] = run.piezas.duplicate()
 	ps.sort_custom(func(a: String, b: String) -> bool: return Rivales.rango(a) < Rivales.rango(b))
 	for p: String in ps:
-		var ic := _icono(load("res://assets/arte/piezas/%s_blancas.png" % p) as Texture2D, 34)
+		var ic := Ui.icono(load("res://assets/arte/piezas/%s_blancas.png" % p) as Texture2D, 34)
 		ic.tooltip_text = tr(Catalogo.pieza(p).nombre)
 		ic.mouse_filter = Control.MOUSE_FILTER_PASS
 		fila.add_child(ic)
-	var cartas := _texto(tr("CARTAS: %d") % run.mazo.size(), 16, CREMA)
+	var cartas := Ui.texto(tr("CARTAS: %d") % run.mazo.size(), 16, CREMA)
 	cartas.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	fila.add_child(cartas)
 	# los gambits en una fila que salta de linea: con muchos no se sale
@@ -232,11 +245,11 @@ func _montar_equipo(fila: Container, run: EstadoRun) -> void:
 	gf.add_theme_constant_override("v_separation", 4)
 	fila.add_child(gf)
 	fila = gf
-	var gt := _texto(tr("GAMBITS %d/%d") % [run.equipados.size(), run.huecos_gambit()], 16, ORO)
+	var gt := Ui.texto(tr("GAMBITS %d/%d") % [run.equipados.size(), run.huecos_gambit()], 16, ORO)
 	gt.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	fila.add_child(gt)
 	if run.gambits.is_empty():
-		var nada := _texto("NINGUNO", 16, APAGADO)
+		var nada := Ui.texto("NINGUNO", 16, APAGADO)
 		nada.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		fila.add_child(nada)
 	for g: String in run.gambits:
@@ -249,7 +262,7 @@ func _montar_equipo(fila: Container, run: EstadoRun) -> void:
 		b.focus_mode = Control.FOCUS_NONE
 		b.tooltip_text = tr(gd.descripcion)
 		b.add_theme_font_size_override("font_size", 14)
-		_marco_dorado(b)
+		Ui.marco_dorado(b)
 		b.pressed.connect(_equipar.bind(g))
 		fila.add_child(b)
 
@@ -265,7 +278,7 @@ func _pantalla_premio(run: EstadoRun) -> void:
 	var pr: Dictionary = run.premio
 	var draft: bool = String(pr["modo"]) == "draft"
 	_elegidos.clear()
-	_caja.add_child(_texto("¡VICTORIA!", 40, ORO, true))
+	_caja.add_child(Ui.texto("¡VICTORIA!", 40, ORO, true))
 	var sub: String
 	if draft:
 		sub = tr("ELIGE %d") % int(pr["elegir"])
@@ -275,7 +288,7 @@ func _pantalla_premio(run: EstadoRun) -> void:
 		sub = tr("TE LLEVAS")
 	if int(run.ultimo.get("medallas", 0)) > 0:
 		sub += "  -  " + txt_medallas(int(run.ultimo["medallas"]), true)
-	_caja.add_child(_texto(sub, 24, CREMA, true))
+	_caja.add_child(Ui.texto(sub, 24, CREMA, true))
 	var fila := HFlowContainer.new()
 	fila.name = "Premio"
 	fila.alignment = FlowContainer.ALIGNMENT_CENTER
@@ -285,11 +298,11 @@ func _pantalla_premio(run: EstadoRun) -> void:
 	var items: Array = pr["items"]
 	for i: int in items.size():
 		fila.add_child(_objeto(items[i], i, draft))
-	_caja.add_child(_hueco())
+	_caja.add_child(Ui.hueco())
 	var pie := HBoxContainer.new()
 	pie.alignment = BoxContainer.ALIGNMENT_CENTER
 	_caja.add_child(pie)
-	_coger = _boton("COGER", coger, "Coger")
+	_coger = Ui.boton("COGER", coger, "Coger")
 	_coger.disabled = draft
 	pie.add_child(_coger)
 
@@ -333,19 +346,8 @@ func _objeto(it: Dictionary, i: int, draft: bool) -> Button:
 	b.add_theme_color_override("font_pressed_color", Rareza.COLOR.get(rareza, CREMA))
 	if draft:
 		b.toggled.connect(_marcar.bind(i))
-		_marco_dorado(b)
+		Ui.marco_dorado(b)
 	return b
-
-
-# Lo marcado, con un borde dorado: el gris de pulsado casi no se ve.
-static func _marco_dorado(b: Button) -> void:
-	var marco := StyleBoxFlat.new()
-	marco.bg_color = Color(0.2, 0.12, 0.1)
-	marco.set_border_width_all(3)
-	marco.border_color = ORO
-	marco.set_content_margin_all(6)
-	b.add_theme_stylebox_override("pressed", marco)
-	b.add_theme_stylebox_override("hover_pressed", marco)
 
 
 func _marcar(si: bool, i: int) -> void:
@@ -408,45 +410,45 @@ func _ficha(r: Dictionary, i: int) -> Control:
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 4)
 	margen.add_child(col)
-	col.add_child(_texto(tr(String(r["nombre"])).to_upper(), 24, ORO, true))
+	col.add_child(Ui.texto(tr(String(r["nombre"])).to_upper(), 24, ORO, true))
 	if jefe:
 		var rey: ReyDef = Catalogo.rey(String(r["rey"]))
 		var arriba := HBoxContainer.new()
 		arriba.alignment = BoxContainer.ALIGNMENT_CENTER
 		arriba.add_theme_constant_override("separation", 10)
 		col.add_child(arriba)
-		arriba.add_child(_icono(_textura_rey(rey.id, Bando.NEGRAS), 64))
-		var pas := _texto(tr(rey.pasiva_txt), 14, CREMA)
+		arriba.add_child(Ui.icono(_textura_rey(rey.id, Bando.NEGRAS), 64))
+		var pas := Ui.texto(tr(rey.pasiva_txt), 14, CREMA)
 		pas.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		pas.custom_minimum_size = Vector2(300, 0)
 		arriba.add_child(pas)
 	col.add_child(_amenaza(int(r["amenaza"]), jefe))
-	col.add_child(_texto(tr("JUEGA EN %s") % tr(NOMBRE_DIFICULTAD[int(r["dificultad"])]), 16, CREMA, true))
-	col.add_child(_texto("PIEZAS FAVORITAS", 15, ORO, true))
+	col.add_child(Ui.texto(tr("JUEGA EN %s") % tr(NOMBRE_DIFICULTAD[int(r["dificultad"])]), 16, CREMA, true))
+	col.add_child(Ui.texto("PIEZAS FAVORITAS", 15, ORO, true))
 	var favs := HBoxContainer.new()
 	favs.alignment = BoxContainer.ALIGNMENT_CENTER
 	favs.add_theme_constant_override("separation", 6)
 	col.add_child(favs)
 	for p: String in r["favoritas"]:
-		var ic := _icono(load("res://assets/arte/piezas/%s_negras.png" % p) as Texture2D, 44)
+		var ic := Ui.icono(load("res://assets/arte/piezas/%s_negras.png" % p) as Texture2D, 44)
 		ic.tooltip_text = tr(Catalogo.pieza(p).nombre)
 		ic.mouse_filter = Control.MOUSE_FILTER_PASS
 		favs.add_child(ic)
-	col.add_child(_texto("GAMBITS", 15, ORO, true))
+	col.add_child(Ui.texto("GAMBITS", 15, ORO, true))
 	if (r["gambits"] as Array).is_empty():
-		col.add_child(_texto("NINGUNO", 15, APAGADO, true))
+		col.add_child(Ui.texto("NINGUNO", 15, APAGADO, true))
 	for g: String in r["gambits"]:
 		var gd: GambitDef = Catalogo.gambit(g)
-		var l := _texto(gd.nombre.to_upper(), 16, CREMA, true)
+		var l := Ui.texto(gd.nombre.to_upper(), 16, CREMA, true)
 		l.tooltip_text = tr(gd.descripcion)
 		l.mouse_filter = Control.MOUSE_FILTER_PASS
 		col.add_child(l)
-	col.add_child(_hueco())
-	col.add_child(_texto("PREMIO", 15, ORO, true))
-	var premio := _texto(describir_premio(r.get("recompensa", {})), 16, CREMA, true)
+	col.add_child(Ui.hueco())
+	col.add_child(Ui.texto("PREMIO", 15, ORO, true))
+	var premio := Ui.texto(describir_premio(r.get("recompensa", {})), 16, CREMA, true)
 	premio.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	col.add_child(premio)
-	var b := _boton("LUCHAR CONTRA EL JEFE" if jefe else "LUCHAR", luchar.bind(i), "Luchar")
+	var b := Ui.boton("LUCHAR CONTRA EL JEFE" if jefe else "LUCHAR", luchar.bind(i), "Luchar")
 	col.add_child(b)
 	return panel
 
@@ -456,7 +458,7 @@ func _amenaza(n: int, jefe: bool) -> Control:
 	var fila := HBoxContainer.new()
 	fila.alignment = BoxContainer.ALIGNMENT_CENTER
 	fila.add_theme_constant_override("separation", 6)
-	fila.add_child(_texto("AMENAZA", 16, CREMA))
+	fila.add_child(Ui.texto("AMENAZA", 16, CREMA))
 	for k: int in 3:
 		var c := ColorRect.new()
 		c.custom_minimum_size = Vector2(16, 16)
@@ -479,9 +481,9 @@ func cerrar_tienda() -> void:
 
 
 func _pantalla_tienda(run: EstadoRun) -> void:
-	_caja.add_child(_texto("TIENDA DE MEDALLAS", 36, ORO, true))
-	_caja.add_child(_texto(tr("MEDALLAS: %d") % Progreso.medallas, 24, CREMA, true))
-	_caja.add_child(_texto("LO QUE COMPRES ES TUYO PARA SIEMPRE: VA EN EL EQUIPO DE TODAS TUS RUNS", 16, APAGADO, true))
+	_caja.add_child(Ui.texto("TIENDA DE MEDALLAS", 36, ORO, true))
+	_caja.add_child(Ui.texto(tr("MEDALLAS: %d") % Progreso.medallas, 24, CREMA, true))
+	_caja.add_child(Ui.texto("LO QUE COMPRES ES TUYO PARA SIEMPRE: VA EN EL EQUIPO DE TODAS TUS RUNS", 16, APAGADO, true))
 	var fila := HBoxContainer.new()
 	fila.name = "Ofertas"
 	fila.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -489,18 +491,18 @@ func _pantalla_tienda(run: EstadoRun) -> void:
 	_caja.add_child(fila)
 	var ofs: Array = Progreso.ver_ofertas()
 	if ofs.is_empty():
-		_caja.add_child(_texto("YA LO TIENES TODO", 22, CREMA, true))
+		_caja.add_child(Ui.texto("YA LO TIENES TODO", 22, CREMA, true))
 	for i: int in ofs.size():
 		fila.add_child(_oferta(ofs[i], i, run))
-	_caja.add_child(_hueco())
+	_caja.add_child(Ui.hueco())
 	var pie := HBoxContainer.new()
 	pie.alignment = BoxContainer.ALIGNMENT_CENTER
 	pie.add_theme_constant_override("separation", 20)
 	_caja.add_child(pie)
-	var cambiar := _boton(tr("CAMBIAR (%d)") % Progreso.PRECIO_CAMBIAR, _cambiar_ofertas, "Cambiar")
+	var cambiar := Ui.boton(tr("CAMBIAR (%d)") % Progreso.PRECIO_CAMBIAR, _cambiar_ofertas, "Cambiar")
 	cambiar.disabled = Progreso.medallas < Progreso.PRECIO_CAMBIAR
 	pie.add_child(cambiar)
-	pie.add_child(_boton("VOLVER", cerrar_tienda, "Volver"))
+	pie.add_child(Ui.boton("VOLVER", cerrar_tienda, "Volver"))
 
 
 func _oferta(o: Dictionary, i: int, run: EstadoRun) -> Control:
@@ -541,19 +543,19 @@ func _oferta(o: Dictionary, i: int, run: EstadoRun) -> Control:
 			nombre = tr(rd.nombre)
 			desc = "%s\n%s" % [tr(rd.movimiento_txt), tr(rd.pasiva_txt)]
 			tex = _textura_rey(id, Bando.BLANCAS)
-	col.add_child(_texto(cosa(tipo, rareza, false) if tipo != "rey" else "REY", 14, APAGADO, true))
-	var icono := _icono(tex, 72)
+	col.add_child(Ui.texto(cosa(tipo, rareza, false) if tipo != "rey" else "REY", 14, APAGADO, true))
+	var icono := Ui.icono(tex, 72)
 	col.add_child(icono)
-	var l := _texto(nombre.to_upper(), 18, Rareza.COLOR.get(rareza, CREMA), true)
+	var l := Ui.texto(nombre.to_upper(), 18, Rareza.COLOR.get(rareza, CREMA), true)
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	l.custom_minimum_size = Vector2(176, 0)
 	l.tooltip_text = desc
 	l.mouse_filter = Control.MOUSE_FILTER_PASS
 	col.add_child(l)
 	panel.tooltip_text = desc
-	col.add_child(_hueco())
-	col.add_child(_texto(txt_medallas(int(o["precio"]), false), 18, ORO, true))
-	var b := _boton("COMPRADO" if bool(o["comprado"]) else "COMPRAR", comprar.bind(i), "Comprar")
+	col.add_child(Ui.hueco())
+	col.add_child(Ui.texto(txt_medallas(int(o["precio"]), false), 18, ORO, true))
+	var b := Ui.boton("COMPRADO" if bool(o["comprado"]) else "COMPRAR", comprar.bind(i), "Comprar")
 	b.custom_minimum_size = Vector2(176, 40)
 	b.disabled = bool(o["comprado"]) or Progreso.medallas < int(o["precio"])
 	col.add_child(b)
@@ -590,42 +592,6 @@ func abandonar() -> void:
 
 
 # ------------------------------------------------------------ piezas sueltas
-
-func _texto(t: String, tam: int, color: Color, centrado: bool = false) -> Label:
-	var l := Label.new()
-	l.text = tr(t)
-	l.add_theme_font_size_override("font_size", tam)
-	l.add_theme_color_override("font_color", color)
-	if centrado:
-		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	return l
-
-
-func _boton(t: String, al_pulsar: Callable, nombre: String) -> Button:
-	var b := Button.new()
-	b.name = nombre
-	b.text = tr(t)
-	b.custom_minimum_size = Vector2(200, 46)
-	b.focus_mode = Control.FOCUS_NONE
-	b.pressed.connect(al_pulsar)
-	return b
-
-
-func _icono(tex: Texture2D, lado: int) -> TextureRect:
-	var r := TextureRect.new()
-	r.texture = tex
-	r.custom_minimum_size = Vector2(lado, lado)
-	r.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	r.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	return r
-
-
-func _hueco() -> Control:
-	var h := Control.new()
-	h.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	return h
-
 
 # "+1 MEDALLA", "3 MEDALLAS"...
 static func txt_medallas(n: int, ganadas: bool) -> String:

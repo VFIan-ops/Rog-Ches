@@ -320,8 +320,10 @@ las pruebas headless sin montar nada.
 
 ### El combate en pantalla
 
-La escena principal es la Encrucijada (`src/run/encrucijada.tscn`);
-`src/combate/combate.tscn` es el combate, de la run o de la partida libre.
+La escena principal es el menú (`src/menus/menu_principal.tscn`);
+`src/run/encrucijada.tscn` es la run y `src/combate/combate.tscn` el
+combate, de la run o de la partida libre (`CombateEscena.forzar_libre`
+desde el menú, aunque haya un combate de la run a medias).
 
 | Fichero | Qué hace |
 |---|---|
@@ -349,6 +351,24 @@ Project, licencia SIL OFL 1.1 en `assets/fuentes/OFL.txt`) con el
 juego, y la familia renombrada; los contornos son los originales
 (`assets/fuentes/LEEME.md`). Se importa **sin antialiasing**, para que se
 vea nítida como el pixel art.
+
+### Menús
+
+| Fichero | Qué hace |
+|---|---|
+| `src/ui/ui.gd` | `Ui` (estático): las piezas de interfaz que montan en código todas las pantallas (`texto`, `boton`, `icono`, `hueco`, `fondo`, `marco_dorado`) y los colores del juego (`ORO`, `CREMA`, `APAGADO`, `FONDO`) |
+| `src/menus/menu_principal.gd` | `MenuPrincipal`: CONTINUAR RUN (con una run a medias) o NUEVA RUN, TIENDA DE MEDALLAS (la Encrucijada abierta en la tienda: `Encrucijada.abrir_en_tienda`), PARTIDA LIBRE, OPCIONES y SALIR (no sale en la web). Carga el progreso la primera vez |
+| `src/menus/panel_opciones.gd` | `PanelOpciones`: capa encima de quien la abre (menú o pausa), con `PROCESS_MODE_ALWAYS` para que funcione en pausa. Idioma, pantalla completa (`Ajustes.poner_pantalla_completa`) y BORRAR PROGRESO con dos pulsaciones (`Progreso.borrar()`; solo desde el menú). Usa `/root/Ajustes` si existe: en las pruebas con `--script` no hay autoloads |
+
+En el combate, Esc pausa (`CombateEscena.pausar()`: `get_tree().paused` y
+la capa `Pausa` con SEGUIR, OPCIONES y SALIR AL MENÚ). Con el juego en
+pausa la escena no recibe teclas: el Esc que la quita lo recoge la propia
+capa (`CombateEscena.CapaPausa`, `PROCESS_MODE_ALWAYS`). El rival espera con
+un `Timer` hijo de la escena (`_esperar`), así que la pausa también le
+para. Si sales mientras piensa, `_exit_tree` acaba a mano sus esperas: una
+espera colgada guardaría el combate en memoria para siempre. Salir de un
+combate de la run lo deja a medias: se repite al volver. En la Encrucijada,
+Esc cierra la tienda o vuelve al menú.
 
 ### Idioma
 
@@ -401,5 +421,6 @@ dos casillas) y 6e (los 20 gambits) hechas: la fase 6 está completa. 7a (la
 run: Encrucijada con 3 rivales, jefes que desbloquean su rey, perder acaba la
 run), 7b (tu equipo de la run y los premios: draft, directo y cofre), 7c
 (las medallas y su tienda) y 7d (el guardado) hechas: la fase 7 está
-completa. Siguiente: 8, menús, colección, tutorial y opciones.
+completa. 8a (menú principal, opciones y pausa) hecha. Siguiente: 8b, la
+colección.
 El plan por fases está en `docs/PLAN.md`.

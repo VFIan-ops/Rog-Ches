@@ -14,7 +14,7 @@ config/name="RogChess"
 config/version="0.3.0"
 config/use_custom_user_dir=true
 config/custom_user_dir_name="RogChess"
-run/main_scene="res://src/run/encrucijada.tscn"
+run/main_scene="res://src/menus/menu_principal.tscn"
 config/features=PackedStringArray("4.5", "GL Compatibility")
 run/max_fps=60
 

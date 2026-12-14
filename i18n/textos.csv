@@ -10,6 +10,7 @@ keys,en
 %d de oro   +%d por turno,%d gold   +%d per turn
 %d objetos,%d items
 %d turnos,%d turns
+%s - %d VICTORIAS,%s - %d WINS
 %s HA APRENDIDO: AHORA ES %s,%s HAS LEARNED: IT IS NOW A %s
 %s RIVAL GANA UN MOVIMIENTO,RIVAL %s GAINS A MOVE
 %s RIVAL HA APRENDIDO: AHORA ES %s,RIVAL %s HAS LEARNED: IT IS NOW A %s
@@ -304,6 +305,7 @@ CONGELACION,FREEZE
 CONGELAS UNA PIEZA,YOU FREEZE A PIECE
 CONTAGIO: %d PIEZAS,CONTAGION: %d PIECES
 CONTINUAR,CONTINUE
+CONTINUAR RUN,CONTINUE RUN
 CONTROLES,CONTROLS
 CORONA,CROWN
 CORTAR UN SOBRE (UN CLIC LO CORTA POR ARRIBA),CUT A PACK OPEN (A CLICK CUTS ALONG THE TOP)
@@ -1164,6 +1166,7 @@ MEJORA ALEATORIA,RANDOM UPGRADE
 MEJORA DE PEGASO,PEGASUS UPGRADE
 "MEJORA DE PEGASO: además de la L y el vuelo de 2 casillas, salta en L larga de 3 casillas.","PEGASUS UPGRADE: besides the L and the 2-square flight, jumps in a long 3-square L."
 MEJORA DE TORRE BASTIÓN,BASTION ROOK UPGRADE
+MENÚ,MENU
 MERCADER DE SOMBRAS,SHADOW MERCHANT
 MERCADO NEGRO,BLACK MARKET
 MERCADO NEGRO: cambia piezas por otras mejores,BLACK MARKET: trade pieces for better ones
@@ -1316,6 +1319,7 @@ NO TIENES PIEZAS QUE CURAR,YOU HAVE NO PIECES TO HEAL
 NO TIENES ROSA DE LOS VIENTOS,YOU DON'T HAVE A COMPASS ROSE
 NORMAL,NORMAL
 NUEVA PARTIDA,NEW GAME
+NUEVA RUN,NEW RUN
 Nada activo ahora mismo,Nothing active right now
 Nadie puede mover. El combate no decide nada.,Nobody can move. This battle settles nothing.
 Nebula: el rival solo ve alrededor de sus piezas y lo que las amenaza,Nebula: the rival only sees around their pieces and whatever threatens them
@@ -1377,6 +1381,7 @@ PANTALLA COMPLETA,FULLSCREEN
 PARTIDA GUARDADA,GAME SAVED
 PARTIDA LIBRE,FREE PLAY
 PASAR TURNO,END TURN
+PAUSA,PAUSED
 PEAJE: +%d DE ORO,TOLL: +%d GOLD
 PEAJE: EL RIVAL NO TIENE ORO,TOLL: THE RIVAL HAS NO GOLD
 PEAJE: EL RIVAL TE COBRA %d,TOLL: THE RIVAL CHARGES YOU %d
@@ -1688,6 +1693,7 @@ SACRIFICIO,SACRIFICE
 SACRIFICIO ESTRATEGICO,STRATEGIC SACRIFICE
 SALIR,QUIT
 SALIR AL MENU,BACK TO MENU
+SALIR AL MENÚ,QUIT TO MENU
 SALTAR TUTORIAL,SKIP TUTORIAL
 SALTO ENCADENADO: SIGUE SALTANDO O TOCA OTRA CASILLA PARA PARAR,CHAIN JUMP: KEEP JUMPING OR TAP ANOTHER SQUARE TO STOP
 SANGRÍA,BLOODLETTING
@@ -1702,6 +1708,7 @@ SAQUEO: ROBAS %d DE ORO,PLUNDER: YOU STEAL %d GOLD
 SE BORRARA TODO TU PROGRESO,THIS WILL ERASE ALL YOUR PROGRESS
 SE BUSCA: CAPTÚRALA Y COBRA,WANTED: CAPTURE IT AND GET PAID
 SE GUARDA AL EMPEZAR TU TURNO,SAVES AT THE START OF YOUR TURN
+"SE PIERDEN LA RUN, LAS MEDALLAS Y TODO LO DESBLOQUEADO","YOU LOSE THE RUN, THE MEDALS AND EVERYTHING UNLOCKED"
 SED DE SANGRE,BLOODLUST
 "SED DE SANGRE DEL RIVAL:
 SE LLEVA UN MOVIMIENTO EXTRA","RIVAL BLOODLUST:
@@ -1722,6 +1729,7 @@ SELECCIONA UNA TORRE,SELECT A ROOK
 SENTIDO ARÁCNIDO,SPIDER SENSE
 SENTIDO ARÁCNIDO: además salta 2 casillas en vertical y 3+1 hacia los lados. Su telaraña también se amplía.,SPIDER SENSE: also jumps 2 squares vertically and 3+1 sideways. Its web grows too.
 SI,YES
+"SI SALES, ESTE COMBATE EMPIEZA DE NUEVO AL VOLVER","IF YOU LEAVE, THIS FIGHT STARTS OVER WHEN YOU COME BACK"
 "SI VUELVES ATRAS, EL MAZO SE COMPLETA AL AZAR
 CON CARTAS QUE TIENES DESBLOQUEADAS","IF YOU GO BACK, THE DECK IS FILLED AT RANDOM
 WITH CARDS YOU HAVE UNLOCKED"
@@ -2226,6 +2234,7 @@ Your king is threatened. This turn you must get it out of check: move it, block 
 ¿Que te ha parecido? Cuentamelo en el post: cada comentario ayuda muchisimo.,What did you think? Tell me in the post: every comment helps a lot.
 ¿Que te ha parecido? Cuentamelo: cada comentario ayuda muchisimo.,What did you think? Tell me: every comment helps a lot.
 ¿Quieres jugar el tutorial?,Would you like to play the tutorial?
+¿SEGURO? PULSA OTRA VEZ,SURE? PRESS AGAIN
 ¿Seguro que quieres desbloquear %s?,Unlock %s?
 "¿Te sobra algo? Haz CLIC DERECHO sobre una pieza o una
 carta del inventario para VENDERLA y recuperar oro.","Got something you don't need? RIGHT-CLICK a piece or a

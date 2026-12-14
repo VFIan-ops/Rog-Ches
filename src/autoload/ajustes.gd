@@ -27,6 +27,19 @@ func _ready() -> void:
 	if not IDIOMAS.has(idioma):
 		idioma = IDIOMA_DEFECTO
 	TranslationServer.set_locale(idioma)
+	_aplicar_pantalla()
+
+
+func poner_pantalla_completa(si: bool) -> void:
+	pantalla_completa = si
+	_aplicar_pantalla()
+	guardar()
+
+
+func _aplicar_pantalla() -> void:
+	if DisplayServer.get_name() == "headless":
+		return
+	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if pantalla_completa else DisplayServer.WINDOW_MODE_WINDOWED)
 
 
 func poner_idioma(codigo: String) -> void:

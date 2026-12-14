@@ -1,7 +1,8 @@
+class_name CombateEscena
 extends Node2D
 
 # =========================================================
-#  La escena de combate: monta un Combate, lo enseña con TableroVista y
+#  La escena de combate: monta un Combate, lo ensena con TableroVista y
 #  HudCombate y traduce lo que pasa en mensajes.
 #
 #  Se empieza con los reyes solos: lo demas se compra en la tienda (derecha)
@@ -11,18 +12,25 @@ extends Node2D
 #  para que se vea lo que hace. Con rival_al_azar = false no juega nadie por
 #  ellas: se juega a dos con el raton, util para probar reglas a mano.
 #
-#  LOS REYES: arriba, sobre el tablero, se elige tu rey y el del
-#  rival; cambiarlo empieza otra partida. Hasta que haya menus (fase 8) es la
-#  forma de probarlos. La eleccion dura mientras el juego esta abierto.
+#  LOS REYES: en la partida libre, arriba, sobre el tablero, se elige tu rey
+#  y el del rival; cambiarlo empieza otra partida. Es la forma de probarlos.
+#  La eleccion dura mientras el juego esta abierto.
 #
 #  EN LA RUN: si hay una run con rival elegido (EstadoRun.actual),
 #  los reyes, los gambits y la dificultad salen de ahi y no hay
 #  desplegables: arriba se dice contra quien juegas. Al acabar, el resultado
 #  va a la run y el boton lleva de vuelta a la Encrucijada (o repite, con
-#  tablas). Fuera de la run es la partida libre de siempre; Esc vuelve.
+#  tablas). Fuera de la run es la partida libre de siempre.
+#
+#  PAUSA: Esc para la partida (SEGUIR, OPCIONES, SALIR AL MENU).
+#  Salir de un combate de la run lo deja a medias: se repite al volver.
 # =========================================================
 
 const ENCRUCIJADA := "res://src/run/encrucijada.tscn"
+const MENU := "res://src/menus/menu_principal.tscn"
+
+# El menu entra en la partida libre aunque haya un combate de la run a medias.
+static var forzar_libre: bool = false
 
 static var rey_jugador: String = "estandar"
 static var rey_rival: String = "estandar"
@@ -45,6 +53,9 @@ var carta_grande: CartaGrande
 var run: EstadoRun = null
 var info_run: Label
 var _resultado: String = ""   # en la run: "gana", "pierde" o "tablas"
+var pausa: CanvasLayer = null
+var _esperas: Array[Timer] = []
+var _saliendo: bool = false
 
 @onready var tablero: TableroVista = $Tablero
 @onready var hud: HudCombate = $HUD
@@ -59,7 +70,9 @@ func _ready() -> void:
 	inventario.aviso.connect(func(t: String) -> void: hud.mensaje(t))
 	tienda.aviso.connect(func(t: String) -> void: hud.mensaje(t))
 	tablero.despliegue_cancelado.connect(func() -> void: inventario.soltar())
-	if EstadoRun.actual != null and EstadoRun.actual.activa and not EstadoRun.actual.rival.is_empty():
+	var libre: bool = forzar_libre
+	forzar_libre = false
+	if not libre and EstadoRun.actual != null and EstadoRun.actual.activa and not EstadoRun.actual.rival.is_empty():
 		run = EstadoRun.actual
 		_montar_info_run()
 	else:
@@ -408,8 +421,27 @@ func _mover_rival() -> void:
 # Pausa para que se vea al rival. false si mientras tanto se acabo la
 # partida o se empezo otra.
 func _esperar(este: Combate) -> bool:
-	await get_tree().create_timer(pausa_rival).timeout
-	return este == combate and not este.acabado
+	# Un Timer hijo: como la escena, se para con la pausa (el rival tambien
+	# espera). Queda en _esperas hasta que acaba (ver _exit_tree).
+	var t := Timer.new()
+	t.one_shot = true
+	t.wait_time = maxf(pausa_rival, 0.001)
+	add_child(t)
+	_esperas.append(t)
+	t.start()
+	await t.timeout
+	_esperas.erase(t)
+	t.queue_free()
+	return not _saliendo and este == combate and not este.acabado
+
+
+# Si sales de la escena mientras el rival piensa, su espera no acabaria
+# nunca y se quedaria guardando el combate en memoria. Se acaban aqui a mano:
+# con _saliendo, _esperar da false y el rival no sigue.
+func _exit_tree() -> void:
+	_saliendo = true
+	for t: Timer in _esperas.duplicate():
+		t.timeout.emit()
 
 
 func _al_terminar(ganador: String, motivo: String) -> void:
@@ -453,10 +485,69 @@ func _al_pulsar_final() -> void:
 		get_tree().change_scene_to_file(ENCRUCIJADA)
 
 
-# Esc en la partida libre: vuelta a la pantalla de la run.
+# La capa de la pausa. Con el juego en pausa la escena ya no recibe teclas:
+# es la capa (PROCESS_MODE_ALWAYS) la que recoge el Esc que la quita.
+class CapaPausa extends CanvasLayer:
+	var al_esc: Callable
+
+	func _unhandled_input(ev: InputEvent) -> void:
+		if ev is InputEventKey and ev.pressed and (ev as InputEventKey).keycode == KEY_ESCAPE:
+			get_viewport().set_input_as_handled()
+			al_esc.call()
+
+
+# Esc: pausa. El Esc que la quita lo recoge la capa (ver CapaPausa).
 func _unhandled_input(ev: InputEvent) -> void:
-	if run == null and ev is InputEventKey and ev.pressed and (ev as InputEventKey).keycode == KEY_ESCAPE:
-		get_tree().change_scene_to_file(ENCRUCIJADA)
+	if ev is InputEventKey and ev.pressed and (ev as InputEventKey).keycode == KEY_ESCAPE:
+		pausar()
+
+
+func pausar() -> void:
+	if pausa != null:
+		return
+	get_tree().paused = true
+	var capa := CapaPausa.new()
+	capa.al_esc = seguir
+	pausa = capa
+	pausa.name = "Pausa"
+	pausa.layer = 10
+	pausa.process_mode = Node.PROCESS_MODE_ALWAYS
+	add_child(pausa)
+	var velo := ColorRect.new()
+	velo.color = Color(0.05, 0.02, 0.03, 0.75)
+	velo.set_anchors_preset(Control.PRESET_FULL_RECT)
+	velo.mouse_filter = Control.MOUSE_FILTER_STOP
+	pausa.add_child(velo)
+	var caja := VBoxContainer.new()
+	caja.set_anchors_preset(Control.PRESET_FULL_RECT)
+	caja.alignment = BoxContainer.ALIGNMENT_CENTER
+	caja.add_theme_constant_override("separation", 14)
+	velo.add_child(caja)
+	caja.add_child(Ui.texto("PAUSA", 40, Ui.ORO, true))
+	for b: Button in [Ui.boton("SEGUIR", seguir, "Seguir"), Ui.boton("OPCIONES", _opciones, "Opciones"),
+			Ui.boton("SALIR AL MENÚ", salir_al_menu, "SalirMenu")]:
+		b.custom_minimum_size = Vector2(260, 48)
+		b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		caja.add_child(b)
+	if run != null:
+		caja.add_child(Ui.texto("SI SALES, ESTE COMBATE EMPIEZA DE NUEVO AL VOLVER", 14, Ui.APAGADO, true))
+
+
+func seguir() -> void:
+	if pausa != null:
+		pausa.queue_free()
+		pausa = null
+	get_tree().paused = false
+
+
+func _opciones() -> void:
+	pausa.add_child(PanelOpciones.new(false))
+
+
+func salir_al_menu() -> void:
+	seguir()
+	Progreso.guardar()
+	get_tree().change_scene_to_file(MENU)
 
 
 func _al_abrir_sobre(bando: String, ids: Array[String]) -> void:
