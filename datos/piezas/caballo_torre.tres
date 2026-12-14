@@ -6,6 +6,7 @@
 script = ExtResource("1_jeyv0")
 id = "caballo_torre"
 nombre = "Caballo Torre"
+descripcion = "Salta en L o se desliza en línea recta."
 rareza = "epica"
 precio = 60
 valor = 15

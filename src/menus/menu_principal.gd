@@ -7,6 +7,7 @@ extends Control
 #  CONTINUAR RUN (si hay una a medias) o NUEVA RUN llevan a la Encrucijada;
 #  TIENDA DE MEDALLAS, a la Encrucijada abierta en la tienda; PARTIDA LIBRE,
 #  al combate de pruebas (con los desplegables de reyes y gambits);
+#  COLECCION, a ver todo lo del juego y lo que tienes;
 #  OPCIONES abre el panel encima; SALIR cierra el juego.
 #
 #  Carga el progreso la primera vez (como la Encrucijada).
@@ -14,6 +15,7 @@ extends Control
 
 const ENCRUCIJADA := "res://src/run/encrucijada.tscn"
 const COMBATE := "res://src/combate/combate.tscn"
+const COLECCION := "res://src/menus/coleccion.tscn"
 
 var _caja: VBoxContainer
 
@@ -58,6 +60,7 @@ func refrescar() -> void:
 	else:
 		_caja.add_child(_boton("NUEVA RUN", jugar, "Jugar"))
 	_caja.add_child(_boton("TIENDA DE MEDALLAS", tienda, "Tienda"))
+	_caja.add_child(_boton("COLECCIÓN", coleccion, "Coleccion"))
 	_caja.add_child(_boton("PARTIDA LIBRE", partida_libre, "Libre"))
 	_caja.add_child(_boton("OPCIONES", opciones, "Opciones"))
 	if OS.get_name() != "Web":
@@ -79,6 +82,10 @@ func jugar() -> void:
 func tienda() -> void:
 	Encrucijada.abrir_en_tienda = true
 	get_tree().change_scene_to_file(ENCRUCIJADA)
+
+
+func coleccion() -> void:
+	get_tree().change_scene_to_file(COLECCION)
 
 
 # La partida libre no toca la run: el combate solo usa la run si hay rival

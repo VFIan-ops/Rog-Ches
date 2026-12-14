@@ -6,6 +6,7 @@
 script = ExtResource("1_igeu3")
 id = "caballo_guerrero"
 nombre = "Caballo Guerrero"
+descripcion = "Salta en L. En vez de moverse, puede matar a una pieza rival de al lado (menos al rey)."
 rareza = "epica"
 precio = 60
 valor = 14

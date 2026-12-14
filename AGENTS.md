@@ -357,7 +357,8 @@ vea nítida como el pixel art.
 | Fichero | Qué hace |
 |---|---|
 | `src/ui/ui.gd` | `Ui` (estático): las piezas de interfaz que montan en código todas las pantallas (`texto`, `boton`, `icono`, `hueco`, `fondo`, `marco_dorado`) y los colores del juego (`ORO`, `CREMA`, `APAGADO`, `FONDO`) |
-| `src/menus/menu_principal.gd` | `MenuPrincipal`: CONTINUAR RUN (con una run a medias) o NUEVA RUN, TIENDA DE MEDALLAS (la Encrucijada abierta en la tienda: `Encrucijada.abrir_en_tienda`), PARTIDA LIBRE, OPCIONES y SALIR (no sale en la web). Carga el progreso la primera vez |
+| `src/menus/menu_principal.gd` | `MenuPrincipal`: CONTINUAR RUN (con una run a medias) o NUEVA RUN, TIENDA DE MEDALLAS (la Encrucijada abierta en la tienda: `Encrucijada.abrir_en_tienda`), PARTIDA LIBRE, COLECCIÓN, OPCIONES y SALIR (no sale en la web). Carga el progreso la primera vez |
+| `src/menus/coleccion.gd` | `Coleccion`: pestañas REYES, PIEZAS, CARTAS y GAMBITS con todo lo del juego (por rareza; los reyes, por nivel), lo que no tienes apagado, y a la derecha la ficha de lo que pulses: qué hace y cómo se consigue. `Coleccion.estado(tipo, id)`: "tuyo" (para siempre), "run" (en la run en curso), "especial" (pieza que no sale en la tienda) o "bloqueado". VOLVER o Esc vuelven al menú |
 | `src/menus/panel_opciones.gd` | `PanelOpciones`: capa encima de quien la abre (menú o pausa), con `PROCESS_MODE_ALWAYS` para que funcione en pausa. Idioma, pantalla completa (`Ajustes.poner_pantalla_completa`) y BORRAR PROGRESO con dos pulsaciones (`Progreso.borrar()`; solo desde el menú). Usa `/root/Ajustes` si existe: en las pruebas con `--script` no hay autoloads |
 
 En el combate, Esc pausa (`CombateEscena.pausar()`: `get_tree().paused` y
@@ -421,6 +422,6 @@ dos casillas) y 6e (los 20 gambits) hechas: la fase 6 está completa. 7a (la
 run: Encrucijada con 3 rivales, jefes que desbloquean su rey, perder acaba la
 run), 7b (tu equipo de la run y los premios: draft, directo y cofre), 7c
 (las medallas y su tienda) y 7d (el guardado) hechas: la fase 7 está
-completa. 8a (menú principal, opciones y pausa) hecha. Siguiente: 8b, la
-colección.
+completa. 8a (menú principal, opciones y pausa) y 8b (la colección) hechas.
+Siguiente: 8c, el tutorial.
 El plan por fases está en `docs/PLAN.md`.

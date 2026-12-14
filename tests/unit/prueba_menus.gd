@@ -20,7 +20,7 @@ func prueba_menu_sin_run_ofrece_nueva_run() -> String:
 	var m: MenuPrincipal = MENU.instantiate()
 	_arbol().root.add_child(m)
 	var motivo: String = "bien"
-	for n: String in ["Jugar", "Tienda", "Libre", "Opciones"]:
+	for n: String in ["Jugar", "Tienda", "Libre", "Opciones", "Coleccion"]:
 		if m.find_child(n, true, false) == null:
 			motivo = "falta el boton %s" % n
 	if m.find_child("Continuar", true, false) != null:
@@ -105,4 +105,67 @@ func prueba_partida_libre_ignora_la_run_a_medias() -> String:
 		motivo = "la run pierde su combate a medias"
 	esc.free()
 	_limpiar()
+	return motivo
+
+
+# ------------------------------------------------------------ coleccion (8b)
+
+const COLECCION := preload("res://src/menus/coleccion.tscn")
+
+
+func prueba_coleccion_lo_cuenta_todo() -> String:
+	if Coleccion.ids_de("rey").size() != Catalogo.todos("reyes").size():
+		return "faltan reyes"
+	if Coleccion.ids_de("carta").size() != Cartas.IMPLEMENTADAS.size():
+		return "faltan cartas"
+	if Coleccion.ids_de("gambit").size() != Gambits.IMPLEMENTADOS.size():
+		return "faltan gambits"
+	if Coleccion.ids_de("pieza").size() != Catalogo.todos("piezas").size():
+		return "faltan piezas"
+	var cartas: Array[String] = Coleccion.ids_de("carta")
+	for i: int in range(1, cartas.size()):
+		if Rareza.indice(Catalogo.carta(cartas[i]).rareza) < Rareza.indice(Catalogo.carta(cartas[i - 1]).rareza):
+			return "las cartas no van por rareza"
+	return "bien"
+
+
+func prueba_coleccion_sabe_lo_que_tienes() -> String:
+	_limpiar()
+	Progreso.comprados["carta"] = ["cura"]
+	EstadoRun.actual = EstadoRun.nueva("estandar", 9)
+	var de_run: String = EstadoRun.actual.mazo[0]
+	var motivo: String = "bien"
+	if Coleccion.estado("rey", "estandar") != "tuyo" or Coleccion.estado("rey", "horda") != "bloqueado":
+		motivo = "los reyes no salen bien"
+	elif Coleccion.estado("carta", "cura") != "tuyo":
+		motivo = "lo comprado no sale como tuyo"
+	elif de_run != "cura" and Coleccion.estado("carta", de_run) != "run":
+		motivo = "lo de la run no sale como de la run"
+	elif Coleccion.estado("pieza", "arconte") != "especial":
+		motivo = "una pieza sin tienda no sale como especial"
+	_limpiar()
+	return motivo
+
+
+func prueba_pantalla_de_coleccion() -> String:
+	_limpiar()
+	var c: Coleccion = COLECCION.instantiate()
+	_arbol().root.add_child(c)
+	var motivo: String = "bien"
+	c.elegir_pestana("carta")
+	var rejilla: Node = c.find_child("Rejilla", true, false)
+	if rejilla.get_child_count() != Cartas.IMPLEMENTADAS.size():
+		motivo = "la pestaña de cartas no las enseña todas"
+	else:
+		c.mostrar("duelo")
+		var estado: Label = c.find_child("Estado", true, false)
+		var desc: Label = c.find_child("Descripcion", true, false)
+		if desc == null or desc.text == "" or estado == null or not "BLOQUEADO" in estado.text:
+			motivo = "la ficha no dice que hace y que esta bloqueada"
+		else:
+			c.elegir_pestana("rey")
+			if rejilla.get_child_count() != Catalogo.todos("reyes").size():
+				motivo = "la pestaña de reyes no los enseña"
+	c.free()
+	Coleccion.pestana = "rey"
 	return motivo

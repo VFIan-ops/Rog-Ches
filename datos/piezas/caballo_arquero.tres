@@ -6,6 +6,7 @@
 script = ExtResource("1_8h43h")
 id = "caballo_arquero"
 nombre = "Caballo Arquero"
+descripcion = "Salta en L. En vez de moverse, puede disparar a una pieza rival a 2 casillas en línea recta o en diagonal, por encima de lo que haya (menos al rey)."
 rareza = "epica"
 precio = 60
 valor = 14

@@ -1,0 +1,289 @@
+class_name Coleccion
+extends Control
+
+# =========================================================
+#  LA COLECCION: todo lo que hay en el juego, por pestanas (reyes, piezas,
+#  cartas, gambits), y si lo tienes.
+#
+#  Cada cosa esta en uno de estos estados (Coleccion.estado):
+#   - "tuyo": para siempre (rey desbloqueado o comprado con medallas),
+#   - "run": en el equipo de la run en curso, pero no para siempre,
+#   - "especial": una pieza que no sale en tienda (la dan las cartas),
+#   - "bloqueado": aun no.
+#  Lo bloqueado se ve apagado, pero se puede mirar: la ficha de la derecha
+#  dice que hace y cuanto cuesta en la tienda de medallas.
+#
+#  Se abre desde el menu principal; VOLVER o Esc vuelven.
+# =========================================================
+
+const MENU := "res://src/menus/menu_principal.tscn"
+const PESTANAS := ["rey", "pieza", "carta", "gambit"]
+const TITULO := {"rey": "REYES", "pieza": "PIEZAS", "carta": "CARTAS", "gambit": "GAMBITS"}
+const COLUMNAS := 5
+
+static var pestana: String = "rey"
+
+var seleccion: String = ""
+var _rejilla: GridContainer
+var _ficha: VBoxContainer
+var _cuenta: Label
+var _botones_pestana: Dictionary = {}
+
+
+func _ready() -> void:
+	add_child(Ui.fondo())
+	if not Progreso.cargado:
+		Progreso.cargar()
+	var raiz := VBoxContainer.new()
+	raiz.set_anchors_preset(Control.PRESET_FULL_RECT)
+	for lado: String in ["left", "top"]:
+		raiz.set("offset_" + lado, 20)
+	for lado: String in ["right", "bottom"]:
+		raiz.set("offset_" + lado, -20)
+	raiz.add_theme_constant_override("separation", 10)
+	add_child(raiz)
+
+	var cabeza := HBoxContainer.new()
+	cabeza.add_theme_constant_override("separation", 10)
+	raiz.add_child(cabeza)
+	cabeza.add_child(Ui.texto("COLECCIÓN", 30, Ui.ORO))
+	var sep := Control.new()
+	sep.custom_minimum_size = Vector2(20, 0)
+	cabeza.add_child(sep)
+	for p: String in PESTANAS:
+		var b := Ui.boton(TITULO[p], elegir_pestana.bind(p), "Pestana_" + p)
+		b.custom_minimum_size = Vector2(130, 40)
+		b.toggle_mode = true
+		Ui.marco_dorado(b)
+		cabeza.add_child(b)
+		_botones_pestana[p] = b
+	var hueco := Control.new()
+	hueco.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	cabeza.add_child(hueco)
+	_cuenta = Ui.texto("", 18, Ui.CREMA)
+	_cuenta.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	cabeza.add_child(_cuenta)
+
+	var cuerpo := HBoxContainer.new()
+	cuerpo.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	cuerpo.add_theme_constant_override("separation", 14)
+	raiz.add_child(cuerpo)
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	cuerpo.add_child(scroll)
+	_rejilla = GridContainer.new()
+	_rejilla.name = "Rejilla"
+	_rejilla.columns = COLUMNAS
+	_rejilla.add_theme_constant_override("h_separation", 8)
+	_rejilla.add_theme_constant_override("v_separation", 8)
+	scroll.add_child(_rejilla)
+	var panel := PanelContainer.new()
+	panel.custom_minimum_size = Vector2(320, 0)
+	cuerpo.add_child(panel)
+	var margen := MarginContainer.new()
+	for lado: String in ["left", "right", "top", "bottom"]:
+		margen.add_theme_constant_override("margin_" + lado, 14)
+	panel.add_child(margen)
+	_ficha = VBoxContainer.new()
+	_ficha.name = "Ficha"
+	_ficha.add_theme_constant_override("separation", 8)
+	margen.add_child(_ficha)
+
+	var pie := HBoxContainer.new()
+	pie.alignment = BoxContainer.ALIGNMENT_END
+	raiz.add_child(pie)
+	pie.add_child(Ui.boton("VOLVER", volver, "Volver"))
+	elegir_pestana(pestana)
+
+
+func _unhandled_input(ev: InputEvent) -> void:
+	if ev is InputEventKey and ev.pressed and (ev as InputEventKey).keycode == KEY_ESCAPE:
+		volver()
+
+
+func volver() -> void:
+	get_tree().change_scene_to_file(MENU)
+
+
+func elegir_pestana(p: String) -> void:
+	pestana = p
+	for k: String in _botones_pestana:
+		(_botones_pestana[k] as Button).set_pressed_no_signal(k == p)
+	for n: Node in _rejilla.get_children():
+		_rejilla.remove_child(n)
+		n.queue_free()
+	var ids: Array[String] = ids_de(p)
+	var tengo: int = 0
+	for id: String in ids:
+		if estado(p, id) != "bloqueado":
+			tengo += 1
+		_rejilla.add_child(_casilla(p, id))
+	_cuenta.text = tr("TIENES %d DE %d") % [tengo, ids.size()]
+	mostrar(ids[0] if not ids.is_empty() else "")
+
+
+# ------------------------------------------------------------ datos
+
+# Todo lo de un tipo, por rareza (o nivel) y nombre.
+static func ids_de(tipo: String) -> Array[String]:
+	var carpeta: String = {"rey": "reyes", "pieza": "piezas", "carta": "cartas", "gambit": "gambits"}[tipo]
+	var ids: Array[String] = []
+	for id: String in Catalogo.todos(carpeta):
+		if tipo == "carta" and not id in Cartas.IMPLEMENTADAS:
+			continue
+		if tipo == "gambit" and not id in Gambits.IMPLEMENTADOS:
+			continue
+		ids.append(id)
+	ids.sort_custom(func(a: String, b: String) -> bool:
+		var ra: int = _orden(tipo, a)
+		var rb: int = _orden(tipo, b)
+		return ra < rb if ra != rb else _nombre(tipo, a) < _nombre(tipo, b))
+	return ids
+
+
+static func _orden(tipo: String, id: String) -> int:
+	match tipo:
+		"rey":
+			return Catalogo.rey(id).nivel
+		"pieza":
+			return Rareza.indice(Catalogo.pieza(id).rareza)
+		"carta":
+			return Rareza.indice(Catalogo.carta(id).rareza)
+	return 0
+
+
+static func _nombre(tipo: String, id: String) -> String:
+	match tipo:
+		"rey":
+			return Catalogo.rey(id).nombre
+		"pieza":
+			return Catalogo.pieza(id).nombre
+		"carta":
+			return Catalogo.carta(id).nombre
+		"gambit":
+			return Catalogo.gambit(id).nombre
+	return id
+
+
+static func rareza_de(tipo: String, id: String) -> String:
+	match tipo:
+		"pieza":
+			return Catalogo.pieza(id).rareza
+		"carta":
+			return Catalogo.carta(id).rareza
+	return ""
+
+
+static func estado(tipo: String, id: String) -> String:
+	if tipo == "pieza" and not Catalogo.pieza(id).en_tienda:
+		return "especial"
+	if Progreso.tiene(tipo, id):
+		return "tuyo"
+	var run: EstadoRun = EstadoRun.actual
+	if run != null and run.activa:
+		var lista: Array = {"pieza": run.piezas, "carta": run.mazo, "gambit": run.gambits}.get(tipo, [])
+		if id in lista:
+			return "run"
+	return "bloqueado"
+
+
+static func textura(tipo: String, id: String) -> Texture2D:
+	var ruta: String = ""
+	match tipo:
+		"rey":
+			ruta = "res://assets/arte/piezas/rey_blancas.png" if id == "estandar" else "res://assets/arte/piezas/reyes/%s_blancas.png" % id
+		"pieza":
+			ruta = "res://assets/arte/piezas/%s_blancas.png" % id
+	return load(ruta) as Texture2D if ruta != "" and ResourceLoader.exists(ruta) else null
+
+
+# ------------------------------------------------------------ vista
+
+func _casilla(tipo: String, id: String) -> Button:
+	var b := Button.new()
+	b.name = id
+	b.focus_mode = Control.FOCUS_NONE
+	b.toggle_mode = true
+	var con_icono: bool = tipo == "rey" or tipo == "pieza"
+	b.custom_minimum_size = Vector2(144, 96 if con_icono else 52)
+	if con_icono:
+		b.clip_text = true
+		b.add_theme_font_size_override("font_size", 13)
+	else:
+		# los nombres largos de carta, a dos lineas
+		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		b.add_theme_font_size_override("font_size", 13)
+	b.text = tr(_nombre(tipo, id)).to_upper()
+	if con_icono:
+		b.icon = textura(tipo, id)
+		b.expand_icon = true
+		b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		b.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
+	var color: Color = Rareza.COLOR.get(rareza_de(tipo, id), Ui.CREMA)
+	b.add_theme_color_override("font_color", color)
+	b.add_theme_color_override("font_pressed_color", color)
+	b.add_theme_color_override("font_hover_color", color)
+	Ui.marco_dorado(b)
+	if estado(tipo, id) == "bloqueado":
+		b.modulate = Color(0.45, 0.4, 0.42)
+	b.pressed.connect(mostrar.bind(id))
+	return b
+
+
+func mostrar(id: String) -> void:
+	seleccion = id
+	for n: Node in _rejilla.get_children():
+		(n as Button).set_pressed_no_signal(n.name == id)
+	for n: Node in _ficha.get_children():
+		_ficha.remove_child(n)
+		n.queue_free()
+	if id == "":
+		return
+	var tipo: String = pestana
+	var rareza: String = rareza_de(tipo, id)
+	var tex: Texture2D = textura(tipo, id)
+	if tex != null:
+		_ficha.add_child(Ui.icono(tex, 96))
+	var nombre := Ui.texto(tr(_nombre(tipo, id)).to_upper(), 24, Rareza.COLOR.get(rareza, Ui.ORO), true)
+	nombre.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_ficha.add_child(nombre)
+	var que: String = Encrucijada.cosa(tipo, rareza, false) if tipo != "rey" else tr("REY DE NIVEL %d") % Catalogo.rey(id).nivel
+	_ficha.add_child(Ui.texto(que, 15, Ui.APAGADO, true))
+	var desc: String = ""
+	match tipo:
+		"rey":
+			var r: ReyDef = Catalogo.rey(id)
+			desc = "%s\n\n%s\n\n%s" % [tr(r.movimiento_txt), tr(r.pasiva_txt),
+				tr("ORO: %d AL EMPEZAR, %d POR TURNO") % [r.oro_inicial, r.oro_turno]]
+		"pieza":
+			desc = tr(Catalogo.pieza(id).descripcion)
+		"carta":
+			var c: CartaDef = Catalogo.carta(id)
+			desc = tr(c.texto)
+			if c.duracion != "":
+				desc += "\n\n" + c.duracion_texto()
+		"gambit":
+			desc = tr(Catalogo.gambit(id).descripcion)
+	var cuerpo := Ui.texto(desc, 15, Ui.CREMA)
+	cuerpo.name = "Descripcion"
+	cuerpo.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	cuerpo.custom_minimum_size = Vector2(290, 0)
+	_ficha.add_child(cuerpo)
+	_ficha.add_child(Ui.hueco())
+	var est: String = estado(tipo, id)
+	var nota: String
+	match est:
+		"tuyo":
+			nota = tr("ES TUYO") if tipo == "rey" else tr("ES TUYO: VA EN TODAS TUS RUNS")
+		"run":
+			nota = tr("EN TU RUN ACTUAL")
+		"especial":
+			nota = tr("NO SALE EN LA TIENDA: LO DAN LAS CARTAS")
+		_:
+			nota = tr("BLOQUEADO") + "\n" + (tr("VENCE A ESTE REY COMO JEFE O CÓMPRALO POR %s") if tipo == "rey" else tr("CÓMPRALO EN LA TIENDA DE MEDALLAS POR %s")) % Encrucijada.txt_medallas(Progreso.precio(tipo, id), false)
+	var l := Ui.texto(nota, 15, Ui.ORO if est != "bloqueado" else Ui.APAGADO, true)
+	l.name = "Estado"
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.custom_minimum_size = Vector2(290, 0)
+	_ficha.add_child(l)

@@ -6,6 +6,7 @@
 script = ExtResource("1_pxgyu")
 id = "arconte"
 nombre = "Arconte"
+descripcion = "Se desliza en línea recta y en diagonal, y se mueve en L pero sin saltar: necesita el camino libre."
 rareza = "legendaria"
 precio = 100
 valor = 18

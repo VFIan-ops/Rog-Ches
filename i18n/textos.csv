@@ -205,6 +205,7 @@ Azar,Chance
 BABY ALFIL,BABY BISHOP
 BANDEJA,TRAY
 BENDITO,BLESSED
+BLOQUEADO,LOCKED
 BOMBA: EXPLOTA EN %d TURNOS,BOMB: EXPLODES IN %d TURNS
 BORRAR,ERASE
 BORRAR PROGRESO,ERASE PROGRESS
@@ -449,6 +450,7 @@ Cura,Heal
 "Cura a tus piezas y protégelas de veneno, hielo y maldición durante 3 turnos.","Heal your pieces and protect them from poison, ice and curses for 3 turns."
 Cura+,Heal+
 Cura++,Heal++
+CÓMPRALO EN LA TIENDA DE MEDALLAS POR %s,BUY IT IN THE MEDAL SHOP FOR %s
 DADO: +%d DE ORO,DIE: +%d GOLD
 DADO: +1 MOVIMIENTO,DIE: +1 MOVE
 DADO: +2 MOVIMIENTOS,DIE: +2 MOVES
@@ -619,8 +621,11 @@ EMPALIZADA MÓVIL,PORTABLE PALISADE
 EMPEZAR RUN,START RUN
 "EMPIEZA DE NUEVO, CONTRA EL MISMO RIVAL","IT STARTS OVER, AGAINST THE SAME RIVAL"
 EN EL MOVIMIENTO EXTRA NO SE PUEDE CAPTURAR,YOU CANNOT CAPTURE ON THE EXTRA MOVE
+EN TU RUN ACTUAL,IN YOUR CURRENT RUN
 ENFRENTAR AL BOSS,FACE THE BOSS
 ENTENDIDO,GOT IT
+ES TUYO,IT'S YOURS
+ES TUYO: VA EN TODAS TUS RUNS,IT'S YOURS: IT GOES IN EVERY RUN
 ESA CASILLA NO VALE,THAT SQUARE DOES NOT WORK
 ESA PIEZA ES INMUNE,THAT PIECE IS IMMUNE
 ESA PIEZA ESTA PROTEGIDA,THAT PIECE IS PROTECTED
@@ -1300,6 +1305,7 @@ NO HAY TORRES ORNAMENTADAS DE TU EQUIPO,YOU HAVE NO ORNATE ROOKS
 NO LLEGA NADIE...,NOBODY CAME...
 NO PUEDES CAPTURAR CON EL MOVIMIENTO EXTRA,YOU CANNOT CAPTURE WITH THE EXTRA MOVE
 NO PUEDES USAR CARTAS AHORA,YOU CAN'T USE CARDS NOW
+NO SALE EN LA TIENDA: LO DAN LAS CARTAS,NOT IN THE SHOP: CARDS GIVE IT
 NO SE PUDO DESPLEGAR EL PELOTON,THE SQUAD COULD NOT BE DEPLOYED
 NO SE TE HA MUERTO NADIE,NONE OF YOUR PIECES HAVE DIED
 NO TE CABEN MÁS CARTAS,NO ROOM FOR MORE CARDS
@@ -1351,6 +1357,7 @@ THE RIVAL MOVES ONE OF YOUR PIECES"
 OPCIONES,OPTIONS
 ORO,GOLD
 ORO: %d,GOLD: %d
+"ORO: %d AL EMPEZAR, %d POR TURNO","GOLD: %d AT START, %d PER TURN"
 OTRA PARTIDA,PLAY AGAIN
 Obras,Building
 Obtienes 1 de oro por cada pieza que termine el turno en una casilla blanca.,You get 1 gold for every piece that ends the turn on a white square.
@@ -1579,9 +1586,11 @@ REY ARCONTE,ARCHON KING
 REY BASTION,BASTION KING
 REY CABALLO,KNIGHT KING
 REY CAÍDO,KING FALLEN
+REY DE NIVEL %d,LEVEL %d KING
 REY DESBLOQUEADO,KING UNLOCKED
 REY EMPERADOR,EMPEROR KING
 REY RIVAL CAÍDO,RIVAL KING FALLEN
+REYES,KINGS
 RIVAL,RIVAL
 RIVAL DIFICIL,HARD RIVAL
 RIVAL FACIL,EASY RIVAL
@@ -1775,11 +1784,15 @@ Sacrifica una pieza tuya para eliminar una rival de igual o menor rareza.,Sacrif
 "Sacrifica una pieza tuya para eliminar una rival de su rareza, una más o menor.",Sacrifice one of your pieces to remove an enemy piece up to one rarity higher.
 Sacrificio Estratégico,Strategic Sacrifice
 "Sacro: donde capturas, el rival no puede pisar el turno siguiente","Sacro: where you capture, the rival cannot step next turn"
+Salta en L o se desliza en diagonal.,Jumps in an L or slides diagonally.
+Salta en L o se desliza en línea recta.,Jumps in an L or slides in a straight line.
 Salta en L o vuela 2 casillas en línea recta.,Jumps in an L or flies 2 squares in a straight line.
 "Salta en L o vuela 2 casillas en línea recta. Al capturar, obtiene un movimiento adicional y puede encadenar capturas.","Jumps in an L or flies 2 squares in a straight line. Each capture grants an extra move, so it can chain captures."
 Salta en L por encima de cualquier pieza.,Jumps in an L over any piece.
 Salta en L y se desliza en diagonal.,Jumps in an L and slides diagonally.
 Salta en L y se desliza en línea recta.,Jumps in an L and slides in a straight line.
+"Salta en L. En vez de moverse, puede disparar a una pieza rival a 2 casillas en línea recta o en diagonal, por encima de lo que haya (menos al rey).","Jumps in an L. Instead of moving, it can shoot an enemy piece 2 squares away in a straight line or diagonally, over anything in between (except the king)."
+"Salta en L. En vez de moverse, puede matar a una pieza rival de al lado (menos al rey).","Jumps in an L. Instead of moving, it can kill an adjacent enemy piece (except the king)."
 Salta en forma de L.,Jumps in an L shape.
 Saltar tutorial,Skip tutorial
 "Salto en L, como el caballo.","An L-shaped jump, like the knight."
@@ -1790,6 +1803,7 @@ Saqueo,Plunder
 Se anticipa: casi nunca te deja piezas a tiro.,Thinks ahead: rarely leaves a piece hanging.
 Se desliza en diagonal.,Slides diagonally.
 "Se desliza en diagonal. Al moverse, congela las casillas adyacentes.",Slides diagonally. Freezes the adjacent squares when it moves.
+"Se desliza en línea recta y en diagonal, y se mueve en L pero sin saltar: necesita el camino libre.","Slides in a straight line and diagonally, and moves in an L without jumping: it needs a clear path."
 Se desliza en línea recta y en diagonal.,Slides in a straight line and diagonally.
 Se desliza en línea recta.,Slides in a straight line.
 "Se desliza en línea recta. Al moverse, empuja 1 casilla a las piezas adyacentes.",Slides in a straight line. Pushes adjacent pieces 1 square when it moves.
@@ -1888,6 +1902,7 @@ TERMINA ANTES LOS SALTOS,FINISH THE JUMPS FIRST
 TERMINAR EL TURNO,END THE TURN
 TIENDA,SHOP
 TIENDA DE MEDALLAS,MEDAL SHOP
+TIENES %d DE %d,YOU HAVE %d OF %d
 TIENES UN COMBATE A MEDIAS CONTRA %s,YOU HAVE AN UNFINISHED FIGHT AGAINST %s
 TIRÓN DE CADENA,CHAIN PULL
 TOQUE DE CORNETA: +1 INFANTERÍA,BUGLE CALL: +1 INFANTRY
@@ -2073,6 +2088,7 @@ Uno de tus caballos se convierte en caballo guerrero.,Turn one of your knights i
 "Uno de tus caballos se convierte en caballo torre, que hace guardia como tus torres.",One of your knights becomes a rook knight that stands guard like your rooks.
 Uno de tus caballos se convierte en caballo torre.,Turn one of your knights into a rook knight.
 Usa una carta legendaria,Use a legendary card
+VENCE A ESTE REY COMO JEFE O CÓMPRALO POR %s,BEAT THIS KING AS A BOSS OR BUY IT FOR %s
 VENCE A UN JEFE O COMPRA SU REY CON MEDALLAS (%d BLOQUEADOS),BEAT A BOSS OR BUY ITS KING WITH MEDALS (%d LOCKED)
 VENCE A UN JEFE PARA DESBLOQUEAR SU REY (%d BLOQUEADOS),BEAT A BOSS TO UNLOCK ITS KING (%d LOCKED)
 VENDER,SELL
