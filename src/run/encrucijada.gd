@@ -88,6 +88,7 @@ func refrescar() -> void:
 		_caja.remove_child(n)
 		n.queue_free()
 	var run: EstadoRun = EstadoRun.actual
+	Sonido.musica(musica_de(run, viendo_tienda))
 	if viendo_tienda:
 		_pantalla_tienda(run)
 		Guia.mostrar(self, "tienda")
@@ -103,6 +104,15 @@ func refrescar() -> void:
 
 
 # ------------------------------------------------------------ sin run
+
+# La musica: la tienda tiene la suya, y cuando toca jefe suena otra.
+static func musica_de(run: EstadoRun, tienda: bool) -> String:
+	if tienda:
+		return "tienda"
+	if run != null and run.activa and run.premio.is_empty() and run.toca_jefe():
+		return "encrucijada_jefe"
+	return "encrucijada"
+
 
 func _pantalla_inicio(ultima: EstadoRun) -> void:
 	_caja.add_child(Ui.texto("NUEVA RUN", 40, ORO, true))

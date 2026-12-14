@@ -34,6 +34,7 @@ func _ready() -> void:
 	add_child(_caja)
 	if not Progreso.cargado:
 		Progreso.cargar()
+	Sonido.musica("menu")
 	var aj: Node = get_node_or_null("/root/Ajustes")
 	if aj != null:
 		aj.connect("idioma_cambiado", _al_cambiar_idioma)

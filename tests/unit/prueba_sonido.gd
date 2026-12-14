@@ -122,3 +122,73 @@ func prueba_botones_suenan() -> String:
 	var ok: bool = Sonido.ultimo() == "boton"
 	b.free()
 	return "bien" if ok else "pulsar un boton no suena"
+
+
+# ------------------------------------------------------------ musica
+
+func prueba_estan_todas_las_musicas() -> String:
+	var m: Dictionary = Sonido.montar_indice("res://assets/audio/musica")
+	for n: String in ["menu", "encrucijada", "encrucijada_jefe", "coleccion", "tienda", "combate", "tormenta", "jefe", "victoria"]:
+		if not m.has(n):
+			return "falta la musica %s" % n
+	if (m["combate"] as Array).size() != 3 or (m["jefe"] as Array).size() != 4:
+		return "los trozos no se juntan"
+	var c: Dictionary = Sonido.montar_indice("res://assets/audio/cortinillas")
+	for n: String in ["victoria", "victoria_jefe", "derrota"]:
+		if not c.has(n) or not load(String(c[n][0])) is AudioStream:
+			return "falta la cortinilla %s" % n
+	return "bien"
+
+
+func prueba_cada_pantalla_pide_su_musica() -> String:
+	Progreso.reiniciar()
+	var arbol: SceneTree = Engine.get_main_loop() as SceneTree
+	var menu: Node = (load("res://src/menus/menu_principal.tscn") as PackedScene).instantiate()
+	arbol.root.add_child(menu)
+	var motivo: String = "bien" if Sonido.musica_actual == "menu" else "el menu pide %s" % Sonido.musica_actual
+	menu.free()
+	var col: Node = (load("res://src/menus/coleccion.tscn") as PackedScene).instantiate()
+	arbol.root.add_child(col)
+	if motivo == "bien" and Sonido.musica_actual != "coleccion":
+		motivo = "la coleccion pide %s" % Sonido.musica_actual
+	col.free()
+	var run := EstadoRun.nueva("estandar", 3)
+	if motivo == "bien" and (Encrucijada.musica_de(run, true) != "tienda" or Encrucijada.musica_de(run, false) != "encrucijada"):
+		motivo = "la Encrucijada no reparte bien su musica"
+	run.combates = EstadoRun.COMBATES_ANTES_PRIMER_JEFE
+	if motivo == "bien" and run.toca_jefe() and Encrucijada.musica_de(run, false) != "encrucijada_jefe":
+		motivo = "con el jefe delante no cambia la musica"
+	Progreso.reiniciar()
+	return motivo
+
+
+func prueba_combate_tormenta_y_final() -> String:
+	var esc := _montar(Montajes.inicio())
+	var motivo: String = "bien"
+	if Sonido.musica_actual != "combate":
+		motivo = "el combate pide %s" % Sonido.musica_actual
+	else:
+		esc.combate.tormenta.aviso.emit(1)
+		if Sonido.musica_actual != "tormenta":
+			motivo = "la tormenta no cambia la musica"
+		else:
+			esc._al_terminar(Bando.BLANCAS, Combate.MOTIVO_MATE)
+			if Sonido.cortinilla_ultima != "victoria" or Sonido.musica_actual != "victoria":
+				motivo = "ganar no suena a victoria (%s, %s)" % [Sonido.cortinilla_ultima, Sonido.musica_actual]
+	esc.free()
+	esc = _montar(Montajes.inicio())
+	esc.rival_al_azar = true
+	esc.tablero.bandos_humanos.assign([Bando.BLANCAS])
+	esc._al_terminar(Bando.NEGRAS, Combate.MOTIVO_MATE)
+	if motivo == "bien" and (Sonido.cortinilla_ultima != "derrota" or Sonido.musica_actual != ""):
+		motivo = "perder no suena a derrota"
+	esc.free()
+	return motivo
+
+
+func prueba_opciones_tienen_los_dos_volumenes() -> String:
+	var p := PanelOpciones.new(false)
+	(Engine.get_main_loop() as SceneTree).root.add_child(p)
+	var ok: bool = p.find_child("VolumenMusica", true, false) != null and p.find_child("VolumenEfectos", true, false) != null
+	p.free()
+	return "bien" if ok else "faltan los deslizadores de volumen"

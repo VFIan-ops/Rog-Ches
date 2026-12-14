@@ -11,7 +11,7 @@ extends ColorRect
 #
 #  BORRAR PROGRESO pide dos pulsaciones: la primera solo pregunta.
 #  VOLVER A VER LAS GUIAS hace que las guias salgan otra vez.
-#  EFECTOS: el volumen de los sonidos, de 0 a 100.
+#  MUSICA y EFECTOS: los volumenes, de 0 a 100.
 # =========================================================
 
 signal cerrado
@@ -80,21 +80,8 @@ func _montar() -> void:
 	completa.button_pressed = bool(aj.get("pantalla_completa")) if aj != null else true
 	completa.toggled.connect(_pantalla_completa)
 	_caja.add_child(completa)
-	var fila_vol := HBoxContainer.new()
-	fila_vol.alignment = BoxContainer.ALIGNMENT_CENTER
-	fila_vol.add_theme_constant_override("separation", 12)
-	_caja.add_child(fila_vol)
-	fila_vol.add_child(Ui.texto("EFECTOS", 18, Ui.CREMA))
-	var vol := HSlider.new()
-	vol.name = "VolumenEfectos"
-	vol.min_value = 0
-	vol.max_value = 100
-	vol.step = 10
-	vol.custom_minimum_size = Vector2(220, 24)
-	vol.focus_mode = Control.FOCUS_NONE
-	vol.value = roundf((float(aj.get("volumen_efectos")) if aj != null else 0.8) * 100.0)
-	vol.value_changed.connect(poner_volumen_efectos)
-	fila_vol.add_child(vol)
+	_deslizador("MÚSICA", "VolumenMusica", float(aj.get("volumen_musica")) if aj != null else 0.7, poner_volumen_musica)
+	_deslizador("EFECTOS", "VolumenEfectos", float(aj.get("volumen_efectos")) if aj != null else 0.8, poner_volumen_efectos)
 	var guias := Ui.boton("GUÍAS ACTIVADAS" if Progreso.guias_vistas.is_empty() else "VOLVER A VER LAS GUÍAS", volver_a_ver_guias, "Guias")
 	guias.disabled = Progreso.guias_vistas.is_empty()
 	_caja.add_child(guias)
@@ -120,6 +107,33 @@ func _pantalla_completa(si: bool) -> void:
 	var aj: Node = _ajustes()
 	if aj != null:
 		aj.call("poner_pantalla_completa", si)
+
+
+func _deslizador(titulo: String, nombre: String, valor: float, al_cambiar: Callable) -> void:
+	var fila := HBoxContainer.new()
+	fila.alignment = BoxContainer.ALIGNMENT_CENTER
+	fila.add_theme_constant_override("separation", 12)
+	_caja.add_child(fila)
+	var l := Ui.texto(titulo, 18, Ui.CREMA)
+	l.custom_minimum_size = Vector2(100, 0)
+	fila.add_child(l)
+	var vol := HSlider.new()
+	vol.name = nombre
+	vol.min_value = 0
+	vol.max_value = 100
+	vol.step = 10
+	vol.custom_minimum_size = Vector2(220, 24)
+	vol.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	vol.focus_mode = Control.FOCUS_NONE
+	vol.value = roundf(valor * 100.0)
+	vol.value_changed.connect(al_cambiar)
+	fila.add_child(vol)
+
+
+func poner_volumen_musica(v: float) -> void:
+	var aj: Node = _ajustes()
+	if aj != null:
+		aj.call("poner_volumen_musica", v / 100.0)
 
 
 # 0 a 100. Suena uno de prueba para oir como queda.

@@ -396,7 +396,17 @@ Esc cierra la tienda o vuelve al menú.
   según `Ui.sonido_de_boton`: VOLVER y MENÚ a puerta, las pestañas a tick),
   la Encrucijada (premio y desbloquear), jefe vencido y `Guia`.
 - Volumen: `Ajustes.volumen_efectos` y `volumen_musica` (de 0 a 1, en
-  `ajustes.cfg`); en Opciones, el deslizador EFECTOS.
+  `ajustes.cfg`); en Opciones, los deslizadores MÚSICA y EFECTOS.
+- Música: `Sonido.musica("menu")`, una pista por pantalla (menu, encrucijada,
+  encrucijada_jefe cuando toca el jefe, coleccion, tienda, combate, jefe,
+  tormenta cuando avisa la tormenta, y victoria). Los ficheros están en
+  `assets/audio/musica/` (`combate_1` a `_3` = trozos que se van alternando).
+  `Audio` cruza dos reproductores (`CRUCE`, 2 s) antes de que acabe cada
+  trozo, así no queda hueco al dar la vuelta; pedir la que ya suena no corta.
+  `Sonido.cortinilla("victoria", "victoria")` corta la música, toca
+  `assets/audio/cortinillas/victoria.ogg` y luego pasa a la pista. Derrota y
+  tablas: `cortinilla("derrota")` y luego silencio. Las pruebas miran
+  `Sonido.musica_actual` y `Sonido.cortinilla_ultima`.
 
 ### Idioma
 
@@ -451,5 +461,6 @@ run), 7b (tu equipo de la run y los premios: draft, directo y cofre), 7c
 (las medallas y su tienda) y 7d (el guardado) hechas: la fase 7 está
 completa. 8a (menú principal, opciones y pausa), 8b (la colección) y 8c (el
 tutorial y las guías) hechas: la fase 8 está completa. 9a (los efectos de
-sonido y el volumen) hecha. Siguiente: 9b, la música.
+sonido y el volumen) y 9b (la música) hechas. Siguiente: 9c, los efectos
+visuales.
 El plan por fases está en `docs/PLAN.md`.

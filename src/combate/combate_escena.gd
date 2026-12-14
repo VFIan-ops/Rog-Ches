@@ -28,6 +28,9 @@ extends Node2D
 #  SONIDO: _conectar_sonidos() pide a Sonido lo que pasa en el
 #  combate (mover, capturar, desplegar por rareza, coronar, cartas, sobres,
 #  jaque dado o recibido, tormenta, meteorito); los avisos suenan a error.
+#  MUSICA: "combate" ("jefe" contra un jefe); cuando avisa la
+#  tormenta pasa a "tormenta" (el jefe sigue con la suya). Al acabar, la
+#  cortinilla de victoria (y luego "victoria") o la de derrota.
 #
 #  TUTORIAL: con modo_tutorial no hay desplegables, los dos reyes
 #  son el estandar, sin gambits, y el rival no hace nada (pasa el turno).
@@ -358,7 +361,10 @@ func nueva_partida(montaje: TableroEstado = null) -> void:
 	combate.coronada.connect(func(_c: Vector2i, _p: Pieza) -> void: hud.mensaje("PEÓN CORONADO"))
 	combate.ahogado.connect(_al_ahogarse)
 	combate.terminado.connect(_al_terminar)
-	combate.tormenta.aviso.connect(func(_a: int) -> void: hud.mensaje("LA TORMENTA AVANZA"))
+	combate.tormenta.aviso.connect(func(_a: int) -> void:
+		hud.mensaje("LA TORMENTA AVANZA")
+		if not es_jefe():
+			Sonido.musica("tormenta"))
 	combate.tormenta.anillo_caido.connect(func(_a: int, _cs: Array[Vector2i]) -> void: hud.mensaje("EL TABLERO SE CIERRA"))
 	combate.desplegada.connect(func(_c: Vector2i, _p: Pieza) -> void: hud.refrescar())
 	combate.aviso.connect(func(texto: String, _b: String) -> void: hud.mensaje(texto))
@@ -368,6 +374,7 @@ func nueva_partida(montaje: TableroEstado = null) -> void:
 	var centro := Vector2(586, vista.y / 2.0)
 	tablero.position = (centro - tablero.tamano() / 2.0).round()
 	_conectar_sonidos()
+	Sonido.musica("jefe" if es_jefe() else "combate")
 	combate.empezar()
 	_refrescar_gambits()
 	var lineas: Array[String] = []
@@ -380,6 +387,10 @@ func nueva_partida(montaje: TableroEstado = null) -> void:
 			lineas.append(tr("EL VIDENTE ANULA %s") % Catalogo.gambit(g).nombre.to_upper())
 	if not lineas.is_empty():
 		hud.mensaje("\n".join(lineas), 2.5)
+
+
+func es_jefe() -> bool:
+	return run != null and bool(run.rival.get("es_jefe", false))
 
 
 func _avisar_error(texto: String) -> void:
@@ -515,6 +526,11 @@ func _al_terminar(ganador: String, motivo: String) -> void:
 		Combate.MOTIVO_TORMENTA:
 			sub = tr("LA TORMENTA SE LO HA LLEVADO")
 	var texto: String = titulo + ("\n" + sub if sub != "" else "")
+	var gana_humano: bool = ganador != "" and (ganador in tablero.bandos_humanos or not rival_al_azar)
+	if gana_humano:
+		Sonido.cortinilla("victoria_jefe" if es_jefe() else "victoria", "victoria")
+	else:
+		Sonido.cortinilla("derrota")
 	if modo_tutorial:
 		return
 	if run == null:

@@ -30,6 +30,30 @@ static func efecto(nombre: String, variante: String = "", volumen: float = 1.0) 
 		audio.call("efecto", nombre, variante, volumen)
 
 
+# Musica: la pista de cada pantalla, por nombre (menu,
+# encrucijada, encrucijada_jefe, coleccion, tienda, combate, tormenta, jefe,
+# victoria). 'musica_actual' es la que toca, para las pruebas.
+static var musica_actual: String = ""
+static var cortinilla_ultima: String = ""
+
+
+static func musica(nombre: String) -> void:
+	musica_actual = nombre
+	var audio: Node = _audio()
+	if audio != null:
+		audio.call("musica", nombre)
+
+
+# Victoria o derrota: corta la musica, suena la cortinilla y luego 'luego'
+# ("" = silencio).
+static func cortinilla(nombre: String, luego: String = "") -> void:
+	cortinilla_ultima = nombre
+	musica_actual = luego
+	var audio: Node = _audio()
+	if audio != null:
+		audio.call("cortinilla", nombre, luego)
+
+
 static func ultimo() -> String:
 	return pedidos.back() if not pedidos.is_empty() else ""
 

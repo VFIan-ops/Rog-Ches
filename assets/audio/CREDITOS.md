@@ -27,3 +27,23 @@ Pixabay. Ninguna obliga a acreditar, pero se apuntan igual.
 | tormenta_8 | Heavy Boulder Thud | DRAGON-STUDIO | Pixabay | https://pixabay.com/sound-effects/film-special-effects-heavy-boulder-thud-515257/ |
 | pestana | Button Press | DRAGON-STUDIO | Pixabay | https://pixabay.com/sound-effects/household-button-press-382713/ |
 | volver | Close Door | DRAGON-STUDIO | Pixabay | https://pixabay.com/sound-effects/household-close-door-382723/ |
+
+## Música
+
+En `musica/` (una pista por pantalla; `nombre_1`, `nombre_2`... son trozos que
+se van alternando) y `cortinillas/`, en OGG estéreo. A las pistas que acababan
+en silencio se les ha recortado ese trozo, para que al dar la vuelta no quede
+hueco.
+
+| Fichero | Pista original | Autor | Licencia | Enlace |
+|---|---|---|---|---|
+| menu | Medieval Ambient | DeusLower | Pixabay | https://pixabay.com/music/ambient-medieval-ambient-236809/ |
+| encrucijada | Dark Fantasy Ambient (Dungeon Synth), piano verse | DeusLower | Pixabay | https://pixabay.com/music/ambient-dark-fantasy-ambient-dungeon-synthpiano-verse-248214/ |
+| encrucijada_jefe | Ironclad Siege | rubyzephyr | Pixabay | https://pixabay.com/music/rubyzephyr-ironclad-siege-447055/ |
+| coleccion | Medieval city/tavern ambient | DeusLower | Pixabay | https://pixabay.com/music/folk-medieval-citytavern-ambient-235876/ |
+| tienda | Mystic Medieval Ambient music | DeusLower | Pixabay | https://pixabay.com/music/modern-classical-mystic-medieval-ambient-music-337783/ |
+
+Música propia del juego: el tema de combate (`combate_1` a `_3`), su versión
+de tormenta, más aguda y rápida (`tormenta_1` a `_3`), y la del jefe, más grave
+(`jefe_1` a `_4`); `victoria`; y las cortinillas de victoria, de victoria
+contra el jefe y de derrota.

@@ -32,6 +32,7 @@ var _botones_pestana: Dictionary = {}
 
 func _ready() -> void:
 	add_child(Ui.fondo())
+	Sonido.musica("coleccion")
 	if not Progreso.cargado:
 		Progreso.cargar()
 	var raiz := VBoxContainer.new()
