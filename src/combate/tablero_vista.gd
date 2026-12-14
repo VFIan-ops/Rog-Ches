@@ -74,6 +74,11 @@ var carta: int = -1
 var _objetivos_carta: Array[Vector2i] = []
 var _primero_carta: Vector2i = SIN_CASILLA   # primera casilla de las cartas de dos
 var _encima: Vector2i = SIN_CASILLA
+# Terreno: el color de cada pareja de portales y, con niebla, lo que ve el
+# jugador (se rehace cuando cambian las piezas: _firma).
+var _parejas: Dictionary = {}
+var _visibles: Dictionary = {}
+var _firma: int = 0
 
 
 func _ready() -> void:
@@ -121,6 +126,9 @@ func montar(c: Combate) -> void:
 	c.turno_cambiado.connect(func(_n: int, _b: String) -> void: _deseleccionar())
 	c.tormenta.anillo_caido.connect(_al_caer_anillo)
 	c.meteorito.connect(_al_caer_meteorito)
+	c.erupcion.connect(_al_erupcionar)
+	_parejas = ArteCampo.parejas(c.tablero)
+	_firma = 0
 	c.accion_hecha.connect(_al_accion)
 	for n: Node in capa_fx.get_children():
 		capa_fx.remove_child(n)
@@ -136,6 +144,27 @@ func tamano() -> Vector2:
 
 func casilla_en(local: Vector2) -> Vector2i:
 	return Vector2i(floori(local.x / LADO), floori(local.y / LADO))
+
+
+# Con niebla: la casilla esta tapada para el jugador (lo que haya encima no
+# se ve ni se explica).
+func oculta(c: Vector2i) -> bool:
+	if combate == null or combate.tablero.niebla.is_empty():
+		return false
+	_mirar_niebla()
+	return not _visibles.has(c)
+
+
+# Rehace lo visible si las piezas han cambiado, y esconde las rivales tapadas.
+func _mirar_niebla() -> void:
+	var t: TableroEstado = combate.tablero
+	var firma: int = hash([t.casillas_de(Bando.BLANCAS), t.casillas_de(Bando.NEGRAS), combate.turno.numero])
+	if firma == _firma:
+		return
+	_firma = firma
+	_visibles = Terreno.visibles(t, Bando.BLANCAS)
+	for c: Vector2i in _sprites:
+		(_sprites[c] as Sprite2D).visible = _visibles.has(c)
 
 
 func origen(c: Vector2i) -> Vector2:
@@ -308,10 +337,16 @@ func _deseleccionar() -> void:
 
 func _process(_delta: float) -> void:
 	# Solo hace falta repintar seguido mientras parpadea el aviso de tormenta.
-	if combate != null and (combate.tormenta.activa or carta >= 0 or despliegue >= 0):
+	if combate != null and (combate.tormenta.activa or carta >= 0 or despliegue >= 0 or _terreno_vivo()):
 		queue_redraw()
 	if _capa_marcas != null:
 		_capa_marcas.queue_redraw()   # los estados siguen a las piezas que se mueven
+
+
+# Portales, volcan y niebla se mueven: hay que repintar seguido.
+func _terreno_vivo() -> bool:
+	var t: TableroEstado = combate.tablero
+	return not (t.portales.is_empty() and t.calientes.is_empty() and t.niebla.is_empty())
 
 
 func _draw() -> void:
@@ -319,7 +354,11 @@ func _draw() -> void:
 		return
 	var t: TableroEstado = combate.tablero
 	var latido: float = 0.35 + 0.25 * sin(Time.get_ticks_msec() / 180.0)
+	var tiempo: float = Time.get_ticks_msec() / 1000.0
 	var campo: Dictionary = ArteCampo.casillas(t)
+	var con_niebla: bool = not t.niebla.is_empty()
+	if con_niebla:
+		_mirar_niebla()
 	for y: int in t.alto:
 		for x: int in t.ancho:
 			var c := Vector2i(x, y)
@@ -331,7 +370,13 @@ func _draw() -> void:
 				continue
 			draw_texture_rect(TEX_CLARA if (x + y) % 2 == 0 else TEX_OSCURA, r, false)
 			if campo.has(c):
-				ArteCampo.pintar(self, r, campo[c], c, ArteCampo.orillas(campo, c))
+				ArteCampo.pintar(self, r, campo[c], c, ArteCampo.orillas(campo, c), int(_parejas.get(c, 0)), tiempo)
+			elif Terreno.en_volcan(t, c):
+				ArteCampo.zona(self, r)
+			if con_niebla and not _visibles.has(c):
+				ArteCampo.niebla(self, r, c, tiempo)
+			elif t.niebla.has(c):
+				draw_rect(r, Color(ArteCampo.NIEBLA, 0.22))   # tapada, pero la ves
 			if combate.tormenta.activa and Tormenta.anillo_de(t, c) == combate.tormenta.siguiente_anillo:
 				draw_rect(r, Color(COLOR_AVISO, latido))
 	# Sacro / Tabula Possesum: casillas que ese bando no puede pisar
@@ -341,7 +386,8 @@ func _draw() -> void:
 			draw_line(o + Vector2(14, 14), o + Vector2(LADO - 14, LADO - 14), COLOR_VETADA, 4.0)
 			draw_line(o + Vector2(LADO - 14, 14), o + Vector2(14, LADO - 14), COLOR_VETADA, 4.0)
 	for c: Vector2i in _ultima:
-		draw_rect(Rect2(origen(c), Vector2(LADO, LADO)), COLOR_ULTIMA)
+		if not oculta(c):
+			draw_rect(Rect2(origen(c), Vector2(LADO, LADO)), COLOR_ULTIMA)
 	if seleccion != SIN_CASILLA:
 		draw_rect(Rect2(origen(seleccion) + Vector2(2, 2), Vector2(LADO - 4, LADO - 4)), COLOR_SELECCION, false, 3.0)
 	for c: Vector2i in _casillas_despliegue:
@@ -355,7 +401,7 @@ func _draw() -> void:
 		draw_rect(r, Color(COLOR_CARTA, 0.18 + latido * 0.3))
 		draw_rect(r.grow(-3), COLOR_CARTA, false, 2.0)
 	for c: Vector2i in _jugadas:
-		var tex: Texture2D = TEX_COMER if t.hay_pieza(c) else TEX_MOVER
+		var tex: Texture2D = TEX_COMER if t.hay_pieza(c) and not oculta(c) else TEX_MOVER
 		draw_texture_rect(tex, Rect2(origen(c) + Vector2(16, 16), Vector2(32, 32)), false, Color(1, 1, 1, 0.75))
 
 
@@ -369,10 +415,12 @@ func _dibujar_marcas() -> void:
 	for b: String in [Bando.BLANCAS, Bando.NEGRAS]:
 		for g: Vector2i in t.casillas_de(b):
 			var presa: Vector2i = Movimientos.presa_de(t, g)
-			if presa != SIN_CASILLA:
+			if presa != SIN_CASILLA and not oculta(g) and not oculta(presa):
 				lienzo.draw_dashed_line(_centro_de(g), _centro_de(presa), COLOR_CADENA, 3.0, 6.0)
 	for b: String in [Bando.BLANCAS, Bando.NEGRAS]:
 		for c: Vector2i in t.casillas_de(b):
+			if oculta(c):
+				continue
 			var p: Pieza = t.pieza_en(c)
 			var r := Rect2(origen(c), Vector2(LADO, LADO))
 			if p.congelada > 0:
@@ -594,6 +642,15 @@ func _al_caer_meteorito(c: Vector2i) -> void:
 	Fx.estallido(capa_fx, _centro_de(c), COLOR_BOMBA, 28, 220.0)
 	Fx.anillo(capa_fx, _centro_de(c), COLOR_BOMBA, 70.0, 6.0, 0.5)
 	Fx.temblor(self, 10.0, 0.4)
+
+
+# El volcan: arde cada casilla avisada.
+func _al_erupcionar(casillas: Array[Vector2i]) -> void:
+	for c: Vector2i in casillas:
+		Fx.destello(capa_fx, Rect2(origen(c), Vector2(LADO, LADO)), Color(COLOR_BOMBA, 0.8), 0.5)
+		Fx.estallido(capa_fx, _centro_de(c), COLOR_BOMBA, 18, 180.0)
+	Fx.temblor(self, 8.0, 0.4)
+	queue_redraw()
 
 
 # Al ganar: chispas doradas por todo el tablero.

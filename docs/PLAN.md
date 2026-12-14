@@ -56,8 +56,10 @@
       fortaleza, río, pantano y templo), como en la build. En la run cada
       rival trae su campo y se ve en su ficha (los primeros, llanura de
       8x8); en la partida libre se eligen en dos desplegables.
-    - **10g**: los terrenos que faltan: volcán, hielo, santuario (portales) y
-      niebla.
+    - ✅ **10g**: los terrenos que faltan, como en la build: volcán (avisa y
+      arde), hielo (resbala), santuario (portales que también cruzan las
+      líneas) y niebla (cada bando ve alrededor de sus piezas; la IA también
+      juega sin ver).
 11. Exportación y beta: tamaño de la build web, carga, prueba en navegadores.
     Después, el 1 contra 1 (fuera de la build del concurso: no puede llevar
     servidor).

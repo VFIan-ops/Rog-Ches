@@ -32,12 +32,12 @@ pregunta antes de inventarla.
 |---|---|---|
 | `Bando` | `src/core/bando.gd` | `BLANCAS`/`NEGRAS`, `contrario()`, `adelante()`. Blancas = jugador, suben (y menor) |
 | `Pieza` | `src/core/pieza.gd` | tipo, bando, `se_ha_movido`, `recien_desplegada`, `protegida` y los estados de las habilidades (`veneno`, `sangra`, `congelada`, `presa`, `capturas`, `hilos`) |
-| `TableroEstado` | `src/core/tablero_estado.gd` | piezas por casilla, casillas bloqueadas, `terreno` (casilla → muro, agua, pantano, templo u oro; muro y agua no se pisan) y `huecos` (casillas que no existen: `dentro()` da false), `mover()`, `rey_de()`, `copiar()` para simular; el movimiento y la pasiva del rey de cada bando (`poner_rey()`, `mov_rey`, `pasiva_rey`) |
+| `TableroEstado` | `src/core/tablero_estado.gd` | piezas por casilla, casillas bloqueadas, `terreno` (casilla → muro, agua, pantano, templo, oro, hielo o portal; muro y agua no se pisan), `portales` (portal → gemelo), `zona_volcan` y `calientes`, `niebla` (casillas tapadas) y `huecos` (casillas que no existen: `dentro()` da false), `mover()`, `rey_de()`, `copiar()` para simular; el movimiento y la pasiva del rey de cada bando (`poner_rey()`, `mov_rey`, `pasiva_rey`) |
 | `Movimientos` | `src/core/movimientos.gd` | movimiento y ataque de todas las piezas (`pseudo`, `ataca`), también del rey según su clase (`_rey`); jaque; legalidad; coronación; `aplicar()` para hacer una jugada (también la captura saltando del peón chino) |
 | `Turno` | `src/core/turno.gd` | de quién es, movimiento normal, infantería, extras y extras de caballo |
 | `Tormenta` | `src/core/tormenta.gd` | la muerte súbita: anillos desde la ronda 30, uno cada 3 rondas |
 | `Forma` | `src/core/forma.gd` | el tablero de cada combate: lado 6-10 y forma (cuadrado, octógono sin esquinas, estrecho y ancho, estos dos desde 8); `medidas()`, `huecos()`, `texto()` ("9×9 OCTÓGONO") y `sortear()` |
-| `Terreno` | `src/core/terreno.gd` | los campos y sus reglas: llanura, plaza de oro (+2 por pieza al empezar tu turno), fortaleza (muros), río (agua con puentes), pantano (envenena) y templo (cura). Las colocaciones (`MAPAS`, la mitad de arriba de un 8x8, girada para la otra mitad) se adaptan a cada medida; `poner()`, `sortear()` (solo colocaciones que dejen algo), `de_casilla()`, `valor_ia()` |
+| `Terreno` | `src/core/terreno.gd` | los campos y sus reglas: llanura, plaza de oro (+2 por pieza al empezar tu turno), fortaleza (muros), río (agua con puentes), pantano (envenena), templo (cura), volcán (cada 4 rondas avisa de 4 casillas y a la siguiente arden: señal `erupcion` de `Combate`), hielo (resbala), santuario (portales: `donde_acaba()`; las líneas los cruzan en `Movimientos._deslizar`) y niebla (`visibles()`; la IA juega sobre `vista()`). Las colocaciones (`TerrenoMapas.MAPAS`, diez por campo, la mitad de arriba de un 8x8, girada para la otra mitad) se adaptan a cada medida; `poner()`, `sortear()` (solo colocaciones que dejen algo en esa forma), `de_casilla()`, `valor_ia()` |
 | `Combate` | `src/core/combate.gd` | lo junta todo: `poner_rey()`, `empezar()`, `jugadas()`, `jugar()`, `desplegar()`, `usar_carta()`, `comprar_sobre()`, `terminar_turno()`, fin de partida |
 | `Economia` | `src/core/economia.gd` | oro, inventario de piezas (6 huecos), vender (mitad del precio), despliegue alrededor del rey, inventario de cartas (6 huecos) |
 | `Habilidades` | `src/core/habilidades.gd` | los poderes de las piezas (estático): lo que pasa tras una jugada, las acciones en vez de moverse y lo que hace el paso del tiempo |
@@ -347,14 +347,14 @@ desde el menú, aunque haya un combate de la run a medias).
 | `arte_combate.gd` | `ArteCombate`: las texturas de la pantalla y lo que se monta con ellas: `placa()` y `boton_placa()` (placa oscura con doble filo), `placa_madera()` (madera con marco fino), `texto()` (crema con sombra) y `precio()` (moneda y cifra) |
 | `ficha_combate.gd` | `FichaCombate`: la ficha de abajo a la derecha. `pieza()`, `sobre()`, `carta()`, `gambit()`, `terreno()` y `vacia()`; en las piezas, la rejilla de 7x7 de `patron(tipo)` (verde mueve, rojo captura sin poder moverse) y en los sobres, una barra por rareza |
 | `gambits_mesa.gd` | `GambitsMesa`: los huecos hexagonales de un bando unidos por un surco (2, o 3 con el Soberano; con 2 van abajo), con la moneda del gambit (`Arte.gambit`) y en gris el anulado. En la partida libre (`elegible`) un clic abre la lista |
-| `tablero_vista.gd` | `TableroVista`: casillas de 60 px, marcas, terreno (`ArteCampo`) y tormenta en `_draw` (los huecos no se pintan); piezas como `Sprite2D` con y_sort; `pulsar(casilla)` es el clic (público para las pruebas) y `encima` avisa de la casilla bajo el ratón. Dibuja también los estados: veneno (círculo verde con las rondas), congelada (casilla azulada), cadenas (raya discontinua), ejecutables (X roja), protegidas (escudo) y el contador de los aprendices |
+| `tablero_vista.gd` | `TableroVista`: casillas de 60 px, marcas, terreno (`ArteCampo`) y tormenta en `_draw` (los huecos no se pintan); piezas como `Sprite2D` con y_sort; `pulsar(casilla)` es el clic (público para las pruebas) y `encima` avisa de la casilla bajo el ratón. Con niebla tapa lo que el jugador no ve y esconde ahí las piezas rivales (`oculta()`). Dibuja también los estados: veneno (círculo verde con las rondas), congelada (casilla azulada), cadenas (raya discontinua), ejecutables (X roja), protegidas (escudo) y el contador de los aprendices |
 | `hud_combate.gd` | `HudCombate`: la barra de arriba (engranaje de pausa, pastilla del turno marfil o pizarra, ronda, movimientos con la cuenta de la pasiva de tu rey, oro), PASAR TURNO, mensajes y cartel final. Los nodos están en la escena, el script los viste y los rellena |
 | `panel_tienda.gd` | `PanelTienda`: la vitrina. Las 3 piezas sobre cojines de su rareza, los 2 sobres, los precios en el canto de las baldas, un resplandor por rareza, el cristal encima y el botón de cambiar con su precio. Los botones (`%Hueco0` a `2`, los de `Sobres`, `%Reroll`) son zonas sin dibujo; `encima` avisa a la ficha |
 | `panel_inventario.gd` | `PanelInventario`: la pestaña bajo el tablero (piezas y cartas que llevas) y el cajón que abre hacia arriba (clic o TAB) con las pestañas PIEZAS (6 casillas de rareza, VENDER y despliegues) y CARTAS (`PanelCartas`). Elegir un hueco pone el tablero en modo despliegue (`TableroVista.preparar_despliegue`) y pliega el cajón |
 | `panel_cartas.gd` | `PanelCartas`: las 6 cartas en el cajón, cada una con su ilustración en la casilla de su rareza (`huecos`; el nombre lo da la ficha) |
 | `carta_grande.gd` | `CartaGrande`: la cara de la carta (`CaraCarta`) sobre el tablero, con USAR, VENDER y CERRAR. Si pide pieza, `TableroVista.preparar_carta()` marca las que valen y el clic la usa; un clic fuera no la gasta |
 | `montajes.gd` | posiciones de salida: `campo(c)` (el tablero de un combate: medidas, huecos y terreno de `c`, y los reyes en el centro de su fila del fondo), `inicio()` (lo mismo en llanura de 8x8) y `clasico()` (para pruebas) |
-| `arte_campo.gd` | `ArteCampo`: el terreno dibujado a mano (agua, puentes, muro, pantano, templo, oro), en el tablero y en el mapa pequeño de la ficha del camino. Los puentes son las casillas junto al agua en su fila |
+| `arte_campo.gd` | `ArteCampo`: el terreno dibujado a mano (agua, puentes, muro, pantano, templo, oro, hielo, portales con el color de su pareja, volcán y niebla), en el tablero y en el mapa pequeño de la ficha del camino. Los puentes son las casillas junto al agua en su fila |
 
 Arte: cómo se prepara y qué hay en cada carpeta, en `assets/arte/LEEME.md`.
 Piezas: `assets/arte/piezas/<tipo>_<bando>.png` (72×120, misma caja para todos
@@ -526,7 +526,7 @@ pulido) hechas: la fase 9 está completa. 10a (el tema de la interfaz y el
 menú principal con su arte), 10b (el combate con su arte) y 10c (cartas,
 gambits y marcos de rareza con su arte), 10d (la run con las pantallas de
 la build y las favoritas), 10e (opciones, pausa, guías y créditos con el
-mismo arte) y 10f (tamaños y formas de tablero y los terrenos sencillos)
-hechas.
-Siguiente: 10g, los terrenos que faltan (volcán, hielo, santuario y niebla).
+mismo arte), 10f (tamaños y formas de tablero y los terrenos sencillos) y
+10g (volcán, hielo, santuario y niebla) hechas: la fase 10 está completa.
+Siguiente: 11, la exportación y la beta.
 El plan por fases está en `docs/PLAN.md`.

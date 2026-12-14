@@ -14,8 +14,9 @@ extends RefCounted
 #  - Puntuacion de jugada: lo que come x5, menos el riesgo, mas lo que
 #    amenaza x2.5, +25 por dar jaque, avanzar, acercarse a tu rey, no
 #    emparedar a su rey, huir de la tormenta y el terreno
-#    (Terreno.valor_ia: el oro atrae, el pantano asusta). Mas un poco de
-#    azar.
+#    (Terreno.valor_ia: el oro atrae, el pantano y el volcan asustan, y
+#    mira donde acaba al resbalar o cruzar un portal). Mas un poco de azar.
+#  - Con niebla solo ve lo que ve su bando (Terreno.vista).
 #  - Dos reglas antes de puntuar: dejarle sitio al rey cuando va justo y
 #    sacar al rey de la tormenta.
 #  - Compra la mejor pieza que pueda pagar de SU tienda (3 huecos, como la
@@ -319,11 +320,17 @@ func elegir_jugada(c: Combate) -> Array:
 		return todas[rng.randi_range(0, todas.size() - 1)]
 	var mejor: Array = todas[0]
 	var mejor_s: float = -INF
+	# Con niebla puntua sobre lo que ve: el tablero de verdad se aparta un
+	# momento (puntuar solo lee y simula sobre copias).
+	var real: TableroEstado = c.tablero
+	if not real.niebla.is_empty():
+		c.tablero = Terreno.vista(real, bando)
 	for j: Array in todas:
 		var s: float = puntuar(c, j[0], j[1]) if j.size() == 2 else puntuar_accion(c, j)
 		if s > mejor_s:
 			mejor_s = s
 			mejor = j
+	c.tablero = real
 	return mejor
 
 
@@ -333,6 +340,8 @@ func elegir_jugada(c: Combate) -> Array:
 func puntuar_accion(c: Combate, j: Array) -> float:
 	var t: TableroEstado = c.tablero
 	var v: Pieza = t.pieza_en(j[1])
+	if v == null:
+		return -INF   # tapada por la niebla: no sabe que esta ahi
 	var s: float = rng.randf() * 2.0
 	match j[2]:
 		Habilidades.EJECUTAR, Reyes.GOLPE, Reyes.DISPARO:

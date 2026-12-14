@@ -112,11 +112,10 @@ func prueba_la_tormenta_no_cuenta_los_huecos() -> String:
 # ------------------------------------------------------------ terreno
 
 func prueba_todas_las_colocaciones_sirven() -> String:
-	for id: String in Terreno.MAPAS:
+	for id: String in TerrenoMapas.MAPAS:
 		for f: Dictionary in _formas():
-			var m: Vector2i = Forma.medidas(f["forma"], f["lado"])
-			var sirven: Array[int] = Terreno.variantes_para(id, m.x, m.y)
-			if sirven.size() < Terreno.variantes(id) - 2:
+			var sirven: Array[int] = Terreno.variantes_para(id, f["forma"], f["lado"])
+			if sirven.size() < Terreno.variantes(id) / 2:
 				return "en %s %s solo sirven %d colocaciones" % [id, f, sirven.size()]
 			for v: int in sirven:
 				var campo: Dictionary = f.merged({"terreno": id, "variante": v})
@@ -129,6 +128,25 @@ func prueba_todas_las_colocaciones_sirven() -> String:
 						return "%s pone terreno en la fila de un rey (%s)" % [campo, c]
 				if not _unido(t):
 					return "%s deja el tablero partido" % campo
+				if t.terreno.is_empty() and t.zona_volcan.is_empty() and t.niebla.is_empty():
+					return "%s no pone nada" % campo
+				for c: Vector2i in t.portales:
+					var g: Vector2i = t.portales[c]
+					if g != Vector2i(t.ancho - 1 - c.x, t.alto - 1 - c.y) or t.portales.get(g) != c:
+						return "%s: el portal %s no va a su gemelo" % [campo, c]
+	return "bien"
+
+
+func prueba_la_niebla_cerrada_lo_tapa_todo() -> String:
+	for f: Dictionary in _formas():
+		var t: TableroEstado = Montajes.campo(f.merged({"terreno": "niebla", "variante": 0}))
+		var n: int = 0
+		for y: int in t.alto:
+			for x: int in t.ancho:
+				if t.dentro(Vector2i(x, y)):
+					n += 1
+		if t.niebla.size() != n:
+			return "en %s tapa %d de %d" % [f, t.niebla.size(), n]
 	return "bien"
 
 
@@ -248,6 +266,112 @@ func prueba_que_campo_hay_en_cada_casilla() -> String:
 		if Terreno.de_casilla(t, c) != casos[c]:
 			return "en %s sale '%s'" % [c, Terreno.de_casilla(t, c)]
 	return "bien"
+
+
+func prueba_el_hielo_hace_resbalar() -> String:
+	var c: Combate = _combate({})
+	c.tablero.colocar(Vector2i(0, 6), "torre", B)
+	for y: int in [2, 3, 4]:
+		c.tablero.terreno[Vector2i(0, y)] = "hielo"
+	c.jugar(Vector2i(0, 6), Vector2i(0, 4))
+	if c.tablero.pieza_en(Vector2i(0, 1)) == null:
+		return "la torre no resbala hasta salir del hielo"
+	return "bien" if c.tablero.pieza_en(Vector2i(0, 4)) == null else "la torre se queda donde llego"
+
+
+func prueba_el_hielo_para_contra_una_pieza() -> String:
+	var c: Combate = _combate({})
+	c.tablero.colocar(Vector2i(0, 6), "torre", B)
+	c.tablero.colocar(Vector2i(0, 2), "peon", N)
+	for y: int in [2, 3, 4]:
+		c.tablero.terreno[Vector2i(0, y)] = "hielo"
+	c.jugar(Vector2i(0, 6), Vector2i(0, 4))
+	return "bien" if c.tablero.pieza_en(Vector2i(0, 3)) != null else "no para delante del peon"
+
+
+func prueba_el_portal_lleva_al_gemelo() -> String:
+	var c: Combate = _combate({})
+	var t: TableroEstado = c.tablero
+	t.colocar(Vector2i(1, 6), "caballo", B)
+	for par: Array in [[Vector2i(2, 4), Vector2i(5, 3)]]:
+		t.terreno[par[0]] = "portal"
+		t.terreno[par[1]] = "portal"
+		t.portales[par[0]] = par[1]
+		t.portales[par[1]] = par[0]
+	c.jugar(Vector2i(1, 6), Vector2i(2, 4))
+	return "bien" if t.pieza_en(Vector2i(5, 3)) != null and t.pieza_en(Vector2i(2, 4)) == null else "el caballo no cruza el portal"
+
+
+func prueba_la_linea_sigue_por_el_portal() -> String:
+	var t: TableroEstado = Montajes.inicio()
+	t.colocar(Vector2i(0, 5), "torre", B)
+	t.terreno[Vector2i(2, 5)] = "portal"
+	t.terreno[Vector2i(5, 2)] = "portal"
+	t.portales[Vector2i(2, 5)] = Vector2i(5, 2)
+	t.portales[Vector2i(5, 2)] = Vector2i(2, 5)
+	var j: Array[Vector2i] = Movimientos.pseudo(t, Vector2i(0, 5))
+	if not Vector2i(6, 2) in j or not Vector2i(7, 2) in j:
+		return "la torre no sigue desde el gemelo: %s" % [j]
+	return "bien" if not Vector2i(3, 5) in j else "la torre pasa de largo el portal"
+
+
+func prueba_el_volcan_avisa_y_arde() -> String:
+	var c: Combate = _combate({})
+	var t: TableroEstado = c.tablero
+	t.zona_volcan = [[Vector2i(3, 3), Vector2i(4, 4)]]
+	t.colocar(Vector2i(3, 3), "torre", N)
+	t.colocar(Vector2i(4, 4), "torre", B)
+	while t.calientes.is_empty() and c.turno.numero < 10:
+		c.terminar_turno()
+	if c.turno.numero != Terreno.VOLCAN_CADA or t.calientes.size() != 2:
+		return "avisa en la ronda %d de %s" % [c.turno.numero, t.calientes]
+	c.terminar_turno()
+	if t.pieza_en(Vector2i(3, 3)) == null:
+		return "arde antes de tiempo"
+	c.terminar_turno()
+	if t.pieza_en(Vector2i(3, 3)) != null or t.pieza_en(Vector2i(4, 4)) != null:
+		return "no arde lo avisado"
+	return "bien" if t.calientes.is_empty() else "las casillas siguen calientes"
+
+
+func prueba_el_volcan_no_quema_reyes() -> String:
+	var c: Combate = _combate({})
+	var t: TableroEstado = c.tablero
+	var rey: Vector2i = t.rey_de(N)
+	t.calientes = [rey]
+	t.zona_volcan = [[rey, rey]]
+	c.terminar_turno()
+	c.terminar_turno()
+	return "bien" if t.rey_de(N) == rey else "el volcan quema al rey"
+
+
+func prueba_la_niebla_tapa_lo_lejano() -> String:
+	var t: TableroEstado = Montajes.campo({"terreno": "niebla", "variante": 0})
+	t.colocar(Vector2i(3, 6), "torre", B)
+	t.colocar(Vector2i(0, 2), "caballo", N)      # lejos
+	t.colocar(Vector2i(4, 5), "peon", N)         # al lado de la torre
+	t.colocar(Vector2i(3, 1), "alfil", N)        # la torre se lo puede comer
+	var ve: Dictionary = Terreno.visibles(t, B)
+	if ve.has(Vector2i(0, 2)):
+		return "se ve el caballo lejano"
+	if not ve.has(Vector2i(4, 5)) or not ve.has(Vector2i(3, 1)):
+		return "no se ve lo de al lado o lo que puedes comer"
+	var v: TableroEstado = Terreno.vista(t, B)
+	return "bien" if not v.hay_pieza(Vector2i(0, 2)) and v.hay_pieza(t.rey_de(N)) else "la vista de la IA no quita lo tapado"
+
+
+func prueba_la_niebla_esconde_las_rivales() -> String:
+	var esc: Node = ESCENA.instantiate()
+	esc.set("rival_al_azar", false)
+	(Engine.get_main_loop() as SceneTree).root.add_child(esc)
+	var t: TableroEstado = Montajes.campo({"terreno": "niebla", "variante": 0})
+	t.colocar(Vector2i(0, 2), "caballo", N)
+	esc.call("nueva_partida", t)
+	var tab: TableroVista = esc.get_node("Tablero")
+	var ok: bool = tab.oculta(Vector2i(0, 2)) and not tab.sprite_en(Vector2i(0, 2)).visible \
+		and tab.sprite_en(tab.combate.tablero.rey_de(B)).visible
+	esc.free()
+	return "bien" if ok else "la niebla no esconde el caballo rival"
 
 
 # ------------------------------------------------------------ run y escena

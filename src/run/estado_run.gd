@@ -168,8 +168,7 @@ func _con_campo(r: Dictionary) -> Dictionary:
 		r.merge({"lado": 8, "forma": Forma.CUADRADO, "terreno": Terreno.LLANURA, "variante": 0})
 	else:
 		r.merge(Forma.sortear(rng))
-		var m: Vector2i = Forma.medidas(String(r["forma"]), int(r["lado"]))
-		r.merge(Terreno.sortear(rng, m.x, m.y))
+		r.merge(Terreno.sortear(rng, String(r["forma"]), int(r["lado"])))
 	return r
 
 

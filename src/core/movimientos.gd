@@ -389,19 +389,29 @@ static func _saltos(t: TableroEstado, desde: Vector2i, bando: String, saltos: Ar
 	return out
 
 
+# En linea. Santuario: un portal vacio con su gemelo libre lleva al otro
+# lado y la linea sigue desde el gemelo (cada portal, una vez por linea).
 static func _deslizar(t: TableroEstado, desde: Vector2i, bando: String, dirs: Array[Vector2i], max_pasos: int = 99) -> Array[Vector2i]:
 	var out: Array[Vector2i] = []
 	for d: Vector2i in dirs:
 		var c: Vector2i = desde + d
 		var pasos: int = 0
+		var cruzados: Dictionary = {}
 		while pasos < max_pasos and t.transitable(c):
 			var p: Pieza = t.pieza_en(c)
 			if p == null:
-				out.append(c)
+				if not c in out:
+					out.append(c)
 			else:
-				if p.bando != bando:
+				if p.bando != bando and not c in out:
 					out.append(c)
 				break
+			if t.portales.has(c) and not cruzados.has(c):
+				var g: Vector2i = t.portales[c]
+				if t.transitable(g) and not t.hay_pieza(g):
+					cruzados[c] = true
+					cruzados[g] = true
+					c = g
 			c += d
 			pasos += 1
 	return out

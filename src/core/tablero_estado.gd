@@ -10,7 +10,8 @@ extends RefCounted
 #  Una casilla "bloqueada" existe pero no se puede pisar ni atravesar: la que
 #  se ha tragado la tormenta o la que ha roto un meteorito. Los muros y el
 #  agua del terreno tampoco (terreno). Un hueco (las esquinas del octogono)
-#  no existe: es como fuera del tablero.
+#  no existe: es como fuera del tablero. Lo demas del terreno (portales,
+#  volcan, niebla) solo lo usan las reglas: ver Terreno.
 # =========================================================
 
 signal pieza_movida(desde: Vector2i, hasta: Vector2i)
@@ -43,9 +44,17 @@ var efectos: Dictionary = {}
 var gambits: Dictionary = {}
 var vetadas: Dictionary = {}
 # El terreno del campo (Terreno): casilla -> "muro", "agua", "pantano",
-# "templo" u "oro". Y las casillas que no existen (Forma.huecos).
+# "templo", "oro", "hielo" o "portal". Y las casillas que no existen
+# (Forma.huecos).
 var terreno: Dictionary = {}
 var huecos: Dictionary = {}
+# Santuario: cada portal -> su gemelo. Volcan: las parejas [casilla, gemela]
+# que pueden arder y las que arden al empezar la ronda que viene. Niebla:
+# las casillas tapadas.
+var portales: Dictionary = {}
+var zona_volcan: Array = []
+var calientes: Array[Vector2i] = []
+var niebla: Dictionary = {}
 
 
 func _init(p_ancho: int = 8, p_alto: int = 8) -> void:
@@ -179,6 +188,10 @@ func copiar() -> TableroEstado:
 	t._bloqueadas = _bloqueadas.duplicate()
 	t.terreno = terreno.duplicate()
 	t.huecos = huecos.duplicate()
+	t.portales = portales.duplicate()
+	t.zona_volcan = zona_volcan.duplicate()
+	t.calientes = calientes.duplicate()
+	t.niebla = niebla.duplicate()
 	t.mov_rey = mov_rey.duplicate()
 	t.pasiva_rey = pasiva_rey.duplicate()
 	t.efectos = efectos.duplicate(true)

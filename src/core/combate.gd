@@ -33,6 +33,8 @@ signal aviso(texto: String, bando: String)              # para el HUD ("" = los 
 signal carta_usada(bando: String, id: String)
 signal sobre_abierto(bando: String, cartas: Array[String])
 signal meteorito(casilla: Vector2i)                    # Meteor (gambit): la casilla se rompe
+# Terreno
+signal erupcion(casillas: Array[Vector2i])              # el volcan: arde lo que hay encima
 
 const MOTIVO_MATE := "mate"
 const MOTIVO_REY_CAIDO := "rey_caido"
@@ -311,7 +313,7 @@ func jugar(desde: Vector2i, hasta: Vector2i) -> bool:
 	Habilidades.tras_jugada(self, desde, hasta, p, capturada)
 	Reyes.tras_jugada(self, hasta, p, capturada)
 	Reyes.resolver_pendientes(self)
-	Terreno.tras_jugada(self, hasta, p)
+	Terreno.tras_jugada(self, desde, hasta, p)
 	cadena = Vector2i(-1, -1)
 	Gambits.tras_captura(self, quien, hasta, p, capturada)
 	Gambits.resolver_pendientes(self)

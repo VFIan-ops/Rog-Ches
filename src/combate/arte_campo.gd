@@ -12,6 +12,9 @@ extends RefCounted
 #  para que un rio o una plaza se lean como una sola mancha.
 #  Los puentes no son terreno: son las casillas de al lado del agua en su
 #  fila, que se pintan como tablones para que se vea por donde se cruza.
+#  Cada pareja de portales lleva su color; las casillas que van a arder, el
+#  dibujo del volcan, y su zona, un tinte rojizo. La niebla va encima de
+#  todo lo que tapa (niebla()).
 # =========================================================
 
 const TAM := 32.0
@@ -22,13 +25,22 @@ const COLORES := {
 	"pantano": Color("465734"),
 	"templo": Color("a99b73"),
 	"oro": Color("a06a32"),
+	"hielo": Color("80abbb"),
+	"portal": Color("40374c"),
+	"volcan": Color("572e2a"),
 }
 const ORILLAS: Array[Vector2i] = [Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT]
+const PORTALES: Array[Color] = [Color("c49af9"), Color("7bddc2")]
+const ZONA_VOLCAN := Color(0.85, 0.3, 0.12, 0.16)
+const NIEBLA := Color("6f6a80")
 
 
-# Que se pinta en cada casilla: el terreno del tablero mas los puentes.
+# Que se pinta en cada casilla: el terreno del tablero, los puentes y lo
+# que va a arder.
 static func casillas(t: TableroEstado) -> Dictionary:
 	var out: Dictionary = t.terreno.duplicate()
+	for c: Vector2i in t.calientes:
+		out[c] = "volcan"
 	for c: Vector2i in t.terreno:
 		if t.terreno[c] != "agua":
 			continue
@@ -46,7 +58,18 @@ static func orillas(celdas: Dictionary, c: Vector2i) -> int:
 	return mascara
 
 
-static func pintar(lienzo: CanvasItem, r: Rect2, tipo: String, c: Vector2i, bordes: int = 15) -> void:
+# El numero de pareja de cada portal (para su color).
+static func parejas(t: TableroEstado) -> Dictionary:
+	var out: Dictionary = {}
+	for c: Vector2i in t.portales:
+		if not out.has(c):
+			var n: int = out.size() / 2
+			out[c] = n
+			out[t.portales[c]] = n
+	return out
+
+
+static func pintar(lienzo: CanvasItem, r: Rect2, tipo: String, c: Vector2i, bordes: int = 15, pareja: int = 0, tiempo: float = 0.0) -> void:
 	if not COLORES.has(tipo):
 		return
 	lienzo.draw_set_transform(r.position, 0.0, r.size / TAM)
@@ -73,6 +96,30 @@ static func pintar(lienzo: CanvasItem, r: Rect2, tipo: String, c: Vector2i, bord
 			_templo(lienzo)
 		"oro":
 			_oro(lienzo, bordes)
+		"hielo":
+			_hielo(lienzo, fase, bordes)
+		"portal":
+			_portal(lienzo, pareja, tiempo)
+		"volcan":
+			_volcan(lienzo, fase, tiempo)
+	lienzo.draw_set_transform(Vector2.ZERO)
+
+
+# La zona del volcan, que puede arder.
+static func zona(lienzo: CanvasItem, r: Rect2) -> void:
+	lienzo.draw_rect(r, ZONA_VOLCAN)
+
+
+# Una casilla tapada por la niebla: casi opaca, con jirones mas claros.
+static func niebla(lienzo: CanvasItem, r: Rect2, c: Vector2i, tiempo: float = 0.0) -> void:
+	lienzo.draw_set_transform(r.position, 0.0, r.size / TAM)
+	lienzo.draw_rect(Rect2(0, 0, TAM, TAM), Color(NIEBLA, 0.93))
+	var fase: int = posmod(c.x * 17 + c.y * 11, 23)
+	for i: int in 3:
+		var x: float = fposmod(fase * 3.0 + i * 11.0 + tiempo * 3.0, 30.0) - 6.0
+		var y: float = 6.0 + i * 9.0 + posmod(fase + i, 3)
+		lienzo.draw_rect(Rect2(x, y, 14, 2), Color(NIEBLA.lightened(0.35), 0.5))
+		lienzo.draw_rect(Rect2(x + 4, y + 2, 8, 1), Color(NIEBLA.lightened(0.2), 0.4))
 	lienzo.draw_set_transform(Vector2.ZERO)
 
 
@@ -170,6 +217,46 @@ static func _oro(lienzo: CanvasItem, bordes: int) -> void:
 	_rombo(lienzo, centro, 8, Color("f6ce68"))
 	_rombo(lienzo, centro, 6, Color("b2823b"))
 	_rombo(lienzo, centro, 3, Color("ffe396"))
+
+
+static func _hielo(lienzo: CanvasItem, fase: int, bordes: int) -> void:
+	var y: float = 7.0 + fase * 0.55
+	var fisura := PackedVector2Array([
+		Vector2(3, y), Vector2(9, y + 3), Vector2(16, y + 1), Vector2(21, y + 5), Vector2(29, y + 7),
+	])
+	lienzo.draw_polyline(fisura, Color("486f89"), 2.0)
+	lienzo.draw_polyline(fisura, Color("c1e3e5"), 1.0)
+	lienzo.draw_line(fisura[2], Vector2(19, y - 4), Color("d1eeee"), 1.0)
+	lienzo.draw_line(Vector2(7, 26), Vector2(14, 21), Color("bddce4"), 2.0)
+	_ribete(lienzo, bordes, 3, Color("3b6479"))
+	_ribete(lienzo, bordes, 1, Color("cee9e4"), 1)
+
+
+static func _portal(lienzo: CanvasItem, pareja: int, tiempo: float) -> void:
+	var centro := Vector2(16, 16)
+	var color: Color = PORTALES[pareja % PORTALES.size()]
+	lienzo.draw_circle(centro, 13, Color("251f30"))
+	lienzo.draw_arc(centro, 11, 0.0, TAU, 16, color.darkened(0.31), 2)
+	lienzo.draw_arc(centro, 8, tiempo * 1.7, tiempo * 1.7 + PI * 1.5, 12, color, 2)
+	if pareja % 2 == 0:
+		lienzo.draw_circle(centro, 3, color.lightened(0.27))
+	else:
+		_rombo(lienzo, centro, 4, color.lightened(0.27))
+	for v: Vector2i in ORILLAS:
+		_rombo(lienzo, centro + Vector2(v) * 11, 2, color)
+
+
+static func _volcan(lienzo: CanvasItem, fase: int, tiempo: float) -> void:
+	var altas: float = 5.0 + fase * 0.35
+	var grieta := PackedVector2Array([
+		Vector2(7, 28), Vector2(11, 21), Vector2(19, 18), Vector2(15, altas), Vector2(22, 4),
+	])
+	var brasa: Color = Color("f29039").lerp(Color("ffe292"), 0.35 + 0.35 * sin(tiempo * 6.0))
+	lienzo.draw_polyline(grieta, Color("371b18"), 6)
+	lienzo.draw_polyline(grieta, Color("bc4e2e"), 4)
+	lienzo.draw_polyline(grieta, brasa, 2)
+	lienzo.draw_line(grieta[2], Vector2(30, 21), Color("bc4e2e"), 2)
+	_ribete(lienzo, 15, 1, brasa, 2)
 
 
 static func _rombo(lienzo: CanvasItem, centro: Vector2, radio: float, color: Color) -> void:

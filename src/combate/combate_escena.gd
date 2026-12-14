@@ -127,7 +127,7 @@ func _ready() -> void:
 # tienda y del inventario, sobres, cartas y gambits.
 func _conectar_ficha() -> void:
 	tablero.encima.connect(func(c: Vector2i) -> void:
-		var p: Pieza = combate.tablero.pieza_en(c) if combate != null and c != TableroVista.SIN_CASILLA else null
+		var p: Pieza = combate.tablero.pieza_en(c) if combate != null and c != TableroVista.SIN_CASILLA and not tablero.oculta(c) else null
 		var campo: String = Terreno.de_casilla(combate.tablero, c) if combate != null else ""
 		if p == null and campo != "":
 			ficha.terreno(campo)
@@ -257,10 +257,10 @@ func _montar_campo_libre() -> void:
 
 # Otra colocacion del terreno elegido que sirva en el tablero elegido.
 func _nuevo_campo_libre() -> void:
-	var m: Vector2i = Forma.medidas(String(campo_libre.get("forma", Forma.CUADRADO)), int(campo_libre.get("lado", 8)))
 	var azar := RandomNumberGenerator.new()
 	azar.randomize()
-	campo_libre["variante"] = Terreno.variante_al_azar(String(campo_libre.get("terreno", Terreno.LLANURA)), m.x, m.y, azar)
+	campo_libre["variante"] = Terreno.variante_al_azar(String(campo_libre.get("terreno", Terreno.LLANURA)),
+		String(campo_libre.get("forma", Forma.CUADRADO)), int(campo_libre.get("lado", 8)), azar)
 	nueva_partida()
 
 
@@ -491,6 +491,7 @@ func _conectar_sonidos() -> void:
 	combate.sobre_abierto.connect(func(_b: String, _ids: Array[String]) -> void: Sonido.efecto("abrir_sobre"))
 	combate.tormenta.anillo_caido.connect(func(_a: int, _cs: Array[Vector2i]) -> void: Sonido.efecto("tormenta"))
 	combate.meteorito.connect(func(_c: Vector2i) -> void: Sonido.efecto("meteorito"))
+	combate.erupcion.connect(func(_cs: Array[Vector2i]) -> void: Sonido.efecto("meteorito"))
 
 
 func _al_elegir_inventario(indice: int) -> void:

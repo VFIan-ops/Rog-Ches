@@ -230,7 +230,8 @@ class Camino extends Control:
 		draw_dashed_line(Vector2(hasta.x, hasta.y - 14), hasta, TINTA, 3.0, 8.0)
 
 
-# El campo del rival en pequeno: casillas, huecos y terreno.
+# El campo del rival en pequeno: casillas, huecos, terreno, la zona del
+# volcan y la niebla (velada, para que se vea lo de debajo).
 class MiniCampo extends Control:
 	const LADO := 52.0
 	const CLARA := Color("e7c793")
@@ -247,6 +248,7 @@ class MiniCampo extends Control:
 		var celda: float = floorf(LADO / maxf(_t.ancho, _t.alto))
 		var base := ((Vector2(LADO, LADO) - Vector2(_t.ancho, _t.alto) * celda) / 2.0).round()
 		var campo: Dictionary = ArteCampo.casillas(_t)
+		var parejas: Dictionary = ArteCampo.parejas(_t)
 		for y: int in _t.alto:
 			for x: int in _t.ancho:
 				var c := Vector2i(x, y)
@@ -255,4 +257,8 @@ class MiniCampo extends Control:
 				var r := Rect2(base + Vector2(x, y) * celda, Vector2(celda, celda))
 				draw_rect(r, CLARA if (x + y) % 2 == 0 else OSCURA)
 				if campo.has(c):
-					ArteCampo.pintar(self, r, campo[c], c, ArteCampo.orillas(campo, c))
+					ArteCampo.pintar(self, r, campo[c], c, ArteCampo.orillas(campo, c), int(parejas.get(c, 0)))
+				elif Terreno.en_volcan(_t, c):
+					ArteCampo.pintar(self, r, "volcan", c)
+				if _t.niebla.has(c):
+					draw_rect(r, Color(ArteCampo.NIEBLA, 0.7))
