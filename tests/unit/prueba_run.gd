@@ -23,6 +23,7 @@ func _ganar(r: EstadoRun) -> Dictionary:
 
 
 func _limpiar() -> void:
+	Encrucijada.abrir_en_tienda = false
 	EstadoRun.actual = null
 	Progreso.reiniciar()
 
@@ -260,21 +261,106 @@ func prueba_perder_en_combate_acaba_la_run() -> String:
 	return motivo
 
 
-func prueba_tablas_repiten_el_mismo_rival() -> String:
-	EstadoRun.actual = EstadoRun.nueva("estandar", 19)
-	EstadoRun.actual.elegir(1)
-	var rival: Dictionary = EstadoRun.actual.rival
+func prueba_las_tablas_se_pagan_para_repetir() -> String:
+	_limpiar()
+	var r := EstadoRun.nueva("estandar", 19)
+	EstadoRun.actual = r
+	r.elegir(1)
+	var rival: Dictionary = r.rival
 	var esc: Node = COMBATE.instantiate()
 	esc.set("rival_al_azar", false)
 	(Engine.get_main_loop() as SceneTree).root.add_child(esc)
 	esc.call("_al_terminar", "", Combate.MOTIVO_TABLAS)
-	esc.call("_al_pulsar_final")
-	var r: EstadoRun = EstadoRun.actual
+	esc.free()
+	var enc: Encrucijada = ENCRUCIJADA.instantiate()
+	(Engine.get_main_loop() as SceneTree).root.add_child(enc)
 	var motivo: String = "bien"
-	if not r.activa or r.rival != rival or r.combates != 0:
+	if not r.activa or not r.en_tablas or r.rival != rival:
 		motivo = "las tablas cambian la run"
-	elif (esc.get("combate") as Combate).acabado:
-		motivo = "no ha empezado otra partida"
+	elif enc.find_child("Acabar", true, false) == null or enc.find_child("Repetir", true, false) != null:
+		motivo = "sin medallas solo se puede acabar"
+	elif r.pagar_tablas():
+		motivo = "repite sin pagar"
+	else:
+		Progreso.medallas = 7
+		if not r.pagar_tablas() or Progreso.medallas != 5 or r.en_tablas or r.rival != rival:
+			motivo = "pagar no deja repetir contra el mismo"
+		elif r.coste_tablas() != 2 * EstadoRun.COSTE_TABLAS:
+			motivo = "las segundas no cuestan mas"
+		else:
+			r.en_tablas = true
+			enc.acabar_en_tablas()
+			if r.activa or r.final != "tablas" or enc.find_child("Resumen", true, false) == null:
+				motivo = "dejarlo en tablas no acaba la run"
+	enc.free()
+	_limpiar()
+	return motivo
+
+
+func prueba_el_primer_premio_es_un_gambit() -> String:
+	var r := EstadoRun.nueva("estandar", 21)
+	for o: Dictionary in r.opciones():
+		if o["recompensa"]["tipo"] != "gambit" or not o["recompensa"].has("medallas"):
+			return "un rival no promete el primer gambit"
+	r.elegir(0)
+	r.ganar()
+	if (r.premio["items"] as Array).size() != 2:
+		return "no da a elegir entre 2"
+	for it: Dictionary in r.premio["items"]:
+		if not it["id"] in Rivales.GAMBITS_FLOJOS:
+			return "ofrece %s, que no es flojo" % it["id"]
+	r.cobrar([0])
+	for o: Dictionary in r.opciones():
+		if (o["recompensa"] as Dictionary).has("de"):
+			return "con un gambit ya, el premio sigue siendo el primero"
+	return "bien"
+
+
+func prueba_el_combate_se_cuenta_en_el_resumen() -> String:
+	_limpiar()
+	var r := EstadoRun.nueva("estandar", 23)
+	EstadoRun.actual = r
+	r.elegir(0)
+	var esc: CombateEscena = COMBATE.instantiate()
+	esc.rival_al_azar = false
+	(Engine.get_main_loop() as SceneTree).root.add_child(esc)
+	var c: Combate = esc.combate
+	c.economia.ganar(Bando.BLANCAS, 20)
+	c.economia.pagar(Bando.BLANCAS, 15)
+	c.tablero.colocar(Vector2i(0, 3), "peon", Bando.NEGRAS)
+	c.tablero.capturar(Vector2i(0, 3))
+	c.tablero.colocar(Vector2i(0, 4), "peon", Bando.BLANCAS)
+	c.tablero.capturar(Vector2i(0, 4))
+	esc.call("_al_terminar", Bando.NEGRAS, Combate.MOTIVO_MATE)
+	var cierre: bool = esc.cierre != null and esc.cierre.find_child("Seguir", true, false) != null
+	esc.free()
+	var motivo: String = "bien"
+	var filas: Array = VistaResumen.filas(r)
+	if not cierre:
+		motivo = "no sale el cartel del final"
+	elif int(r.cuentas["oro"]) != 20 or int(r.cuentas["capturas"]) != 1 or int(r.cuentas["bajas"]) != 1:
+		motivo = "cuenta %s" % r.cuentas
+	elif r.final != "derrota" or not ["RIVAL ALCANZADO", r.ultimo_rival.to_upper()] in filas:
+		motivo = "el resumen no dice contra quien has caido: %s" % [filas]
+	elif filas.any(func(f: Array) -> bool: return f[0] == "CARTAS JUGADAS"):
+		motivo = "ensena una cuenta a cero"
+	_limpiar()
+	return motivo
+
+
+func prueba_los_gambits_se_explican_al_empezar() -> String:
+	EstadoRun.actual = _run_contra_jefe()
+	var r: EstadoRun = EstadoRun.actual
+	var esc: CombateEscena = COMBATE.instantiate()
+	esc.rival_al_azar = false
+	(Engine.get_main_loop() as SceneTree).root.add_child(esc)
+	var motivo: String = "bien"
+	if esc.gambits_activos == null:
+		motivo = "no sale el cartel de los gambits"
+	else:
+		for g: String in r.rival["gambits"]:
+			if esc.gambits_activos.find_child("Ficha_" + g, true, false) == null:
+				motivo = "falta %s" % g
 	esc.free()
 	_limpiar()
 	return motivo

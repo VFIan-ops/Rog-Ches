@@ -22,9 +22,10 @@ extends Node2D
 #  EN LA RUN: si hay una run con rival elegido (EstadoRun.actual),
 #  los reyes, los gambits y la dificultad salen de ahi y no hay
 #  desplegables: arriba a la izquierda se dice contra quien juegas y los
-#  huecos de la mesa ensenan los gambits de cada uno. Al acabar, el resultado
-#  va a la run y el boton lleva de vuelta a la Encrucijada (o repite, con
-#  tablas). Fuera de la run es la partida libre de siempre.
+#  huecos de la mesa ensenan los gambits de cada uno; al empezar se explican
+#  (GambitsActivos). Al acabar, el resultado va a la run, con lo que has
+#  hecho (CuentasCombate), y el boton lleva a la Encrucijada. Fuera de la run
+#  es la partida libre de siempre. El final lo ensena CierreCombate.
 #
 #  CONTRA UN JEFE: la pantalla coge los colores de su sala y su objeto esta en
 #  la mesa (AmbienteJefe). Y con un rey cuya pasiva cuenta algo, su medidor
@@ -88,7 +89,9 @@ var carta_grande: CartaGrande
 var marco: MarcoTablero
 var run: EstadoRun = null
 var info_run: Label
-var _resultado: String = ""   # en la run: "gana", "pierde" o "tablas"
+var cuentas: CuentasCombate = null      # en la run: lo que haces, para su resumen
+var cierre: CierreCombate = null
+var gambits_activos: GambitsActivos = null
 var pausa: CanvasLayer = null
 var _esperas: Array[Timer] = []
 var _saliendo: bool = false
@@ -110,7 +113,6 @@ func _ready() -> void:
 	add_child(marco)
 	move_child(marco, tablero.get_index())
 	hud.fin_turno_pulsado.connect(_fin_turno)
-	hud.otra_partida_pulsada.connect(_al_pulsar_final)
 	hud.pausa_pulsada.connect(pausar)
 	inventario.elegido.connect(_al_elegir_inventario)
 	inventario.aviso.connect(_avisar_error)
@@ -424,7 +426,10 @@ func nueva_partida(montaje: TableroEstado = null) -> void:
 	var humanos: Array[String] = [Bando.BLANCAS]
 	if not rival_al_azar:
 		humanos.append(Bando.NEGRAS)
-	_resultado = ""
+	if is_instance_valid(cierre):
+		cierre.queue_free()
+	if is_instance_valid(gambits_activos):
+		gambits_activos.queue_free()
 	var rb: String = rey_jugador
 	var rn: String = rey_rival
 	var gb: Array = gambits_jugador
@@ -528,18 +533,33 @@ func nueva_partida(montaje: TableroEstado = null) -> void:
 	ficha.vacia()
 	_conectar_sonidos()
 	Sonido.musica("jefe" if es_jefe() else "combate")
+	if run != null:
+		cuentas = CuentasCombate.new()
+		cuentas.escuchar(combate)
 	combate.empezar()
 	_refrescar_gambits(gb, gn)
+	_presentar(rb)
+
+
+# Lo primero que se lee: en la run, los gambits de cada uno; luego, la pasiva
+# de tu rey.
+func _presentar(rb: String) -> void:
 	var lineas: Array[String] = []
 	var def: ReyDef = Catalogo.rey(rb)
 	if def != null and rb != "estandar":
 		lineas.append_array([tr(def.nombre), tr(def.pasiva_txt)])
-	# y lo que ha anulado el Vidente, en el mismo mensaje (uno taparia al otro)
-	for b: String in [Bando.BLANCAS, Bando.NEGRAS]:
-		for g: String in combate.gambits_anulados[b]:
-			lineas.append(tr("EL VIDENTE ANULA %s") % Catalogo.gambit(g).nombre.to_upper())
-	if not lineas.is_empty():
+	gambits_activos = GambitsActivos.mostrar(self) if run != null else null
+	if gambits_activos == null:
+		# fuera de la run, lo que ha anulado el Vidente va en el mismo mensaje
+		for b: String in [Bando.BLANCAS, Bando.NEGRAS]:
+			for g: String in combate.gambits_anulados[b]:
+				lineas.append(tr("EL VIDENTE ANULA %s") % Catalogo.gambit(g).nombre.to_upper())
+	if lineas.is_empty():
+		return
+	if gambits_activos == null:
 		hud.mensaje("\n".join(lineas), 2.5)
+	else:
+		gambits_activos.cerrado.connect(hud.mensaje.bind("\n".join(lineas), 2.5))
 
 
 # El de cada rey que cuenta algo. El del rival, solo si no lleva su objeto
@@ -732,50 +752,75 @@ func _exit_tree() -> void:
 
 
 func _al_terminar(ganador: String, motivo: String) -> void:
-	var titulo: String
-	if ganador == "":
-		titulo = tr("TABLAS")
-	elif rival_al_azar:
-		titulo = tr("HAS GANADO") if ganador in tablero.bandos_humanos else tr("HAS PERDIDO")
-	else:
-		titulo = tr("GANAN LAS BLANCAS") if ganador == Bando.BLANCAS else tr("GANAN LAS NEGRAS")
-	var sub: String = ""
-	match motivo:
-		Combate.MOTIVO_MATE:
-			sub = tr("JAQUE MATE")
-		Combate.MOTIVO_TORMENTA:
-			sub = tr("LA TORMENTA SE LO HA LLEVADO")
-	var texto: String = titulo + ("\n" + sub if sub != "" else "")
-	var gana_humano: bool = ganador != "" and (ganador in tablero.bandos_humanos or not rival_al_azar)
-	if gana_humano:
+	var gana: bool = ganador != "" and (ganador in tablero.bandos_humanos or not rival_al_azar)
+	if gana:
 		tablero.celebrar()
 		Sonido.cortinilla("victoria_jefe" if es_jefe() else "victoria", "victoria")
 	else:
 		Sonido.cortinilla("derrota")
 	if modo_tutorial:
 		return
-	if run == null:
-		hud.final(texto)
-		return
-	# en la run el resultado cuenta en cuanto se acaba la partida
+	var textos: Dictionary = _textos_final(ganador, motivo)
+	if run != null:   # antes de contar el resultado, que olvida al rival
+		_contar_resultado(ganador)
+	var vencido: Vector2i = TableroVista.SIN_CASILLA
+	if ganador != "" and motivo == Combate.MOTIVO_MATE:
+		vencido = combate.tablero.rey_de(Bando.contrario(ganador))
+	if is_instance_valid(gambits_activos):
+		gambits_activos.queue_free()
+	hud.callar()
+	cierre = CierreCombate.abrir(self, gana, textos, vencido)
+	cierre.seguir.connect(_al_pulsar_final)
+
+
+# En la run el resultado cuenta en cuanto se acaba la partida.
+func _contar_resultado(ganador: String) -> void:
+	run.sumar_cuentas(cuentas.datos)
 	if ganador == "":
-		_resultado = "tablas"
-		hud.final(texto, "REPETIR")
+		run.en_tablas = true
 	elif ganador == Bando.BLANCAS:   # en la run tu eres las blancas
-		_resultado = "gana"
-		if String(run.ganar().get("jefe", "")) != "":
+		if String(run.ganar()["jefe"]) != "":
 			Sonido.efecto("jefe_vencido")
-		Progreso.guardar()
-		hud.final(texto, "SEGUIR")
+			Encrucijada.abrir_en_tienda = run.activa   # con las medallas recien ganadas
 	else:
-		_resultado = "pierde"
 		run.perder()
-		Progreso.guardar()
-		hud.final(texto + "\n" + tr("FIN DE LA RUN"), "VOLVER")
+	Progreso.guardar()
+
+
+func _textos_final(ganador: String, motivo: String) -> Dictionary:
+	var t := {"estado": "", "titulo": "", "detalle": "", "boton": "OTRA PARTIDA"}
+	match motivo:
+		Combate.MOTIVO_MATE:
+			t["titulo"] = "JAQUE MATE"
+		Combate.MOTIVO_TORMENTA:
+			t["titulo"] = "LA TORMENTA SE LO HA LLEVADO"
+		Combate.MOTIVO_REY_CAIDO:
+			t["titulo"] = "REY CAÍDO"
+		_:
+			t["titulo"] = "TABLAS"
+	if ganador == "":
+		t["estado"] = "NADIE PUEDE MOVER"
+	elif not rival_al_azar:
+		t["estado"] = "GANAN LAS BLANCAS" if ganador == Bando.BLANCAS else "GANAN LAS NEGRAS"
+	else:
+		t["estado"] = "HAS GANADO" if ganador in tablero.bandos_humanos else "HAS PERDIDO"
+	if run != null:
+		var rival: String = tr(String(run.rival["nombre"])).to_upper()
+		if ganador == "":
+			t["boton"] = "SEGUIR"
+		elif ganador == Bando.BLANCAS:
+			t["detalle"] = tr("HAS VENCIDO A %s") % rival
+			t["boton"] = "SEGUIR" if es_jefe() else "RECOGER RECOMPENSA"
+		else:
+			t["detalle"] = tr("RIVAL ALCANZADO: %s") % rival
+			t["boton"] = "VER RESUMEN"
+	for k: String in t:
+		t[k] = tr(t[k])
+	return t
 
 
 func _al_pulsar_final() -> void:
-	if run == null or _resultado == "tablas":
+	if run == null:
 		nueva_partida()
 	else:
 		Ui.ir_a(self, ENCRUCIJADA)

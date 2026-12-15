@@ -2,9 +2,26 @@ class_name VistaResumen
 extends Control
 
 # =========================================================
-#  LA RUN ACABADA: tu rey (caido, si perdiste) y el resumen de la run.
+#  LA RUN ACABADA: por que (perdiste, la dejaste, unas tablas sin pagar o la
+#  completaste), tu rey (caido, si no la completaste) y el resumen de la run.
 #  NUEVA RUN vuelve a la eleccion de rey; MENU, al menu.
 # =========================================================
+
+const ROJO := Color("f0947d")
+# EstadoRun.final -> [titulo, linea de debajo, color]
+const FINALES := {
+	"victoria": ["¡RUN COMPLETADA!", "HAS VENCIDO A TODOS LOS JEFES", Ui.ORO],
+	"derrota": ["HAS PERDIDO", "TU REY HA CAÍDO. LA RUN TERMINA AQUÍ", ROJO],
+	"tablas": ["FIN DE LA RUN", "UNAS TABLAS SIN PAGAR. ESTO ES LO QUE LLEGASTE A HACER", Ui.CREMA],
+	"abandono": ["FIN DE LA RUN", "HAS ABANDONADO. ESTO ES LO QUE LLEGASTE A HACER", Ui.CREMA],
+}
+# Las cuentas que solo salen si no son cero.
+const CUENTAS := [["turnos", "TURNOS JUGADOS"], ["capturas", "PIEZAS CAPTURADAS"], ["bajas", "PIEZAS PERDIDAS"],
+	["oro", "ORO GANADO"], ["cartas", "CARTAS JUGADAS"]]
+const CUADRO := Rect2(350, 172, 690, 290)
+const ALTO_FILA := 26.0           # como mucho: con muchas cuentas se aprietan
+const CABECERA := 38.0
+const LETRA := 16
 
 var enc: Encrucijada
 var run: EstadoRun
@@ -19,62 +36,72 @@ func _init(p_enc: Encrucijada, p_run: EstadoRun) -> void:
 
 func _ready() -> void:
 	add_child(ArteRun.pantalla(ArteRun.FONDO_PREMIO))
-	if run.ganada:
-		ArteRun.titulo(self, tr("¡RUN COMPLETADA!"), tr("HAS VENCIDO A TODOS LOS JEFES"))
-	else:
-		ArteRun.titulo(self, tr("FIN DE LA RUN"), tr("RUN TERMINADA: %d VICTORIAS") % run.victorias)
+	var fin: Array = FINALES.get(run.final, FINALES["derrota"])
+	ArteRun.titulo(self, tr(fin[0]), tr(fin[1]))
+	(get_node("Titulo") as Label).add_theme_color_override("font_color", fin[2])
 	ArteRun.medallas(self)
-	_retrato()
-	_cuentas()
+	retrato(self, run.rey, Bando.BLANCAS, Vector2(110, 188), not run.ganada)
+	cuadro(self, run)
 	ArteRun.boton(self, "MENÚ", enc.ir_al_menu, "Menu", Vector2(420, ArteRun.PIE_PREMIO), 220)
 	ArteRun.boton(self, "NUEVA RUN", enc.nueva_run, "NuevaRun", Vector2(732, ArteRun.PIE_PREMIO), 260)
 
 
-func _retrato() -> void:
+# Un rey en su marco, con su nombre; caido, torcido y apagado.
+static func retrato(padre: Control, id: String, bando: String, donde: Vector2, caido: bool = false) -> void:
 	var marco: Control = ArteCombate.placa_madera(Vector2(190, 250))
-	marco.position = Vector2(110, 188)
-	add_child(marco)
-	var rey := ArteRun.imagen(self, Encrucijada.textura_rey(run.rey, Bando.BLANCAS), Rect2(140, 206, 130, 170), "Rey")
-	if not run.ganada:
-		# caido: torcido y apagado
+	marco.position = donde
+	padre.add_child(marco)
+	var rey := ArteRun.imagen(padre, Encrucijada.textura_rey(id, bando), Rect2(donde + Vector2(30, 18), Vector2(130, 170)), "Rey_" + bando)
+	if caido:
 		rey.pivot_offset = rey.size / 2.0
 		rey.rotation_degrees = -14.0
 		rey.modulate = Color(0.84, 0.78, 0.68)
-	ArteRun.rotulo(self, tr(Catalogo.rey(run.rey).nombre).to_upper(), Rect2(118, 382, 174, 44), 16, Ui.CREMA, true)
+	ArteRun.rotulo(padre, TranslationServer.translate(Catalogo.rey(id).nombre).to_upper(), Rect2(donde + Vector2(8, 194), Vector2(174, 44)), 16, Ui.CREMA, true)
 
 
-func _cuentas() -> void:
-	var caja := Rect2(350, 186, 690, 260)
-	ArteRun.rotulo(self, tr("RESUMEN DE LA RUN"), Rect2(caja.position, Vector2(caja.size.x, 34)), 22, Ui.ORO).horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+# El resumen de la run: una banda por dato (nodo Resumen).
+static func cuadro(padre: Control, run: EstadoRun) -> void:
+	var t := ArteRun.rotulo(padre, TranslationServer.translate("RESUMEN DE LA RUN"), Rect2(CUADRO.position, Vector2(CUADRO.size.x, 34)), 22, Ui.ORO)
+	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	var lista := Control.new()
+	lista.name = "Resumen"
+	lista.position = CUADRO.position + Vector2(0, CABECERA)
+	lista.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	padre.add_child(lista)
+	var datos: Array = filas(run)
+	var alto: float = minf(ALTO_FILA, floorf((CUADRO.size.y - CABECERA) / datos.size()))
+	for i: int in datos.size():
+		var caja := Rect2(0, i * alto, CUADRO.size.x, alto)
+		var banda := ColorRect.new()
+		banda.color = Color(0.035, 0.008, 0.005, 0.38 if i % 2 == 0 else 0.12)
+		banda.position = caja.position
+		banda.size = caja.size
+		banda.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		lista.add_child(banda)
+		var que := ArteRun.rotulo(lista, datos[i][0], caja.grow_individual(-12, 0, -12, 0), LETRA, Ui.CREMA.darkened(0.15))
+		que.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		var cuanto := ArteRun.rotulo(lista, datos[i][1], caja.grow_individual(-12, 0, -12, 0), LETRA, Ui.CREMA)
+		cuanto.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+
+
+# [que, cuanto], ya traducido. Las primeras salen siempre.
+static func filas(run: EstadoRun) -> Array:
 	var jefes: Array[String] = []
 	for j: String in run.jefes_vencidos:
-		jefes.append(tr(Catalogo.rey(j).nombre).to_upper())
-	var filas: Array = [
-		["REY", tr(Catalogo.rey(run.rey).nombre).to_upper()],
+		jefes.append(TranslationServer.translate(Catalogo.rey(j).nombre).to_upper())
+	var out: Array = [
+		["REY", TranslationServer.translate(Catalogo.rey(run.rey).nombre).to_upper()],
 		["COMBATES GANADOS", str(run.victorias)],
 		["JEFES VENCIDOS", ", ".join(jefes) if not jefes.is_empty() else "0"],
-		["MEDALLAS GANADAS", str(run.medallas)],
 	]
-	var lista := VBoxContainer.new()
-	lista.name = "Resumen"
-	lista.position = caja.position + Vector2(0, 44)
-	lista.size = Vector2(caja.size.x, 0)
-	lista.add_theme_constant_override("separation", 0)
-	add_child(lista)
-	for i: int in filas.size():
-		var banda := PanelContainer.new()
-		var fondo := StyleBoxFlat.new()
-		fondo.bg_color = Color(0.035, 0.008, 0.005, 0.38 if i % 2 == 0 else 0.12)
-		fondo.content_margin_left = 12
-		fondo.content_margin_right = 12
-		banda.add_theme_stylebox_override("panel", fondo)
-		banda.custom_minimum_size = Vector2(caja.size.x, 40)
-		lista.add_child(banda)
-		var fila := HBoxContainer.new()
-		banda.add_child(fila)
-		var etiqueta := Ui.texto(String(filas[i][0]), 18, Ui.CREMA.darkened(0.15))
-		etiqueta.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		fila.add_child(etiqueta)
-		var valor := Ui.texto(String(filas[i][1]), 18, Ui.CREMA)
-		valor.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-		fila.add_child(valor)
+	if run.final == "derrota" and run.ultimo_rival != "":
+		out.append(["RIVAL ALCANZADO", TranslationServer.translate(run.ultimo_rival).to_upper()])
+	out.append(["MEDALLAS GANADAS", str(run.medallas)])
+	for c: Array in CUENTAS:
+		if int(run.cuentas.get(c[0], 0)) > 0:
+			out.append([c[1], str(int(run.cuentas[c[0]]))])
+	if run.tablas > 0:
+		out.append(["TABLAS PAGADAS", str(run.tablas)])
+	for f: Array in out:
+		f[0] = String(TranslationServer.translate(f[0]))
+	return out

@@ -9,13 +9,15 @@ extends RefCounted
 #  paso la Encrucijada te ofrece 3 rivales y eliges contra quien. Vencer al
 #  jefe desbloquea su rey para futuras runs y te sube de escalon (otro jefe,
 #  de un nivel mas). Pierdes un combate y la run se acaba: no hay vidas.
-#  Unas tablas no cuentan: se repite el combate.
+#  Unas tablas no cuentan, pero repetir el combate cuesta medallas (2, y 2
+#  mas cada vez); sin pagar, la run se acaba.
 #
 #  EL EQUIPO: al empezar se sortean las piezas que tu tienda
 #  puede ofrecer (EQUIPO_INICIAL) y el mazo de cartas que pueden salir en
 #  tus sobres (MAZO_INICIAL). Los gambits empiezan vacios. Cada victoria
 #  contra un rival normal deja un PREMIO (draft, directo o cofre) que suma
 #  piezas, cartas o gambits; hasta cobrarlo no se elige el siguiente rival.
+#  Mientras no tengas ningun gambit, el premio es tu primero: 1 de 2 flojos.
 #  De los gambits que tienes llevas equipados los de tus huecos (2, 3 con
 #  el Soberano). Una de tus piezas de cada rareza puede ser FAVORITA: tu
 #  tienda del combate la ofrece mas a menudo. Los gambits y las favoritas se
@@ -37,6 +39,9 @@ const EQUIPO_INICIAL := {"comun": 1, "rara": 2, "epica": 1, "legendaria": 1}
 const MAZO_INICIAL := {"comun": 8, "rara": 6, "epica": 4, "legendaria": 2}
 const MAX_FAVORITAS := 4          # una por rareza
 const COMBATES_LLANOS := 2
+const COSTE_TABLAS := 2
+# El premio de quien aun no tiene gambits ("de": de donde salen).
+const PRIMER_GAMBIT := {"modo": "draft", "tipo": "gambit", "rareza": "", "elegir": 1, "opciones": 2, "de": Rivales.GAMBITS_FLOJOS}
 
 # Fuerza (1-5) segun la amenaza. Al principio de la run se comprime: los
 # primeros combates son mas suaves aunque elijas la amenaza alta (fila =
@@ -65,6 +70,12 @@ var favoritas: Array[String] = [] # piezas que tu tienda ofrece mas
 # Premio por cobrar: {"modo", "tipo", "items": [{"tipo", "id"}], "elegir"}
 var premio: Dictionary = {}
 var medallas: int = 0             # las ganadas en esta run
+var en_tablas: bool = false       # unas tablas por pagar: o se repite o se acaba
+var tablas: int = 0               # las que has pagado
+var cuentas: Dictionary = {}      # lo hecho en los combates (CuentasCombate)
+var ultimo_rival: String = ""     # el nombre del ultimo elegido
+# Como acabo: "victoria", "derrota", "tablas" o "abandono" ("" = sigue).
+var final: String = ""
 var rng := RandomNumberGenerator.new()
 
 
@@ -157,7 +168,10 @@ func opciones() -> Array:
 		var id: String = String(ids.pop_at(rng.randi() % ids.size()))
 		# el primero siempre a la amenaza minima: siempre hay una salida suave
 		var am: int = minima if i == 0 else rng.randi_range(minima, 3)
-		ofertas.append(_con_campo(Rivales.rodar(id, am, fuerza(am), rng)))
+		var r: Dictionary = Rivales.rodar(id, am, fuerza(am), rng)
+		if gambits.is_empty():
+			r["recompensa"] = PRIMER_GAMBIT.merged({"medallas": int(r["recompensa"]["medallas"])})
+		ofertas.append(_con_campo(r))
 	ofertas.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a["amenaza"]) < int(b["amenaza"]))
 	return ofertas
 
@@ -179,6 +193,7 @@ func elegir(i: int) -> bool:
 	if not activa or i < 0 or i >= ops.size():
 		return false
 	rival = ops[i]
+	ultimo_rival = String(rival["nombre"])
 	return true
 
 
@@ -205,6 +220,7 @@ func ganar() -> Dictionary:
 		if jefe == "":
 			activa = false
 			ganada = true
+			final = "victoria"
 			out["ganada"] = true
 	else:
 		combates += 1
@@ -227,7 +243,10 @@ func generar_premio(rec: Dictionary) -> Dictionary:
 		"draft", "directo":
 			var tipo: String = _tipo_con_algo(String(rec["tipo"]))
 			var n: int = int(rec.get("opciones", rec.get("cuantas", 1)))
-			for id: String in _candidatos(tipo, String(rec["rareza"]), n, []):
+			var salen: Array[String] = _candidatos(tipo, String(rec["rareza"]), n, [])
+			if rec.has("de"):
+				salen = _al_azar(_libres(tipo, "").filter(func(id: String) -> bool: return id in rec["de"]), n)
+			for id: String in salen:
 				items.append({"tipo": tipo, "id": id})
 		"cofre":
 			var ya: Array[String] = []
@@ -381,7 +400,8 @@ func _al_azar(de: Array[String], n: int) -> Array[String]:
 # ------------------------------------------------------------ guardado
 
 const CAMPOS := ["activa", "ganada", "rey", "jefe", "nivel_jefe", "combates", "victorias",
-	"ofertas", "rival", "ultimo", "premio", "medallas"]
+	"ofertas", "rival", "ultimo", "premio", "medallas", "en_tablas", "tablas", "cuentas",
+	"ultimo_rival", "final"]
 const LISTAS := ["jefes_vencidos", "piezas", "mazo", "gambits", "equipados", "favoritas"]
 
 
@@ -411,8 +431,29 @@ static func desde_dict(d: Dictionary) -> EstadoRun:
 	return r
 
 
-# Perdiste: la run se acaba.
-func perder() -> void:
+# Lo que ha contado un combate, al acabarlo.
+func sumar_cuentas(de: Dictionary) -> void:
+	for k: String in de:
+		cuentas[k] = int(cuentas.get(k, 0)) + int(de[k])
+
+
+func coste_tablas() -> int:
+	return COSTE_TABLAS * (tablas + 1)
+
+
+# Paga las tablas para repetir contra el mismo rival. false si no te llega.
+func pagar_tablas() -> bool:
+	if not en_tablas or not Progreso.gastar_medallas(coste_tablas()):
+		return false
+	en_tablas = false
+	tablas += 1
+	return true
+
+
+# La run se acaba sin completarla ('por': ver final).
+func perder(por: String = "derrota") -> void:
 	activa = false
+	en_tablas = false
+	final = por
 	rival = {}
 	ultimo = {}

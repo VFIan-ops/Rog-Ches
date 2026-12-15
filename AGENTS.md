@@ -276,7 +276,9 @@ En `src/run/`, sin nodos salvo la pantalla:
 | `vista_camino.gd` | `VistaCamino`, ELIGE TU CAMINO: el jefe que espera (placa `Jefe`), las fichas de los rivales sobre el mapa (`Rivales`, `Ficha0`..: rey con el mapa de su campo (`MiniCampo`) y la medida del tablero, nombre, amenaza en calaveras, dificultad, terreno (`Terreno`, su regla al pasar el ratón), favoritas, gambits y premio) unidas a tu rey por un camino de puntos. Se pulsa una ficha (`elegir(i)`) y CONFIRMAR (`Luchar`). Con un combate a medias sale VOLVER AL COMBATE en vez de las fichas. Pulsar la placa `Jefe` abre su `FichaJefe`. Justo después de vencer a un jefe, la línea de debajo del título dice qué te ha dado y abajo sale la TIENDA DE MEDALLAS |
 | `vista_premio.gd` | `VistaPremio`, la RECOMPENSA: cada objeto en su soporte (`Premio`, `Objeto0`..), que se marcan en un draft (`elegidos`); el cofre se abre antes de enseñar lo que trae; las medallas ganadas y COGER |
 | `vista_tienda.gd` | `VistaTienda`, la TIENDA DE MEDALLAS: 5 ofertas en su expositor (`Ofertas`, `Oferta0`..), cada una con su precio por botón (`Comprar`, COMPRADO si ya es tuya), VOLVER y CAMBIAR |
-| `vista_resumen.gd` | `VistaResumen`: la run acabada, tu rey (caído si perdiste) y el `Resumen` (rey, combates ganados, jefes vencidos, medallas ganadas); NUEVA RUN y MENÚ |
+| `vista_resumen.gd` | `VistaResumen`: la run acabada según `EstadoRun.final` (victoria, derrota, tablas o abandono), tu rey (caído si no la completaste) y el `Resumen` (`filas(run)`: rey, combates, jefes, rival alcanzado, medallas y las cuentas que no sean cero); NUEVA RUN y MENÚ |
+| `vista_tablas.gd` | `VistaTablas`: un combate en tablas (`EstadoRun.en_tablas`). Repetirlo contra el mismo rival cuesta `coste_tablas()` medallas (2, y 2 más cada vez); sin pagar, la run se acaba |
+| `cuentas_combate.gd` | `CuentasCombate`: turnos, capturas, bajas, oro y cartas de un combate, escuchando sus señales; al acabar se suman a la run (`sumar_cuentas`) |
 
 En `src/jefes/`, lo que hace distinto a cada jefe a la vista (las reglas están
 en `Reyes`):
@@ -318,7 +320,7 @@ en `Reyes`):
   las veces (`Tienda.favoritas`) y no ofrece nada por encima de
   `Tienda.rareza_max`.
 - Al acabar la partida el resultado se apunta en la run (tú eres las
-  blancas); con tablas se repite el combate. En la partida libre, Esc vuelve
+  blancas); con tablas, a `VistaTablas`; tras un jefe, a la tienda de medallas. En la partida libre, Esc vuelve
   a la Encrucijada.
 - Tu equipo de la run, que se sortea al empezar: `EstadoRun.piezas` (lo que
   tu tienda puede ofrecer, `Tienda.permitidas`; `EQUIPO_INICIAL` 1/2/1/1 por
@@ -334,7 +336,8 @@ en `Reyes`):
   gusto de la plantilla). `EstadoRun.ganar()` la convierte en cosas que aún
   no tienes (`generar_premio()`; si un tipo está agotado pasa a otro) y
   `cobrar(indices)` las mete en el equipo. Mientras hay un premio por cobrar,
-  `elegir()` falla. El jefe no da premio: te llevas su rey.
+  `elegir()` falla. El jefe no da premio: te llevas su rey. Mientras no
+  tengas gambits, todos los rivales dan el primero (`PRIMER_GAMBIT`).
 - Medallas: cada premio trae aparte las suyas (`Rivales.MEDALLA_PESOS` según
   la amenaza, más `COFRE_MEDALLAS` si es cofre) y cada jefe,
   `Rivales.JEFE_MEDALLAS` (7). `ganar()` las suma a `Progreso` al momento.
@@ -398,6 +401,8 @@ desde el menú, aunque haya un combate de la run a medias).
 | `anuncio_carta.gd` | `AnuncioCarta`: cuando el rival usa una carta, su cara en grande sobre el tablero oscurecido con "EL RIVAL USA UNA CARTA"; el rival espera a que se vea antes de que haga su efecto |
 | `hud_combate.gd` | `HudCombate`: la barra de arriba (engranaje de pausa; la pastilla del turno, marfil o pizarra con su ficha: "TU TURNO · 3"; lo que queda por mover, "mov 1 · infantería +1", con la cuenta de la pasiva de tu rey; "Piezas 1/2" y "Cartas 0/2" del turno; los efectos, `EfectosBarra`; el oro), PASAR TURNO, mensajes y cartel final. Cuando ganas oro, unas monedas (hasta 12) vuelan en arco desde donde sale (`desde_oro`: la casilla de la captura, la carta vendida; si no, el centro del tablero) hasta el contador, que sube al llegar y late. Si solo queda la infantería, la pastilla y el aviso laten. Los nodos están en la escena, el script los viste y los rellena |
 | `efectos_barra.gd` | `EfectosBarra`: en la barra, junto al oro, dos medallones (TUS EFECTOS, marfil; EFECTOS DEL RIVAL, pizarra) con cuántas cosas tiene activas cada bando, apagados si no hay ninguna. Al pasar el ratón sale una placa de madera con cada una: el símbolo de su clase, de qué es, cuánto le queda y lo que hace. La lista la da `EfectosActivos` |
+| `cierre_combate.gd` | `CierreCombate`: el final: el rey vencido cae (una copia de su dibujo), el tablero se oscurece y sale la placa con el resultado y un botón (`seguir`), en la mitad contraria al rey. Los textos los pone `CombateEscena._textos_final` |
+| `gambits_activos.gd` | `GambitsActivos`: al empezar un combate de la run, los gambits de cada bando con lo que hacen. Se va solo, con ENTENDIDO o al jugar; la pasiva de tu rey se dice después |
 | `medidor_pasiva.gd`, `medidor_herradura.gd` | `MedidorPasiva`: en la columna de gambits, el depósito que se llena hacia la pasiva de su rey (`Reyes.medidor`; solo los de `REYES`: Verdugo, Alquimista, Nigromante y Caballero, este con su herradura). Al saltar se enciende, se vacía y, si da movimientos, manda un hilo (o huellas) hasta la barra |
 | `panel_misiones.gd` | `PanelMisiones`: el icono de las misiones en la barra y su cuadro, que se abre al pasar el ratón, se queda hasta que se mira otra cosa (`soltar`) y se fija con un clic o con M (`fijar`). Cada placa con lo que pide, lo que paga y su barra; un clic pregunta si se cambia. La cumplida se ve en verde 1,2 s y deja su sitio a otra |
 | `apertura_sobre.gd` | `AperturaSobre`: tu sobre se abre en grande. Vuela de la vitrina al centro y espera el corte: arrastras por encima (la raya, del color de la mejor carta que trae) o un clic, Espacio o Intro cortan por arriba. Se parte en dos por ahí (dos copias con un shader que tira cada mitad), un aura de la mejor rareza crece y estalla (no con solo comunes), y las cartas salen una a una a la mesa (`MesaCartas`). `ensenar()` saca, sin sobre, las de la bandeja. La escena los abre de uno en uno (`_por_abrir`) |

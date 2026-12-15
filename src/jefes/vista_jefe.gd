@@ -66,11 +66,11 @@ func _ready() -> void:
 
 func _cabecera() -> void:
 	PanelJefe.amenaza(_escena, rey, Rect2(60, 18, 170, 42))
-	var sala := PanelJefe.texto(_escena, EscenariosJefes.nombre(rey.id), Rect2(244, 26, 420, 26), 18, EscenariosJefes.color(rey.id, "luz"))
+	var sala := ArteCombate.texto_en(_escena, EscenariosJefes.nombre(rey.id), Rect2(244, 26, 420, 26), 18, EscenariosJefes.color(rey.id, "luz"))
 	sala.name = "NombreSala"
-	PanelJefe.texto(_escena, rey.nombre, Rect2(60, 60, 800, 54), 40, Ui.CREMA).name = "Titulo"
+	ArteCombate.texto_en(_escena, rey.nombre, Rect2(60, 60, 800, 54), 40, Ui.CREMA).name = "Titulo"
 	var terreno: String = String(jefe.get("terreno", Terreno.LLANURA))
-	var campo := PanelJefe.texto(_escena, "%s  ·  %s  ·  %s" % [Terreno.nombre(terreno),
+	var campo := ArteCombate.texto_en(_escena, "%s  ·  %s  ·  %s" % [Terreno.nombre(terreno),
 		Forma.texto(String(jefe.get("forma", Forma.CUADRADO)), int(jefe.get("lado", 8)), true),
 		tr("JUEGA EN %s") % tr(VistaCamino.NOMBRE_DIFICULTAD[int(jefe["dificultad"])])], Rect2(62, 118, 900, 22), 15, VistaCamino.VERDE_CAMPO)
 	campo.name = "Campo"
@@ -83,18 +83,18 @@ func _trono() -> void:
 	var pies := Vector2(TRONO.get_center().x, SUELO)
 	_retrato = PanelJefe.retrato(_escena, rey.id, pies, ALTO_REY)
 	PanelJefe.raya(_escena, Rect2(pies.x - 110, SUELO - 4, 220, 22), acento)
-	PanelJefe.texto(_escena, PanelJefe.oro(rey), Rect2(TRONO.position.x + MARGEN, SUELO + 16, TRONO.size.x - MARGEN * 2, 24), 14, PanelJefe.SUAVE, true)
+	ArteCombate.texto_en(_escena, PanelJefe.oro(rey), Rect2(TRONO.position.x + MARGEN, SUELO + 16, TRONO.size.x - MARGEN * 2, 24), 14, PanelJefe.SUAVE, true)
 
 
 func _reglas() -> void:
 	PanelJefe.crear(_escena, REGLAS, "Reglas")
 	var x: float = REGLAS.position.x + MARGEN
 	var ancho: float = REGLAS.size.x - MARGEN * 2
-	PanelJefe.texto(_escena, "Pasiva", Rect2(x, 174, ancho, 24), 18, acento)
-	PanelJefe.texto(_escena, rey.pasiva_txt, Rect2(x, 200, ancho, 64), 18, Ui.CREMA).name = "Pasiva"
+	ArteCombate.texto_en(_escena, "Pasiva", Rect2(x, 174, ancho, 24), 18, acento)
+	ArteCombate.texto_en(_escena, rey.pasiva_txt, Rect2(x, 200, ancho, 64), 18, Ui.CREMA).name = "Pasiva"
 	PanelJefe.raya(_escena, Rect2(x, 264, ancho, 12), acento)
-	PanelJefe.texto(_escena, "Movimiento", Rect2(x, 280, ancho, 24), 18, acento)
-	PanelJefe.texto(_escena, rey.movimiento_txt, Rect2(x, 306, ancho, 60), 17, PanelJefe.SUAVE).name = "Movimiento"
+	ArteCombate.texto_en(_escena, "Movimiento", Rect2(x, 280, ancho, 24), 18, acento)
+	ArteCombate.texto_en(_escena, rey.movimiento_txt, Rect2(x, 306, ancho, 60), 17, PanelJefe.SUAVE).name = "Movimiento"
 	PanelJefe.crear(_escena, MOVIMIENTOS, "PanelMovimientos")
 	PanelJefe.movimientos(_escena, rey, Rect2(MOVIMIENTOS.position + Vector2(10, 22), MOVIMIENTOS.size - Vector2(20, 40)))
 
@@ -119,7 +119,7 @@ func _ejercito() -> void:
 
 
 func _bloque(titulo: String, x: float, dibujos: Array[Control]) -> void:
-	PanelJefe.texto(_escena, titulo, Rect2(EJERCITO.position + Vector2(x, 18), Vector2(230, 22)), 16, acento)
+	ArteCombate.texto_en(_escena, titulo, Rect2(EJERCITO.position + Vector2(x, 18), Vector2(230, 22)), 16, acento)
 	var fila := HBoxContainer.new()
 	fila.name = "Fila" + titulo.get_slice(" ", 0)
 	fila.add_theme_constant_override("separation", 8)

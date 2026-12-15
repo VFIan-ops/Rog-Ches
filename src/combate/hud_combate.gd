@@ -3,8 +3,8 @@ extends CanvasLayer
 
 # =========================================================
 #  LA BARRA DE ARRIBA, el boton de PASAR TURNO (con su tecla dibujada), los
-#  mensajes que cruzan el tablero y el cartel del final. Los nodos estan
-#  puestos en combate.tscn: aqui se visten y se rellenan.
+#  mensajes que cruzan el tablero. Los nodos estan puestos en combate.tscn:
+#  aqui se visten y se rellenan.
 #
 #  En la barra, de izquierda a derecha: la pausa; la pastilla del turno
 #  ("TU TURNO · 3"), marfil en el tuyo y pizarra en el del rival, con una
@@ -15,7 +15,6 @@ extends CanvasLayer
 # =========================================================
 
 signal fin_turno_pulsado
-signal otra_partida_pulsada
 signal pausa_pulsada
 
 # La pastilla del turno: fondo, filo, letra y la ficha del cuadradito.
@@ -61,9 +60,6 @@ var _oro_visto: int = -1              # el que pone el contador (sin las monedas
 var _partida: int = 0                 # sube con cada combate: las monedas de otro no cuentan
 @onready var _fin_turno: Button = %FinTurno
 @onready var _mensaje: Label = %Mensaje
-@onready var _final: Control = %Final
-@onready var _final_txt: Label = %FinalTexto
-@onready var _otra: Button = %OtraPartida
 
 var combate: Combate
 var bandos_humanos: Array[String] = [Bando.BLANCAS]
@@ -102,9 +98,7 @@ func _ready() -> void:
 	_oro.add_theme_constant_override("outline_size", 3)
 	(%Pausa as TextureButton).pressed.connect(func() -> void: pausa_pulsada.emit())
 	_fin_turno.pressed.connect(func() -> void: fin_turno_pulsado.emit())
-	_otra.pressed.connect(func() -> void: otra_partida_pulsada.emit())
 	_mensaje.modulate.a = 0.0
-	_final.hide()
 	set_process(false)
 
 
@@ -113,7 +107,6 @@ func montar(c: Combate) -> void:
 	_oro_meta = -1
 	_oro_visto = -1
 	_partida += 1
-	_final.hide()
 	misiones.montar(c.misiones)
 	(get_node("Barra/SeparadorMisiones") as Control).visible = c.misiones != null
 	c.turno_cambiado.connect(func(_n: int, _b: String) -> void: refrescar())
@@ -121,6 +114,7 @@ func montar(c: Combate) -> void:
 	c.economia.oro_cambiado.connect(func(_b: String, _o: int) -> void: refrescar())
 	c.estado_cambiado.connect(refrescar)
 	c.carta_usada.connect(func(_b: String, _id: String) -> void: refrescar())
+	c.terminado.connect(func(_g: String, _m: String) -> void: refrescar())
 	refrescar()
 
 
@@ -304,6 +298,12 @@ func boton_pasar() -> Button:
 	return _fin_turno
 
 
+func callar() -> void:
+	if _tw_msg != null and _tw_msg.is_valid():
+		_tw_msg.kill()
+	_mensaje.modulate.a = 0.0
+
+
 # Una frase corta va en grande; las largas, mas pequenas (si no, tapan el
 # tablero) y el doble de tiempo.
 func mensaje(texto: String, segundos: float = 1.2) -> void:
@@ -319,10 +319,3 @@ func mensaje(texto: String, segundos: float = 1.2) -> void:
 	_tw_msg = create_tween()
 	_tw_msg.tween_interval(segundos)
 	_tw_msg.tween_property(_mensaje, "modulate:a", 0.0, 0.35)
-
-
-func final(texto: String, boton: String = "OTRA PARTIDA") -> void:
-	_final_txt.text = texto
-	_otra.text = tr(boton)
-	_final.show()
-	_fin_turno.disabled = true

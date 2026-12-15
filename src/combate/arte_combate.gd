@@ -11,6 +11,7 @@ extends RefCounted
 const FUENTE := preload("res://assets/fuentes/rogchess_jersey.ttf")
 
 const MESA := preload("res://assets/arte/combate/mesa.webp")
+const LETRA_MINIMA := 10
 const MADERA := preload("res://assets/arte/combate/madera.png")
 const MARCO_FINO := preload("res://assets/arte/combate/marco_fino.png")
 const PLACA := preload("res://assets/arte/combate/placa.png")
@@ -94,6 +95,25 @@ static func placa_madera(caja: Vector2) -> Control:
 	marco.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	placa_m.add_child(marco)
 	return placa_m
+
+
+# Un texto en su caja: si es largo va en varias lineas y, si aun asi no
+# cabe, baja de letra.
+static func texto_en(padre: Control, t: String, caja: Rect2, tam: int, color: Color, centrado: bool = false) -> Label:
+	t = TranslationServer.translate(t)
+	var l := texto(t, tam, color)
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.add_theme_constant_override("line_spacing", -3)
+	if centrado:
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	while tam > LETRA_MINIMA and FUENTE.get_multiline_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, caja.size.x, tam).y > caja.size.y:
+		tam -= 1
+	l.add_theme_font_size_override("font_size", tam)
+	l.position = caja.position
+	l.size = caja.size
+	padre.add_child(l)
+	return l
 
 
 # La letra con un pixel mas entre letras: la de los textos de informacion

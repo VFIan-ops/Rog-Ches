@@ -16,7 +16,6 @@ const ORO_GEMA := Color("b48536")
 const CANTO := Color("100b07")
 const SUAVE := Color("dbc69d")
 const TENUE := Color("bda17c")
-const MINIMO := 10
 
 var _acento: Color
 var _raya: bool = false
@@ -77,30 +76,11 @@ func _gema(centro: Vector2, radio: float) -> void:
 
 # ------------------------------------------------------------ lo de dentro
 
-# Un texto en su caja: si es largo va en varias lineas y, si aun asi no
-# cabe, baja de letra.
-static func texto(padre: Control, t: String, caja: Rect2, tam: int, color: Color, centrado: bool = false) -> Label:
-	t = TranslationServer.translate(t)
-	var l := ArteCombate.texto(t, tam, color)
-	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	l.add_theme_constant_override("line_spacing", -3)
-	if centrado:
-		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	while tam > MINIMO and ArteCombate.FUENTE.get_multiline_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, caja.size.x, tam).y > caja.size.y:
-		tam -= 1
-	l.add_theme_font_size_override("font_size", tam)
-	l.position = caja.position
-	l.size = caja.size
-	padre.add_child(l)
-	return l
-
-
 # "Amenaza 2", en su panel y del color de su nivel.
 static func amenaza(padre: Control, rey: ReyDef, caja: Rect2) -> void:
 	var color: Color = EscenariosJefes.color_nivel(rey.nivel)
 	var p := PanelJefe.crear(padre, caja, "Amenaza", color)
-	PanelJefe.texto(p, TranslationServer.translate("Amenaza %d") % rey.nivel, Rect2(Vector2.ZERO, caja.size), 16, color, true)
+	ArteCombate.texto_en(p, TranslationServer.translate("Amenaza %d") % rey.nivel, Rect2(Vector2.ZERO, caja.size), 16, color, true)
 
 
 # El rey negro de pie en ese punto, a ese alto.

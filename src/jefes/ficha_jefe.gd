@@ -44,20 +44,20 @@ func _montar(rey: ReyDef) -> void:
 	PanelJefe.retrato(plinto, rey.id, Vector2(100, 390), 260)
 	PanelJefe.raya(plinto, Rect2(16, 384, 168, 26), acento)
 	PanelJefe.amenaza(_panel, rey, Rect2(X, 30, 166, 42))
-	PanelJefe.texto(_panel, EscenariosJefes.nombre(rey.id), Rect2(X + 182, 38, 430, 26), 16, EscenariosJefes.color(rey.id, "luz"))
-	PanelJefe.texto(_panel, rey.nombre, Rect2(X, 76, 620, 48), 34, Ui.CREMA).name = "Titulo"
+	ArteCombate.texto_en(_panel, EscenariosJefes.nombre(rey.id), Rect2(X + 182, 38, 430, 26), 16, EscenariosJefes.color(rey.id, "luz"))
+	ArteCombate.texto_en(_panel, rey.nombre, Rect2(X, 76, 620, 48), 34, Ui.CREMA).name = "Titulo"
 	_apartado("Pasiva", rey.pasiva_txt, 140, Ui.CREMA, acento)
 	_apartado("Movimiento", rey.movimiento_txt, 262, PanelJefe.SUAVE, acento)
 	_apartado("Oro", PanelJefe.oro(rey), 384, PanelJefe.SUAVE, acento)
 	var marco := PanelJefe.crear(_panel, Rect2(704, 140, 186, 226), "PanelMovimientos", acento)
 	PanelJefe.movimientos(marco, rey, Rect2(14, 20, 158, 190))
-	PanelJefe.texto(_panel, "Pulsa para cerrar", Rect2(0, PANEL.y - 44, PANEL.x, 24), 15, PanelJefe.TENUE, true)
+	ArteCombate.texto_en(_panel, "Pulsa para cerrar", Rect2(0, PANEL.y - 44, PANEL.x, 24), 15, PanelJefe.TENUE, true)
 
 
 func _apartado(titulo: String, texto: String, y: float, color: Color, acento: Color) -> void:
 	PanelJefe.raya(_panel, Rect2(X, y, ANCHO, 12), acento)
-	PanelJefe.texto(_panel, titulo, Rect2(X, y + 16, ANCHO, 24), 17, acento)
-	PanelJefe.texto(_panel, texto, Rect2(X, y + 42, ANCHO, 70), 16, color).name = titulo
+	ArteCombate.texto_en(_panel, titulo, Rect2(X, y + 16, ANCHO, 24), 17, acento)
+	ArteCombate.texto_en(_panel, texto, Rect2(X, y + 42, ANCHO, 70), 16, color).name = titulo
 
 
 func _entrar() -> void:

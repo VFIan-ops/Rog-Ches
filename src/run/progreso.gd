@@ -66,6 +66,14 @@ static func ganar_medallas(n: int) -> void:
 	medallas += maxi(0, n)
 
 
+# false si no te llega: entonces no se cobra nada.
+static func gastar_medallas(n: int) -> bool:
+	if medallas < n:
+		return false
+	medallas -= n
+	return true
+
+
 static func desbloquear_rey(id: String) -> bool:
 	if id == "" or id in reyes_desbloqueados:
 		return false

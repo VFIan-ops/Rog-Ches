@@ -53,8 +53,8 @@ func _ready() -> void:
 # Debajo del titulo: lo que falta para el jefe o, justo despues de vencer a
 # uno, lo que te ha dado.
 func _paso() -> String:
-	if _jefe_vencido() != "":
-		return _jefe_vencido()
+	if Encrucijada.jefe_vencido(run) != "":
+		return Encrucijada.jefe_vencido(run)
 	return tr("COMBATE %d DE %d ANTES DEL JEFE") % [run.combates + 1, run.combates_por_jefe()]
 
 
@@ -185,17 +185,6 @@ func _combate_a_medias() -> void:
 	var c := ArteRun.cartel(self, tr("TIENES UN COMBATE A MEDIAS CONTRA %s") % tr(String(run.rival["nombre"])).to_upper() + "\n" + tr("EMPIEZA DE NUEVO, CONTRA EL MISMO RIVAL"), Rect2(296, 250, 560, 90), 20)
 	c.name = "AMedias"
 	ArteRun.boton(self, "VOLVER AL COMBATE", enc.volver_al_combate, "VolverCombate", Vector2(576, 390), 280)
-
-
-func _jefe_vencido() -> String:
-	if run.ultimo.is_empty() or String(run.ultimo["jefe"]) == "":
-		return ""
-	var aviso: String = tr("HAS VENCIDO A %s") % tr(Catalogo.rey(String(run.ultimo["jefe"])).nombre).to_upper()
-	if String(run.ultimo["desbloqueado"]) != "":
-		aviso += ". " + tr("REY DESBLOQUEADO")
-	if int(run.ultimo.get("medallas", 0)) > 0:
-		aviso += ". " + Encrucijada.txt_medallas(int(run.ultimo["medallas"]), true)
-	return aviso
 
 
 func _pie() -> void:

@@ -14,6 +14,7 @@ extends Control
 #    - VistaJefe: cuando toca, el jefe se presenta en su sala.
 #    - VistaPremio: la RECOMPENSA tras ganar.
 #    - VistaTienda: la TIENDA DE MEDALLAS (entre runs y tras un jefe).
+#    - VistaTablas: un combate en tablas, a pagar o dejarlo.
 #    - VistaResumen: la run acabada, con su resumen.
 #
 #  Cada cambio deja el progreso guardado en disco.
@@ -75,6 +76,8 @@ func refrescar() -> void:
 		vista = VistaInicio.new(self, false)
 	elif not run.activa:
 		vista = VistaResumen.new(self, run)
+	elif run.en_tablas:
+		vista = VistaTablas.new(self, run)
 	elif viendo_sorteo:
 		vista = VistaInicio.new(self, true)
 	elif not run.premio.is_empty():
@@ -166,7 +169,18 @@ func abandonar() -> void:
 		return
 	confirmando_abandono = false
 	if EstadoRun.actual != null:
-		EstadoRun.actual.perder()
+		EstadoRun.actual.perder("abandono")
+	refrescar()
+
+
+func repetir_tablas() -> void:
+	if EstadoRun.actual.pagar_tablas():
+		Progreso.guardar()
+		volver_al_combate()
+
+
+func acabar_en_tablas() -> void:
+	EstadoRun.actual.perder("tablas")
 	refrescar()
 
 
@@ -230,6 +244,18 @@ static func premio_principal(rec: Dictionary) -> String:
 		"cofre":
 			return TranslationServer.translate(COFRE[String(rec["rareza"])])
 	return ""
+
+
+# Justo despues de vencer a un jefe, que te ha dado. "" si no.
+static func jefe_vencido(run: EstadoRun) -> String:
+	if run == null or run.ultimo.is_empty() or String(run.ultimo["jefe"]) == "":
+		return ""
+	var aviso: String = TranslationServer.translate("HAS VENCIDO A %s") % TranslationServer.translate(Catalogo.rey(String(run.ultimo["jefe"])).nombre).to_upper()
+	if String(run.ultimo["desbloqueado"]) != "":
+		aviso += ". " + TranslationServer.translate("REY DESBLOQUEADO")
+	if int(run.ultimo.get("medallas", 0)) > 0:
+		aviso += ". " + txt_medallas(int(run.ultimo["medallas"]), true)
+	return aviso
 
 
 # "+1 MEDALLA", "3 MEDALLAS"...

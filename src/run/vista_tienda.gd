@@ -22,7 +22,8 @@ func _init(p_enc: Encrucijada) -> void:
 
 func _ready() -> void:
 	add_child(ArteRun.pantalla(ArteRun.FONDO_VITRINA))
-	ArteRun.titulo(self, tr("TIENDA DE MEDALLAS"), tr("LO QUE COMPRES ES TUYO PARA SIEMPRE: VA EN EL EQUIPO DE TODAS TUS RUNS"))
+	var aviso: String = Encrucijada.jefe_vencido(EstadoRun.actual)
+	ArteRun.titulo(self, tr("TIENDA DE MEDALLAS"), aviso if aviso != "" else tr("LO QUE COMPRES ES TUYO PARA SIEMPRE: VA EN EL EQUIPO DE TODAS TUS RUNS"))
 	ArteRun.medallas(self)
 	var fila := HBoxContainer.new()
 	fila.name = "Ofertas"
