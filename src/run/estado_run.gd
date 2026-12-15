@@ -17,9 +17,9 @@ extends RefCounted
 #  contra un rival normal deja un PREMIO (draft, directo o cofre) que suma
 #  piezas, cartas o gambits; hasta cobrarlo no se elige el siguiente rival.
 #  De los gambits que tienes llevas equipados los de tus huecos (2, 3 con
-#  el Soberano). Hasta 4 de tus piezas pueden ser FAVORITAS: tu tienda del
-#  combate las ofrece mas a menudo. Los gambits y las favoritas se eligen en
-#  la Coleccion, antes de cada combate.
+#  el Soberano). Una de tus piezas de cada rareza puede ser FAVORITA: tu
+#  tienda del combate la ofrece mas a menudo. Los gambits y las favoritas se
+#  eligen en la Coleccion, antes de cada combate.
 #
 #  EL CAMPO: cada rival (el jefe tambien) trae su tablero (Forma: lado y
 #  forma) y su terreno (Terreno), que se ven en su ficha. Los primeros
@@ -35,7 +35,7 @@ const NIVEL_MAX := 4
 const OPCIONES := 3
 const EQUIPO_INICIAL := {"comun": 1, "rara": 2, "epica": 1, "legendaria": 1}
 const MAZO_INICIAL := {"comun": 8, "rara": 6, "epica": 4, "legendaria": 2}
-const MAX_FAVORITAS := 4
+const MAX_FAVORITAS := 4          # una por rareza
 const COMBATES_LLANOS := 2
 
 # Fuerza (1-5) segun la amenaza. Al principio de la run se comprime: los
@@ -297,13 +297,18 @@ func equipar(id: String) -> bool:
 
 
 # Marca o desmarca una pieza de tu equipo como favorita: tu tienda del
-# combate la ofrece mas a menudo (como a los rivales, Tienda.favoritas).
+# combate la ofrece mas a menudo (como a los rivales, Tienda.favoritas). Hay
+# una por rareza: la nueva le quita el sitio a la que hubiera de la suya.
 func marcar_favorita(id: String) -> bool:
 	if id in favoritas:
 		favoritas.erase(id)
 		return true
-	if not id in piezas or favoritas.size() >= MAX_FAVORITAS:
+	if not id in piezas:
 		return false
+	var rareza: String = Catalogo.pieza(id).rareza
+	for otra: String in favoritas.duplicate():
+		if Catalogo.pieza(otra).rareza == rareza:
+			favoritas.erase(otra)
 	favoritas.append(id)
 	return true
 
@@ -397,7 +402,10 @@ static func desde_dict(d: Dictionary) -> EstadoRun:
 		if d.has(k):
 			r.set(k, d[k])
 	for k: String in LISTAS:
-		(r.get(k) as Array).assign(d.get(k, []))
+		if k != "favoritas":
+			(r.get(k) as Array).assign(d.get(k, []))
+	for id: String in d.get("favoritas", []):
+		r.marcar_favorita(id)   # respeta la de una por rareza
 	r.rng.seed = int(d.get("rng_seed", 0))
 	r.rng.state = int(d.get("rng_state", 0))
 	return r

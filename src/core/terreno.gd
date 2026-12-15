@@ -294,7 +294,7 @@ static func _volcan(c: Combate) -> void:
 		for casilla: Vector2i in arden:
 			var p: Pieza = t.pieza_en(casilla)
 			if p != null and not p.es_rey():
-				t.capturar(casilla)
+				t.explotar(casilla)
 		c.erupcion.emit(arden)
 		c.aviso.emit("EL VOLCAN ENTRA EN ERUPCION", "")
 	if c.turno.numero <= 1 or c.turno.numero % VOLCAN_CADA != 0:

@@ -21,7 +21,8 @@ extends Control
 #
 #  ANTES DE CADA COMBATE de la run se abre PREPARANDO: EMPEZAR COMBATE en
 #  vez de la flecha, y un clic en una pieza de tu equipo la hace FAVORITA
-#  (la estrella; tu tienda la ofrece mas) y en un gambit tuyo lo equipa.
+#  (la estrella, una por rareza; tu tienda la ofrece mas) y en un gambit
+#  tuyo lo equipa. Las piezas especiales no salen: no se pueden preparar.
 # =========================================================
 
 const MENU := "res://src/menus/menu_principal.tscn"
@@ -170,7 +171,7 @@ func pulsar(id: String) -> void:
 		return
 	if not (run.marcar_favorita(id) if es_pieza else run.equipar(id)):
 		Sonido.efecto("error")
-		_contar("Quita antes una favorita." if es_pieza else "Quita antes un gambit.")
+		_contar("Quita antes un gambit.")
 		return
 	Sonido.efecto("seleccionar")
 	Progreso.guardar()
@@ -207,7 +208,7 @@ func _contar(aviso: String = "") -> void:
 	if aviso == "":
 		color = ArteCombate.VERDE
 		if preparando:
-			aviso = {"pieza": "Pulsa una pieza tuya para hacerla favorita.", "gambit": "Pulsa un gambit tuyo para llevarlo."}.get(pestana, "")
+			aviso = {"pieza": "Favorita: una por rareza. Pulsa una pieza tuya.", "gambit": "Pulsa un gambit tuyo para llevarlo."}.get(pestana, "")
 	_configuracion.add_child(ArteColeccion.rotulo(aviso, Rect2(779, 581, 310, 24), 11, color))
 
 
@@ -219,6 +220,8 @@ func elegir_pestana(p: String) -> void:
 	_vaciar(_tapete)
 	_vaciar(_rejilla)
 	var ids: Array[String] = ids_de(p)
+	if preparando:
+		ids = ids.filter(func(id: String) -> bool: return estado(p, id) != "especial")
 	var cuantas: String = "%d/%d" % [tengo(p, ids), ids.size()]
 	if p == "pieza":
 		_filas_de_piezas(ids)

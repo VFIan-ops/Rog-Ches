@@ -194,6 +194,8 @@ func prueba_coleccion_prepara_el_combate() -> String:
 	var pieza: String = run.piezas[0]
 	if c.find_child("EmpezarCombate", true, false) == null or c.find_child("Volver", true, false) != null:
 		motivo = "preparando no sale EMPEZAR COMBATE en vez de VOLVER"
+	elif c.find_child("arconte", true, false) != null or c.find_child("caballo_torre", true, false) != null:
+		motivo = "preparando salen piezas que no estan en la tienda"
 	else:
 		var rejilla: Node = c.find_child("Rejilla", true, false)
 		(rejilla.get_node(pieza) as Button).pressed.emit()

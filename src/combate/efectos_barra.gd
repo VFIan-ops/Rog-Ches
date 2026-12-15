@@ -6,9 +6,8 @@ extends Control
 #  (marfil) y los del rival (gris), cada uno con cuantos hay y apagado si no
 #  hay ninguno. Al pasar el raton sale debajo una placa con la lista: el
 #  simbolo de su clase (movimiento, economia, potenciador, proteccion o
-#  tablero), la carta y cuanto le queda, primero los que acaban antes. Son
-#  los efectos de cartas que duran (TableroEstado.efectos): los gambits ya
-#  estan en la mesa.
+#  tablero), de que es, cuanto le queda y lo que hace. Que hay en cada bando
+#  lo dice EfectosActivos.
 # =========================================================
 
 const MEDALLON: Array[Texture2D] = [
@@ -27,7 +26,7 @@ const TITULO_COLOR: Array[Color] = [ArteCombate.ORO, Color("b4bac2")]
 const LADO := 24.0                  # el de cada medallon
 const PASO := 28.0                  # de un centro al otro
 const APAGADO := 0.45               # el medallon sin efectos
-const ANCHO_LISTA := 300.0
+const ANCHO_LISTA := 330.0
 const MARGEN := 12.0                # dentro de la placa
 const LADO_SIMBOLO := 16.0
 
@@ -85,7 +84,7 @@ func _centro(i: int) -> Vector2:
 
 func _draw() -> void:
 	for i: int in 2:
-		var n: int = lineas(_bando(i)).size() if combate != null else 0
+		var n: int = EfectosActivos.de(combate, _bando(i), mio).size() if combate != null else 0
 		var c: Vector2 = _centro(i)
 		var tinte := Color(1, 1, 1, 1.0 if n > 0 else APAGADO)
 		draw_texture_rect(MEDALLON[i], Rect2(c - Vector2.ONE * LADO / 2.0, Vector2.ONE * LADO), false, tinte)
@@ -104,51 +103,6 @@ func _insignia(c: Vector2, texto: String) -> void:
 	draw_string(f, c + Vector2(-ancho / 2.0, f.get_ascent(tam) / 2.0 - 1.0), texto, HORIZONTAL_ALIGNMENT_LEFT, -1, tam, ArteCombate.CREMA)
 
 
-# Las lineas de un bando: [clase, texto con bbcode], primero las que acaban
-# antes y al final las que duran siempre.
-func lineas(bando: String) -> Array:
-	var con_turnos: Array = []
-	var siempre: Array = []
-	var efectos: Dictionary = combate.tablero.efectos.get(bando, {})
-	for id: String in efectos:
-		var def: CartaDef = Catalogo.carta(id)
-		if def == null:
-			continue
-		var e: Dictionary = efectos[id]
-		var turnos: int = int(e["turnos"])
-		var queda: String
-		if int(e["espera"]) > 0:
-			queda = tr("en espera")
-		elif turnos == 0:
-			queda = tr("este turno")
-		elif turnos > 0:
-			queda = tr("1 turno") if turnos == 1 else tr("%d turnos") % turnos
-		var texto: String = tr(def.nombre)
-		if queda != "":
-			texto += " [color=#%s]· %s[/color]" % [ArteCombate.GRIS.to_html(false), queda]
-		var linea: Array = [EfectosBarra.clase(def), texto]
-		if turnos < 0:
-			siempre.append(linea)
-		else:
-			con_turnos.append([turnos, linea])
-	con_turnos.sort_custom(func(a: Array, b: Array) -> bool: return int(a[0]) < int(b[0]))
-	var out: Array = []
-	for par: Array in con_turnos:
-		out.append(par[1])
-	return out + siempre
-
-
-# La clase de una carta, por sus etiquetas (la de su simbolo).
-static func clase(def: CartaDef) -> String:
-	for e: String in def.etiquetas:
-		match e:
-			"movimiento", "economia", "proteccion":
-				return e
-			"tablero", "enemigo":
-				return "tablero"
-	return "potenciador"
-
-
 # La placa con la lista del medallon i, debajo de el (-1 la quita).
 func _mostrar(i: int) -> void:
 	_encima = i
@@ -160,11 +114,12 @@ func _mostrar(i: int) -> void:
 	for f: Node in _filas.get_children():
 		_filas.remove_child(f)
 		f.queue_free()
-	var todas: Array = lineas(_bando(i))
+	var todas: Array[Dictionary] = EfectosActivos.de(combate, _bando(i), mio)
+	for e: Dictionary in todas:
+		var queda: String = " [color=#%s]· %s[/color]" % [ArteCombate.GRIS.to_html(false), e["queda"]] if e["queda"] != "" else ""
+		_filas.add_child(_fila(String(e["clase"]), "[color=#%s]%s[/color]%s\n%s" % [ArteCombate.ORO.to_html(false), e["nombre"], queda, e["texto"]]))
 	if todas.is_empty():
-		todas = [["", "[color=#%s]%s[/color]" % [ArteCombate.GRIS.to_html(false), tr("Nada activo ahora mismo")]]]
-	for l: Array in todas:
-		_filas.add_child(_fila(String(l[0]), String(l[1])))
+		_filas.add_child(_fila("", "[color=#%s]%s[/color]" % [ArteCombate.GRIS.to_html(false), tr("Nada activo ahora mismo")]))
 	var alto: float = _filas.position.y + _filas.get_combined_minimum_size().y + MARGEN - 2.0
 	_lista.size = Vector2(ANCHO_LISTA, alto)
 	var x: float = clampf(global_position.x + _centro(i).x - 24.0, 8.0, get_viewport_rect().size.x - 8.0 - ANCHO_LISTA)

@@ -421,24 +421,73 @@ func prueba_la_boca_de_tabula_se_traga_la_pieza() -> String:
 	return "bien" if suya and not queda else "boca %s, sprite suyo %s, queda %s" % [boca != null, suya, queda]
 
 
-# Los efectos de cartas de cada bando, en la barra: los que acaban antes
-# primero, con el simbolo de su clase.
+# Lo que explota se lleva su sprite, hecho pedazos, y deja libre la casilla.
+func prueba_la_explosion_parte_la_pieza() -> String:
+	var esc: Node = _montar()
+	var c: Combate = esc.get("combate")
+	var tab: TableroVista = esc.get_node("Tablero")
+	var donde := Vector2i(3, 4)
+	c.tablero.colocar(donde, "torre", Bando.NEGRAS)
+	var suyo: Sprite2D = tab.sprite_en(donde)
+	c.tablero.explotar(donde)
+	var fx: FxExplosion = null
+	for n: Node in tab.capa_fx.get_children():
+		if n is FxExplosion:
+			fx = n
+	if fx == null or suyo.get_parent() != fx or tab.sprite_en(donde) != null or c.tablero.hay_pieza(donde):
+		esc.free()
+		return "la explosion no se lleva la pieza"
+	fx._process(FxExplosion.FOGONAZO)
+	var pedazos: int = fx.find_children("*", "Sprite2D", true, false).size() - 1   # y la pieza, que se va
+	esc.free()
+	return "bien" if pedazos == FxExplosion.REJILLA * FxExplosion.REJILLA else "sale en %d pedazos" % pedazos
+
+
+# Los efectos de cada bando, en la barra: los que acaban antes primero y al
+# final la pasiva del rey, cada uno con lo que hace.
 func prueba_los_efectos_salen_en_la_barra() -> String:
 	var esc: Node = _montar()
 	var c: Combate = esc.get("combate")
+	c.reyes[Bando.NEGRAS] = "verdugo"
+	c.tablero.poner_rey(Bando.NEGRAS, Catalogo.rey("verdugo"))
 	c.poner_efecto(Bando.BLANCAS, "buen_regateador", 2)
 	c.poner_efecto(Bando.BLANCAS, "carga_de_caballeria", 0)
 	c.poner_efecto(Bando.NEGRAS, "campo_encantado", 3)
-	var efectos: EfectosBarra = (esc.get("hud") as HudCombate).efectos
-	var tuyas: Array = efectos.lineas(Bando.BLANCAS)
-	var suyas: Array = efectos.lineas(Bando.NEGRAS)
+	var tuyas: Array[Dictionary] = EfectosActivos.de(c, Bando.BLANCAS, Bando.BLANCAS)
+	var suyas: Array[Dictionary] = EfectosActivos.de(c, Bando.NEGRAS, Bando.BLANCAS)
+	var barra: EfectosBarra = (esc.get("hud") as HudCombate).efectos
+	(barra.get_node("Zona1") as Control).mouse_entered.emit()
+	var lista: Control = barra.get_node("Lista")
+	var filas: int = 0
+	for n: Node in lista.find_children("*", "RichTextLabel", true, false):
+		filas += 1
+		if not String(TranslationServer.translate(suyas[0]["texto"])) in (n as RichTextLabel).text and filas == 1:
+			filas = -99
+	var se_ve: bool = lista.visible
 	esc.free()
-	if tuyas.size() != 2 or suyas.size() != 1:
+	if tuyas.size() != 2 or suyas.size() != 2:
 		return "tuyos %d, del rival %d" % [tuyas.size(), suyas.size()]
-	var primera: String = TranslationServer.translate(Catalogo.carta("carga_de_caballeria").nombre)
-	if not String(tuyas[0][1]).begins_with(primera):
-		return "la primera es '%s'" % tuyas[0][1]
-	return "bien" if String(tuyas[1][0]) == "economia" else "el regateador es de '%s'" % tuyas[1][0]
+	if tuyas[0]["nombre"] != TranslationServer.translate(Catalogo.carta("carga_de_caballeria").nombre):
+		return "la primera es '%s'" % tuyas[0]["nombre"]
+	if tuyas[1]["clase"] != "economia":
+		return "el regateador es de '%s'" % tuyas[1]["clase"]
+	if suyas[0]["texto"] != TranslationServer.translate("Tus piezas no pueden moverse en diagonal."):
+		return "el campo encantado del rival dice '%s'" % suyas[0]["texto"]
+	if suyas[1]["queda"] != "0/3":
+		return "la cuenta del Verdugo es '%s'" % suyas[1]["queda"]
+	return "bien" if se_ve and filas == 2 else "la lista no los ensena"
+
+
+# Todo lo que puede quedarse activo dice lo que hace, de los dos lados.
+func prueba_cada_efecto_se_explica() -> String:
+	for id: String in EfectosActivos.CARTA:
+		if Catalogo.carta(id) == null or (EfectosActivos.CARTA[id] as Array).size() != 2:
+			return "%s no es una carta o le falta una cara" % id
+	for id: String in Catalogo.todos("reyes"):
+		var pasiva: String = Catalogo.rey(id).pasiva
+		if pasiva != "" and not EfectosActivos.PASIVA_RIVAL.has(pasiva):
+			return "la pasiva %s no se explica" % pasiva
+	return "bien"
 
 
 # ------------------------------------------------------------ arte (10b)

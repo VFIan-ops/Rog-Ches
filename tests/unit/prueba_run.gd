@@ -406,23 +406,30 @@ func prueba_gambits_se_equipan_hasta_los_huecos() -> String:
 	return "bien" if s.equipados.size() == 3 else "el Soberano no lleva 3"
 
 
-func prueba_favoritas_hasta_cuatro_y_de_tu_equipo() -> String:
+func prueba_una_favorita_por_rareza_y_de_tu_equipo() -> String:
 	var r := EstadoRun.nueva("estandar", 43)
-	for i: int in EstadoRun.MAX_FAVORITAS:
-		if not r.marcar_favorita(r.piezas[i]):
-			return "no se marca la favorita %d" % (i + 1)
-	if r.marcar_favorita(r.piezas[EstadoRun.MAX_FAVORITAS]):
-		return "se marca una quinta"
+	for id: String in r.piezas:
+		if not r.marcar_favorita(id) or not id in r.favoritas:
+			return "no se marca %s" % id
+	if r.favoritas.size() != EstadoRun.MAX_FAVORITAS:
+		return "quedan %d favoritas" % r.favoritas.size()
+	var raras: Array = r.piezas.filter(func(id: String) -> bool: return Catalogo.pieza(id).rareza == Rareza.RARA)
+	if not raras[-1] in r.favoritas or raras[0] in r.favoritas:
+		return "la segunda rara no le quita el sitio a la primera"
 	var fuera: String = ""
 	for id: String in Catalogo.todos("piezas"):
 		if not id in r.piezas:
 			fuera = id
 			break
-	r.marcar_favorita(r.piezas[0])
+	r.marcar_favorita(r.favoritas[0])
 	if r.marcar_favorita(fuera):
 		return "se marca una pieza que no es de tu equipo"
-	var otra: EstadoRun = EstadoRun.desde_dict(r.a_dict())
-	return "bien" if otra.favoritas == r.favoritas and r.favoritas.size() == 3 else "las favoritas no se guardan"
+	var d: Dictionary = r.a_dict()
+	var otra: EstadoRun = EstadoRun.desde_dict(d)
+	if otra.favoritas != r.favoritas or r.favoritas.size() != 3:
+		return "las favoritas no se guardan"
+	d["favoritas"] = raras
+	return "bien" if EstadoRun.desde_dict(d).favoritas.size() == 1 else "se cargan dos favoritas raras"
 
 
 func prueba_tienda_solo_ofrece_tu_equipo() -> String:

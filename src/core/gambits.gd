@@ -115,7 +115,7 @@ static func al_empezar_turno(c: Combate, bando: String) -> void:
 				var sitio: Array[Vector2i] = _casillas_al_azar(c, bando, 1)
 				if not sitio.is_empty():
 					if t.hay_pieza(sitio[0]):
-						t.capturar(sitio[0])
+						t.explotar(sitio[0])
 					t.bloquear(sitio[0])
 					c.meteorito.emit(sitio[0])
 					c.aviso.emit("¡METEORITO!", bando)
@@ -182,7 +182,7 @@ static func tras_captura(c: Combate, quien: String, hasta: Vector2i, p: Pieza, c
 		for d: Vector2i in [Vector2i.ZERO] + Movimientos.OCHO:
 			var v2: Pieza = t.pieza_en(hasta + d)
 			if v2 != null and v2.bando == quien and not v2.es_rey() and not v2.es_objeto():
-				t.capturar(hasta + d)
+				t.explotar(hasta + d)
 		c.aviso.emit("EXITUM: ¡EXPLOTA!", capturada.bando)
 		return
 	# Instabilis (del rival): 1/3 la captora muere

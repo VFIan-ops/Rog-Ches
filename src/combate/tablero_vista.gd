@@ -182,6 +182,7 @@ func montar(c: Combate) -> void:
 	for bando: String in [Bando.BLANCAS, Bando.NEGRAS]:
 		for casilla: Vector2i in t.casillas_de(bando):
 			_crear_sprite(casilla, t.pieza_en(casilla))
+	t.explosion.connect(_al_explotar)
 	t.pieza_capturada.connect(_al_capturar)
 	t.pieza_movida.connect(_al_mover)
 	t.pieza_retirada.connect(_al_retirar)
@@ -771,6 +772,16 @@ func _al_capturar(c: Vector2i, p: Pieza) -> void:
 		Fx.temblor(self, 4.0, 0.2))
 
 
+# Llega antes que _al_capturar: se lleva el sprite para partirlo.
+func _al_explotar(c: Vector2i) -> void:
+	if oculta(c):
+		return
+	var s: Sprite2D = _sprites.get(c, null) as Sprite2D
+	_sprites.erase(c)
+	FxExplosion.crear(capa_fx, _centro_de(c), s)
+	Fx.temblor(self, 8.0, 0.3)
+
+
 func _al_mover(desde: Vector2i, hasta: Vector2i) -> void:
 	var s: Sprite2D = _sprites.get(desde, null) as Sprite2D
 	_sprites.erase(desde)
@@ -916,7 +927,7 @@ func _al_caer_anillo(_a: int, casillas: Array[Vector2i]) -> void:
 
 func _al_caer_meteorito(c: Vector2i) -> void:
 	Fx.destello(capa_fx, Rect2(origen(c), Vector2(LADO, LADO)), Color(COLOR_BOMBA, 0.8), 0.5)
-	Fx.estallido(capa_fx, _centro_de(c), COLOR_BOMBA, 28, 220.0)
+	FxExplosion.crear(capa_fx, _centro_de(c), null, FxExplosion.GRANDE)
 	Fx.anillo(capa_fx, _centro_de(c), COLOR_BOMBA, 70.0, 6.0, 0.5)
 	Fx.temblor(self, 10.0, 0.4)
 

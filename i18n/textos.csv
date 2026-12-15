@@ -119,8 +119,12 @@ Ahora la pestana PIEZAS.,Now the PIECES tab.
 Ahora usa la carta que guardaste. Abre la pestana CARTAS ({inventario}).,Now use the card you kept. Open the CARDS tab ({inventario}).
 Ahorra oro para comprar piezas caras.,Saves gold to buy expensive pieces.
 Ajedrezado,Checkered
+"Al acabar cada turno, su fuente cura a sus piezas adyacentes.","At the end of each turn, their fountain heals their adjacent pieces."
+"Al acabar cada turno, tu fuente cura a tus piezas adyacentes.","At the end of each turn, your fountain heals your adjacent pieces."
 "Al capturar, 1/2 de ganar un movimiento extra; 1/4 para el siguiente (limite 2).","On a capture, 1/2 chance of an extra move; 1/4 for the next one (max 2)."
 "Al capturar, las piezas rivales adyacentes a la casilla de captura sangran.","When you capture, enemies adjacent to the capture square bleed."
+Al capturar: 1 de cada 3 veces mueve otra vez y 1 de cada 5 su pieza muere.,On capture: 1 in 3 they move again and 1 in 5 their piece dies.
+Al capturar: 1 de cada 3 veces mueves otra vez y 1 de cada 5 tu pieza muere.,On capture: 1 in 3 you move again and 1 in 5 your piece dies.
 "Al capturar: 1/3 mov. extra, 1/5 morir","On capture: 1/3 extra move, 1/5 death"
 Al capturar: 50% de movimiento extra; 25% el siguiente.,On capture: 50% extra move chance; 25% for the next.
 "Al empezar tu turno, lanza una moneda. Cara: +1 movimiento. Cruz: pierdes 5 de oro.","At the start of your turn, flip a coin. Heads: +1 move. Tails: lose 5 gold."
@@ -339,6 +343,7 @@ Caballo Alfil,Bishop Knight
 Caballo Arquero,Archer Knight
 Caballo Guerrero,Warrior Knight
 Caballo Torre,Rook Knight
+Cada 3 capturas gana un movimiento extra.,Every 3 captures they gain an extra move.
 Cada 3 capturas ganas un movimiento extra.,Every 3 captures you gain an extra move.
 "Cada 3 turnos congela 4 casillas al azar, nunca sobre tus piezas.","Every 3 turns, freezes 4 random squares, never on your pieces."
 "Cada 3 turnos devora, bloquea o revive una pieza.","Every 3 turns: devours, blocks, or revives a piece."
@@ -351,13 +356,21 @@ Cada 5 turnos envenena las piezas rivales en 6 casillas al azar.,"Every 5 turns,
 Cada 5 turnos sortea 6 casillas sin piezas tuyas y envenena a las rivales que estén en ellas.,"Every 5 turns, picks 6 random squares without your pieces and poisons any enemy pieces on them."
 Cada bando solo ve alrededor de sus piezas y lo que las amenaza.,Each side only sees around its own pieces and whatever threatens them.
 Cada pieza en una casilla de oro da 2 de oro a su dueño al empezar su turno.,Each piece on a gold square gives its owner 2 gold at the start of their turn.
+Cada segunda pieza que pierde vuelve como peón.,Every second piece they lose returns as a pawn.
 Cada segunda pieza que pierdes vuelve como peón.,Every second piece you lose returns as a pawn.
+Cada turno aparece una pieza suya al azar.,A random enemy piece appears each turn.
 "Cada turno aparece una pieza tuya al azar, el resto de la partida.",A random allied piece appears each turn for the rest of the battle.
+Cada turno aparece una pieza tuya al azar.,A random piece of yours appears each turn.
+Cada turno protege a una pieza suya al azar (nunca la misma dos turnos seguidos).,"Each turn, protects one of their pieces at random (never the same one twice in a row)."
 Cada turno protege a una pieza tuya al azar (nunca la misma dos turnos seguidos).,Each turn it protects a random piece of yours (never the same one twice in a row).
 "Cada turno puedes desplegar 2 piezas y usar 2 cartas.
 Lo tienes en los contadores de arriba.","Each turn you can deploy 2 pieces and play 2 cards.
 The counters up top keep track."
 Cada turno puedes usar hasta 2 cartas. Ya has gastado las 2 de este turno.,Each turn you can use up to 2 cards. You have already used both this turn.
+"Cada turno, moneda: dobla su oro o lo pierde todo.","Each turn, coin flip: they double their gold or lose it all."
+"Cada turno, moneda: doblas tu oro o lo pierdes todo.","Each turn, coin flip: double your gold or lose it all."
+"Cada vez que su bruja captura, revive una pieza suya.","Each time their witch captures, they revive one of their pieces."
+"Cada vez que tu bruja captura, revives una pieza tuya.","Each time your witch captures, you revive one of your pieces."
 Cambia de sitio dos piezas tuyas.,Swap two of your pieces.
 Cambia de sitio una pieza rival con una tuya de igual o mayor rareza.,Swap an enemy piece with one of your pieces of equal or higher rarity.
 "Cambia de sitio una pieza rival con una tuya de su rareza, una menos o mayor.","Swap an enemy piece with one of yours of its rarity, one lower or higher."
@@ -457,6 +470,8 @@ Cráter,Crater
 Cuadrado,Square
 Cualquier pieza común puede usar la infantería,Any common piece can use the infantry move
 "Cuando lo tengas, CONFIRMA.","When you're done, CONFIRM."
+"Cuando se acabe, devuelve 30 de oro.","When it ends, they pay back 30 gold."
+"Cuando se acabe, devuelves 30 de oro.","When it ends, you pay back 30 gold."
 "Cuando te capturan una pieza, 1/3 de explotar y destruir a la captora y las piezas rivales adyacentes.","When one of your pieces is captured, 1/3 chance it explodes and destroys the captor and the adjacent rival pieces."
 Cuatro pilares,Four pillars
 Cuatro vados,Four fords
@@ -503,6 +518,7 @@ Desbloquear %s,Unlock %s
 Desbloqueos permanentes,Permanent unlocks
 Desertor: el peón capturado se une a ti a mitad de precio. Cómpralo.,Deserter: the captured pawn joins your side at half price. Buy it.
 Desplaza tu torre hacia el peón.,Move your rook onto the pawn.
+Despliega 3 piezas por turno en vez de 2.,Deploys 3 pieces per turn instead of 2.
 Despliegas 3 piezas por turno en vez de 2.,You deploy 3 pieces per turn instead of 2.
 Devuelves lo mismo que te dio: 25.,Repay only what you borrowed: 25.
 Diagonal,Diagonal
@@ -725,8 +741,10 @@ El rival no puede moverse en diagonal,The rival cannot move diagonally
 El rival no puede usar cartas,The rival cannot use cards
 El rival no puede usar cartas en sus 2 próximos turnos.,The enemy cannot play cards for their next 2 turns.
 El rival no puede usar cartas en sus 3 próximos turnos.,The rival cannot use cards during its next 3 turns.
+El rival no puede usar cartas.,The enemy cannot use cards.
 El rival se aparta...,The rival steps aside...
 El rival solo puede mover su ultima pieza,The rival can only move their last piece
+"El rival solo puede mover su última pieza movida, salvo para salvar al rey.","The enemy can only move their last moved piece, except to save the king."
 El rival solo ve al alcance de sus piezas.,Enemies only see within reach of their pieces.
 "El rival tambien compra, despliega piezas y USA CARTAS. Cuando juega una, te la ensena asi.","The rival also buys, deploys pieces and USES CARDS. When it plays one, it shows you like this."
 El sangrado que causas no se puede curar.,Bleeding you inflict cannot be cured.
@@ -865,6 +883,7 @@ SOLO PARA LA PIEZA QUE CAPTURO","FULGUR: THE EXTRA MOVE IS
 ONLY FOR THE PIECE THAT CAPTURED"
 Fallo Crítico,Critical Failure
 Faltan %d cartas por elegir,%d cards still to choose
+Favorita: una por rareza. Pulsa una pieza tuya.,Favourite: one per rarity. Click one of your pieces.
 Favoritos,Favourites
 Fiebre del Arconte,Archon Fever
 Fila de fuego,Row of fire
@@ -905,7 +924,10 @@ GUÍAS,GUIDES
 Galope,Gallop
 Gambit,Gambit
 Gambits,Gambits
+Gana 5 de oro por cada captura de un mercenario suyo.,They gain 5 gold for each capture by their mercenaries.
+Gana 8 de oro por cada pieza tuya que muera por veneno o sangrado.,They gain 8 gold for each of your pieces that dies to poison or bleeding.
 Ganas 30 de oro.,Gain 30 gold.
+Ganas 5 de oro por cada captura de un mercenario tuyo.,Gain 5 gold for each capture by your mercenaries.
 Ganas 8 de oro por cada pieza rival que muera por veneno o sangrado.,Gain 8 gold for each enemy piece that dies from poison or bleeding.
 Ganas de 14 a 28 de oro.,You gain 14 to 28 gold.
 "Ganas de 40 a 80 de oro. Cada turno, moneda: lo doblas o pierdes todo tu oro.","Gain 40 to 80 gold. Each turn, flip a coin to double your gold or lose it all."
@@ -1022,6 +1044,7 @@ Instabilis: las piezas rivales tienen 1/3 de morir al capturar,Instabilis: rival
 Instantáneo,Instant
 "Instinto de caza: se mueve y captura 1 casilla en cualquier dirección. Con 3 lobos, al moverse hará sangrar a los enemigos de alrededor.","Hunting instinct: moves and captures 1 square in any direction. With 3 wolves, moving makes adjacent enemies bleed."
 Intercambio Forzado,Forced Swap
+"Interés: al empezar su turno, +1 de oro por cada 10 que tenga (máximo +8).","Interest: at the start of their turn, +1 gold for every 10 they hold (max +8)."
 "Interés: al empezar tu turno, +1 de oro por cada 10 que tengas (máximo +8).","Interest: at the start of your turn, +1 gold for every 10 you hold (max +8)."
 Inventario,Inventory
 Inversión Dudosa,Dubious Investment
@@ -1117,7 +1140,15 @@ La primera carta es épica o superior. Mayor probabilidad de cartas de alfil y a
 La protección dura 3 turnos.,The protection lasts 3 turns.
 La puerta,The gate
 La rival puede ser un escalón más rara.,The enemy piece can be one rarity higher.
+La tienda le cuesta %d de oro menos.,Their shop costs %d less gold.
+La tienda le cuesta la mitad.,Their shop costs half.
+La tienda le cuesta un 25 % menos.,Their shop costs 25% less.
+La tienda le cuesta un 40 % menos.,Their shop costs 40% less.
 La tienda también vende SOBRES de CARTAS: efectos que usas en el momento. Compra uno.,The shop also sells card PACKS: effects you use on the spot. Buy one.
+La tienda te cuesta %d de oro menos.,Your shop costs %d less gold.
+La tienda te cuesta la mitad.,Your shop costs half.
+La tienda te cuesta un 25 % menos.,Your shop costs 25% less.
+La tienda te cuesta un 40 % menos.,Your shop costs 40% less.
 La víctima puede ser un escalón más rara.,The victim can be one rarity higher.
 La Última Legión,The Last Legion
 Laberinto,Maze
@@ -1133,6 +1164,7 @@ Pasa el raton por encima.","Cards that last (permanent or for some turns) leave 
 
 Hover over it."
 "Las cartas que no caben van a la bandeja. Pulsa la pila o {bandeja} para sacarlas, o véndelas juntas. Vacíala para abrir otro sobre.","Cards that don't fit go to the tray. Click the stack or press {bandeja} to bring them out, or sell them all. Empty it to open another pack."
+Las casillas que amenazan su rey y sus arañas envenenan a tus piezas.,Squares threatened by their king and spiders poison your pieces.
 Las casillas que amenazan tu rey y tus arañas envenenan al rival que las pise.,The squares your king and your spiders threaten poison any rival piece that steps on them.
 "Las casillas que van a caer TITILAN un par de turnos
 como aviso. Lo que quede dentro muere... incluido tu rey.
@@ -1153,6 +1185,7 @@ Deploy a piece to continue."
 Las piezas comunes solo se mueven con la infantería (o con un movimiento extra),Common pieces only move with the infantry move (or an extra move)
 Las piezas muestran una apariencia falsa.,Pieces show a False appearance.
 Las piezas que empuja quedan envenenadas.,Pushed pieces are poisoned.
+Las piezas rivales no pueden moverse en diagonal.,Enemy pieces cannot move diagonally.
 Las piezas rivales tienen 1/3 de morir al capturar.,Rival pieces have a 1/3 chance of dying when they capture.
 "Las piezas se DESPLIEGAN junto a tu rey, en las casillas marcadas. Nunca en una casilla amenazada por el rival.
 
@@ -1165,6 +1198,7 @@ Legendaria,Legendary
 Lengua,Tongue
 Llamada de la Manada,Call of the Pack
 Llanura,Plains
+Lleva 3 gambits en vez de 2.,Carries 3 gambits instead of 2.
 Llevas 3 gambits en vez de 2.,You carry 3 gambits instead of 2.
 "Lo que compras va al INVENTARIO. Tiene dos pestanas: PIEZAS y CARTAS.
 
@@ -1291,8 +1325,12 @@ Moneda. Cara: mueves 2 veces más. Cruz: se acaba tu turno.,Flip a coin. Heads: 
 Movimiento,Movement
 Muchos puentes,Many bridges
 Mueve 4 piezas distintas de su casilla,Move 4 different pieces off their square
+Mueve dos piezas distintas.,They move two different pieces.
+"Mueve otra vez, pero sin capturar.","They move again, but cannot capture."
 Mueve una pieza rival (no el rey) a donde quieras.,Move an enemy piece other than the king wherever you want.
+Mueves dos piezas distintas.,You move two different pieces.
 "Mueves otra vez este turno, pero sin capturar.",Move again this turn without capturing.
+"Mueves otra vez, pero sin capturar.","You move again, but cannot capture."
 Muralla rota,Broken wall
 Murallas,Walls
 Muro de asedio (bloquea el tablero),Siege wall (blocks the board)
@@ -1370,6 +1408,7 @@ NORMAL,NORMAL
 NUEVA PARTIDA,NEW GAME
 NUEVA RUN,NEW RUN
 Nada activo ahora mismo,Nothing active right now
+Nadie puede capturar.,Nobody can capture.
 Nadie puede mover. El combate no decide nada.,Nobody can move. This battle settles nothing.
 Nebula: el rival solo ve alrededor de sus piezas y lo que las amenaza,Nebula: the rival only sees around their pieces and whatever threatens them
 Negocio,Business
@@ -1386,6 +1425,7 @@ Pero mientras queden cartas sin resolver, NO puedes abrir otro sobre.","They don
 
 But while there are unresolved cards, you can NOT open another pack."
 No gasta en piezas comunes: espera a poder pagar algo fuerte. Al principio tendrá pocas piezas; aprovecha ese momento.,Doesn't spend on common pieces: it waits until it can afford something strong. Early on it will have few pieces; make the most of it.
+No puedes usar cartas.,You cannot use cards.
 No quedan recompensas nuevas de este tipo.,There are no new rewards of this type left.
 No sale en la tienda: lo dan las cartas,Not in the shop: cards give it
 "No se mueve por su cuenta. Encadena a una pieza rival que vea en recto o en diagonal (nunca al rey): esa pieza no puede moverse. Luego avanza por la cadena hasta 3 casillas hacia ella y, si llega, se la come.","It can't move on its own. It chains an enemy piece it sees in a straight line or diagonal (never the king): that piece can't move. Then it advances along the chain up to 3 squares toward it and, if it reaches it, captures it."
@@ -1541,6 +1581,8 @@ Persigue tu pieza más valiosa.,Hunts down your most valuable piece.
 Peón,Pawn
 Peón Chino,Chinese Pawn
 Peón Rápido,Swift Pawn
+Pierde su próximo turno.,They lose their next turn.
+Pierdes tu próximo turno.,You lose your next turn.
 Pieza,Piece
 Pieza Clave,Key Piece
 Pieza rival maldita (Mal de Ojo),Rival piece cursed (Evil Eye)
@@ -1586,14 +1628,14 @@ Pulsa REROLL para renovar la tienda.,Press REROLL to refresh the shop.
 Pulsa la pila (o la tecla {bandeja}) para sacarlas a la mesa.,Click the stack (or press {bandeja}) to bring them onto the table.
 Pulsa para cerrar,Click to close
 Pulsa un gambit tuyo para llevarlo.,Click one of your gambits to equip it.
-Pulsa una pieza tuya para hacerla favorita.,Click one of your pieces to favourite it.
 Pulso Telúrico,Tectonic Pulse
 QUEDA 1 PIEZA,1 PIECE REMAINS
 QUEDAN %d PIEZAS,%d PIECES REMAIN
 QUITA EL SOBRE Y LAS CARTAS QUE SE HAYAN QUEDADO EN LA MESA,REMOVES THE PACK AND ANY CARDS STUCK ON THE TABLE
 Quien acaba un movimiento en el hielo resbala en esa dirección hasta salir de él o chocar.,A piece that ends its move on the ice slides on in that direction until it leaves the ice or hits something.
+Quien capture a su Rosa de los Vientos muere.,Whoever captures their Compass Rose dies.
+Quien capture a tu Rosa de los Vientos muere.,Whoever captures your Compass Rose dies.
 Quita antes un gambit.,Remove a gambit first.
-Quita antes una favorita.,Remove a favourite first.
 "Quita veneno, hielo, maldición y cadenas a una pieza tuya y a tus piezas a 2 casillas. También les devuelve las diagonales.","Remove poison, freezing, curses and chains from one of your pieces and your pieces within 2 squares. They can move diagonally again."
 "Quita veneno, hielo, maldición y cadenas a una pieza tuya. También le devuelve las diagonales.","Remove poison, freezing, curses and chains from one of your pieces. It can move diagonally again."
 REBOTE,REBOUND
@@ -1882,8 +1924,12 @@ Se oculta automáticamente,Closes automatically
 Sentido Arácnido,Spider Sense
 Senuelo activo (Informacion Falsa),Decoy active (False Information)
 "Si cae tu rey, pierdes la run.","If your king falls, you lose the run."
+"Si captura tu pieza marcada, gana su precio de tienda.","If they capture your marked piece, they gain its shop price."
+"Si capturas la pieza marcada, ganas su precio de tienda.",Capture the marked piece to gain its shop price.
+"Si das jaque, pierdes esa pieza y tu turno termina.","If you give check, you lose that piece and your turn ends."
 "Si el rival da jaque en su próximo turno, pierde esa pieza y su turno termina.","If the enemy gives check on their next turn, they lose that piece and their turn ends."
 "Si el rival da jaque en sus 2 próximos turnos, pierde esa pieza y su turno termina.","If the rival checks you during its next 2 turns, it loses that piece and its turn ends."
+"Si el rival da jaque, pierde esa pieza y su turno termina.","If the enemy gives check, they lose that piece and their turn ends."
 "Si el rival da jaque, su pieza muere y acaba su turno","If the rival checks, their piece dies and their turn ends"
 "Si falla, no pierdes oro.","If it fails, you lose no gold."
 "Si la dejas a tiro de tu rey, le dispara ese turno.","If you leave it in range of your king, he shoots it that turn."
@@ -1909,6 +1955,7 @@ Click it (or press {reroll})."
 "Si sale perder oro o el turno, se vuelve a tirar.",Losing gold or your turn is rerolled.
 "Si sale perder, se vuelve a tirar.",Losing is reflipped.
 "Si sale una pieza tuya, se vuelve a tirar.","If it's one of yours, it's rerolled."
+"Si su torre bastión empuja una pieza contra algo, la pieza muere.","If their bastion rook pushes a piece into something, the piece dies."
 "Si te capturan una pieza, tu proximo turno tienes +1 movimiento (no acumula).","If one of your pieces is captured, next turn you get +1 move (does not stack)."
 "Si tienes 3 piezas o menos en el tablero (incluido el rey), tienes 2 movimientos por turno.","If you have 3 or fewer pieces on the board (including your king), you get 2 moves per turn."
 "Si tu torre bastión empuja una pieza contra algo, la pieza muere.","If your bastion rook pushes a piece into an obstacle, that piece dies."
@@ -1932,9 +1979,28 @@ Sobre temático. La primera carta pertenece a su tema: suerte y bruja. Las carta
 Sobre temático. La primera carta pertenece a su tema: tablero y rosa de los vientos. Las cartas del tema tienen mayor probabilidad de aparecer.,Themed pack. The first card belongs to its theme: board and compass rose. Theme cards are more likely to appear.
 Sobrevive 10 turnos,Survive 10 turns
 Solo puedes mover tu última pieza,You can only move your last piece
+"Solo puedes mover tu última pieza movida, salvo para salvar al rey.","You can only move your last moved piece, except to save the king."
+Su emperador congela lo que tenga a 2 casillas.,Their emperor freezes anything within 2 squares.
+Su lobo alfa puede andar 2 casillas donde antes andaba 1.,Their alpha wolf can walk 2 squares where it walked 1.
 Su parte de alfil atraviesa piezas.,Its bishop part passes through pieces.
+Su pieza de oro le da 3 de oro cada turno.,Their golden piece gives them 3 gold each turn.
+Su primera baja vuelve al inventario o explota.,Their first loss returns to their inventory or explodes.
+Su próxima común que capture se convierte en lo que capture.,Their next common that captures becomes what it captured.
+Su rey no puede ser atacado.,Their king cannot be attacked.
+Su tótem protege a sus piezas adyacentes hasta que lo captures.,Their totem protects their adjacent pieces until you capture it.
 Sueltas,Scattered squares
 Suerte,Luck
+Sus alfiles atraviesan piezas.,Their bishops pass through pieces.
+Sus arañas saltan más lejos y su telaraña llega más lejos.,Enemy spiders leap farther and their web reaches farther.
+Sus caballos salen ya evolucionados.,Their knights enter already evolved.
+Sus caballos se mueven dos veces cada 3 turnos.,Their knights move twice every 3 turns.
+Sus pegasos pueden saltar 3 casillas y 1 de lado.,Their pegasi can leap 3 squares and 1 sideways.
+Sus peones pueden avanzar 2 casillas.,Their pawns can advance 2 squares.
+Sus peones que lleguen al final se convierten en arcontes.,Their pawns that reach the end become archons.
+Sus piezas avanzan 1 casilla más hacia delante.,Their pieces move 1 extra square forward.
+Sus piezas también pueden moverse como el rey.,Their pieces can also move like the king.
+Sus reinas salen convertidas en arcontes.,Their queens enter as archons.
+Sus torres quedan protegidas 1 turno después de moverse.,Their rooks are protected for 1 turn after moving.
 Súper Turno,Super Turn
 TABLAS,DRAW
 "TABLAS: ni ganas ni pierdes.
@@ -2003,6 +2069,7 @@ También atraviesan baby alfiles y emperadores.,Baby bishops and emperors can al
 También protege a tus arañas.,Also protects your spiders.
 También vale para tu rey.,Also works for your king.
 Tandem Conatus: 2 movimientos con 3 piezas o menos (incluido el rey),Tandem Conatus: 2 moves with 3 or fewer pieces (including the king)
+Te anula un gambit y su primer reroll de cada turno es gratis.,"Cancels one of your gambits, and their first reroll each turn is free."
 Te espera tras %d combates,Waits after %d fights
 Te espera tras este combate,Waits after this fight
 Te prestan 25 de oro. En 2 turnos devuelves 25.,Borrow 25 gold. Repay 25 in 2 turns.
@@ -2047,25 +2114,33 @@ Tu configuracion,Your setup
 Tu configuración,Your setup
 Tu ejército inicial,Your starting army
 Tu emperador congela lo que tenga a 2 casillas el resto del combate.,Your emperor freezes targets within 2 squares for the rest of the battle.
+Tu emperador congela lo que tenga a 2 casillas.,Your emperor freezes anything within 2 squares.
 Tu gambit da oro al final de tu turno.,Your gambit earns gold at the end of your turn.
 Tu grillete captura al instante la pieza que tiene encadenada.,Your Shackle instantly captures the piece it has chained.
+Tu lobo alfa puede andar 2 casillas donde antes andaba 1.,Your alpha wolf can walk 2 squares where it walked 1.
 Tu pegaso gana un movimiento al capturar.,Your pegasus gains a move when it captures.
 "Tu pieza bebe la poción: evoluciona, se vuelve reina, se congela o muere.","Your piece drinks the potion: it evolves, becomes a queen, freezes or dies."
 "Tu pieza bebe la poción: evoluciona, se vuelve reina, se congela o muere. Si sale congelar o morir, se repite.","Your piece drinks the potion: it evolves, becomes a queen, freezes or dies. Freezing or dying is rerolled."
+Tu pieza de oro te da 3 de oro cada turno.,Your golden piece gives you 3 gold each turn.
 Tu pieza más débil evoluciona.,Your weakest piece evolves.
+Tu primera baja vuelve al inventario o explota.,Your first loss returns to your inventory or explodes.
 Tu próxima común que capture se convierte en el tipo de pieza que capturó.,Your next common piece to capture becomes the type of piece it captured.
+Tu próxima común que capture se convierte en lo que capture.,Your next common that captures becomes what it captured.
 Tu próximo turno,Your next turn
 "Tu próximo turno, la tienda cuesta un 25 % menos.",The shop costs 25% less on your next turn.
 "Tu próximo turno, la tienda cuesta un 40 % menos.",The shop costs 40% less on your next turn.
 Tu rey,Your king
 Tu rey es capturable: deben tomar todas tus piezas.,Your king can be captured: they must take all your pieces.
 Tu rey ha caido. La run termina aqui.,Your king has fallen. The run ends here.
+Tu rey no puede ser atacado.,Your king cannot be attacked.
 "Tu rey se puede capturar: ya no pierdes por jaque mate. Para vencerte hay que comerse TODAS tus piezas. Si cae tu rey, tus piezas suben un nivel y ganas un movimiento extra.","Your king can be captured: you no longer lose by checkmate. To beat you they must take ALL your pieces. If your king falls, your pieces level up and you get an extra move."
 Tu rey también salta como tus arañas.,Your king also jumps like your spiders.
 Tu tienda cuesta el doble,Your shop costs double
+Tu tótem protege a tus piezas adyacentes.,Your totem protects your adjacent pieces.
 Turbatio: baraja las piezas del rival cada 5 turnos,Turbatio: shuffles the rival's pieces every 5 turns
 Turno del rival,Rival's turn
 Turno del rival...,Rival's turn...
+Turno perdido,Lost turn
 Turnos jugados,Turns played
 Tus Reinas se convierten en Arcontes,Your Queens become Archons
 Tus alfiles atraviesan piezas.,Your bishops move through pieces.
@@ -2076,14 +2151,21 @@ Tus caballos pueden moverse dos veces,Your knights can move twice
 Tus caballos salen ya evolucionados.,Your knights arrive already evolved.
 Tus caballos se mueven dos veces cada 3 turnos.,Your knights move twice every 3 turns.
 Tus pegasos ganan un salto largo: 3 casillas y 1 de lado.,Your Pegasus pieces gain a long jump: 3 squares and 1 to the side.
+Tus pegasos pueden saltar 3 casillas y 1 de lado.,Your pegasi can leap 3 squares and 1 sideways.
 Tus peones avanzan 1 casilla si tienen paso libre.,Your pawns advance 1 square if the way is clear.
 Tus peones avanzan 2 casillas,Your pawns advance 2 squares
 Tus peones coronan una fila antes y se convierten en arcontes en vez de reinas.,Your pawns promote one rank earlier and become archons instead of queens.
 Tus peones coronan una fila antes.,Your pawns promote one rank earlier.
 Tus peones promocionan a Arconte,Your pawns promote to Archon
+Tus peones pueden avanzar 2 casillas.,Your pawns can advance 2 squares.
 Tus peones que lleguen al final se convierten en arcontes en vez de reinas.,Your pawns promote to archons instead of queens.
+Tus peones que lleguen al final se convierten en arcontes.,Your pawns that reach the end become archons.
 Tus piezas avanzan +1 casilla recta,Your pieces advance +1 straight square
+Tus piezas avanzan 1 casilla más hacia delante.,Your pieces move 1 extra square forward.
+Tus piezas no pueden moverse en diagonal.,Your pieces cannot move diagonally.
 Tus piezas son inmunes a estados,Your pieces are immune to status effects
+Tus piezas también pueden moverse como el rey.,Your pieces can also move like the king.
+Tus reinas salen convertidas en arcontes.,Your queens enter as archons.
 Tus reinas se convierten en arcontes.,Your queens turn into archons.
 Tus torres quedan protegidas 1 turno despues de moverse.,Your rooks stay protected for 1 turn after moving.
 TÓTEM: PROTEGE A LAS DE AL LADO,TOTEM: PROTECTS THE PIECES NEXT TO IT
@@ -2131,7 +2213,12 @@ Si captura, gana un movimiento.","One square in all 8 directions.
 If it captures, it gains a move."
 Una evolucion gratis cada 5 turnos.,One free evolution every 5 turns.
 Una pieza recién desplegada podrá moverse en tu próximo turno. Puedes desplegar hasta 2 piezas por turno.,A newly deployed piece can move on your next turn. You can deploy up to 2 pieces per turn.
+"Una pieza rival está maldita: 1 de cada 3 veces, falla al moverse.","An enemy piece is cursed: 1 in 3 times, it fails to move."
+Una pieza rival lleva una bomba: al explotar mueren ella y las adyacentes.,"An enemy piece carries a bomb: when it explodes, it and adjacent pieces die."
+Una pieza suya evoluciona gratis cada 5 turnos.,One of their pieces evolves for free every 5 turns.
 Una pieza tuya al azar evoluciona.,One of your pieces evolves at random.
+"Una pieza tuya está maldita: 1 de cada 3 veces, falla al moverse.","One of your pieces is cursed: 1 in 3 times, it fails to move."
+Una pieza tuya lleva una bomba: al explotar mueren ella y las adyacentes.,"One of your pieces carries a bomb: when it explodes, it and adjacent pieces die."
 Una pieza tuya se vuelve de oro: +3 de oro cada turno mientras viva.,Turn one of your pieces to gold. Gain 3 gold each turn while it lives.
 Una pieza tuya se vuelve de oro: +6 de oro cada turno mientras viva.,One of your pieces turns to gold: +6 gold each turn while it lives.
 "Una pieza tuya vuelve a tu inventario, salvo el rey.","Return one of your pieces to inventory, except the king."
@@ -2176,6 +2263,8 @@ Pulsa SEGURO.","Selling asks for confirmation: that way a hasty click won't sell
 
 Press YES."
 Veneno Lento,Slow Poison
+"Veneno, hielo y maldición no afectan a sus piezas.","Poison, ice and curses do not affect their pieces."
+"Veneno, hielo y maldición no afectan a tus piezas.","Poison, ice and curses do not affect your pieces."
 Ventisca,Blizzard
 Ver al jefe,See the boss
 Ver colección,View collection
@@ -2229,6 +2318,7 @@ mueve,moves
 mueve una común o pasa,move a common piece or end the turn
 nigromancia,necromancy
 piezas,pieces
+próximo turno,next turn
 turno,turn
 turnos,turns
 verdugos,executioners

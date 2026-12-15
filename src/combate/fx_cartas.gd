@@ -72,7 +72,7 @@ func _al_usar(bando: String, id: String) -> void:
 	var def: CartaDef = Catalogo.carta(id)
 	if def == null or vista == null:
 		return
-	var color: Color = COLOR_CLASE[EfectosBarra.clase(def)]
+	var color: Color = COLOR_CLASE[EfectosActivos.clase(def)]
 	for o: Vector2i in _objetivos:
 		if not vista.oculta(o):
 			Fx.destello(vista.capa_fx, Rect2(vista.origen(o), Vector2.ONE * TableroVista.LADO), Color(color, 0.5), 0.5)

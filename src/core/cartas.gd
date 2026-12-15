@@ -381,7 +381,7 @@ static func usar(c: Combate, bando: String, id: String, objetivo: Vector2i = Vec
 			if victimas.is_empty():
 				lado = Bando.contrario(lado)
 				victimas = _no_reyes(t, lado)
-			t.capturar(victimas[c.azar.randi_range(0, victimas.size() - 1)])
+			t.explotar(victimas[c.azar.randi_range(0, victimas.size() - 1)])
 			c.aviso.emit("¡BOOM! EXPLOTA UNA PIEZA RIVAL" if lado == rival else "¡BOOM! EXPLOTA UNA PIEZA TUYA", bando)
 		"fortuna":
 			var sobre: String = c.tienda_de(bando).sobre_al_azar(c.turno.numero)
@@ -643,7 +643,7 @@ static func _usar_tanda_2(c: Combate, bando: String, id: String, objetivo: Vecto
 			else:
 				var mias: Array[Vector2i] = _no_reyes(t, bando)
 				if not mias.is_empty():
-					t.capturar(mias[c.azar.randi_range(0, mias.size() - 1)])
+					t.explotar(mias[c.azar.randi_range(0, mias.size() - 1)])
 				c.aviso.emit("FALLO CRÍTICO: ¡EXPLOTA UNA PIEZA TUYA!", bando)
 		"ventisca":
 			var n2: int = 0
@@ -799,7 +799,9 @@ static func _explotar(c: Combate, centro: Vector2i) -> void:
 	for d: Vector2i in [Vector2i.ZERO] + Movimientos.OCHO:
 		var v: Pieza = t.pieza_en(centro + d)
 		if v != null and not v.es_rey() and not v.es_objeto():
-			t.capturar(centro + d)
+			t.explotar(centro + d)
+		elif d == Vector2i.ZERO:
+			t.explosion.emit(centro)   # Ultimo Aliento: la que cayo ya no esta
 	c.estado_cambiado.emit()
 
 
