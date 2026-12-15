@@ -404,20 +404,102 @@ func prueba_pantalla_de_encrucijada() -> String:
 
 func prueba_equipo_inicial() -> String:
 	var r := EstadoRun.nueva("estandar", 31)
+	var rarezas_piezas: Array[String] = []
+	for id: String in r.sorteo_piezas():
+		rarezas_piezas.append(Catalogo.pieza(id).rareza)
+	if rarezas_piezas != [Rareza.COMUN, Rareza.COMUN, Rareza.RARA, Rareza.EPICA, Rareza.LEGENDARIA]:
+		return "rarezas de las piezas sorteadas: %s" % str(rarezas_piezas)
 	for rareza: String in Rareza.ORDEN:
-		var n: int = 0
-		for p: String in r.piezas:
-			if Catalogo.pieza(p).rareza == rareza:
-				n += 1
-		if n != int(EstadoRun.EQUIPO_INICIAL[rareza]):
-			return "%d piezas %s en el equipo" % [n, rareza]
 		var m: int = 0
 		for c: String in r.mazo:
 			if Catalogo.carta(c).rareza == rareza:
 				m += 1
 		if m != int(EstadoRun.MAZO_INICIAL[rareza]):
 			return "%d cartas %s en el mazo" % [m, rareza]
+	if r.cartas.size() != 20 or r.mazo.size() != 20:
+		return "se empieza con %d cartas y %d en el mazo" % [r.cartas.size(), r.mazo.size()]
 	return "bien" if r.gambits.is_empty() and r.equipados.is_empty() else "se empieza con gambits"
+
+
+func prueba_las_cartas_de_premio_no_pasan_el_mazo() -> String:
+	var r := EstadoRun.nueva("estandar", 51)
+	for rareza: String in Rareza.ORDEN:
+		var nueva: String = ""
+		for id: String in Catalogo.todos("cartas"):
+			var cd: CartaDef = Catalogo.carta(id)
+			if cd.id in Cartas.IMPLEMENTADAS and cd.rareza == rareza and not id in r.mazo:
+				nueva = id
+				break
+		if nueva == "":
+			return "no hay %s libres para la prueba" % rareza
+		for k: int in 3:
+			r.anadir("carta", nueva)
+		var n: int = 0
+		for id: String in r.mazo:
+			if Catalogo.carta(id).rareza == rareza:
+				n += 1
+		if n > int(EstadoRun.MAZO_INICIAL[rareza]):
+			return "el mazo admite %d %s" % [n, rareza]
+	if r.mazo.size() > 20:
+		return "el mazo admite %d cartas" % r.mazo.size()
+	return "bien"
+
+
+func prueba_se_cambian_cartas_en_el_mazo_con_su_cupo() -> String:
+	var r := EstadoRun.nueva("estandar", 53)
+	if not r.mazo_completo() or r.mazo.size() != 20:
+		return "el mazo inicial no esta completo"
+	var comun_fuera: String = ""
+	for id: String in r.mazo:
+		if Catalogo.carta(id).rareza == Rareza.COMUN:
+			comun_fuera = id
+			break
+	var nueva: String = ""
+	for id: String in Catalogo.todos("cartas"):
+		var cd: CartaDef = Catalogo.carta(id)
+		if cd.id in Cartas.IMPLEMENTADAS and cd.rareza == Rareza.COMUN and not id in r.cartas:
+			nueva = id
+			break
+	if nueva == "":
+		return "no hay una comun libre para la prueba"
+	r.anadir("carta", nueva)
+	if not nueva in r.cartas or nueva in r.mazo:
+		return "la carta nueva debe entrar en la coleccion y no en el mazo lleno"
+	if r.marcar_carta(nueva):
+		return "entra una novena comun en el mazo"
+	if not r.marcar_carta(comun_fuera) or comun_fuera in r.mazo:
+		return "no se saca una comun del mazo"
+	if r.mazo_completo() or r.cartas_en_mazo(Rareza.COMUN) != 7:
+		return "sacar una carta debe dejar el mazo incompleto"
+	if not r.marcar_carta(nueva) or not nueva in r.mazo:
+		return "no entra la comun nueva en el hueco"
+	for rareza: String in Rareza.ORDEN:
+		if r.cartas_en_mazo(rareza) != int(EstadoRun.MAZO_INICIAL[rareza]):
+			return "el cupo de %s no se respeta" % rareza
+	return "bien" if r.mazo.size() == 20 else "el mazo no tiene 20 cartas"
+
+
+func prueba_un_mazo_de_mas_se_queda_con_20_cartas() -> String:
+	var r := EstadoRun.nueva("estandar", 55)
+	# Un guardado sin la lista de cartas y con un mazo de mas: las 20 y
+	# los premios. Todas son tuyas, pero el mazo solo puede llevar 20.
+	var extra: Array[String] = []
+	for id: String in Catalogo.todos("cartas"):
+		var cd: CartaDef = Catalogo.carta(id)
+		if cd.id in Cartas.IMPLEMENTADAS and cd.rareza == Rareza.COMUN and not id in r.mazo:
+			extra.append(id)
+			if extra.size() == 3:
+				break
+	r.mazo.append_array(extra)
+	var d: Dictionary = r.a_dict()
+	d.erase("cartas")
+	var otra: EstadoRun = EstadoRun.desde_dict(d)
+	if otra.mazo.size() != 20 or not otra.mazo_completo():
+		return "el mazo de mas no se recorta a 20: %d" % otra.mazo.size()
+	for id: String in extra:
+		if not id in otra.cartas:
+			return "la carta %s se pierde al recortar" % id
+	return "bien"
 
 
 func prueba_ganar_deja_un_premio_sin_repetidos() -> String:
@@ -429,7 +511,7 @@ func prueba_ganar_deja_un_premio_sin_repetidos() -> String:
 	if r.elegir(0):
 		return "se puede elegir rival con el premio sin cobrar"
 	for it: Dictionary in r.premio["items"]:
-		var ya: Array = {"pieza": r.piezas, "carta": r.mazo, "gambit": r.gambits}[it["tipo"]]
+		var ya: Array = {"pieza": r.piezas, "carta": r.cartas, "gambit": r.gambits}[it["tipo"]]
 		if it["id"] in ya:
 			return "el premio ofrece %s, que ya tienes" % it["id"]
 	r.cobrar(range(int(r.premio["elegir"])))
@@ -443,20 +525,22 @@ func prueba_draft_pide_los_justos() -> String:
 		return "el draft no trae 4 opciones"
 	if r.cobrar([0]) or r.cobrar([1, 1]):
 		return "se cobra con menos elegidos o repetidos"
-	var antes: int = r.mazo.size()
+	var antes: int = r.cartas.size()
 	var a: String = r.premio["items"][1]["id"]
-	if not r.cobrar([1, 3]) or r.mazo.size() != antes + 2 or not a in r.mazo:
-		return "las dos elegidas no entran en el mazo"
+	if not r.cobrar([1, 3]) or r.cartas.size() != antes + 2 or not a in r.cartas:
+		return "las dos elegidas no entran en la coleccion de la run"
+	if r.mazo.size() != 20 or not r.mazo_completo():
+		return "cobrar un premio con el mazo lleno lo cambia"
 	return "bien"
 
 
 func prueba_directo_y_cofre_se_llevan_enteros() -> String:
 	var r := EstadoRun.nueva("estandar", 37)
 	r.premio = r.generar_premio({"modo": "directo", "tipo": "carta", "rareza": "comun", "cuantas": 3})
-	var antes: int = r.mazo.size()
+	var antes: int = r.cartas.size()
 	r.cobrar()
-	if r.mazo.size() != antes + 3:
-		return "el directo de 3 comunes da %d" % (r.mazo.size() - antes)
+	if r.cartas.size() != antes + 3:
+		return "el directo de 3 comunes da %d" % (r.cartas.size() - antes)
 	var rec: Dictionary = {"modo": "cofre", "rareza": "epica", "huecos": [
 		{"tipo": "carta", "rareza": "rara"}, {"tipo": "pieza", "rareza": "epica"}, {"tipo": "gambit", "rareza": "legendaria"}]}
 	r.premio = r.generar_premio(rec)
@@ -493,15 +577,15 @@ func prueba_gambits_se_equipan_hasta_los_huecos() -> String:
 
 
 func prueba_una_favorita_por_rareza_y_de_tu_equipo() -> String:
-	var r := EstadoRun.nueva("estandar", 43)
+	var r := EstadoRun.new()
+	r.piezas.assign(["peon", "asesino", "caballo", "rosa_de_los_vientos", "reina"])
 	for id: String in r.piezas:
 		if not r.marcar_favorita(id) or not id in r.favoritas:
 			return "no se marca %s" % id
 	if r.favoritas.size() != EstadoRun.MAX_FAVORITAS:
 		return "quedan %d favoritas" % r.favoritas.size()
-	var raras: Array = r.piezas.filter(func(id: String) -> bool: return Catalogo.pieza(id).rareza == Rareza.RARA)
-	if not raras[-1] in r.favoritas or raras[0] in r.favoritas:
-		return "la segunda rara no le quita el sitio a la primera"
+	if not "asesino" in r.favoritas or "peon" in r.favoritas:
+		return "la segunda común no le quita el sitio a la primera"
 	var fuera: String = ""
 	for id: String in Catalogo.todos("piezas"):
 		if not id in r.piezas:
@@ -514,8 +598,8 @@ func prueba_una_favorita_por_rareza_y_de_tu_equipo() -> String:
 	var otra: EstadoRun = EstadoRun.desde_dict(d)
 	if otra.favoritas != r.favoritas or r.favoritas.size() != 3:
 		return "las favoritas no se guardan"
-	d["favoritas"] = raras
-	return "bien" if EstadoRun.desde_dict(d).favoritas.size() == 1 else "se cargan dos favoritas raras"
+	d["favoritas"] = ["peon", "asesino"]
+	return "bien" if EstadoRun.desde_dict(d).favoritas.size() == 1 else "se cargan dos favoritas comunes"
 
 
 func prueba_tienda_solo_ofrece_tu_equipo() -> String:

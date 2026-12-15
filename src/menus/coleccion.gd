@@ -7,8 +7,8 @@ extends Control
 #
 #  Cada cosa esta en uno de estos estados (Coleccion.estado):
 #   - "tuyo": para siempre (rey desbloqueado o comprado con medallas),
-#   - "run": en el equipo de la run en curso, pero no para siempre,
-#   - "especial": una pieza que no sale en tienda (la dan las cartas),
+#   - "run": en el equipo de la run que consulta esta vista,
+#   - "guardada": carta de ese equipo que está fuera del mazo,
 #   - "bloqueado": aun no.
 #  Lo bloqueado se ve apagado y con candado, pero se puede mirar.
 #
@@ -17,12 +17,15 @@ extends Control
 #  derecha, la ficha de lo que tenga el raton encima (FichaColeccion) y,
 #  debajo, lo que llevas en la run o, sin run, cuanto tienes de todo.
 #
-#  Se abre desde el menu principal; la flecha o Esc vuelven.
+#  Desde el menú principal se muestra el catálogo con el progreso permanente.
+#  Dentro de la run se ven su equipo y las opciones que aún puede conseguir.
 #
 #  ANTES DE CADA COMBATE de la run se abre PREPARANDO: EMPEZAR COMBATE en
 #  vez de la flecha, y un clic en una pieza de tu equipo la hace FAVORITA
 #  (la estrella, una por rareza; tu tienda la ofrece mas) y en un gambit
-#  tuyo lo equipa. Las piezas especiales no salen: no se pueden preparar.
+#  tuyo lo equipa. Las cartas de la run entran o salen del mazo (8 comunes,
+#  6 raras, 4 epicas y 2 legendarias: 20 en total). Las piezas especiales no
+#  salen: no se pueden preparar.
 # =========================================================
 
 signal cerrada
@@ -48,6 +51,8 @@ static var rareza_cartas: String = Rareza.COMUN
 # La abre la Encrucijada al elegir rival: se prepara el combate.
 static var preparando: bool = false
 var encima: bool = false     # abierta sobre otra pantalla (BotonColeccion): volver la cierra
+var run: EstadoRun
+var _prepara: bool
 
 var seleccion: String = ""
 var _carta_fijada: bool = false
@@ -63,8 +68,14 @@ func _ready() -> void:
 		Sonido.musica("coleccion")
 	if not Progreso.cargado:
 		Progreso.cargar()
-	if preparando and (EstadoRun.actual == null or EstadoRun.actual.rival.is_empty()):
-		preparando = false
+	if preparando and not encima:
+		run = EstadoRun.actual
+		_prepara = run != null and run.activa and not run.rival.is_empty()
+		if not _prepara:
+			preparando = false
+			run = null
+	if run != null and not run.activa:
+		run = null
 	add_child(ArteColeccion.dibujo(ArteColeccion.FONDO, Rect2(0, 0, 1152, 640)))
 	_montar_cabeza()
 	_tapete = _capa("Tapete")
@@ -89,7 +100,7 @@ func _capa(nombre: String) -> Control:
 # Volver (o empezar el combate), el titulo y las cuatro pestanas.
 func _montar_cabeza() -> void:
 	var x_titulo: float = 129.0
-	if preparando:
+	if _prepara:
 		var empezar := Ui.boton("EMPEZAR COMBATE", empezar_combate, "EmpezarCombate")
 		empezar.add_theme_font_size_override("font_size", 15)
 		empezar.position = Vector2(44, 30)
@@ -107,7 +118,10 @@ func _montar_cabeza() -> void:
 		atras.mouse_entered.connect(func() -> void: flecha.modulate = Ui.BRILLO)
 		atras.mouse_exited.connect(func() -> void: flecha.modulate = Color.WHITE)
 		add_child(atras)
-	add_child(ArteColeccion.rotulo("PREPARA TU MAZO" if preparando else "COLECCIÓN", Rect2(x_titulo, 29, 360, 48), 30, Color("fdf3e3")))
+	var titulo: String = "COLECCIÓN DE LA RUN" if run != null else "COLECCIÓN"
+	if _prepara:
+		titulo = "PREPARA TU MAZO"
+	add_child(ArteColeccion.rotulo(titulo, Rect2(x_titulo, 29, 475, 48), 30, Color("fdf3e3")))
 	for i: int in PESTANAS.size():
 		var p: String = PESTANAS[i]
 		var b := _boton_placa(TITULO[p], elegir_pestana.bind(p), "Pestana_" + p, Rect2(615 + i * 124, 34, 119, 39), 13)
@@ -145,7 +159,7 @@ func _boton_placa(texto: String, al_pulsar: Callable, nombre: String, caja: Rect
 
 # Esc vuelve, salvo preparando: el rival ya esta elegido.
 func _unhandled_input(ev: InputEvent) -> void:
-	if ev is InputEventKey and ev.pressed and (ev as InputEventKey).keycode == KEY_ESCAPE and not preparando:
+	if ev is InputEventKey and ev.pressed and (ev as InputEventKey).keycode == KEY_ESCAPE and not _prepara:
 		get_viewport().set_input_as_handled()
 		volver()
 
@@ -158,23 +172,35 @@ func volver() -> void:
 
 
 func empezar_combate() -> void:
+	if not _prepara:
+		return
+	if not run.mazo_completo():
+		Sonido.efecto("error")
+		_contar("Completa el mazo: 8 comunes, 6 raras, 4 épicas y 2 legendarias.")
+		return
+	_prepara = false
 	preparando = false
 	Ui.ir_a(self, COMBATE)
 
 
 # ------------------------------------------------------------ el equipo
 
-# Un clic en una casilla: preparando, hace favorita la pieza o equipa el
-# gambit (y otro clic lo quita). Lo bloqueado solo suena.
+# Un clic en una casilla: preparando, hace favorita la pieza, equipa el
+# gambit o mete/saca la carta del mazo (y otro clic lo deshace). Lo
+# bloqueado solo suena.
 func pulsar(id: String) -> void:
 	if pestana == "carta":
 		_carta_fijada = not _carta_fijada or seleccion != id
 	mostrar(id)
-	if estado(pestana, id) == "bloqueado":
+	if estado(pestana, id, run) == "bloqueado":
 		Sonido.efecto("error")
 		return
-	var run: EstadoRun = EstadoRun.actual
-	if not preparando or not pestana in ["pieza", "gambit"]:
+	if not _prepara:
+		return
+	if pestana == "carta":
+		_marcar_carta(id)
+		return
+	if not pestana in ["pieza", "gambit"]:
 		return
 	var es_pieza: bool = pestana == "pieza"
 	if not id in (run.piezas if es_pieza else run.gambits):
@@ -190,15 +216,31 @@ func pulsar(id: String) -> void:
 	mostrar(id)
 
 
+# Prepara el mazo: una carta de la run entra o sale de el, sin pasar de su
+# cupo por rareza (8/6/4/2).
+func _marcar_carta(id: String) -> void:
+	if not id in run.cartas:
+		Sonido.efecto("error")
+		_contar("Esa carta no es de tu mazo en esta run.")
+		return
+	if not run.marcar_carta(id):
+		Sonido.efecto("error")
+		_contar("El mazo ya está lleno en esa rareza: quita una antes.")
+		return
+	Sonido.efecto("seleccionar")
+	Progreso.guardar()
+	elegir_pestana("carta")
+	mostrar(id)
+
+
 # Abajo a la derecha: lo que llevas en la run o, sin run, cuanto tienes.
 func _contar(aviso: String = "") -> void:
 	_vaciar(_configuracion)
-	var run: EstadoRun = EstadoRun.actual
-	var con_run: bool = run != null and run.activa
+	var con_run: bool = run != null
 	var lineas: Array = []
 	if con_run:
 		lineas = [["Favoritos", "%d/%d" % [run.favoritas.size(), EstadoRun.MAX_FAVORITAS]],
-			["Mazo cartas", str(run.mazo.size())],
+			["Mazo cartas", "%d/%d" % [run.mazo.size(), EstadoRun.total_mazo()]],
 			["Gambits", "%d/%d" % [run.equipados.size(), run.huecos_gambit()]]]
 	else:
 		for p: String in PESTANAS:
@@ -218,8 +260,10 @@ func _contar(aviso: String = "") -> void:
 	var color: Color = ArteColeccion.AVISO
 	if aviso == "":
 		color = ArteCombate.VERDE
-		if preparando:
-			aviso = {"pieza": "Favorita: una por rareza. Pulsa una pieza tuya.", "gambit": "Pulsa un gambit tuyo para llevarlo."}.get(pestana, "")
+		if _prepara:
+			aviso = {"pieza": "Favorita: una por rareza. Pulsa una pieza tuya.",
+				"carta": "Pulsa una carta tuya para meterla o sacarla del mazo.",
+				"gambit": "Pulsa un gambit tuyo para llevarlo."}.get(pestana, "")
 	_configuracion.add_child(ArteColeccion.rotulo(aviso, Rect2(779, 581, 310, 24), 11, color))
 
 
@@ -231,25 +275,26 @@ func elegir_pestana(p: String) -> void:
 	_encender_botones()
 	_vaciar(_tapete)
 	_vaciar(_rejilla)
-	var ids: Array[String] = ids_de(p)
-	if preparando:
-		ids = ids.filter(func(id: String) -> bool: return estado(p, id) != "especial")
-	var cuantas: String = "%d/%d" % [tengo(p, ids), ids.size()]
+	var ids: Array[String] = ids_de(p, run)
 	if p == "pieza":
 		_filas_de_piezas(ids)
 	else:
 		if p == "carta":
 			_botones_rareza()
 			ids = ids.filter(func(id: String) -> bool: return rareza_de("carta", id) == rareza_cartas)
-			cuantas = "%d/%d" % [tengo(p, ids), ids.size()]
 		else:
 			_tapete.add_child(ArteColeccion.rotulo(TITULO[p], CABECERA, 20, ArteColeccion.ORO))
+		var cuantas: String = "%d/%d" % [tengo(p, ids, run), ids.size()]
+		if p == "carta" and run != null:
+			cuantas = "%d/%d" % [run.cartas_en_mazo(rareza_cartas), EstadoRun.limite_rareza(rareza_cartas)]
 		var cuenta := ArteColeccion.rotulo(cuantas, CUENTA, 16, ArteColeccion.ORO if p != "carta" else Rareza.COLOR[rareza_cartas])
 		cuenta.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		_tapete.add_child(cuenta)
 		var por_fila: int = SITIO[p][2]
 		for i: int in ids.size():
 			_poner_celda(ids[i], Vector2(i % por_fila, floori(float(i) / por_fila)))
+	if ids.is_empty():
+		_tapete.add_child(ArteColeccion.rotulo("Aún no tienes nada aquí", Rect2(62, 153, 500, 35), 16))
 	_contar()
 	mostrar((_rejilla.get_child(0) as CeldaColeccion).id if _rejilla.get_child_count() > 0 else "")
 
@@ -280,10 +325,9 @@ func _botones_rareza() -> void:
 
 
 func _poner_celda(id: String, hueco: Vector2) -> void:
-	var celda := CeldaColeccion.new(pestana, id, estado(pestana, id))
+	var celda := CeldaColeccion.new(pestana, id, estado(pestana, id, run))
 	celda.position = (SITIO[pestana][0] as Vector2) + hueco * (SITIO[pestana][1] as Vector2)
-	var run: EstadoRun = EstadoRun.actual
-	if run != null and run.activa:
+	if run != null:
 		if pestana == "rey" and id == run.rey:
 			celda.marcar("Corona", ArteColeccion.CORONA)
 		elif pestana == "pieza" and id in run.favoritas:
@@ -311,7 +355,7 @@ func mostrar(id: String) -> void:
 	seleccion = id
 	for n: Node in _rejilla.get_children():
 		(n as CeldaColeccion).senalar((n as CeldaColeccion).id == id)
-	_ficha.poner(pestana, id)
+	_ficha.poner(pestana, id, run)
 
 
 # La pestana elegida, encendida; las demas, apagadas.
@@ -328,11 +372,13 @@ func _vaciar(capa: Control) -> void:
 
 # ------------------------------------------------------------ datos
 
-# Todo lo de un tipo, por rareza (o nivel) y nombre.
-static func ids_de(tipo: String) -> Array[String]:
+# El catálogo por rareza (o nivel) y nombre; en la run solo piezas de tienda.
+static func ids_de(tipo: String, equipo: EstadoRun = null) -> Array[String]:
 	var carpeta: String = {"rey": "reyes", "pieza": "piezas", "carta": "cartas", "gambit": "gambits"}[tipo]
 	var ids: Array[String] = []
 	for id: String in Catalogo.todos(carpeta):
+		if equipo != null and tipo == "pieza" and not Catalogo.pieza(id).en_tienda:
+			continue
 		if tipo == "carta" and not id in Cartas.IMPLEMENTADAS:
 			continue
 		if tipo == "gambit" and not id in Gambits.IMPLEMENTADOS:
@@ -378,18 +424,27 @@ static func rareza_de(tipo: String, id: String) -> String:
 	return ""
 
 
-static func estado(tipo: String, id: String) -> String:
-	if tipo == "pieza" and not Catalogo.pieza(id).en_tienda:
-		return "especial"
+static func _equipo(tipo: String, equipo: EstadoRun) -> Array[String]:
+	match tipo:
+		"rey":
+			var reyes: Array[String] = [equipo.rey]
+			return reyes
+		"pieza":
+			return equipo.piezas
+		"carta":
+			return equipo.cartas
+		"gambit":
+			return equipo.gambits
+	return []
+
+
+static func estado(tipo: String, id: String, equipo: EstadoRun = null) -> String:
 	if Progreso.tiene(tipo, id):
 		return "tuyo"
-	var run: EstadoRun = EstadoRun.actual
-	if run != null and run.activa:
-		var lista: Array = {"pieza": run.piezas, "carta": run.mazo, "gambit": run.gambits}.get(tipo, [])
-		if id in lista:
-			return "run"
-	if tipo == "carta" and id in Progreso.cartas_descubiertas:
-		return "descubierta"
+	if equipo != null and id in _equipo(tipo, equipo):
+		if tipo == "carta" and not id in equipo.mazo:
+			return "guardada"
+		return "run"
 	return "bloqueado"
 
 
@@ -407,22 +462,24 @@ static func textura(tipo: String, id: String) -> Texture2D:
 	return load(ruta) as Texture2D if ruta != "" and ResourceLoader.exists(ruta) else null
 
 
-# Cuantas de esas tienes (para siempre, en la run o especiales).
-static func tengo(tipo: String, ids: Array[String]) -> int:
-	return ids.filter(func(id: String) -> bool: return estado(tipo, id) != "bloqueado").size()
+# Cuantas de esas tienes en el ámbito de la vista.
+static func tengo(tipo: String, ids: Array[String], equipo: EstadoRun = null) -> int:
+	return ids.filter(func(id: String) -> bool: return estado(tipo, id, equipo) != "bloqueado").size()
 
 
 # Lo que dice la ficha abajo: si es tuyo, de la run, especial o como
 # conseguirlo.
-static func nota(tipo: String, id: String) -> String:
-	match estado(tipo, id):
+static func nota(tipo: String, id: String, equipo: EstadoRun = null) -> String:
+	match estado(tipo, id, equipo):
 		"tuyo":
 			return TranslationServer.translate("Es tuyo" if tipo == "rey" else "Permanente: va en todas tus runs")
 		"run":
 			return TranslationServer.translate("En el mazo actual" if tipo == "carta" else "En tu run actual")
-		"descubierta":
-			return TranslationServer.translate("Descubierta · Fuera del mazo actual")
-		"especial":
-			return TranslationServer.translate("No sale en la tienda: lo dan las cartas y el Mercado Negro")
+		"guardada":
+			return TranslationServer.translate("En tu colección de la run, fuera del mazo")
+	if tipo == "pieza" and not Catalogo.pieza(id).en_tienda:
+		return TranslationServer.translate("No sale en la tienda: lo dan las cartas y el Mercado Negro")
 	var precio: String = Encrucijada.txt_medallas(Progreso.precio(tipo, id), false).to_lower()
+	if equipo == null and tipo == "carta" and id in Progreso.cartas_descubiertas:
+		return TranslationServer.translate("Descubierta · %s en la tienda") % precio
 	return TranslationServer.translate("Bloqueado: vence a este jefe o %s" if tipo == "rey" else "Bloqueado: %s en la tienda") % precio

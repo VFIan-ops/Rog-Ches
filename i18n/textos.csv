@@ -307,6 +307,7 @@ COFRE RARO,RARE CHEST
 COFRE ÉPICO,EPIC CHEST
 COGER,TAKE
 COLECCIÓN,COLLECTION
+COLECCIÓN DE LA RUN,RUN COLLECTION
 COLOCA %d PEONES CHINOS,PLACE %d CHINESE PAWNS
 COLOCA 2 ASESINOS JUNTO AL REY,PLACE 2 ASSASSINS NEXT TO THE KING
 COLOCA 2 PEONES CHINOS,PLACE 2 CHINESE PAWNS
@@ -2498,3 +2499,10 @@ Descubierta · Fuera del mazo actual,Discovered · Outside the current deck
 Carta base · Ver sinergias,Base card · View synergies
 Activa · %s,Active · %s
 Vista previa · %s,Preview · %s
+"Completa el mazo: 8 comunes, 6 raras, 4 épicas y 2 legendarias.","Complete the deck: 8 common, 6 rare, 4 epic and 2 legendary."
+Esa carta no es de tu mazo en esta run.,That card is not in your deck in this run.
+El mazo ya está lleno en esa rareza: quita una antes.,That rarity is already full in the deck: remove one first.
+Pulsa una carta tuya para meterla o sacarla del mazo.,Click one of your cards to add it to or remove it from the deck.
+"En tu colección de la run, fuera del mazo","In your run collection, outside the deck"
+Aún no tienes nada aquí,You don't have anything here yet
+Descubierta · %s en la tienda,Discovered · %s in the shop

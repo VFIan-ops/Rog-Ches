@@ -35,7 +35,7 @@ const TONOS := {
 	"azul": Color("9bd8ff"), "morado": Color("c58bff"), "crema": Color("f4ead2"),
 	"hielo": Color(0.6, 0.85, 1.0, 0.55), "veneno": Color(0.5, 0.83, 0.29, 0.55),
 	"sangre": Color(0.85, 0.15, 0.15, 0.5), "sacro": Color(1.0, 0.85, 0.35, 0.5),
-	"crater": Color(0.12, 0.07, 0.05, 0.9), "oscura": Color(0.25, 0.08, 0.3, 0.75),
+	"oscura": Color(0.25, 0.08, 0.3, 0.75),
 }
 const DISFRACES: Array[String] = ["alfil", "torre", "caballo", "reina"]
 const DURA := {
@@ -156,6 +156,7 @@ const DEMOS := {
 var id: String = ""
 var _piezas: Dictionary = {}     # Vector2i -> Sprite2D
 var _marcas: Dictionary = {}     # Vector2i -> Color
+var _crater: Vector2i = TableroVista.SIN_CASILLA
 var _reloj: int = 0
 var _guion: Tween
 
@@ -193,6 +194,7 @@ func _empezar() -> void:
 		s.queue_free()
 	_piezas.clear()
 	_marcas.clear()
+	_crater = TableroVista.SIN_CASILLA
 	_reloj = 0
 	queue_redraw()
 	if not DEMOS.has(id) or not is_inside_tree():
@@ -220,6 +222,8 @@ func _draw() -> void:
 			draw_rect(r, CLARA if (x + y) % 2 == 0 else OSCURA)
 			if _marcas.has(c):
 				draw_rect(r, _marcas[c])
+			if c == _crater:
+				draw_texture_rect(TableroVista.TEX_CRATER, r, false)
 	if _reloj > 0:
 		_dibujar_reloj()
 
@@ -392,19 +396,17 @@ func _moneda(cara: String) -> void:
 
 
 func _meteoro(c: Vector2i) -> void:
-	var bola := ColorRect.new()
-	bola.color = Color("ff8a3d")
-	bola.size = Vector2(7, 7)
-	bola.position = _centro(c) + Vector2(18, -60)
-	add_child(bola)
-	var tw := bola.create_tween()
-	tw.tween_property(bola, "position", _centro(c) - bola.size / 2.0, 0.35).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	tw.tween_callback(func() -> void:
-		bola.queue_free()
+	var fx := FxMeteor.new()
+	fx.position = _centro(c)
+	fx.scale = Vector2.ONE * float(CASILLA) / TableroVista.LADO
+	fx.impacto.connect(func(_pieza: Sprite2D) -> void:
+		if fx.is_queued_for_deletion():
+			return
 		_quitar(c, Color("ff8a3d"))
 		Fx.anillo(self, _centro(c), Color("ff8a3d"), 16.0, 2.0, 0.4)
-		_marcas[c] = TONOS["crater"]
+		_crater = c
 		queue_redraw())
+	add_child(fx)
 
 
 # Las piezas del rival (menos el rey) se dan el sitio unas a otras, con un

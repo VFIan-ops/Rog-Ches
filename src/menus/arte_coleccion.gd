@@ -17,6 +17,7 @@ const CANDADO := preload("res://assets/arte/coleccion/candado.png")
 const CORONA := preload("res://assets/arte/coleccion/corona.png")
 const MARCADO := preload("res://assets/arte/coleccion/marcado.png")
 const ATRAS := preload("res://assets/arte/coleccion/atras.png")
+const LIBRO := preload("res://assets/arte/coleccion/icono_coleccion.png")
 const ICONO := {
 	"rey": preload("res://assets/arte/coleccion/icono_rey.png"),
 	"pieza": preload("res://assets/arte/coleccion/icono_pieza.png"),

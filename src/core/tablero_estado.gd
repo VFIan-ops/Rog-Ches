@@ -29,6 +29,7 @@ var ancho: int
 var alto: int
 var _piezas: Dictionary = {}      # Vector2i -> Pieza
 var _bloqueadas: Dictionary = {}  # Vector2i -> true
+var crateres: Dictionary = {}    # casillas bloqueadas por Meteor
 # El rey de cada bando: su movimiento y su pasiva. Viven aqui y no
 # en Combate porque Movimientos los necesita para calcular el jaque.
 var mov_rey: Dictionary = {}      # bando -> clave de ReyDef.movimiento
@@ -205,6 +206,7 @@ func copiar() -> TableroEstado:
 		var n: Pieza = nuevas[p]
 		n.presa = nuevas.get(p.presa, null) as Pieza if p.presa != null else null
 	t._bloqueadas = _bloqueadas.duplicate()
+	t.crateres = crateres.duplicate()
 	t.terreno = terreno.duplicate()
 	t.huecos = huecos.duplicate()
 	t.portales = portales.duplicate()

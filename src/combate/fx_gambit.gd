@@ -2,23 +2,30 @@ class_name FxGambit
 extends Node2D
 
 # =========================================================
-#  UN GAMBIT QUE SALTA EN UNA CASILLA, con su dibujo de 8 fotogramas
-#  (assets/arte/tablero/gambit_*, 4x2 a 3x) y, si da oro, un +N que sube:
+#  UN GAMBIT QUE SALTA EN UNA CASILLA, con su dibujo y, si da oro, un +N:
 #     rayo      Fulgur: la descarga rodea a la captora
 #     casco     Mercenarius: cae un casco de oro y se deshace en monedas
 #     espectro  Vidua: el velo de la viuda sube de donde cayo la pieza
 #     corona    Rex Moritur: la corona del rey se parte
+#     toxicum   brota veneno incluso si la casilla está vacía
+#     tributo   Candidum y Nigrum: brilla la casilla que paga
+#     vindicta  el emblema asciende sobre su rey al dar el movimiento
 # =========================================================
 
 const ORO := Color("ffe497")
 const ORO_FILO := Color("392010")
 const LETRA := 12
-# tira, lo que dura la tira, lo que dura todo y lo que ocupa en casillas
+const VENENO := preload("res://assets/arte/tablero/gambit_toxicum.png")
+const VINDICTA := preload("res://assets/arte/tablero/gambit_vindicta.png")
+# Tira, lo que dura la tira, lo que dura todo y lo que ocupa en casillas.
 const TIPOS := {
 	"rayo": [preload("res://assets/arte/tablero/gambit_rayo.png"), 0.72, 0.72, 1.0],
 	"casco": [preload("res://assets/arte/tablero/gambit_casco.png"), 0.96, 1.15, 0.78],
 	"espectro": [preload("res://assets/arte/tablero/gambit_espectro.png"), 1.2, 1.4, 0.88],
 	"corona": [preload("res://assets/arte/tablero/gambit_corona.png"), 0.96, 0.96, 0.84],
+	"toxicum": [VENENO, 1.0, 1.0, 1.0],
+	"tributo": [ArteCombate.MONEDA, 0.72, 0.8, 0.28],
+	"vindicta": [VINDICTA, 1.0, 1.0, 0.87],
 }
 
 var _tipo: String
@@ -70,6 +77,12 @@ func _draw() -> void:
 			_espectro()
 		"corona":
 			_tira(Vector2(0, (-0.18 + 0.06 * _t / 0.96) * TableroVista.LADO), 1.0, _cae(0.96, 0.18))
+		"toxicum":
+			_tira(Vector2.ZERO, 1.0, 1.0, 15, 5)
+		"tributo":
+			_tributo()
+		"vindicta":
+			_vindicta()
 	if _oro > 0:
 		_cobro()
 
@@ -79,13 +92,32 @@ func _cae(fin: float, segundos: float) -> float:
 	return clampf((fin - _t) / segundos, 0.0, 1.0)
 
 
-func _tira(donde: Vector2, escala: float, alfa: float) -> void:
+func _tira(donde: Vector2, escala: float, alfa: float, fotogramas: int = 8, columnas: int = 4) -> void:
 	var datos: Array = TIPOS[_tipo]
-	var i: int = int(_t / float(datos[1]) * 8.0)
-	if i > 7:
+	var i: int = int(_t / float(datos[1]) * fotogramas)
+	if i >= fotogramas:
 		return
 	var lado: float = TableroVista.LADO * float(datos[3]) * escala
-	Pixeles.fotograma(self, datos[0], i, 4, Rect2(donde - Vector2.ONE * lado * 0.5, Vector2.ONE * lado), Color(1, 1, 1, alfa))
+	Pixeles.fotograma(self, datos[0], i, columnas, Rect2(donde - Vector2.ONE * lado * 0.5, Vector2.ONE * lado), Color(1, 1, 1, alfa))
+
+
+func _tributo() -> void:
+	var lado: float = TableroVista.LADO
+	var borde := Rect2(-Vector2.ONE * lado * 0.46, Vector2.ONE * lado * 0.92)
+	var pulso: float = clampf(_t / 0.08, 0.0, 1.0) * _cae(0.56, 0.36)
+	draw_rect(borde, Color(ORO_FILO, pulso), false, 4.0)
+	draw_rect(borde, Color(ORO, pulso), false, 2.0)
+	var tam: Vector2 = Vector2.ONE * lado * float(TIPOS[_tipo][3])
+	var sube: float = minf(lado * 0.5, _techo + lado * 0.18) * clampf(_t / 0.72, 0.0, 1.0)
+	var centro := Vector2(-lado * 0.17, lado * 0.10 - sube)
+	draw_texture_rect(ArteCombate.MONEDA, Rect2(centro - tam * 0.5, tam), false, Color(Color.WHITE, _cae(0.8, 0.24)))
+
+
+func _vindicta() -> void:
+	var tam: Vector2 = Vector2.ONE * TableroVista.LADO * float(TIPOS[_tipo][3])
+	var altura: float = sin(_t * PI * 0.5) * 45.0
+	var centro := Vector2(0, -minf(8.0 + altura, _techo + 8.0))
+	draw_texture_rect(VINDICTA, Rect2(centro - tam * 0.5, tam), false, Color(Color.WHITE, 1.0 - _t * _t))
 
 
 # Cae, golpea con un destello y sube mientras se deshace.

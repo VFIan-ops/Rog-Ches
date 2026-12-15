@@ -94,7 +94,9 @@ func refrescar() -> void:
 		vista = VistaCamino.new(self, run)
 	vista.name = "Vista"
 	add_child(vista)
-	vista.add_child(BotonColeccion.new(BOTON_COLECCION, 10.0))
+	var coleccion := BotonColeccion.new(BOTON_COLECCION, 7.0)
+	coleccion.run = run
+	vista.add_child(coleccion)
 	if vista is VistaJefe and _presentado != run.jefe:
 		_presentado = run.jefe
 		(vista as VistaJefe).entrar()

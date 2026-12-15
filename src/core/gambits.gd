@@ -106,29 +106,36 @@ static func al_empezar_turno(c: Combate, bando: String) -> void:
 						n += 1
 				c.aviso.emit(Reyes.tr_fmt("GELU: %d CONGELADAS", n), bando)
 			"toxicum":
-				var n2: int = 0
-				for q: Vector2i in _casillas_al_azar(c, bando, TOXICUM_CASILLAS):
+				var envenenadas: int = 0
+				var toxicas: Array[Vector2i] = _casillas_al_azar(c, bando, TOXICUM_CASILLAS)
+				for q: Vector2i in toxicas:
 					if Habilidades.envenenar(t.pieza_en(q), Habilidades.VENENO_RONDAS):
-						n2 += 1
-				c.aviso.emit(Reyes.tr_fmt("TOXICUM: %d ENVENENADAS", n2), bando)
+						envenenadas += 1
+				c.gambit_salta.emit(id, bando, toxicas)
+				c.aviso.emit(Reyes.tr_fmt("TOXICUM: %d ENVENENADAS", envenenadas), bando)
 			"meteor":
 				var sitio: Array[Vector2i] = _casillas_al_azar(c, bando, 1)
 				if not sitio.is_empty():
-					if t.hay_pieza(sitio[0]):
-						t.explotar(sitio[0])
-					t.bloquear(sitio[0])
-					c.meteorito.emit(sitio[0])
-					c.aviso.emit("¡METEORITO!", bando)
+					var impacto: Vector2i = sitio[0]
+					c.meteorito.emit(impacto)
+					if t.hay_pieza(impacto):
+						t.explotar(impacto)
+					t.bloquear(impacto)
+					t.crateres[impacto] = true
 			"tabula_possesum":
 				_tabula(c, bando)
 		c.estado_cambiado.emit()
 	if t.tiene_gambit(bando, "alea"):
-		if c.azar.randi_range(0, 1) == 0:
+		var cara: bool = c.azar.randi_range(0, 1) == 0
+		var perdido: int = 0
+		if cara:
 			c.turno.dar_extras(1)
 			c.aviso.emit("ALEA: CARA, +1 MOVIMIENTO", bando)
 		else:
-			c.economia.pagar(bando, mini(ALEA_PIERDE, int(c.economia.oro[bando])))
-			c.aviso.emit(Reyes.tr_fmt("ALEA: CRUZ, -%d DE ORO", ALEA_PIERDE), bando)
+			perdido = mini(ALEA_PIERDE, int(c.economia.oro[bando]))
+			c.economia.pagar(bando, perdido)
+			c.aviso.emit(Reyes.tr_fmt("ALEA: CRUZ, -%d DE ORO", perdido), bando)
+		c.alea_tirada.emit(bando, cara, perdido)
 	if t.tiene_gambit(bando, "tandem_conatus") and t.casillas_de(bando).size() <= TANDEM_LIMITE:
 		c.turno.dar_extras(1)
 		c.gambit_salta.emit("tandem_conatus", bando, t.casillas_de(bando))
@@ -136,14 +143,19 @@ static func al_empezar_turno(c: Combate, bando: String) -> void:
 	if t.tiene_gambit(bando, "vindicta") and c.vindicta[bando]:
 		c.vindicta[bando] = false
 		c.turno.dar_extras(1)
+		var rey: Vector2i = t.rey_de(bando)
+		if t.dentro(rey):
+			c.gambit_salta.emit("vindicta", bando, [rey] as Array[Vector2i])
 		c.aviso.emit("VINDICTA: +1 MOVIMIENTO", bando)
-	var oro: int = 0
+	var cobros: Array[Vector2i] = []
 	for q: Vector2i in t.casillas_de(bando):
 		var clara: bool = (q.x + q.y) % 2 == 0
 		if (clara and t.tiene_gambit(bando, "candidum")) or (not clara and t.tiene_gambit(bando, "nigrum")):
-			oro += 1
-	if oro > 0:
+			cobros.append(q)
+	if not cobros.is_empty():
+		var oro: int = cobros.size()
 		c.economia.ganar(bando, oro)
+		c.gambit_salta.emit("tributo", bando, cobros)
 		c.aviso.emit(Reyes.tr_fmt("+%d DE ORO", oro), bando)
 
 

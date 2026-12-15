@@ -21,7 +21,7 @@ const ESCALA_CARTA := 0.575
 const INTERLINEA := -5
 
 
-func poner(tipo: String, id: String) -> void:
+func poner(tipo: String, id: String, run: EstadoRun) -> void:
 	for n: Node in get_children():
 		remove_child(n)
 		n.queue_free()
@@ -33,17 +33,15 @@ func poner(tipo: String, id: String) -> void:
 		"pieza":
 			_pieza(Catalogo.pieza(id))
 		"carta":
-			_carta(Catalogo.carta(id))
+			_carta(Catalogo.carta(id), run.rey if run != null else "")
 		"gambit":
 			_gambit(Catalogo.gambit(id))
-	var tuyo: bool = Coleccion.estado(tipo, id) != "bloqueado"
-	var l := _texto(Coleccion.nota(tipo, id), ESTADO, 11, ArteColeccion.ORO if tuyo else ArteColeccion.AVISO, true)
+	var tuyo: bool = Coleccion.estado(tipo, id, run) != "bloqueado"
+	var l := _texto(Coleccion.nota(tipo, id, run), ESTADO, 11, ArteColeccion.ORO if tuyo else ArteColeccion.AVISO, true)
 	l.name = "Estado"
 
 
-func _carta(def: CartaDef) -> void:
-	var run: EstadoRun = EstadoRun.actual
-	var rey_run: String = run.rey if run != null and run.activa else ""
+func _carta(def: CartaDef, rey_run: String) -> void:
 	var reyes: Array[ReyDef] = []
 	for id_rey: String in Catalogo.todos("reyes"):
 		var rey: ReyDef = Catalogo.rey(id_rey)

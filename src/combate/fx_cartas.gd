@@ -1,6 +1,8 @@
 class_name FxCartas
 extends Node
 
+signal sorteo_lanzado(duracion: float)
+
 # =========================================================
 #  LO QUE SE VE AL USAR UNA CARTA (la tuya o la del rival). Antes de que
 #  haga su efecto (Combate.carta_por_usar) se apunta como esta cada pieza;
@@ -39,13 +41,33 @@ var combate: Combate
 var vista: TableroVista
 var _antes: Dictionary = {}          # Pieza -> {casilla, tipo, estados...}
 var _objetivos: Array[Vector2i] = []
+var _sorteo: FxSorteoCarta
 
 
 func montar(c: Combate, v: TableroVista) -> void:
 	combate = c
 	vista = v
+	_sorteo = null
 	c.carta_por_usar.connect(_al_ir_a_usar)
 	c.carta_usada.connect(_al_usar)
+	c.carta_sorteada.connect(_al_sortear)
+
+
+func tiempo_sorteo() -> float:
+	return _sorteo.tiempo_restante() if is_instance_valid(_sorteo) else 0.0
+
+
+func _al_sortear(bando: String, id: String, resultado: int, texto: String, casilla: Vector2i) -> void:
+	var fx := FxSorteoCarta.new()
+	fx.configurar(bando, id, resultado, texto, tiempo_sorteo())
+	var centro: Vector2 = vista.tamano() * 0.5
+	fx.position = centro
+	if combate.tablero.dentro(casilla) and not vista.oculta(casilla):
+		fx.position = _centro(casilla) - Vector2(0, 25)
+		fx.rotulo_en(Vector2(centro.x - fx.position.x, -39.0 if casilla.y > 0 else 37.0))
+	_sorteo = fx
+	vista.capa_fx.add_child(fx, true)
+	sorteo_lanzado.emit(fx.tiempo_restante())
 
 
 func _al_ir_a_usar(_bando: String, _id: String, objetivos: Array[Vector2i]) -> void:
@@ -60,7 +82,7 @@ func _foto() -> Dictionary:
 	for b: String in [Bando.BLANCAS, Bando.NEGRAS]:
 		for c: Vector2i in t.casillas_de(b):
 			var p: Pieza = t.pieza_en(c)
-			var d: Dictionary = {"casilla": c, "tipo": p.tipo}
+			var d: Dictionary = {"casilla": c, "tipo": p.tipo, "bando": b}
 			for e: String in ESTADOS:
 				var v: Variant = p.get(e)
 				d[e] = bool(v) if v is bool else int(v) > 0
@@ -73,6 +95,8 @@ func _al_usar(bando: String, id: String) -> void:
 	if def == null or vista == null:
 		return
 	var color: Color = COLOR_CLASE[EfectosActivos.clase(def)]
+	var con_sorteo: bool = is_instance_valid(_sorteo) and _sorteo.carta == id
+	var revelar: float = _sorteo.tiempo_hasta_revelar() if con_sorteo else 0.0
 	for o: Vector2i in _objetivos:
 		if not vista.oculta(o):
 			Fx.destello(vista.capa_fx, Rect2(vista.origen(o), Vector2.ONE * TableroVista.LADO), Color(color, 0.5), 0.5)
@@ -86,15 +110,18 @@ func _al_usar(bando: String, id: String) -> void:
 			continue
 		var hechos: Array[Callable] = _cambios(p, d, color)
 		if not hechos.is_empty():
-			_luego(paso * CASCADA, hechos)
+			var demora: float = revelar + paso * CASCADA
+			if id == "refuerzos_inesperados" and not _antes.has(p):
+				_recibir_refuerzo(c, demora)
+			_luego(demora, hechos)
 			paso += 1
 	for p: Pieza in _antes:
 		if not despues.has(p):
 			var c2: Vector2i = _antes[p]["casilla"]
 			if not vista.oculta(c2):
-				_luego(paso * CASCADA, [_deshacer.bind(c2, color)])
+				_luego(revelar + paso * CASCADA, [_deshacer.bind(c2, color)])
 				paso += 1
-	if paso == 0:
+	if paso == 0 and not con_sorteo:
 		_onda(bando, color)
 	_antes = {}
 	_objetivos = []
@@ -112,6 +139,8 @@ func _cambios(p: Pieza, d: Dictionary, color: Color) -> Array[Callable]:
 		out.append(_saltar.bind(a["casilla"], c, color))
 	if a["tipo"] != d["tipo"]:
 		out.append(_transformar.bind(c))
+	if a["bando"] != d["bando"]:
+		out.append(_cambiar_bando.bind(c))
 	var curada: bool = false
 	for e: String in ESTADOS:
 		if d[e] and not a[e]:
@@ -128,8 +157,11 @@ func _luego(segundos: float, hechos: Array[Callable]) -> void:
 		for h: Callable in hechos:
 			h.call()
 		return
-	vista.get_tree().create_timer(segundos).timeout.connect(func() -> void:
-		if is_instance_valid(vista):
+	var este: Combate = combate
+	var tw := create_tween()
+	tw.tween_interval(segundos)
+	tw.tween_callback(func() -> void:
+		if este == combate:
 			for h: Callable in hechos:
 				h.call())
 
@@ -148,6 +180,22 @@ func _aparecer(c: Vector2i, color: Color) -> void:
 	var s: Sprite2D = vista.sprite_en(c)
 	if s != null:
 		Fx.rebote(s)
+
+
+func _recibir_refuerzo(c: Vector2i, demora: float) -> void:
+	var s: Sprite2D = vista.sprite_en(c)
+	if s == null:
+		return
+	s.self_modulate.a = 0.0
+	var tw := s.create_tween()
+	tw.tween_interval(demora)
+	tw.tween_property(s, "self_modulate:a", 1.0, TableroVista.DURACION_JUGADA)
+
+
+func _cambiar_bando(c: Vector2i) -> void:
+	var color := Color("d3a4ff")
+	Fx.destello(vista.capa_fx, Rect2(vista.origen(c), Vector2.ONE * TableroVista.LADO), Color(color, 0.52), 0.48)
+	Fx.anillo(vista.capa_fx, _centro(c), color, 35.0, 4.0, 0.48)
 
 
 func _saltar(desde: Vector2i, hasta: Vector2i, color: Color) -> void:

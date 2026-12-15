@@ -239,7 +239,7 @@ static func desde_dict(d: Dictionary) -> bool:
 	EstadoRun.actual = EstadoRun.desde_dict(run) if not run.is_empty() else null
 	if not d.has("cartas_descubiertas") and EstadoRun.actual != null:
 		var actual: EstadoRun = EstadoRun.actual
-		for id: String in actual.mazo.slice(actual.sorteo_mazo().size()):
+		for id: String in actual.cartas.slice(actual.sorteo_mazo().size()):
 			descubrir_carta(id)
 	return true
 

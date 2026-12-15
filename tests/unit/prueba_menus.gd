@@ -139,10 +139,10 @@ func prueba_coleccion_sabe_lo_que_tienes() -> String:
 		motivo = "los reyes no salen bien"
 	elif Coleccion.estado("carta", "cura") != "tuyo":
 		motivo = "lo comprado no sale como tuyo"
-	elif de_run != "cura" and Coleccion.estado("carta", de_run) != "run":
+	elif de_run != "cura" and Coleccion.estado("carta", de_run, EstadoRun.actual) != "run":
 		motivo = "lo de la run no sale como de la run"
-	elif Coleccion.estado("pieza", "arconte") != "especial":
-		motivo = "una pieza sin tienda no sale como especial"
+	elif Coleccion.estado("pieza", "arconte") != "bloqueado":
+		motivo = "una pieza especial aparece desbloqueada sin compra permanente"
 	_limpiar()
 	return motivo
 
@@ -192,6 +192,7 @@ func prueba_carta_cobrada_conserva_su_ficha_y_marca_el_mazo() -> String:
 	Coleccion.pestana = "carta"
 	Coleccion.rareza_cartas = Catalogo.carta(id).rareza
 	var c: Coleccion = COLECCION.instantiate()
+	c.run = EstadoRun.actual
 	_arbol().root.add_child(c)
 	var celda: Node = c.get_node("Rejilla").get_node(id)
 	c.mostrar(id)
@@ -211,13 +212,18 @@ func prueba_carta_cobrada_conserva_su_ficha_y_marca_el_mazo() -> String:
 			selector.item_selected.emit(0)
 			if (cara.get("_def") as CartaDef).mejorada:
 				motivo = "no se puede comprobar el efecto base"
-	EstadoRun.actual = EstadoRun.nueva("estandar", 11)
-	EstadoRun.actual.mazo.erase(id)
-	c.elegir_pestana("carta")
-	celda = c.get_node("Rejilla").get_node(id)
-	if motivo == "bien" and (celda.has_node("Candado") or celda.has_node("Visto") or Coleccion.estado("carta", id) != "descubierta"):
-		motivo = "la carta de otra run debe verse sin marcarse en el mazo"
 	c.free()
+	var menu: Coleccion = COLECCION.instantiate()
+	Progreso.comprados["carta"] = ["cura"]
+	_arbol().root.add_child(menu)
+	celda = menu.get_node("Rejilla").get_node(id)
+	if motivo == "bien" and (not celda.has_node("Candado") or celda.has_node("Visto") or celda.has_node("Sinergia")):
+		motivo = "en el menú, una carta de la run debe conservar el candado y no llevar marcas del mazo"
+	menu.elegir_rareza(Catalogo.carta("cura").rareza)
+	celda = menu.get_node("Rejilla").get_node("cura")
+	if motivo == "bien" and (celda.has_node("Candado") or not celda.has_node("Permanente")):
+		motivo = "en el menú, una carta comprada debe salir desbloqueada"
+	menu.free()
 	Coleccion.pestana = "rey"
 	Coleccion.rareza_cartas = Rareza.COMUN
 	_limpiar()
@@ -257,6 +263,73 @@ func prueba_coleccion_prepara_el_combate() -> String:
 	c.free()
 	Coleccion.preparando = false
 	Coleccion.pestana = "rey"
+	_limpiar()
+	return motivo
+
+
+func prueba_prepara_el_mazo_y_respeta_sus_cupos() -> String:
+	_limpiar()
+	var run := EstadoRun.nueva("estandar", 13)
+	EstadoRun.actual = run
+	run.elegir(0)
+	Coleccion.preparando = true
+	Coleccion.pestana = "carta"
+	Coleccion.rareza_cartas = Rareza.COMUN
+	var fuera: String = ""
+	for id: String in run.mazo:
+		if Catalogo.carta(id).rareza == Rareza.COMUN:
+			fuera = id
+			break
+	var nueva: String = ""
+	for id: String in Catalogo.todos("cartas"):
+		var cd: CartaDef = Catalogo.carta(id)
+		if cd.id in Cartas.IMPLEMENTADAS and cd.rareza == Rareza.COMUN and not id in run.cartas:
+			nueva = id
+			break
+	if nueva == "":
+		_limpiar()
+		return "no hay una comun libre para la prueba"
+	run.anadir("carta", nueva)   # queda en la coleccion, no en el mazo lleno
+	var c: Coleccion = COLECCION.instantiate()
+	_arbol().root.add_child(c)
+	var motivo: String = "bien"
+	var cuenta: Label = c.get_node("Configuracion/Mazo cartas") as Label
+	if cuenta == null or cuenta.text != "20/20":
+		motivo = "el mazo no se cuenta sobre 20"
+	else:
+		(c.find_child("Rejilla", true, false).get_node(nueva) as Button).pressed.emit()
+		var rejilla: Node = c.find_child("Rejilla", true, false)
+		if run.cartas_en_mazo(Rareza.COMUN) != 8 or nueva in run.mazo:
+			motivo = "el mazo admite mas de 8 comunes"
+		elif (rejilla.get_node(nueva) as Node).has_node("Visto"):
+			motivo = "una carta que no entra se marca como elegida"
+		else:
+			(rejilla.get_node(fuera) as Button).pressed.emit()
+			rejilla = c.find_child("Rejilla", true, false)
+			if run.cartas_en_mazo(Rareza.COMUN) != 7 or fuera in run.mazo:
+				motivo = "un clic no saca la carta del mazo"
+			elif (c.get_node("Configuracion/Mazo cartas") as Label).text != "19/20":
+				motivo = "el mazo no baja a 19"
+			elif (rejilla.get_node(fuera) as Node).has_node("Visto"):
+				motivo = "la carta que sale sigue marcada"
+			else:
+				# Con el mazo incompleto no se empieza el combate.
+				c.empezar_combate()
+				if not Coleccion.preparando:
+					motivo = "se empieza el combate con el mazo incompleto"
+				else:
+					(c.find_child("Rejilla", true, false).get_node(nueva) as Button).pressed.emit()
+					rejilla = c.find_child("Rejilla", true, false)
+					if not nueva in run.mazo or not run.mazo_completo():
+						motivo = "la comun nueva no ocupa el hueco"
+					elif (c.get_node("Configuracion/Mazo cartas") as Label).text != "20/20":
+						motivo = "el mazo no vuelve a 20"
+					elif not (rejilla.get_node(nueva) as Node).has_node("Visto"):
+						motivo = "la carta nueva no se marca"
+	c.free()
+	Coleccion.preparando = false
+	Coleccion.pestana = "rey"
+	Coleccion.rareza_cartas = Rareza.COMUN
 	_limpiar()
 	return motivo
 

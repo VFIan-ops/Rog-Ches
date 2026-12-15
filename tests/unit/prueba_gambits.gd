@@ -80,8 +80,14 @@ func prueba_candidum_y_nigrum() -> String:
 	t.colocar(Vector2i(1, 6), "torre", B)   # oscura
 	var c := _combate(t, ["nigrum"])
 	c.economia.oro[B] = 0
+	var cobros: Array[Vector2i] = []
+	c.gambit_salta.connect(func(id: String, quien: String, casillas: Array[Vector2i]) -> void:
+		if quien == B and id == "tributo":
+			cobros.append_array(casillas))
 	_vuelta(c)
-	return "bien" if int(c.economia.oro[B]) == 2 else "oro %d" % c.economia.oro[B]
+	if int(c.economia.oro[B]) != 2:
+		return "oro %d" % c.economia.oro[B]
+	return "bien" if cobros == [Vector2i(4, 7), Vector2i(1, 6)] else "no brillan las casillas que pagan"
 
 
 func prueba_alea() -> String:
@@ -91,14 +97,21 @@ func prueba_alea() -> String:
 		var c := Combate.new(_tablero())
 		c.azar.seed = semilla
 		c.poner_gambits(B, ["alea"])
-		c.economia.oro[B] = 20
+		c.poner_gambits(N, ["alea"])
+		c.economia.oro[B] = 3
+		var tiradas: Array = []
+		c.alea_tirada.connect(func(bando: String, cara: bool, perdido: int) -> void:
+			tiradas.append([bando, cara, perdido]))
 		c.empezar()
-		if c.turno.extras == 1 and int(c.economia.oro[B]) == 20:
+		if c.turno.extras == 1 and int(c.economia.oro[B]) == 3 and tiradas == [[B, true, 0]]:
 			caras += 1
-		elif c.turno.extras == 0 and int(c.economia.oro[B]) == 20 - Gambits.ALEA_PIERDE:
+		elif c.turno.extras == 0 and int(c.economia.oro[B]) == 0 and tiradas == [[B, false, 3]]:
 			cruces += 1
 		else:
-			return "extras %d, oro %d" % [c.turno.extras, c.economia.oro[B]]
+			return "extras %d, oro %d, tiradas %s" % [c.turno.extras, c.economia.oro[B], tiradas]
+		_vuelta(c)
+		if tiradas.size() != 3 or tiradas[1][0] != N or tiradas[2][0] != B:
+			return "Alea debe emitir una vez al empezar cada turno"
 	return "bien" if caras > 0 and cruces > 0 else "caras %d, cruces %d" % [caras, cruces]
 
 
@@ -114,11 +127,17 @@ func prueba_vindicta() -> String:
 	t.colocar(Vector2i(0, 2), "torre", N)
 	t.colocar(Vector2i(7, 6), "alfil", B)
 	var c := _combate(t, ["vindicta"])
+	var emblemas: Array[Vector2i] = []
+	c.gambit_salta.connect(func(id: String, quien: String, casillas: Array[Vector2i]) -> void:
+		if quien == B and id == "vindicta":
+			emblemas.append_array(casillas))
 	c.terminar_turno()
 	c.jugar(Vector2i(0, 2), Vector2i(0, 6))
 	if c.turno.bando != B:
 		c.terminar_turno()
-	return "bien" if c.turno.extras == 1 else "extras %d" % c.turno.extras
+	if c.turno.extras != 1:
+		return "extras %d" % c.turno.extras
+	return "bien" if emblemas == [t.rey_de(B)] else "el emblema no sale sobre el rey"
 
 
 func prueba_sacro_veta_la_casilla() -> String:
@@ -185,7 +204,14 @@ func prueba_meteor_rompe_una_casilla() -> String:
 		for x: int in 8:
 			if t.esta_bloqueada(Vector2i(x, y)):
 				rotas += 1
-	return "bien" if rotas == 1 else "rotas %d" % rotas
+	if rotas != 1 or t.crateres.size() != 1:
+		return "debe quedar un solo cráter"
+	var casilla: Vector2i = t.crateres.keys()[0]
+	if t.transitable(casilla):
+		return "el cráter sigue siendo transitable"
+	var datos: Dictionary = CombateGuardado.guardar(c, IARival.new(), null)
+	var guardado: Combate = CombateGuardado.cargar(datos)["combate"]
+	return "bien" if guardado.tablero.crateres == t.crateres else "el cráter se pierde al reanudar"
 
 
 func prueba_gelu_y_toxicum_no_tocan_lo_tuyo() -> String:
@@ -195,12 +221,16 @@ func prueba_gelu_y_toxicum_no_tocan_lo_tuyo() -> String:
 		if x != 4:
 			mias.append(t.colocar(Vector2i(x, 6), "peon", B))
 	var c := _combate(t, ["gelu", "toxicum"])
+	var toxicas: Array[Vector2i] = []
+	c.gambit_salta.connect(func(id: String, quien: String, casillas: Array[Vector2i]) -> void:
+		if quien == B and id == "toxicum":
+			toxicas.append_array(casillas))
 	for i: int in 5:
 		_vuelta(c)
 	for p: Pieza in mias:
 		if p.congelada > 0 or p.veneno > 0:
 			return "toca una pieza propia"
-	return "bien"
+	return "bien" if toxicas.size() == Gambits.TOXICUM_CASILLAS else "no se marcan las casillas vacías"
 
 
 func prueba_turbatio_baraja_al_rival() -> String:

@@ -130,6 +130,7 @@ const DADOS_CARAS: Array[String] = ["oro", "sin_oro", "congelar", "movimiento", 
 const DADOS_MALOS: Array[String] = ["sin_oro", "turno"]
 const DADOS_ORO := 10
 const DADOS_ORO_PERDIDO := 5
+const REFUERZOS_MAX := 5
 const SUPER_TURNO_EXTRAS := 2          # mueves 3 veces: el normal y 2 mas
 const TESORO := 30
 const POCION_HIELO := 3
@@ -405,12 +406,13 @@ static func usar(c: Combate, bando: String, id: String, objetivo: Vector2i = Vec
 				eco.pagar(bando, pierde)
 				c.aviso.emit(Reyes.tr_fmt("SAQUEO FALLIDO: PIERDES %d DE ORO", pierde), bando)
 		"cara_o_cruz":
-			if _moneda(c, mejor):
+			var cara: bool = _moneda(c, mejor)
+			if cara:
 				c.turno.dar_extras(CARA_MOVIMIENTOS)
-				c.aviso.emit("CARA: MUEVES 2 VECES MÁS", bando)
 			else:
 				c.acabar_turno_tras_carta = true
-				c.aviso.emit("CRUZ: SE ACABA TU TURNO", bando)
+			c.carta_sorteada.emit(bando, id, 0 if cara else 1,
+				"CARA: MUEVES 2 VECES MÁS" if cara else "CRUZ: SE ACABA TU TURNO", Reyes.SIN_CASILLA)
 		"dados_del_caos":
 			_dado(c, bando, mejor)
 		"golpe_fortuito":
@@ -463,11 +465,15 @@ static func usar(c: Combate, bando: String, id: String, objetivo: Vector2i = Vec
 				t.colocar(casilla, "peon", bando).recien_desplegada = true
 		"refuerzos_inesperados":
 			var tipos: Array[String] = []
-			for i: int in c.azar.randi_range(1 if mejor else 0, 5):
+			for i: int in c.azar.randi_range(1 if mejor else 0, REFUERZOS_MAX):
 				tipos.append(_al_azar(c, [Rareza.COMUN]))
-			if tipos.is_empty():
-				c.aviso.emit("NO LLEGA NADIE...", bando)
-			_aparecer(c, bando, tipos)
+			var llegan: int = _aparecer(c, bando, tipos, false)
+			var texto: String = "NO LLEGA NADIE..."
+			if llegan == 0 and not tipos.is_empty():
+				texto = "NO HAY ESPACIO PARA LOS REFUERZOS"
+			elif llegan > 0:
+				texto = Reyes.tr_fmt("APARECEN %d PIEZAS", llegan) if llegan > 1 else "APARECE UNA PIEZA"
+			c.carta_sorteada.emit(bando, id, llegan, texto, Reyes.SIN_CASILLA)
 		"ejercito_aleatorio":
 			var de: Array = _sin_comunes() if mejor else Rareza.ORDEN
 			_aparecer(c, bando, [_al_azar(c, de), _al_azar(c, de)])
@@ -778,7 +784,7 @@ static func _usar_tanda_3(c: Combate, bando: String, id: String, objetivo: Vecto
 			c.aviso.emit(Reyes.tr_fmt("LLEGAN %d MERCENARIOS", n), bando)
 		# ---- caos
 		"ruleta_del_destino":
-			var n2: int = 0
+			var cambiadas: Array[Vector2i] = []
 			for b: String in [bando, rival]:
 				for q: Vector2i in _no_reyes(t, b):
 					if c.azar.randi_range(0, 1) == 0:
@@ -787,9 +793,13 @@ static func _usar_tanda_3(c: Combate, bando: String, id: String, objetivo: Vecto
 						v.presa = null
 						v.recien_desplegada = true
 						c.cambiada.emit(q, v)
-						n2 += 1
+						if q in cambiadas:
+							cambiadas.erase(q)
+						else:
+							cambiadas.append(q)
 			Habilidades.revisar_cadenas(t)
-			c.aviso.emit(Reyes.tr_fmt("RULETA: %d CAMBIAN DE BANDO", n2), bando)
+			c.carta_sorteada.emit(bando, id, cambiadas.size(),
+				Reyes.tr_fmt("RULETA: %d CAMBIAN DE BANDO", cambiadas.size()), Reyes.SIN_CASILLA)
 		_:
 			return false
 	return true
@@ -1065,31 +1075,35 @@ static func _dado(c: Combate, bando: String, repite: bool) -> void:
 	if repite and cara in DADOS_MALOS:
 		cara = DADOS_CARAS[c.azar.randi_range(0, DADOS_CARAS.size() - 1)]
 	var eco: Economia = c.economia
+	var texto: String
 	match cara:
 		"oro":
 			eco.ganar(bando, DADOS_ORO)
-			c.aviso.emit(Reyes.tr_fmt("DADO: +%d DE ORO", DADOS_ORO), bando)
+			texto = Reyes.tr_fmt("DADO: +%d DE ORO", DADOS_ORO)
 		"sin_oro":
 			var n: int = mini(DADOS_ORO_PERDIDO, int(eco.oro[bando]))
 			eco.pagar(bando, n)
-			c.aviso.emit(Reyes.tr_fmt("DADO: PIERDES %d DE ORO", n), bando)
+			texto = Reyes.tr_fmt("DADO: PIERDES %d DE ORO", n)
 		"congelar":
 			var vs: Array[Vector2i] = _no_reyes(c.tablero, Bando.contrario(bando))
+			texto = "NO HAY PIEZAS"
 			if not vs.is_empty():
 				var v: Pieza = c.tablero.pieza_en(vs[c.azar.randi_range(0, vs.size() - 1)])
-				if not v.inmune:
+				var congelada: bool = not v.inmune
+				if congelada:
 					v.congelada = maxi(v.congelada, 1)
 				c.estado_cambiado.emit()
-			c.aviso.emit("DADO: CONGELAS UNA PIEZA RIVAL", bando)
+				texto = "DADO: CONGELAS UNA PIEZA RIVAL" if congelada else "ESA PIEZA ES INMUNE"
 		"movimiento":
 			c.turno.dar_extras(1)
-			c.aviso.emit("DADO: +1 MOVIMIENTO", bando)
+			texto = "DADO: +1 MOVIMIENTO"
 		"movimientos":
 			c.turno.dar_extras(2)
-			c.aviso.emit("DADO: +2 MOVIMIENTOS", bando)
+			texto = "DADO: +2 MOVIMIENTOS"
 		"turno":
 			c.acabar_turno_tras_carta = true
-			c.aviso.emit("DADO: PIERDES EL TURNO", bando)
+			texto = "DADO: PIERDES EL TURNO"
+	c.carta_sorteada.emit(bando, "dados_del_caos", DADOS_CARAS.find(cara), texto, Reyes.SIN_CASILLA)
 
 
 static func _pocion(c: Combate, casilla: Vector2i, p: Pieza, repite: bool) -> void:
@@ -1099,21 +1113,23 @@ static func _pocion(c: Combate, casilla: Vector2i, p: Pieza, repite: bool) -> vo
 	var sale: String = opciones[c.azar.randi_range(0, opciones.size() - 1)]
 	if repite and sale in ["hielo", "muerte"]:
 		sale = opciones[c.azar.randi_range(0, opciones.size() - 1)]
+	var texto: String
 	match sale:
 		"hielo":
 			if not p.inmune:
 				p.congelada = maxi(p.congelada, POCION_HIELO)
 			c.estado_cambiado.emit()
-			c.aviso.emit("POCIÓN: SE CONGELA", p.bando)
+			texto = "ESA PIEZA ES INMUNE" if p.inmune else "POCIÓN: SE CONGELA"
 		"reina":
 			_cambiar(c, casilla, "reina")
-			c.aviso.emit("POCIÓN: ¡SE VUELVE REINA!", p.bando)
+			texto = "POCIÓN: ¡SE VUELVE REINA!"
 		"muerte":
 			c.tablero.capturar(casilla)
-			c.aviso.emit("POCIÓN: NO LO HA SUPERADO", p.bando)
+			texto = "POCIÓN: NO LO HA SUPERADO"
 		"evoluciona":
 			evolucionar(c, casilla)
-			c.aviso.emit("POCIÓN: EVOLUCIONA", p.bando)
+			texto = "POCIÓN: EVOLUCIONA"
+	c.carta_sorteada.emit(p.bando, "pocion_extrana", opciones.find(sale), texto, casilla)
 
 
 static func _cambiar(c: Combate, casilla: Vector2i, tipo: String) -> void:
@@ -1180,7 +1196,7 @@ static func _al_azar(c: Combate, rarezas: Array) -> String:
 
 
 # Pone esas piezas junto al rey (las que quepan). Devuelve cuantas.
-static func _aparecer(c: Combate, bando: String, tipos: Array) -> int:
+static func _aparecer(c: Combate, bando: String, tipos: Array, avisar: bool = true) -> int:
 	var t: TableroEstado = c.tablero
 	var n: int = 0
 	for tipo: String in tipos:
@@ -1191,7 +1207,7 @@ static func _aparecer(c: Combate, bando: String, tipos: Array) -> int:
 		var p: Pieza = t.colocar(sitios[c.azar.randi_range(0, sitios.size() - 1)], tipo, bando)
 		p.recien_desplegada = true
 		n += 1
-	if n > 0:
+	if n > 0 and avisar:
 		c.aviso.emit(Reyes.tr_fmt("APARECEN %d PIEZAS", n) if n > 1 else "APARECE UNA PIEZA", bando)
 	return n
 

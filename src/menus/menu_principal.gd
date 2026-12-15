@@ -238,6 +238,7 @@ func tutorial() -> void:
 
 
 func coleccion() -> void:
+	Coleccion.preparando = false
 	Ui.ir_a(self, COLECCION)
 
 

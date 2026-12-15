@@ -88,6 +88,35 @@ func prueba_la_tormenta_retira_sprites() -> String:
 	return "bien" if not queda else "el sprite de la torre sigue tras caer el borde"
 
 
+func prueba_meteorito_espera_al_impacto_para_romper_la_pieza_en_pantalla() -> String:
+	var esc: Node = _montar_clasico()
+	var c: Combate = esc.get("combate")
+	var vista: TableroVista = esc.get_node("Tablero")
+	var blanco := Vector2i(3, 1)
+	var bando: String = Bando.BLANCAS
+	for y: int in c.tablero.alto:
+		for x: int in c.tablero.ancho:
+			var q := Vector2i(x, y)
+			if q != blanco:
+				c.tablero.bloquear(q)
+	c.poner_gambits(bando, ["meteor"])
+	c.contador_gambits[bando]["meteor"] = int(Gambits.PERIODO["meteor"]) - 1
+	Gambits.al_empezar_turno(c, bando)
+	var vuelo := vista.capa_fx.get_node_or_null("Meteorito") as FxMeteor
+	var motivo: String = "bien"
+	if c.tablero.hay_pieza(blanco) or not c.tablero.crateres.has(blanco) or vista.sprite_en(blanco) != null:
+		motivo = "la pieza sigue activa tras dispararse Meteor"
+	elif vuelo == null or vuelo.pieza == null or vista.capa_fx.has_node("Explosion"):
+		motivo = "la pieza debe verse hasta que llegue el meteorito"
+	else:
+		vuelo._process(FxMeteor.CAIDA)
+		var explosion := vista.capa_fx.get_node_or_null("Explosion") as FxExplosion
+		if explosion == null or vuelo.pieza.get_parent() != explosion:
+			motivo = "el impacto no recoge la pieza para romperla"
+	esc.free()
+	return motivo
+
+
 # ------------------------------------------------------------ fase 4b
 
 func prueba_se_empieza_con_los_reyes_solos() -> String:
@@ -309,7 +338,27 @@ func prueba_el_sobre_se_abre_en_grande() -> String:
 		esc.free()
 		return "no se abre"
 	ap.fase = AperturaSobre.Fase.ESPERA
-	ap.cortar_por_arriba()
+	var sobre: Rect2 = ap.get("_base")
+	var inicio: Vector2 = sobre.position - Vector2(220, 20)
+	var fin := Vector2(sobre.end.x + 220.0, inicio.y)
+	ap.call("_empezar_corte", inicio)
+	ap.call("_soltar_corte", fin)
+	if ap.fase != AperturaSobre.Fase.ESPERA:
+		esc.free()
+		return "un tajo al aire abre el sobre"
+	ap.call("_empezar_corte", inicio)
+	ap.call("_seguir_corte", sobre.position + sobre.size * Vector2(0.10, 0.25))
+	ap.call("_seguir_corte", sobre.position + sobre.size * Vector2(0.90, 0.50))
+	ap.call("_soltar_corte", fin)
+	if ap.fase != AperturaSobre.Fase.ABRE or not ap.has_node("Tapa") or not ap.has_node("Funda"):
+		esc.free()
+		return "el corte no sigue el tramo interior del gesto"
+	var funda: TextureRect = ap.get_node("Funda")
+	var mat := funda.material as ShaderMaterial
+	var punto: Vector2 = mat.get_shader_parameter("punto")
+	if punto.y <= 0.15 or not ap.has_node("CartasEnLaFunda") or ap.mesa.visible:
+		esc.free()
+		return "las cartas deben asomar desde la costura antes de llegar a la mesa"
 	ap.call("_sacar_cartas")
 	var cartas: int = (ap.mesa.get("_cartas") as Array).size()
 	ap.mesa.lista = true
@@ -386,6 +435,37 @@ func prueba_el_gambit_periodico_cuenta_los_turnos() -> String:
 	return "bien" if 2 in faltan and faltan.count(2) == 1 else "faltan %s" % [faltan]
 
 
+# Gelu deja marcadas sus 4 casillas aunque esten vacias, y las suelta
+# cuando acaba el turno del rival (al empezar el siguiente turno del dueno).
+func prueba_gelu_marca_sus_casillas_heladas() -> String:
+	var esc: Node = _montar()
+	var c: Combate = esc.get("combate")
+	var tab: TableroVista = esc.get_node("Tablero")
+	c.poner_gambits(Bando.BLANCAS, ["gelu"])
+	c.contador_gambits[Bando.BLANCAS] = {"gelu": 2}
+	var frias: Array[Vector2i] = []
+	c.gambit_salta.connect(func(efecto: String, _b: String, casillas: Array[Vector2i]) -> void:
+		if efecto == "gelu":
+			frias.assign(casillas))
+	c.terminar_turno()   # negras
+	c.terminar_turno()   # blancas: salta Gelu
+	var marca: Array = []
+	if tab.gambits.has_method("casillas_frias"):
+		marca = tab.gambits.casillas_frias()
+	c.terminar_turno()   # acaba blancas
+	c.terminar_turno()   # acaba negras: empieza el turno blanco y se sueltan
+	var quedan: Array = []
+	if tab.gambits.has_method("casillas_frias"):
+		quedan = tab.gambits.casillas_frias()
+	esc.free()
+	if frias.size() != 4:
+		return "Gelu no elige 4 casillas: %s" % str(frias)
+	var faltan: Array = frias.filter(func(c: Vector2i) -> bool: return not c in marca)
+	if marca.size() != frias.size() or not faltan.is_empty():
+		return "Gelu no deja marcadas sus casillas: %s" % str(marca)
+	return "bien" if quedan.is_empty() else "las casillas siguen heladas: %s" % str(quedan)
+
+
 # Al usar una carta, algo se ve en el tablero (aunque no cambie ninguna pieza).
 func prueba_usar_una_carta_se_ve() -> String:
 	var esc: Node = _montar()
@@ -397,6 +477,70 @@ func prueba_usar_una_carta_se_ve() -> String:
 	var despues: int = tab.capa_fx.get_child_count()
 	esc.free()
 	return "bien" if usada and despues > antes else "usada %s, efectos %d -> %d" % [usada, antes, despues]
+
+
+func prueba_la_moneda_muestra_las_dos_caras_que_resuelve_el_combate() -> String:
+	var esc: Node = _montar()
+	var vista: TableroVista = esc.get_node("Tablero")
+	var vistas: Dictionary = {}
+	var motivo: String = "bien"
+	for semilla: int in 12:
+		esc.call("nueva_partida")
+		var c: Combate = esc.get("combate")
+		c.azar.seed = semilla
+		c.economia.guardar_carta(Bando.BLANCAS, "cara_o_cruz")
+		c.usar_carta(0)
+		var fx := vista.capa_fx.get_node_or_null("Sorteo_cara_o_cruz") as FxSorteoCarta
+		var cara: bool = c.turno.bando == Bando.BLANCAS
+		if fx == null or fx.resultado != (0 if cara else 1) or (cara and c.turno.extras != 2):
+			motivo = "la moneda no coincide con el resultado del combate"
+			break
+		vistas[fx.resultado] = true
+		if vistas.size() == 2:
+			break
+	esc.free()
+	return motivo if motivo != "bien" or vistas.size() == 2 else "solo se ha probado una cara"
+
+
+func prueba_cartas_de_azar_lanzan_su_animacion_propia() -> String:
+	var esc: Node = _montar()
+	var vista: TableroVista = esc.get_node("Tablero")
+	var motivo: String = "bien"
+	var casilla := Vector2i(1, 6)
+	for id: String in ["dados_del_caos", "refuerzos_inesperados", "pocion_extrana", "ruleta_del_destino"]:
+		var t := TableroEstado.new()
+		t.colocar(Vector2i(4, 7), "rey", Bando.BLANCAS)
+		t.colocar(Vector2i(4, 0), "rey", Bando.NEGRAS)
+		t.colocar(casilla, "peon", Bando.BLANCAS)
+		t.colocar(Vector2i(1, 1), "peon", Bando.NEGRAS)
+		esc.call("nueva_partida", t)
+		var c: Combate = esc.get("combate")
+		c.azar.seed = 7
+		c.economia.guardar_carta(Bando.BLANCAS, id)
+		var objetivo: Vector2i = casilla if id == "pocion_extrana" else Vector2i(-1, -1)
+		var usada: bool = c.usar_carta(0, objetivo)
+		var fx := vista.capa_fx.get_node_or_null("Sorteo_" + id) as FxSorteoCarta
+		if not usada or fx == null:
+			motivo = "%s no enseña su tirada" % id
+			break
+		if id == "refuerzos_inesperados" and fx.resultado != t.casillas_de(Bando.BLANCAS).size() - 2:
+			motivo = "el medidor no cuenta las piezas que han entrado"
+			break
+	esc.free()
+	return motivo
+
+
+func prueba_el_dado_asienta_la_cara_resultante_derecha() -> String:
+	var caras: Array[Vector3] = FxDadoCaos.NORMALES
+	for i: int in caras.size():
+		var pose: Basis = FxDadoCaos._orientacion(1.0, i)
+		var frontal: float = (pose * caras[i]).z
+		if (pose * FxDadoCaos.ARRIBA[i]).y <= 0.0:
+			return "la cara %d queda boca abajo" % i
+		for otra: int in caras.size():
+			if i != otra and (pose * caras[otra]).z >= frontal:
+				return "la cara %d queda detrás de la %d" % [i, otra]
+	return "bien"
 
 
 # Lo que no cabe de un sobre va a la bandeja: se ve, no deja abrir otro y

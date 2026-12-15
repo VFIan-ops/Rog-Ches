@@ -524,8 +524,9 @@ func _montar_vistas() -> void:
 		fx_cartas = FxCartas.new()
 		fx_cartas.name = "FxCartas"
 		add_child(fx_cartas)
+		fx_cartas.sorteo_lanzado.connect(hud.hacer_sitio_al_sorteo)
 	fx_cartas.montar(combate, tablero)
-	hud.montar(combate)
+	hud.montar(combate, run)
 	var t: TableroEstado = combate.tablero
 	hud.centro_tablero = tablero.to_global(Vector2(t.ancho, t.alto) * TableroVista.LADO / 2.0)
 	tienda.montar(combate)
@@ -680,7 +681,6 @@ func _conectar_sonidos() -> void:
 		var r: String = def.rareza if def != null else Rareza.COMUN
 		Sonido.efecto("carta", "" if r == Rareza.COMUN else r))
 	combate.tormenta.anillo_caido.connect(func(_a: int, _cs: Array[Vector2i]) -> void: Sonido.efecto("tormenta"))
-	combate.meteorito.connect(func(_c: Vector2i) -> void: Sonido.efecto("meteorito"))
 	combate.rey_actua.connect(_sonar_rey)
 	combate.erupcion.connect(func(_cs: Array[Vector2i]) -> void: Sonido.efecto("meteorito"))
 
@@ -774,7 +774,7 @@ func _al_ahogarse(bando: String) -> void:
 
 func _mover_rival() -> void:
 	var este: Combate = combate
-	if not await _esperar(este):
+	if not await _esperar(este, maxf(pausa_rival, fx_cartas.tiempo_sorteo())):
 		return
 	ia.comprar(este)
 	ia.comprar_sobre(este)
@@ -807,7 +807,7 @@ func _cartas_rival(este: Combate) -> bool:
 			return false
 		if este.usar_carta(e[0], e[1], e[2]):
 			desde = e[0]
-			if not await _esperar(este):
+			if not await _esperar(este, maxf(pausa_rival, fx_cartas.tiempo_sorteo())):
 				return false
 		else:
 			desde = e[0] + 1

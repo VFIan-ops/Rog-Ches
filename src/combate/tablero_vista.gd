@@ -39,6 +39,7 @@ const TEX_CLARA := preload("res://assets/arte/tablero/casilla_clara.png")
 const TEX_OSCURA := preload("res://assets/arte/tablero/casilla_oscura.png")
 const TEX_MOVER := preload("res://assets/arte/tablero/marca_movimiento.png")
 const TEX_COMER := preload("res://assets/arte/tablero/marca_captura.png")
+const TEX_CRATER := preload("res://assets/arte/tablero/gambit_crater.png")
 
 const COLOR_BLOQUEADA := Color(0.16, 0.08, 0.22, 1.0)   # tormenta: morado oscuro
 const COLOR_AVISO := Color(0.72, 0.45, 1.0)              # el morado de la tormenta
@@ -81,6 +82,7 @@ var _sprites: Dictionary = {}       # Vector2i -> Sprite2D
 var _capa_piezas: Node2D
 var _capa_marcas: Node2D
 var capa_fx: Node2D   # efectos visuales, encima de todo
+var _meteoritos_en_vuelo: Dictionary[Vector2i, FxMeteor] = {}
 var estados: EstadosVista   # las placas de estado de cada pieza
 var hielo: HieloVista       # la losa y el hielo de las congeladas, debajo
 var gambits: GambitsVista   # lo que hacen los gambits en el suelo, debajo
@@ -171,6 +173,7 @@ func montar(c: Combate) -> void:
 	golpes.montar(c)
 	gambits.montar(c)
 	_tarde.clear()
+	_meteoritos_en_vuelo.clear()
 	seleccion = SIN_CASILLA
 	_jugadas.clear()
 	_ultima.clear()
@@ -525,8 +528,11 @@ func _draw() -> void:
 			if not t.dentro(c):
 				continue   # hueco: no hay casilla
 			var r := Rect2(origen(c), Vector2(LADO, LADO))
-			if t.esta_bloqueada(c):
-				draw_rect(r, COLOR_BLOQUEADA)
+			if t.esta_bloqueada(c) and not _meteoritos_en_vuelo.has(c):
+				if t.crateres.has(c):
+					draw_texture_rect(TEX_CRATER, r, false)
+				else:
+					draw_rect(r, COLOR_BLOQUEADA)
 				continue
 			draw_texture_rect(tex_clara if (x + y) % 2 == 0 else tex_oscura, r, false)
 			if campo.has(c):
@@ -778,6 +784,23 @@ func _al_capturar(c: Vector2i, p: Pieza) -> void:
 
 # Llega antes que _al_capturar: se lleva el sprite para partirlo.
 func _al_explotar(c: Vector2i) -> void:
+	var meteor: FxMeteor = _meteoritos_en_vuelo.get(c)
+	if meteor != null:
+		var victima: Sprite2D = _sprites.get(c)
+		if victima != null:
+			if not oculta(c):
+				# Una copia quieta evita arrastrar la animación de la última jugada.
+				var copia := Sprite2D.new()
+				copia.texture = victima.texture
+				_encajar(copia)
+				copia.position = _pos_pieza(c) - meteor.position
+				copia.show_behind_parent = true
+				meteor.add_child(copia)
+				meteor.pieza = copia
+			_sprites.erase(c)
+			victima.hide()
+			victima.queue_free()
+		return
 	if oculta(c):
 		return
 	var s: Sprite2D = _sprites.get(c, null) as Sprite2D
@@ -930,8 +953,20 @@ func _al_caer_anillo(_a: int, casillas: Array[Vector2i]) -> void:
 
 
 func _al_caer_meteorito(c: Vector2i) -> void:
+	var fx := FxMeteor.new()
+	fx.name = "Meteorito"
+	fx.position = _centro_de(c)
+	fx.impacto.connect(_al_impactar_meteorito.bind(c))
+	_meteoritos_en_vuelo[c] = fx
+	capa_fx.add_child(fx)
+
+
+func _al_impactar_meteorito(pieza: Sprite2D, c: Vector2i) -> void:
+	_meteoritos_en_vuelo.erase(c)
+	queue_redraw()
+	Sonido.efecto("meteorito")
 	Fx.destello(capa_fx, Rect2(origen(c), Vector2(LADO, LADO)), Color(COLOR_BOMBA, 0.8), 0.5)
-	FxExplosion.crear(capa_fx, _centro_de(c), null, FxExplosion.GRANDE)
+	FxExplosion.crear(capa_fx, _centro_de(c), pieza, FxExplosion.GRANDE)
 	Fx.anillo(capa_fx, _centro_de(c), COLOR_BOMBA, 70.0, 6.0, 0.5)
 	Fx.temblor(self, 10.0, 0.4)
 

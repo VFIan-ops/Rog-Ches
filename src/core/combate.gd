@@ -41,6 +41,9 @@ signal rey_actua(bando: String, casilla: Vector2i)
 signal aviso(texto: String, bando: String)              # para el HUD ("" = los dos)
 # Cartas
 signal carta_usada(bando: String, id: String)
+# Resultado definitivo de una tirada: indice de la cara o cantidad, y su rotulo.
+@warning_ignore("unused_signal")
+signal carta_sorteada(bando: String, id: String, resultado: int, texto: String, casilla: Vector2i)
 # Justo antes de que haga su efecto (la vista mira como estaba el tablero).
 signal carta_por_usar(bando: String, id: String, objetivos: Array[Vector2i])
 signal sobre_abierto(bando: String, sobre: String, cartas: Array[String])
@@ -52,7 +55,9 @@ signal barajando(casillas: Array[Vector2i])            # Turbatio, justo antes: 
 @warning_ignore("unused_signal")
 signal gambit_salta(efecto: String, bando: String, casillas: Array[Vector2i])
 @warning_ignore("unused_signal")
-signal meteorito(casilla: Vector2i)                    # Meteor (gambit): la casilla se rompe
+signal alea_tirada(bando: String, cara: bool, oro_perdido: int)
+@warning_ignore("unused_signal")
+signal meteorito(casilla: Vector2i)                    # Meteor: antes de romper la casilla
 # Terreno
 @warning_ignore("unused_signal")
 signal erupcion(casillas: Array[Vector2i])              # el volcan: arde lo que hay encima

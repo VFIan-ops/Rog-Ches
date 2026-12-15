@@ -67,6 +67,8 @@ var _partida: int = 0                 # sube con cada combate: las monedas de ot
 var combate: Combate
 var bandos_humanos: Array[String] = [Bando.BLANCAS]
 var _tw_msg: Tween
+var _tw_hueco_sorteo: Tween
+var _y_mensaje: float
 var _estilo_pastilla := StyleBoxFlat.new()
 
 
@@ -104,11 +106,17 @@ func _ready() -> void:
 	(%Pausa as TextureButton).pressed.connect(func() -> void: pausa_pulsada.emit())
 	_fin_turno.pressed.connect(func() -> void: fin_turno_pulsado.emit())
 	_mensaje.modulate.a = 0.0
+	_y_mensaje = _mensaje.position.y
 	set_process(false)
 
 
-func montar(c: Combate) -> void:
+func montar(c: Combate, run: EstadoRun = null) -> void:
 	combate = c
+	coleccion.run = run
+	if _tw_hueco_sorteo != null:
+		_tw_hueco_sorteo.kill()
+		_tw_hueco_sorteo = null
+	_mensaje.position.y = _y_mensaje
 	_oro_meta = -1
 	_oro_visto = -1
 	_partida += 1
@@ -320,6 +328,16 @@ func callar() -> void:
 	if _tw_msg != null and _tw_msg.is_valid():
 		_tw_msg.kill()
 	_mensaje.modulate.a = 0.0
+
+
+func hacer_sitio_al_sorteo(segundos: float) -> void:
+	# Los avisos de misión o de turno quedan por encima de la tirada.
+	if _tw_hueco_sorteo != null:
+		_tw_hueco_sorteo.kill()
+	_mensaje.position.y = 48.0
+	_tw_hueco_sorteo = create_tween()
+	_tw_hueco_sorteo.tween_interval(segundos)
+	_tw_hueco_sorteo.tween_callback(func() -> void: _mensaje.position.y = _y_mensaje)
 
 
 # Una frase corta va en grande; las largas, mas pequenas (si no, tapan el

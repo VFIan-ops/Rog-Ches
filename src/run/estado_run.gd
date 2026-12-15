@@ -13,15 +13,18 @@ extends RefCounted
 #  mas cada vez); sin pagar, la run se acaba.
 #
 #  EL EQUIPO: al empezar se sortean las piezas que tu tienda
-#  puede ofrecer (EQUIPO_INICIAL) y el mazo de cartas que pueden salir en
-#  tus sobres (MAZO_INICIAL). Los gambits empiezan vacios. Cada victoria
+#  puede ofrecer (EQUIPO_INICIAL) y las cartas que tienes en la run
+#  (MAZO_INICIAL). Con ellas se prepara el MAZO de 20 cartas (8 comunes,
+#  6 raras, 4 epicas y 2 legendarias), que es lo que puede salir en tus
+#  sobres: las cartas que sobran o faltan se cambian en la Coleccion antes
+#  de cada combate. Los gambits empiezan vacios. Cada victoria
 #  contra un rival normal deja un PREMIO (draft, directo o cofre) que suma
 #  piezas, cartas o gambits; hasta cobrarlo no se elige el siguiente rival.
 #  Mientras no tengas ningun gambit, el premio es tu primero: 1 de 2 flojos.
 #  De los gambits que tienes llevas equipados los de tus huecos (2, 3 con
 #  el Soberano). Una de tus piezas de cada rareza puede ser FAVORITA: tu
 #  tienda del combate la ofrece mas a menudo. Los gambits y las favoritas se
-#  eligen en la Coleccion, antes de cada combate.
+#  eligen en la Coleccion, antes de cada combate; las cartas del mazo tambien.
 #
 #  EL CAMPO: cada rival (el jefe tambien) trae su tablero (Forma: lado y
 #  forma) y su terreno (Terreno), que se ven en su ficha. Los primeros
@@ -35,7 +38,7 @@ const COMBATES_POR_JEFE := 2
 const COMBATES_ANTES_PRIMER_JEFE := 3
 const NIVEL_MAX := 4
 const OPCIONES := 3
-const EQUIPO_INICIAL := {"comun": 1, "rara": 2, "epica": 1, "legendaria": 1}
+const EQUIPO_INICIAL := {Rareza.COMUN: 2, Rareza.RARA: 1, Rareza.EPICA: 1, Rareza.LEGENDARIA: 1}
 const MAZO_INICIAL := {"comun": 8, "rara": 6, "epica": 4, "legendaria": 2}
 const MAX_FAVORITAS := 4          # una por rareza
 const COMBATES_LLANOS := 2
@@ -63,7 +66,8 @@ var ofertas: Array = []           # lo que ofrece la Encrucijada ahora
 var rival: Dictionary = {}        # el elegido; {} = aun no se ha elegido
 var ultimo: Dictionary = {}       # lo que devolvio el ultimo ganar() (lo ensena la Encrucijada)
 var piezas: Array[String] = []    # las que tu tienda puede ofrecer
-var mazo: Array[String] = []      # las cartas que pueden salir en tus sobres
+var cartas: Array[String] = []    # todas las cartas que tienes en la run
+var mazo: Array[String] = []      # las 20 del mazo (8/6/4/2): salen en tus sobres
 var gambits: Array[String] = []   # los que tienes
 var equipados: Array[String] = [] # los que llevas al combate
 var favoritas: Array[String] = [] # piezas que tu tienda ofrece mas
@@ -99,7 +103,9 @@ static func nueva(p_rey: String, semilla: int = -1) -> EstadoRun:
 func _sortear_equipo() -> void:
 	for rareza: String in Rareza.ORDEN:
 		piezas.append_array(_al_azar(_libres("pieza", rareza), int(EQUIPO_INICIAL[rareza])))
-		mazo.append_array(_al_azar(_libres("carta", rareza), int(MAZO_INICIAL[rareza])))
+		var sorteadas: Array[String] = _al_azar(_libres("carta", rareza), int(MAZO_INICIAL[rareza]))
+		cartas.append_array(sorteadas)
+		mazo.append_array(sorteadas)
 
 
 # Lo que salio en el sorteo del principio (sin lo comprado con medallas, que
@@ -109,7 +115,16 @@ func sorteo_piezas() -> Array[String]:
 
 
 func sorteo_mazo() -> Array[String]:
-	return mazo.slice(0, _total(MAZO_INICIAL))
+	return cartas.slice(0, total_mazo())
+
+
+# Lo que puede llevar el mazo: 20 cartas, con sus cupos por rareza.
+static func total_mazo() -> int:
+	return _total(MAZO_INICIAL)
+
+
+static func limite_rareza(rareza: String) -> int:
+	return int(MAZO_INICIAL.get(rareza, 0))
 
 
 static func _total(reparto: Dictionary) -> int:
@@ -295,13 +310,51 @@ func anadir(tipo: String, id: String) -> void:
 			if not id in piezas:
 				piezas.append(id)
 		"carta":
-			if not id in mazo:
+			if not id in cartas:
+				cartas.append(id)
+			# Si el mazo tiene hueco en su rareza, la nueva entra sola.
+			if not id in mazo and cupo_mazo(Catalogo.carta(id).rareza) > 0:
 				mazo.append(id)
 		"gambit":
 			if not id in gambits:
 				gambits.append(id)
 				if equipados.size() < huecos_gambit():
 					equipados.append(id)
+
+
+# Cuantas cartas de una rareza lleva el mazo ("" = todas).
+func cartas_en_mazo(rareza: String = "") -> int:
+	var n: int = 0
+	for id: String in mazo:
+		if rareza == "" or Catalogo.carta(id).rareza == rareza:
+			n += 1
+	return n
+
+
+# Huecos libres del mazo en esa rareza.
+func cupo_mazo(rareza: String) -> int:
+	return maxi(0, limite_rareza(rareza) - cartas_en_mazo(rareza))
+
+
+func mazo_completo() -> bool:
+	for rareza: String in Rareza.ORDEN:
+		if cartas_en_mazo(rareza) != limite_rareza(rareza):
+			return false
+	return true
+
+
+# Mete o saca una carta de tu mazo. false si no es tuya o si la rareza ya
+# tiene su cupo (8/6/4/2): el mazo nunca pasa de 20 cartas.
+func marcar_carta(id: String) -> bool:
+	if not id in cartas:
+		return false
+	if id in mazo:
+		mazo.erase(id)
+		return true
+	if cupo_mazo(Catalogo.carta(id).rareza) <= 0:
+		return false
+	mazo.append(id)
+	return true
 
 
 func huecos_gambit() -> int:
@@ -351,7 +404,7 @@ func _libres(tipo: String, rareza: String) -> Array[String]:
 			for r: String in Rareza.ORDEN:
 				if rareza == "" or r == rareza:
 					for cd: CartaDef in Catalogo.de_rareza("cartas", r):
-						if cd.id in Cartas.IMPLEMENTADAS and not cd.id in mazo:
+						if cd.id in Cartas.IMPLEMENTADAS and not cd.id in cartas:
 							out.append(cd.id)
 		"gambit":
 			for id: String in Gambits.IMPLEMENTADOS:
@@ -407,7 +460,21 @@ func _al_azar(de: Array[String], n: int) -> Array[String]:
 const CAMPOS := ["activa", "ganada", "rey", "jefe", "nivel_jefe", "combates", "victorias",
 	"ofertas", "rival", "ultimo", "premio", "medallas", "en_tablas", "tablas", "cuentas",
 	"ultimo_rival", "final", "partida"]
-const LISTAS := ["jefes_vencidos", "piezas", "mazo", "gambits", "equipados", "favoritas"]
+const LISTAS := ["jefes_vencidos", "piezas", "cartas", "mazo", "gambits", "equipados", "favoritas"]
+
+
+# El mazo guarda como mucho 8/6/4/2. Lo que sobra se queda en cartas.
+func _recortar_mazo() -> void:
+	var recortado: Array[String] = []
+	var cuenta: Dictionary = {}
+	for id: String in mazo:
+		var rareza: String = Catalogo.carta(id).rareza
+		var n: int = int(cuenta.get(rareza, 0))
+		if n >= limite_rareza(rareza) or id in recortado:
+			continue
+		recortado.append(id)
+		cuenta[rareza] = n + 1
+	mazo.assign(recortado)
 
 
 # Todo lo de la run en un diccionario para el disco (Progreso.guardar). Con
@@ -429,6 +496,13 @@ static func desde_dict(d: Dictionary) -> EstadoRun:
 	for k: String in LISTAS:
 		if k != "favoritas":
 			(r.get(k) as Array).assign(d.get(k, []))
+	# Si el guardado no trae la lista de cartas, las tuyas son las del mazo.
+	if not d.has("cartas"):
+		r.cartas.assign(r.mazo)
+	for id: String in r.mazo.duplicate():
+		if not id in r.cartas:
+			r.cartas.append(id)
+	r._recortar_mazo()
 	for id: String in d.get("favoritas", []):
 		r.marcar_favorita(id)   # respeta la de una por rareza
 	r.rng.seed = int(d.get("rng_seed", 0))
