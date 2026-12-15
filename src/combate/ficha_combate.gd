@@ -183,7 +183,7 @@ func terreno(id: String) -> void:
 
 
 func _poner(tex: Texture2D, nombre: String, rareza: String, color: Color, texto: String, con_rejilla: bool) -> void:
-	_icono.texture = _visible(tex)
+	_icono.texture = FichaCombate.recortar(tex)
 	_nombre.text = nombre
 	_rareza.text = rareza
 	_rareza.add_theme_color_override("font_color", color)
@@ -198,7 +198,7 @@ func _poner(tex: Texture2D, nombre: String, rareza: String, color: Color, texto:
 
 # Lo que se ve de un dibujo, sin su margen transparente, para que llene el
 # hueco: las piezas traen mucho margen y saldrian diminutas.
-func _visible(tex: Texture2D) -> Texture2D:
+static func recortar(tex: Texture2D) -> Texture2D:
 	if tex == null:
 		return null
 	var recorte := AtlasTexture.new()

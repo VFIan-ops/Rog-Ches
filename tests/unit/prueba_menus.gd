@@ -152,25 +152,29 @@ func prueba_pantalla_de_coleccion() -> String:
 	var c: Coleccion = COLECCION.instantiate()
 	_arbol().root.add_child(c)
 	var motivo: String = "bien"
-	c.elegir_pestana("carta")
 	var rejilla: Node = c.find_child("Rejilla", true, false)
-	if rejilla.get_child_count() != Cartas.IMPLEMENTADAS.size():
+	var cartas: int = 0
+	for r: String in Rareza.ORDEN:
+		c.elegir_rareza(r)
+		cartas += rejilla.get_child_count()
+	if cartas != Cartas.IMPLEMENTADAS.size():
 		motivo = "la pestaña de cartas no las enseña todas"
 	else:
 		c.mostrar("duelo")
 		var estado: Label = c.find_child("Estado", true, false)
 		var cara: CaraCarta = c.find_child("Cara", true, false) as CaraCarta
-		var casilla: CasillaRareza = rejilla.get_child(0).get_child(0) as CasillaRareza
-		if cara == null or cara.id != "duelo" or estado == null or not "BLOQUEADO" in estado.text:
+		var casilla: CaraCarta = rejilla.get_child(0).get_child(0) as CaraCarta
+		if cara == null or cara.id != "duelo" or estado == null or not "Bloqueado" in estado.text:
 			motivo = "la ficha no ensena la carta y que esta bloqueada"
-		elif casilla == null or casilla.textura == null:
-			motivo = "las cartas no van en la casilla de su rareza con su dibujo"
+		elif casilla == null or not casilla.resumida or casilla.id == "":
+			motivo = "las casillas de las cartas no llevan su cara resumida"
 		else:
 			c.elegir_pestana("rey")
 			if rejilla.get_child_count() != Catalogo.todos("reyes").size():
 				motivo = "la pestaña de reyes no los enseña"
 	c.free()
 	Coleccion.pestana = "rey"
+	Coleccion.rareza_cartas = Rareza.COMUN
 	return motivo
 
 
@@ -191,23 +195,17 @@ func prueba_coleccion_prepara_el_combate() -> String:
 	if c.find_child("EmpezarCombate", true, false) == null or c.find_child("Volver", true, false) != null:
 		motivo = "preparando no sale EMPEZAR COMBATE en vez de VOLVER"
 	else:
-		c.mostrar(pieza)
-		var fav: Button = c.find_child("Favorita", true, false)
-		if fav == null:
-			motivo = "una pieza de tu equipo no se puede marcar como favorita"
+		var rejilla: Node = c.find_child("Rejilla", true, false)
+		(rejilla.get_node(pieza) as Button).pressed.emit()
+		if run.favoritas != [pieza] or rejilla.get_node(pieza).get_node_or_null("Estrella") == null:
+			motivo = "un clic en una pieza de tu equipo no la deja favorita con su estrella"
+		elif (c.get_node("Configuracion/Favoritos") as Label).text != "1/4":
+			motivo = "la configuracion no cuenta las favoritas"
 		else:
-			fav.pressed.emit()
-			var casilla: Node = c.find_child("Rejilla", true, false).find_child(pieza, false, false)
-			if run.favoritas != [pieza] or casilla == null or casilla.find_child("Estrella", false, false) == null:
-				motivo = "marcarla no la deja favorita con su estrella"
-			elif not "1/4" in (c.find_child("Configuracion", true, false) as Label).text:
-				motivo = "la configuracion no cuenta las favoritas"
-			else:
-				c.elegir_pestana("gambit")
-				c.mostrar("gelu")
-				(c.find_child("Equipar", true, false) as Button).pressed.emit()
-				if "gelu" in run.equipados:
-					motivo = "el gambit no se quita"
+			c.elegir_pestana("gambit")
+			(rejilla.get_node("gelu") as Button).pressed.emit()
+			if "gelu" in run.equipados:
+				motivo = "el gambit no se quita"
 	c.free()
 	Coleccion.preparando = false
 	Coleccion.pestana = "rey"

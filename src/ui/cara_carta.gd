@@ -13,6 +13,9 @@ extends Control
 #  ilustracion a sangre; los rotulos van con contorno encima del dibujo,
 #  sobre dos degradados oscuros.
 #
+#  RESUMIDA, para verla en pequeno (la coleccion): solo el marco, la
+#  ilustracion y el nombre debajo, que lo demas no se podria leer.
+#
 #  Se dibuja en coordenadas de una carta de 384x576 y se escala a 'escala'
 #  (0.625 en la carta grande, a la que esta hecha la ilustracion).
 # =========================================================
@@ -21,6 +24,7 @@ const TAM := Vector2(384, 576)
 const ESCALA_ARTE := 0.625
 const LETRA := preload("res://assets/fuentes/rogchess_jersey.ttf")
 const VENTANA := Rect2(37, 128, 310, 265)
+const VENTANA_RESUMIDA := Rect2(37, 37, 310, 265)
 const ARTE_LEGENDARIO := Rect2(20, 20, 344, 536)
 const ESCALON_ARTE_LEGENDARIO := 3.0
 const ORO_SOMBRA := Color("875021")
@@ -30,13 +34,15 @@ const ORO_LUZ := Color("fff0b3")
 const CONTORNO := Color("1b0d17")
 
 var escala: float = ESCALA_ARTE
+var resumida: bool = false
 var id: String = ""
 var _def: CartaDef
 var _arte: Texture2D
 
 
-func _init(p_escala: float = ESCALA_ARTE) -> void:
+func _init(p_escala: float = ESCALA_ARTE, p_resumida: bool = false) -> void:
 	escala = p_escala
+	resumida = p_resumida
 	custom_minimum_size = (TAM * escala).round()
 	size = custom_minimum_size
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -82,6 +88,11 @@ func _dibujar_normal(borde: Rect2) -> void:
 	_placa(borde.grow(-14), 4, Color("2c231e"))
 	_placa(borde.grow(-18), 4, Color("9c8057"))
 	_placa(borde.grow(-21), 3, Color("e8d7b0"))
+	if resumida:
+		_placa(VENTANA_RESUMIDA.grow(4), 3, Color("22191a"))
+		_pintar_ilustracion(VENTANA_RESUMIDA, 2)
+		_texto(_titulo(), Rect2(26, 310, 332, 236), 48, 32, tinta, true)
+		return
 	_placa(Rect2(26, 26, 332, 54), 3, Color("20191a"))
 	_placa(Rect2(29, 29, 326, 44), 2, Color("3c2c27"))
 	_placa(Rect2(26, 81, 332, 39), 2, Color("49352c"))
@@ -121,6 +132,9 @@ func _dibujar_legendaria(borde: Rect2) -> void:
 	draw_rect(Rect2(377, 343, 2, 150), ORO_CLARO)
 	_joya(Vector2(TAM.x * 0.5, 9), Vector2(12, 6))
 	_joya(Vector2(TAM.x * 0.5, TAM.y - 9), Vector2(12, 6))
+	if resumida:
+		_texto(_titulo(), Rect2(26, 350, 332, 196), 48, 32, ORO_LUZ, true, 12)
+		return
 	_texto(_titulo(), Rect2(65, 26, 254, 87), 38, 22, ORO_LUZ, true, 6)
 	_rotulo(_rareza(), Rect2(50, 111, 284, 28), 19)
 	_rotulo(_def.duracion_texto().to_upper(), Rect2(35, 428, 314, 28), 18)
@@ -218,10 +232,10 @@ func _rotulo(texto: String, caja: Rect2, puntos: int) -> void:
 
 
 # El texto se compone a la medida real (no escalado: se leeria borroso) y
-# baja de tamano hasta caber. Devuelve su ancho, en medidas de la carta.
+# baja de tamano hasta caber, sin partir palabras. Devuelve su ancho, en medidas de la carta.
 func _texto(texto: String, caja: Rect2, inicial: int, minimo: int, color: Color, varias_lineas: bool = false, contorno: int = 0) -> float:
 	var real := Rect2(caja.position * escala, caja.size * escala)
-	var parrafo := CaraCarta.componer(texto, real.size, maxi(8, roundi(inicial * escala)), maxi(8, roundi(minimo * escala)), varias_lineas)
+	var parrafo := CaraCarta.componer(texto, real.size, maxi(8, roundi(inicial * escala)), maxi(6 if resumida else 8, roundi(minimo * escala)), varias_lineas)
 	var pos := real.position + Vector2(0, maxf(0.0, (real.size.y - parrafo.get_size().y) * 0.5))
 	draw_set_transform(Vector2.ZERO)
 	if contorno > 0:
@@ -235,7 +249,7 @@ static func componer(texto: String, espacio: Vector2, inicial: int, minimo: int,
 	var parrafo := TextParagraph.new()
 	parrafo.width = espacio.x
 	parrafo.alignment = HORIZONTAL_ALIGNMENT_CENTER
-	parrafo.break_flags = TextServer.BREAK_MANDATORY | (TextServer.BREAK_WORD_BOUND | TextServer.BREAK_ADAPTIVE if varias_lineas else 0)
+	parrafo.break_flags = TextServer.BREAK_MANDATORY | (TextServer.BREAK_WORD_BOUND if varias_lineas else 0)
 	for puntos: int in range(inicial, minimo - 1, -1):
 		parrafo.clear()
 		parrafo.add_string(texto, LETRA, puntos, TranslationServer.get_locale())

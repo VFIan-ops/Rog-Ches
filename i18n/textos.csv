@@ -228,6 +228,8 @@ Bendito,Blessed
 "Bienvenido a ROG.
 ¿Quieres jugar el tutorial?","Welcome to ROG.
 Do you want to play the tutorial?"
+Bloqueado: %s en la tienda,Locked: %s in the shop
+Bloqueado: vence a este jefe o %s,Locked: beat this boss or pay %s
 Bomba de Relojería,Time Bomb
 Bordes,Edges
 Brazo cortado,Cut-off branch
@@ -465,7 +467,6 @@ Cura,Heal
 "Cura a tus piezas y protégelas de veneno, hielo y maldición durante 3 turnos.","Heal your pieces and protect them from poison, ice and curses for 3 turns."
 Cura+,Heal+
 Cura++,Heal++
-CÓMPRALO EN LA TIENDA DE MEDALLAS POR %s,BUY IT IN THE MEDAL SHOP FOR %s
 DADO: +%d DE ORO,DIE: +%d GOLD
 DADO: +1 MOVIMIENTO,DIE: +1 MOVE
 DADO: +2 MOVIMIENTOS,DIE: +2 MOVES
@@ -645,12 +646,8 @@ EMPEZAR UNA RUN,START A RUN
 "EMPIEZAS SOLO CON TU REY. COMPRA PIEZAS EN LA TIENDA (DERECHA) Y DESPLIÉGALAS DESDE EL INVENTARIO (BAJO EL TABLERO, O CON SU TECLA) JUNTO A TU REY.","YOU START WITH YOUR KING ALONE. BUY PIECES IN THE SHOP (RIGHT) AND DEPLOY THEM FROM THE INVENTORY (UNDER THE BOARD, OR WITH ITS KEY) NEXT TO YOUR KING."
 "EN CADA PASO ELIGES ENTRE 3 RIVALES. MÁS AMENAZA, MEJOR PREMIO.","AT EACH STEP YOU CHOOSE BETWEEN 3 RIVALS. MORE THREAT, BETTER REWARD."
 EN EL MOVIMIENTO EXTRA NO SE PUEDE CAPTURAR,YOU CANNOT CAPTURE ON THE EXTRA MOVE
-EN TU RUN ACTUAL,IN YOUR CURRENT RUN
 ENFRENTAR AL BOSS,FACE THE BOSS
 ENTENDIDO,GOT IT
-EQUIPAR,EQUIP
-ES TUYO,IT'S YOURS
-ES TUYO: VA EN TODAS TUS RUNS,IT'S YOURS: IT GOES IN EVERY RUN
 ESA CASILLA NO VALE,THAT SQUARE DOES NOT WORK
 ESA PIEZA ES INMUNE,THAT PIECE IS IMMUNE
 ESA PIEZA ESTA PROTEGIDA,THAT PIECE IS PROTECTED
@@ -774,6 +771,7 @@ En la Colección preparas tu equipo. Abre Gambits.,Prepare your loadout in the C
 "En los 2 próximos turnos del rival, tu rey no puede ser atacado.","During the rival's next 2 turns, your king cannot be attacked."
 "En su próximo turno, el rival solo puede mover su última pieza movida, salvo para salvar al rey.","Next turn, the enemy can only move the piece they last moved, except to save their king."
 "En sus 2 próximos turnos, el rival solo puede mover su última pieza movida, salvo para salvar al rey.","For its next 2 turns, the rival can only move its last moved piece, unless saving its king."
+En tu run actual,In your current run
 "En tus 2 próximos turnos, la tienda cuesta un 25 % menos.",The shop costs 25% less on your next 2 turns.
 "En tus 2 próximos turnos, la tienda cuesta un 40 % menos.",The shop costs 40% less on your next 2 turns.
 Enfrentamiento final,Final showdown
@@ -787,6 +785,7 @@ Envenena una pieza rival: muere pasados 5 turnos si no la curan.,Poison an enemy
 Epica,Epic
 Equipa el gambit que elegiste.,Equip the gambit you chose.
 Ermita,Hermitage
+Es tuyo,It's yours
 Escalera,Staircase
 Escalones,Steps
 Escaques,Checkers
@@ -848,7 +847,6 @@ Exitum: 1/3 de explotar al perder una pieza y llevarse a la captora,Exitum: 1/3 
 "Explota una pieza al azar (nunca un rey): 2 de cada 3 veces del rival. Si sale una tuya, se repite.","A random piece explodes (never a king): 2 in 3 times an enemy one. If it's yours, it's rerolled."
 FALLO CRÍTICO: EL RIVAL PIERDE SU TURNO,CRITICAL FAILURE: THE RIVAL LOSES THEIR TURN
 FALLO CRÍTICO: ¡EXPLOTA UNA PIEZA TUYA!,CRITICAL FAILURE: ONE OF YOUR PIECES EXPLODES!
-FAVORITAS %d/%d,FAVOURITES %d/%d
 FICHA,INFO
 FIEBRE DEL ARCONTE,ARCHON FEVER
 FIEBRE DEL ARCONTE ACTIVADA,ARCHON FEVER ACTIVATED
@@ -881,7 +879,6 @@ Fuente Sagrada,Sacred Fountain
 FÁCIL,EASY
 GAMBIT,GAMBIT
 GAMBITS,GAMBITS
-GAMBITS %d/%d,GAMBITS %d/%d
 GAMBITS ACTIVOS,ACTIVE GAMBITS
 GAMBITS DEL RIVAL,OPPONENT GAMBITS
 "GAMBITS EN JUEGO
@@ -1173,6 +1170,7 @@ Abre la de CARTAS.","Whatever you buy goes to the INVENTORY. It has two tabs: PI
 
 Open CARDS."
 Lo que puede tocarte en cada carta.,What each card can turn out to be.
+Lo que tienes,What you own
 "Lo ultimo: un JAQUE MATE. El rey rival esta arrinconado y tu torre de la fila 2 le corta la salida.
 
 Sube la otra torre a la fila de arriba.","One last thing: a CHECKMATE. The rival king is cornered and your rook on row 2 cuts off its escape.
@@ -1203,11 +1201,9 @@ MAL DE OJO LANZADO,EVIL EYE CAST
 MAL DE OJO: FALLA,EVIL EYE: THE MOVE FAILS
 MAL DE OJO: MOVIMIENTO FALLIDO,EVIL EYE: MOVE FAILED
 MALDICION ROTA,CURSE BROKEN
-MARCAR COMO FAVORITA,MARK AS FAVOURITE
 MARCHA FORZADA,FORCED MARCH
 MAREA ROJA,RED TIDE
 MARIONETISTA: HILOS LISTOS,PUPPETEER: STRINGS READY
-MAZO %d,DECK %d
 MEDALLAS GANADAS,MEDALS EARNED
 MEJORA ALEATORIA,RANDOM UPGRADE
 MEJORA DE PEGASO,PEGASUS UPGRADE
@@ -1350,7 +1346,6 @@ NO HAY TORRES ORNAMENTADAS DE TU EQUIPO,YOU HAVE NO ORNATE ROOKS
 NO LLEGA NADIE...,NOBODY CAME...
 NO PUEDES CAPTURAR CON EL MOVIMIENTO EXTRA,YOU CANNOT CAPTURE WITH THE EXTRA MOVE
 NO PUEDES USAR CARTAS AHORA,YOU CAN'T USE CARDS NOW
-NO SALE EN LA TIENDA: LO DAN LAS CARTAS,NOT IN THE SHOP: CARDS GIVE IT
 NO SE PUDO DESPLEGAR EL PELOTON,THE SQUAD COULD NOT BE DEPLOYED
 NO SE TE HA MUERTO NADIE,NONE OF YOUR PIECES HAVE DIED
 NO TE CABEN MÁS CARTAS,NO ROOM FOR MORE CARDS
@@ -1390,6 +1385,7 @@ Pero mientras queden cartas sin resolver, NO puedes abrir otro sobre.","They don
 But while there are unresolved cards, you can NOT open another pack."
 No gasta en piezas comunes: espera a poder pagar algo fuerte. Al principio tendrá pocas piezas; aprovecha ese momento.,Doesn't spend on common pieces: it waits until it can afford something strong. Early on it will have few pieces; make the most of it.
 No quedan recompensas nuevas de este tipo.,There are no new rewards of this type left.
+No sale en la tienda: lo dan las cartas,Not in the shop: cards give it
 "No se mueve por su cuenta. Encadena a una pieza rival que vea en recto o en diagonal (nunca al rey): esa pieza no puede moverse. Luego avanza por la cadena hasta 3 casillas hacia ella y, si llega, se la come.","It can't move on its own. It chains an enemy piece it sees in a straight line or diagonal (never the king): that piece can't move. Then it advances along the chain up to 3 squares toward it and, if it reaches it, captures it."
 No te alcanza: la run termina aqui.,You cannot afford it: the run ends here.
 Normal: te quedan %d,Normal: %d left
@@ -1402,7 +1398,6 @@ EL RIVAL TE MUEVE UNA PIEZA","EYE OF THE SEER:
 THE RIVAL MOVES ONE OF YOUR PIECES"
 OPCIONES,OPTIONS
 ORO: %d,GOLD: %d
-"ORO: %d AL EMPEZAR, %d POR TURNO","GOLD: %d AT START, %d PER TURN"
 OTRA PARTIDA,PLAY AGAIN
 Obras,Building
 Obtienes 1 de oro por cada pieza que termine el turno en una casilla blanca.,You get 1 gold for every piece that ends the turn on a white square.
@@ -1433,6 +1428,7 @@ PANTALLA COMPLETA,FULLSCREEN
 "PARA CAPTURAR, MUEVE A LA CASILLA DE UNA PIEZA RIVAL. CÓMETE EL CABALLO NEGRO CON TU TORRE.","TO CAPTURE, MOVE ONTO A RIVAL PIECE'S SQUARE. TAKE THE BLACK KNIGHT WITH YOUR ROOK."
 PARTIDA GUARDADA,GAME SAVED
 PARTIDA LIBRE,FREE PLAY
+PASA EL RATÓN POR ENCIMA PARA VER QUÉ HACE Y SI YA LO TIENES.,HOVER OVER ANYTHING TO SEE WHAT IT DOES AND WHETHER YOU OWN IT.
 PASAR TURNO,END TURN
 PAUSA,PAUSED
 PEAJE: +%d DE ORO,TOLL: +%d GOLD
@@ -1494,7 +1490,6 @@ PROMOCION EXCLUSIVA,EXCLUSIVE PROMOTION
 PROXIMAMENTE,COMING SOON
 PRÉSTAMO: +%d DE ORO,LOAN: +%d GOLD
 PUERTA DE ASEDIO,SIEGE GATE
-PULSA CUALQUIERA PARA VER QUÉ HACE Y SI YA LO TIENES.,CLICK ANY OF THEM TO SEE WHAT IT DOES AND WHETHER YOU HAVE IT.
 PULSA UNA TECLA PARA ASIGNARLA. ESC CANCELA.,PRESS A KEY TO ASSIGN IT. ESC CANCELS.
 PULSO TELÚRICO,TELLURIC PULSE
 Pacto Oscuro,Dark Pact
@@ -1539,6 +1534,7 @@ Pelotón,Platoon
 Pelotón Peón,Pawn Platoon
 Permanente,Permanent
 Permanente.,Permanent.
+Permanente: va en todas tus runs,Permanent: it goes in every run
 Persigue tu pieza más valiosa.,Hunts down your most valuable piece.
 Peón,Pawn
 Peón Chino,Chinese Pawn
@@ -1587,13 +1583,15 @@ Pulsa REROLL (o {reroll}) para renovar la tienda. Cuesta oro y el precio sube si
 Pulsa REROLL para renovar la tienda.,Press REROLL to refresh the shop.
 Pulsa la pila (o la tecla {bandeja}) para sacarlas a la mesa.,Click the stack (or press {bandeja}) to bring them onto the table.
 Pulsa para cerrar,Click to close
+Pulsa un gambit tuyo para llevarlo.,Click one of your gambits to equip it.
+Pulsa una pieza tuya para hacerla favorita.,Click one of your pieces to favourite it.
 Pulso Telúrico,Tectonic Pulse
 QUEDA 1 PIEZA,1 PIECE REMAINS
 QUEDAN %d PIEZAS,%d PIECES REMAIN
 QUITA EL SOBRE Y LAS CARTAS QUE SE HAYAN QUEDADO EN LA MESA,REMOVES THE PACK AND ANY CARDS STUCK ON THE TABLE
-QUITAR,REMOVE
-QUITAR DE FAVORITAS,REMOVE FROM FAVOURITES
 Quien acaba un movimiento en el hielo resbala en esa dirección hasta salir de él o chocar.,A piece that ends its move on the ice slides on in that direction until it leaves the ice or hits something.
+Quita antes un gambit.,Remove a gambit first.
+Quita antes una favorita.,Remove a favourite first.
 "Quita veneno, hielo, maldición y cadenas a una pieza tuya y a tus piezas a 2 casillas. También les devuelve las diagonales.","Remove poison, freezing, curses and chains from one of your pieces and your pieces within 2 squares. They can move diagonally again."
 "Quita veneno, hielo, maldición y cadenas a una pieza tuya. También le devuelve las diagonales.","Remove poison, freezing, curses and chains from one of your pieces. It can move diagonally again."
 REBOTE,REBOUND
@@ -1641,7 +1639,6 @@ REY DE NIVEL %d,LEVEL %d KING
 REY DESBLOQUEADO,KING UNLOCKED
 REY EMPERADOR,EMPEROR KING
 REY RIVAL CAÍDO,RIVAL KING FALLEN
-REYES,KINGS
 RIVAL,RIVAL
 RIVAL DIFICIL,HARD RIVAL
 RIVAL FACIL,EASY RIVAL
@@ -1963,7 +1960,6 @@ TERMINAR EL TURNO,END THE TURN
 TERRENO,TERRAIN
 TIENDA,SHOP
 TIENDA DE MEDALLAS,MEDAL SHOP
-TIENES %d DE %d,YOU HAVE %d OF %d
 TIENES UN COMBATE A MEDIAS CONTRA %s,YOU HAVE AN UNFINISHED FIGHT AGAINST %s
 TIRÓN DE CADENA,CHAIN PULL
 TODO LO DEMÁS SE COMPRA CON ORO. PULSA UNA PIEZA DE LA TIENDA (ARRIBA A LA DERECHA) PARA COMPRARLA.,EVERYTHING ELSE IS BOUGHT WITH GOLD. CLICK A PIECE IN THE SHOP (TOP RIGHT) TO BUY IT.
@@ -1981,7 +1977,6 @@ TREGUA: NADIE CAPTURA,TRUCE: NOBODY CAPTURES
 TRIBUTO FORZOSO: PAGAS %d DE ORO,FORCED TRIBUTE: YOU PAY %d GOLD
 "TRIBUTO FORZOSO: PAGAS %d, AUN DEBES %d","FORCED TRIBUTE: YOU PAY %d, YOU STILL OWE %d"
 TRIBUTO: DEVUELVES %d DE ORO,TRIBUTE: YOU PAY BACK %d GOLD
-TU CONFIGURACIÓN,YOUR SETUP
 TU EQUIPO INICIAL,YOUR STARTING LOADOUT
 TU INVENTARIO ESTA LLENO,YOUR INVENTORY IS FULL
 "TU PRÓXIMO TURNO, LA TIENDA MÁS BARATA","NEXT TURN, A CHEAPER SHOP"
@@ -2047,6 +2042,7 @@ Tu Rosa de los Vientos tiene espinas mortales,Your Compass Rose has deadly thorn
 Tu camino,Your path
 Tu compra está en el INVENTARIO. Haz clic en la pieza para desplegarla.,Your purchase is in the INVENTORY. Click the piece to deploy it.
 Tu configuracion,Your setup
+Tu configuración,Your setup
 Tu ejército inicial,Your starting army
 Tu emperador congela lo que tenga a 2 casillas el resto del combate.,Your emperor freezes targets within 2 squares for the rest of the battle.
 Tu gambit da oro al final de tu turno.,Your gambit earns gold at the end of your turn.
@@ -2149,7 +2145,6 @@ Uno de tus caballos se convierte en caballo guerrero.,Turn one of your knights i
 Uno de tus caballos se convierte en caballo torre.,Turn one of your knights into a rook knight.
 Usa una carta legendaria,Use a legendary card
 VACÍA LA BANDEJA ANTES DE ABRIR OTRO SOBRE,EMPTY THE TRAY BEFORE OPENING ANOTHER PACK
-VENCE A ESTE REY COMO JEFE O CÓMPRALO POR %s,BEAT THIS KING AS A BOSS OR BUY IT FOR %s
 VENCE A UN JEFE O COMPRA SU REY CON MEDALLAS (%d BLOQUEADOS),BEAT A BOSS OR BUY ITS KING WITH MEDALS (%d LOCKED)
 VENCE A UN JEFE PARA DESBLOQUEAR SU REY (%d BLOQUEADOS),BEAT A BOSS TO UNLOCK ITS KING (%d LOCKED)
 VENDER,SELL

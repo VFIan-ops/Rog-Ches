@@ -109,7 +109,7 @@ static func marco() -> StyleBoxTexture:
 static func sonido_de_boton(nombre: String) -> String:
 	if nombre in ["Volver", "Menu", "VolverMenu", "SalirMenu"]:
 		return "volver"
-	if nombre.begins_with("Pestana_"):
+	if nombre.begins_with("Pestana_") or nombre.begins_with("Rareza_"):
 		return "pestana"
 	return "boton"
 

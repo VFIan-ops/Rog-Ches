@@ -36,7 +36,7 @@ const GUIAS := {
 		"ESC PARA PAUSAR."],
 	"coleccion": ["LA COLECCIÓN",
 		"AQUÍ ESTÁ TODO LO DEL JUEGO: REYES, PIEZAS, CARTAS Y GAMBITS.",
-		"PULSA CUALQUIERA PARA VER QUÉ HACE Y SI YA LO TIENES."],
+		"PASA EL RATÓN POR ENCIMA PARA VER QUÉ HACE Y SI YA LO TIENES."],
 }
 
 # Las pruebas las apagan para que no salgan en medio.
