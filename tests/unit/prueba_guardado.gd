@@ -88,7 +88,7 @@ func prueba_la_presa_sigue_siendo_la_misma_pieza() -> String:
 	grillete.presa = t.colocar(Vector2i(3, 5), "torre", N)
 	var c := Combate.new(t)
 	c.movidas_turno.append(grillete)
-	var d: Dictionary = CombateGuardado.cargar(CombateGuardado.guardar(c, IARival.new(), null))
+	var d: Dictionary = CombateGuardado.cargar(_por_el_disco(CombateGuardado.guardar(c, IARival.new(), null)))
 	var c2: Combate = d["combate"]
 	var g2: Pieza = c2.tablero.pieza_en(Vector2i(3, 3))
 	if g2.presa != c2.tablero.pieza_en(Vector2i(3, 5)):

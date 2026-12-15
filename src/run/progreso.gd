@@ -43,6 +43,8 @@ static var comprados: Dictionary = {"pieza": [], "carta": [], "gambit": []}
 # o cambiarlas.
 static var ofertas: Array = []
 static var tutorial_hecho: bool = false
+static var tutorial_etapa: String = ""
+static var gambit_tutorial: String = ""
 static var guias_vistas: Array[String] = []
 static var rng := RandomNumberGenerator.new()
 
@@ -58,6 +60,8 @@ static func reiniciar() -> void:
 	comprados = {"pieza": [], "carta": [], "gambit": []}
 	ofertas = []
 	tutorial_hecho = false
+	tutorial_etapa = ""
+	gambit_tutorial = ""
 	guias_vistas.clear()
 	EstadoRun.actual = null
 
@@ -198,6 +202,8 @@ static func a_dict() -> Dictionary:
 		"comprados": comprados.duplicate(true),
 		"ofertas": ofertas.duplicate(true),
 		"tutorial": tutorial_hecho,
+		"tutorial_etapa": tutorial_etapa,
+		"gambit_tutorial": gambit_tutorial,
 		"guias": Array(guias_vistas).duplicate(),
 		"run": run.a_dict() if run != null else {},
 	}
@@ -216,6 +222,8 @@ static func desde_dict(d: Dictionary) -> bool:
 		(comprados[tipo] as Array).assign(c.get(tipo, []))
 	ofertas = (d.get("ofertas", []) as Array).duplicate(true)
 	tutorial_hecho = bool(d.get("tutorial", false))
+	tutorial_etapa = String(d.get("tutorial_etapa", ""))
+	gambit_tutorial = String(d.get("gambit_tutorial", ""))
 	guias_vistas.assign(d.get("guias", []))
 	var run: Dictionary = d.get("run", {})
 	EstadoRun.actual = EstadoRun.desde_dict(run) if not run.is_empty() else null

@@ -91,7 +91,8 @@ static func _a_datos(v: Variant, piezas: Array[Pieza]) -> Variant:
 			piezas.append(v)
 		return {PIEZA: piezas.find(v)}
 	if v is Array:
-		if not _con_objetos(v):
+		# El disco no conserva el script de Array[Pieza], aun estando vacio.
+		if v.get_typed_builtin() != TYPE_OBJECT and not _con_objetos(v):
 			return v.duplicate(true)   # conserva el tipo de la lista
 		return v.map(func(x: Variant) -> Variant: return _a_datos(x, piezas))
 	if v is Dictionary:
@@ -117,7 +118,10 @@ static func _escribir(o: Object, datos: Dictionary, piezas: Array[Pieza]) -> voi
 			hay.seed = v[0]
 			hay.state = v[1]
 		elif hay is Array:
-			hay.assign(v)
+			if v.is_empty():
+				hay.clear()
+			else:
+				hay.assign(v)
 		else:
 			o.set(k, v)
 

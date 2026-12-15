@@ -11,10 +11,9 @@ extends Node
 #  comprobacion sobre el estado del combate (cumplida()), estatica para
 #  poder probarla sin pantalla.
 #
-#  Al acabar: Progreso.tutorial_hecho = true y se guarda (el menu deja de
-#  recomendarlo). Esc pausa como en cualquier combate y desde la pausa se
-#  sale al menu. En la leccion de comprar se da oro de sobra (ORO_EXTRA)
-#  para que se pueda elegir cualquier pieza de la tienda.
+#  Tras el mate guiado: practica de 6x6, eleccion de gambit y un combate
+#  contra el rey estandar. Se guarda la etapa alcanzada la primera vez.
+#  En la leccion de comprar se da oro de sobra (ORO_EXTRA).
 # =========================================================
 
 const COMBATE := "res://src/combate/combate.tscn"
@@ -23,6 +22,8 @@ const ENCRUCIJADA := "res://src/run/encrucijada.tscn"
 const PIEZAS_TIENDA: Array[String] = ["peon", "caballo", "alfil"]
 const ORO_EXTRA := 80
 const ESPERA := 1.3   # lo que dura el "¡BIEN!" antes del paso siguiente
+const GAMBITS_INICIALES: Array[String] = ["candidum", "nigrum"]
+enum Etapa { LECCIONES, PRACTICA, ELECCION, JEFE, FINAL }
 
 # El orden de las lecciones; el texto de cada una esta en TEXTOS.
 const LECCIONES: Array[String] = ["rey", "comprar", "desplegar", "infanteria", "capturar", "mate"]
@@ -101,11 +102,15 @@ var _capa: CanvasLayer
 var _titulo: Label
 var _texto: Label
 var _final: Control = null
+var etapa: Etapa = Etapa.LECCIONES
+var _gambit: String = ""
+var _primera_vez: bool
 
 
 func _ready() -> void:
 	if not Progreso.cargado:
 		Progreso.cargar()
+	_primera_vez = not Progreso.tutorial_hecho
 	CombateEscena.forzar_libre = true
 	escena = (load(COMBATE) as PackedScene).instantiate() as CombateEscena
 	escena.modo_tutorial = true
@@ -128,7 +133,15 @@ func _ready() -> void:
 	_texto = _cartel(Rect2(r.position + Vector2(14, 46), Vector2(r.size.x - 28, r.size.y - 58)), 16)
 	_texto.add_theme_color_override("font_color", ArteCombate.CREMA)
 	_texto.vertical_alignment = VERTICAL_ALIGNMENT_TOP
-	empezar_leccion(0)
+	if _primera_vez and Progreso.tutorial_etapa == "practica":
+		_practicar()
+	elif _primera_vez and Progreso.tutorial_etapa == "eleccion":
+		_elegir_gambit()
+	elif _primera_vez and Progreso.tutorial_etapa == "jefe" and Progreso.gambit_tutorial in GAMBITS_INICIALES:
+		_gambit = Progreso.gambit_tutorial
+		_presentar_jefe()
+	else:
+		empezar_leccion(0)
 
 
 func _cartel(caja: Rect2, tam: int) -> Label:
@@ -161,6 +174,12 @@ func empezar_leccion(i: int) -> void:
 func _process(_d: float) -> void:
 	if acabado or _esperando or escena == null or escena.combate == null:
 		return
+	if etapa == Etapa.PRACTICA or etapa == Etapa.JEFE:
+		if escena.combate.acabado and not is_instance_valid(_final):
+			_resultado_del_combate()
+		return
+	if etapa != Etapa.LECCIONES:
+		return
 	if cumplida(leccion(), escena.combate):
 		superada()
 
@@ -179,15 +198,110 @@ func siguiente() -> void:
 	if paso + 1 < LECCIONES.size():
 		empezar_leccion(paso + 1)
 	else:
+		_practicar()
+
+
+func _guardar_etapa(id: String) -> void:
+	if _primera_vez:
+		Progreso.tutorial_etapa = id
+		Progreso.guardar()
+
+
+func _practicar() -> void:
+	etapa = Etapa.PRACTICA
+	_guardar_etapa("practica")
+	var t: TableroEstado = Montajes.campo({"lado": 6})
+	t.colocar(Vector2i(0, 3), "torre", Bando.BLANCAS)
+	t.colocar(Vector2i(1, 3), "torre", Bando.BLANCAS)
+	_abrir_combate(t, "", true)
+	escena.combate.tienda.mazo.assign(["moneda_antigua", "peon_rapido"])
+	escena.combate.tienda.sobres[0] = "starter_pack"
+	escena.combate.tienda.escaparate_cambiado.emit()
+	_titulo.text = tr("PRÁCTICA 6×6")
+	_texto.text = tr("USA LAS DOS TORRES PARA DAR MATE. PUEDES ABRIR EL SOBRE INICIAL PARA PROBAR LAS CARTAS.")
+
+
+func _elegir_gambit() -> void:
+	etapa = Etapa.ELECCION
+	_guardar_etapa("eleccion")
+	var caja: VBoxContainer = _cartel_central("ELIGE TU PRIMER GAMBIT")
+	for id: String in GAMBITS_INICIALES:
+		var def: GambitDef = Catalogo.gambit(id)
+		_boton_central(caja, def.nombre, _confirmar_gambit.bind(id), "Gambit_" + id)
+		var descripcion: Label = Ui.texto(def.descripcion, 18, Ui.CREMA, true)
+		descripcion.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		caja.add_child(descripcion)
+
+
+func _confirmar_gambit(id: String) -> void:
+	if etapa != Etapa.ELECCION or not id in GAMBITS_INICIALES:
+		return
+	_gambit = id
+	if _primera_vez:
+		Progreso.gambit_tutorial = id
+	_presentar_jefe()
+
+
+func _presentar_jefe() -> void:
+	etapa = Etapa.JEFE
+	_guardar_etapa("jefe")
+	var caja: VBoxContainer = _cartel_central("JEFE DEL TUTORIAL")
+	caja.add_child(Ui.texto("EL REY ESTÁNDAR", 30, Ui.CREMA, true))
+	caja.add_child(Ui.texto("EL RIVAL YA COMPRA, DESPLIEGA Y MUEVE SUS PIEZAS.", 18, Ui.CREMA, true))
+	var gambit: String = tr("GAMBIT ACTIVO: %s") % Catalogo.gambit(_gambit).nombre
+	caja.add_child(Ui.texto(gambit, 18, Ui.CREMA, true))
+	_boton_central(caja, "LUCHAR CONTRA EL JEFE", _luchar_jefe, "Luchar")
+
+
+func _luchar_jefe() -> void:
+	_abrir_combate(Montajes.inicio(), _gambit, false)
+	_titulo.text = tr("JEFE DEL TUTORIAL")
+	_texto.text = tr("COMPRA Y DESPLIEGA PIEZAS. TU GAMBIT TE DA ORO SEGÚN DÓNDE ACABES EL TURNO.")
+
+
+func _abrir_combate(t: TableroEstado, gambit: String, practica: bool) -> void:
+	if is_instance_valid(_final):
+		var capa: Node = _final.get_parent()
+		remove_child(capa)
+		capa.remove_from_group(Guia.GRUPO)
+		capa.queue_free()
+		_final = null
+	_esperando = false
+	escena.set_process_unhandled_input(true)
+	escena.practica_tutorial = practica
+	escena.rival_pasivo = false
+	escena.gambit_tutorial = gambit
+	escena.dificultad = IARival.Dificultad.FACIL
+	escena.nueva_partida(t)
+
+
+func _resultado_del_combate() -> void:
+	if etapa == Etapa.JEFE:
 		terminar()
+	elif escena.combate.ganador == Bando.BLANCAS:
+		_elegir_gambit()
+	else:
+		var caja: VBoxContainer = _cartel_central("REPITE LA PRÁCTICA")
+		_boton_central(caja, "REPETIR", _practicar, "Repetir")
 
 
 func terminar() -> void:
 	acabado = true
+	etapa = Etapa.FINAL
 	Progreso.tutorial_hecho = true
+	Progreso.tutorial_etapa = ""
 	Progreso.guardar()
-	# Con el cartel puesto, Esc ya no pausa el combate de debajo: la pausa
-	# quedaria tapada y los botones del cartel no responderian.
+	var caja: VBoxContainer = _cartel_central("¡TUTORIAL COMPLETADO!")
+	caja.add_child(Ui.texto("YA PUEDES EMPEZAR UNA RUN.", 18, Ui.CREMA, true))
+	_boton_central(caja, "EMPEZAR UNA RUN", ir_a_la_run, "EmpezarRun")
+	_boton_central(caja, "VOLVER AL MENÚ", salir_al_menu, "VolverMenu")
+
+
+func _cartel_central(titulo: String) -> VBoxContainer:
+	if is_instance_valid(_final):
+		var capa: Node = _final.get_parent()
+		remove_child(capa)
+		capa.queue_free()
 	escena.set_process_unhandled_input(false)
 	_texto.text = ""
 	_final = ColorRect.new()
@@ -197,6 +311,7 @@ func terminar() -> void:
 	_final.mouse_filter = Control.MOUSE_FILTER_STOP
 	var capa_fin := CanvasLayer.new()
 	capa_fin.layer = 15
+	capa_fin.add_to_group(Guia.GRUPO)
 	add_child(capa_fin)
 	capa_fin.add_child(_final)
 	var caja := VBoxContainer.new()
@@ -204,16 +319,15 @@ func terminar() -> void:
 	caja.alignment = BoxContainer.ALIGNMENT_CENTER
 	caja.add_theme_constant_override("separation", 14)
 	_final.add_child(caja)
-	caja.add_child(Ui.texto("¡TUTORIAL COMPLETADO!", 40, Ui.ORO, true))
-	for linea: String in ["YA SABES LO BÁSICO. EL RESTO LO IRÁS VIENDO EN LA RUN:",
-			"CARTAS, GAMBITS, PIEZAS ESPECIALES Y REYES CON PODERES.",
-			"CADA PANTALLA NUEVA TE LO EXPLICA LA PRIMERA VEZ."]:
-		caja.add_child(Ui.texto(linea, 18, Ui.CREMA, true))
-	for b: Button in [Ui.boton("EMPEZAR UNA RUN", ir_a_la_run, "EmpezarRun"),
-			Ui.boton("VOLVER AL MENÚ", salir_al_menu, "VolverMenu")]:
-		b.custom_minimum_size = Vector2(280, 48)
-		b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-		caja.add_child(b)
+	caja.add_child(Ui.texto(titulo, 40, Ui.ORO, true))
+	return caja
+
+
+func _boton_central(caja: VBoxContainer, titulo: String, accion: Callable, nombre: String) -> void:
+	var b: Button = Ui.boton(titulo, accion, nombre)
+	b.custom_minimum_size = Vector2(280, 48)
+	b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	caja.add_child(b)
 
 
 func ir_a_la_run() -> void:

@@ -77,8 +77,10 @@ func refrescar() -> void:
 		vista = VistaInicio.new(self, false)
 	elif not run.activa:
 		vista = VistaResumen.new(self, run)
+		guia = "derrota" if run.final == "derrota" else ""
 	elif run.en_tablas:
 		vista = VistaTablas.new(self, run)
+		guia = "tablas"
 	elif viendo_sorteo:
 		vista = VistaInicio.new(self, true)
 	elif not run.premio.is_empty():
@@ -122,6 +124,10 @@ func elegir_rey(id: String) -> void:
 
 func empezar_run() -> void:
 	EstadoRun.actual = EstadoRun.nueva(rey_elegido)
+	if Progreso.tutorial_hecho and Catalogo.gambit(Progreso.gambit_tutorial) != null:
+		EstadoRun.actual.anadir("gambit", Progreso.gambit_tutorial)
+		EstadoRun.actual.equipados.append(Progreso.gambit_tutorial)
+		Progreso.gambit_tutorial = ""
 	_presentado = ""
 	viendo_sorteo = true
 	refrescar()

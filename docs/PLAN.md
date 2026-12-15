@@ -74,8 +74,9 @@
     - **10k**: los efectos visuales propios de cartas, gambits y estados
       (cadenas, cura, flecha, Fulgur, Gelu, hilos, manada, Rex Moritur,
       Sacro, Tabula, Vidua, teletransporte, resbalón, veneno...).
-    - **10l**: lo que queda por revisar: guardar un combate a medias y lo que traía el tutorial (práctica en
-      6x6, primer gambit, jefe del tutorial).
+    - ✅ **10l**: guardar y reanudar un combate a medias. Tras las lecciones
+      del tutorial, práctica en 6×6, elección del primer gambit y combate
+      contra el rey estándar. Se guarda la etapa de iniciación alcanzada.
     - ✅ **10m**: las misiones del combate (tres a la vez, con oro de premio y
       otra cuando se cumple una; tecla M) y los dos iconos de efectos de la
       barra de arriba (lo que tienes activo tú y lo que tiene el rival).

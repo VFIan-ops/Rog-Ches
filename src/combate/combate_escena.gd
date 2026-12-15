@@ -73,6 +73,8 @@ static var campo_libre: Dictionary = {}
 # El rival pasa el turno sin hacer nada (el tutorial).
 @export var rival_pasivo: bool = false
 @export var modo_tutorial: bool = false
+var practica_tutorial: bool = false
+var gambit_tutorial: String = ""
 @export var pausa_rival: float = 0.45
 @export var dificultad: IARival.Dificultad = IARival.Dificultad.NORMAL
 
@@ -344,6 +346,8 @@ func _al_elegir_gambit(hueco: int, id: String, b: String) -> void:
 # Los elegidos de cada bando (en la partida libre puede haber huecos vacios).
 func _gambits_de(b: String) -> Array:
 	if modo_tutorial:
+		if b == Bando.BLANCAS and not gambit_tutorial.is_empty():
+			return [gambit_tutorial]
 		return []
 	if run != null:
 		return run.equipados if b == Bando.BLANCAS else run.rival["gambits"]
@@ -659,6 +663,10 @@ func _avisar_error(texto: String) -> void:
 	hud.mensaje(texto)
 	if texto == PanelTienda.SIN_ORO:
 		hud.latir_oro()
+	elif texto == "LIMITE DE PIEZAS POR TURNO":
+		hud.latir_limite(false)
+	elif texto == "LIMITE DE CARTAS POR TURNO":
+		hud.latir_limite(true)
 	Sonido.efecto("error")
 
 
@@ -726,12 +734,30 @@ func centro_casilla(c: Vector2i) -> Vector2:
 
 func _al_cambiar_turno(_n: int, bando: String) -> void:
 	if rival_al_azar and not bando in tablero.bandos_humanos and not combate.acabado:
-		if rival_pasivo:
+		if practica_tutorial:
+			_mover_rey_en_practica.call_deferred(combate)
+		elif rival_pasivo:
 			_pasar_rival.call_deferred(combate)
 		else:
 			_mover_rival()
 	elif combate.tienda.mercado and bando == Bando.BLANCAS and not modo_tutorial:
 		Guia.mostrar(self, "mercado")
+
+
+func _mover_rey_en_practica(este: Combate) -> void:
+	if este != combate or este.acabado or este.turno.bando != Bando.NEGRAS:
+		return
+	var rey: Vector2i = este.tablero.rey_de(Bando.NEGRAS)
+	var destinos: Array[Vector2i] = este.jugadas(rey)
+	for fila: int in [0, 1]:
+		for destino: Vector2i in destinos:
+			if (fila == 1 or destino.y == 0) and not este.tablero.hay_pieza(destino):
+				este.jugar(rey, destino)
+				return
+	if not destinos.is_empty():
+		este.jugar(rey, destinos[0])
+	else:
+		este.terminar_turno()
 
 
 func _pasar_rival(este: Combate) -> void:

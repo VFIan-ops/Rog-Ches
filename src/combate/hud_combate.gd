@@ -55,6 +55,7 @@ const LETRA_MENSAJE := 28
 const LETRA_MENSAJE_LARGO := 18
 const LATIDOS := 3
 var _tw_oro: Tween
+var _latidos_limite: Dictionary[RichTextLabel, Tween] = {}
 var _oro_meta: int = -1               # el oro de verdad
 var _oro_visto: int = -1              # el que pone el contador (sin las monedas en el aire)
 var _partida: int = 0                 # sube con cada combate: las monedas de otro no cuentan
@@ -286,6 +287,19 @@ func latir_oro() -> void:
 		_tw_oro.tween_property(_oro, "scale", Vector2.ONE * 1.25, 0.1)
 		_tw_oro.tween_property(_oro, "scale", Vector2.ONE, 0.16)
 	_tw_oro.tween_property(_oro, "modulate", Color.WHITE, 0.2)
+
+
+func latir_limite(cartas: bool) -> void:
+	var rotulo: RichTextLabel = _limite_cartas if cartas else _limite_piezas
+	var anterior: Tween = _latidos_limite.get(rotulo)
+	if anterior != null and anterior.is_valid():
+		anterior.kill()
+	rotulo.pivot_offset = rotulo.size / 2.0
+	var latido: Tween = create_tween()
+	_latidos_limite[rotulo] = latido
+	for i: int in LATIDOS:
+		latido.tween_property(rotulo, "scale", Vector2.ONE * 1.15, 0.1)
+		latido.tween_property(rotulo, "scale", Vector2.ONE, 0.16)
 
 
 func _al_cumplir_mision(oro: int, desde: Vector2) -> void:

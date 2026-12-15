@@ -103,8 +103,28 @@ func prueba_escena_del_tutorial() -> String:
 				motivo = "no monta la leccion del mate"
 			else:
 				t.siguiente()
-				if not t.acabado or not Progreso.tutorial_hecho or t.find_child("EmpezarRun", true, false) == null:
-					motivo = "al acabar no se marca hecho"
+				if t.etapa != Tutorial.Etapa.PRACTICA or esc.combate.tablero.ancho != 6 or Progreso.tutorial_hecho:
+					motivo = "las lecciones no llevan a la practica de 6x6"
+				elif esc.combate.tienda.sobres[0] != "starter_pack" or not esc.practica_tutorial:
+					motivo = "la practica no ofrece el sobre inicial o el rey no tiene su guion"
+				else:
+					esc.combate.acabado = true
+					esc.combate.ganador = Bando.BLANCAS
+					t._resultado_del_combate()
+					t._confirmar_gambit("candidum")
+					var guardado: Dictionary = Progreso.a_dict()
+					Progreso.desde_dict(guardado)
+					if Progreso.tutorial_etapa != "jefe" or Progreso.gambit_tutorial != "candidum":
+						motivo = "la eleccion no persiste"
+					else:
+						t._luchar_jefe()
+						if not esc.combate.tablero.tiene_gambit(Bando.BLANCAS, "candidum") or esc.rival_pasivo:
+							motivo = "el jefe no arranca con el gambit y rival activo"
+						else:
+							esc.combate.acabado = true
+							t._resultado_del_combate()
+							if not t.acabado or not Progreso.tutorial_hecho or t.find_child("EmpezarRun", true, false) == null:
+								motivo = "al acabar no se marca hecho"
 	t.free()
 	_limpiar()
 	return motivo
