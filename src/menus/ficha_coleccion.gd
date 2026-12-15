@@ -6,7 +6,8 @@ extends Control
 #  que pasa el raton. El nombre en su placa, la rareza en su cinta, el
 #  tablero de movimientos (verde mueve, rojo captura sin poder moverse) y el
 #  texto en un pergamino; de un gambit, su moneda y su ejemplo en marcha; de
-#  una carta, su cara entera. Abajo del todo, si es tuyo o como conseguirlo.
+#  una carta, su cara entera (mejorada, si el rey de tu run la mejora); de un
+#  rey, ademas, las cartas que mejora. Abajo del todo, si es tuyo o como conseguirlo.
 # =========================================================
 
 const NOMBRE := Rect2(774, 104, 318, 34)
@@ -17,6 +18,7 @@ const REJILLA := Vector2(950, 166)      # junto al dibujo (reyes y gambits)
 const LADO_REJILLA := 118.0
 const REJILLA_GRANDE := Rect2(852, 169, 162, 162)
 const ESCALA_CARTA := 0.575
+const INTERLINEA := -5
 
 
 func poner(tipo: String, id: String) -> void:
@@ -33,7 +35,7 @@ func poner(tipo: String, id: String) -> void:
 		"carta":
 			var cara := CaraCarta.new(ESCALA_CARTA)
 			cara.name = "Cara"
-			cara.poner(id)
+			cara.poner(id, EstadoRun.actual.rey if EstadoRun.actual != null and EstadoRun.actual.activa else "")
 			cara.position = Vector2(roundf(NOMBRE.get_center().x - cara.size.x / 2.0), 107)
 			add_child(cara)
 		"gambit":
@@ -51,8 +53,17 @@ func _rey(r: ReyDef) -> void:
 	var rejilla := _rejilla(FichaCombate.patron("rey", r), null)
 	rejilla.position = REJILLA
 	add_child(ArteColeccion.pergamino(Rect2(764, 290, 338, 152)))
-	_apartado("Movimiento", r.movimiento_txt, 298)
-	_apartado("Pasiva", r.pasiva_txt, 365)
+	if not r.sinergia_activa:
+		_apartado("Movimiento", r.movimiento_txt, 298, 50)
+		_apartado("Pasiva", r.pasiva_txt, 365, 50)
+		return
+	_apartado("Movimiento", r.movimiento_txt, 293, 24)
+	_apartado("Pasiva", r.pasiva_txt, 326, 36)
+	var cartas: PackedStringArray = []
+	for carta: String in r.sinergia_cartas:
+		cartas.append(tr(Catalogo.carta(carta).nombre))
+	_apartado(tr("Sinergia: %s") % tr(r.sinergia_nombre), tr("Mejora %s.") % ", ".join(cartas), 376, 54)
+	add_child(ArteColeccion.icono(Arte.sinergia(r.id), Rect2(1066, 374, 20, 20)))
 
 
 func _pieza(p: PiezaDef) -> void:
@@ -115,9 +126,9 @@ func _leyenda() -> void:
 		_texto(tr(par[1]), Rect2(float(par[2]) + 12, 239, 56, 20), 10, ArteColeccion.TENUE)
 
 
-func _apartado(titulo: String, texto: String, y: float) -> void:
+func _apartado(titulo: String, texto: String, y: float, alto: float) -> void:
 	_texto(tr(titulo), Rect2(782, y, 302, 18), 13, ArteColeccion.TINTA_ORO)
-	_parrafo(texto, Rect2(782, y + 18, 302, 50), 12)
+	_parrafo(texto, Rect2(782, y + 17, 302, alto), 12)
 
 
 # Texto de tinta en el pergamino; si no cabe, baja de letra.
@@ -126,7 +137,7 @@ func _parrafo(texto: String, caja: Rect2, tam: int) -> void:
 	l.name = "Descripcion"
 	l.vertical_alignment = VERTICAL_ALIGNMENT_TOP
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	l.add_theme_constant_override("line_spacing", 2)
+	l.add_theme_constant_override("line_spacing", INTERLINEA)
 	while tam > 9 and _alto(texto, caja.size.x, tam) > caja.size.y:
 		tam -= 1
 		l.add_theme_font_size_override("font_size", tam)
@@ -137,7 +148,7 @@ func _alto(texto: String, ancho: float, tam: int) -> float:
 	var fuente: Font = ArteCombate.FUENTE
 	var alto_linea: float = fuente.get_height(tam)
 	var lineas: float = roundf(fuente.get_multiline_string_size(tr(texto), HORIZONTAL_ALIGNMENT_LEFT, ancho, tam).y / alto_linea)
-	return lineas * (alto_linea + 2.0)
+	return lineas * (alto_linea + INTERLINEA) - INTERLINEA   # la ultima linea, entera
 
 
 func _texto(t: String, caja: Rect2, tam: int, color: Color, centrado: bool = false) -> Label:

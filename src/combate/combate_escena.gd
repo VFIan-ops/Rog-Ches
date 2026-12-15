@@ -156,7 +156,7 @@ func _ficha_de(tipo: String, id: String) -> void:
 			var info: Array = PanelTienda.SOBRES.get(id, [id, Rareza.COMUN])
 			ficha.sobre(id, PanelTienda.nombre_sobre(id), String(info[1]), PanelTienda.textura_sobre(id))
 		"carta":
-			ficha.carta(id)
+			ficha.carta(id, String(combate.reyes[cartas.bando]))
 		_:
 			ficha.vacia()
 
@@ -210,9 +210,10 @@ func _usar_carta(i: int) -> void:
 		return
 	carta_grande.cerrar_carta()
 	var id: String = combate.economia.cartas[combate.turno.bando][i]
-	if Cartas.pide_objetivo(id):
+	var pide: String = Cartas.pide(combate, combate.turno.bando, id)
+	if pide != "":
 		tablero.preparar_carta(i)
-		hud.mensaje("ELIGE UNA CASILLA" if Cartas.OBJETIVO[id] == "vacia" else "ELIGE UNA PIEZA", 0.9)
+		hud.mensaje("ELIGE UNA CASILLA" if pide == "vacia" else "ELIGE UNA PIEZA", 0.9)
 	else:
 		combate.usar_carta(i)
 
@@ -653,7 +654,7 @@ func anunciar_carta(id: String) -> void:
 	hud.add_child(a)
 	var lado: Vector2 = Vector2(combate.tablero.ancho, combate.tablero.alto) * TableroVista.LADO
 	var esquina: Vector2 = tablero.to_global(Vector2.ZERO)
-	a.ensenar(id, Rect2(esquina, tablero.to_global(lado) - esquina))
+	a.ensenar(id, String(combate.reyes[combate.turno.bando]), Rect2(esquina, tablero.to_global(lado) - esquina))
 
 
 # Pausa para que se vea al rival ('segundos', o pausa_rival). false si
@@ -795,6 +796,7 @@ func _abrir_siguiente() -> void:
 	var s: Array = _por_abrir.pop_front()
 	apertura = AperturaSobre.new()
 	apertura.name = "Apertura"
+	apertura.rey = String(combate.reyes[cartas.bando])
 	hud.add_child(apertura)
 	apertura.abrir(PanelTienda.textura_sobre(String(s[0])), s[1], s[2], s[3])
 	apertura.cerrada.connect(func() -> void:

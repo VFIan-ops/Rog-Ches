@@ -28,6 +28,7 @@ const RAREZA := Rect2(54, 32, 256, 13)
 const RAYA_Y := 53.0
 const REJILLA := Rect2(12, 62, 118, 118)
 const LEYENDA_Y := 186.0
+const SINERGIA := Rect2(278, 12, 32, 32)
 const TEXTO := Rect2(140, 62, 170, 194)
 const TEXTO_ANCHO := Rect2(12, 62, 298, 194)
 
@@ -38,6 +39,7 @@ var _texto: Label
 var _rejilla: Rejilla
 var _leyenda: Control
 var _demo: DemoGambit
+var _sinergia: TextureRect     # el simbolo del rey que mejora la carta
 
 
 func _init() -> void:
@@ -80,6 +82,9 @@ func _ready() -> void:
 	_demo.name = "Ejemplo"
 	_demo.visible = false
 	_poner_en(_demo, Rect2(REJILLA.position, Vector2(118, 118)))
+	_sinergia = TextureRect.new()
+	_sinergia.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_poner_en(_sinergia, SINERGIA)
 	_leyenda = Control.new()
 	_leyenda.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_poner_en(_leyenda, Rect2(REJILLA.position.x, LEYENDA_Y, REJILLA.size.x, 14))
@@ -159,12 +164,16 @@ func sobre(id: String, nombre: String, rareza: String, tex: Texture2D) -> void:
 	_poner(tex, nombre, tr("%d cartas") % def.num_cartas, Rareza.COLOR[rareza], tr("Lo que puede tocarte en cada carta."), true)
 
 
-func carta(id: String) -> void:
-	var def: CartaDef = Catalogo.carta(id)
+# 'rey': el del que la juega, por si la mejora (con su simbolo).
+func carta(id: String, rey: String = "") -> void:
+	var def: CartaDef = Catalogo.carta(id).de_rey(Catalogo.rey(rey))
 	var texto: String = tr(def.texto)
 	if def.duracion != "":
 		texto += "\n\n" + def.duracion_texto()
 	_poner(Arte.carta(id), tr(def.nombre), tr(Rareza.NOMBRE[def.rareza]), Rareza.COLOR[def.rareza], texto, false)
+	if def.mejorada:
+		_rareza.text += " · " + tr("Mejorada por tu rey")
+		_sinergia.texture = Arte.sinergia(rey)
 
 
 func gambit(id: String, anulado: bool = false) -> void:
@@ -193,6 +202,7 @@ func _poner(tex: Texture2D, nombre: String, rareza: String, color: Color, texto:
 	_rareza.text = rareza
 	_rareza.add_theme_color_override("font_color", color)
 	_texto.text = tr(texto)
+	_sinergia.texture = null
 	_demo.visible = false
 	_rejilla.visible = con_rejilla
 	_leyenda.visible = con_rejilla and _rejilla.modo == "piezas"

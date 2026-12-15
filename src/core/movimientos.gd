@@ -123,7 +123,7 @@ static func _pseudo_base(t: TableroEstado, desde: Vector2i) -> Array[Vector2i]:
 		"caballo", "caballo_guerrero", "caballo_arquero":
 			return _saltos(t, desde, b, SALTOS_CABALLO)
 		"alfil", "emperador":
-			if p.tipo == "alfil" and (t.pasiva(b) == "alfiles_fantasma" or t.activo(b, "infiltracion_del_alfil")):
+			if (p.tipo == "alfil" and (t.pasiva(b) == "alfiles_fantasma" or t.activo(b, "infiltracion_del_alfil"))) or _infiltra(t, b):
 				return _fantasma(t, desde, b, DIAGONALES)
 			return _deslizar(t, desde, b, DIAGONALES)
 		"rey":
@@ -135,7 +135,7 @@ static func _pseudo_base(t: TableroEstado, desde: Vector2i) -> Array[Vector2i]:
 		"bruja", "marionetista":
 			return _saltos(t, desde, b, OCHO)
 		"baby_alfil":
-			return _deslizar(t, desde, b, DIAGONALES, 2)
+			return _fantasma(t, desde, b, DIAGONALES, 2) if _infiltra(t, b) else _deslizar(t, desde, b, DIAGONALES, 2)
 		"rosa_de_los_vientos":
 			return _deslizar(t, desde, b, OCHO, 2)
 		"caballo_alfil":
@@ -375,7 +375,10 @@ static func tiene_jugada(t: TableroEstado, bando: String, filtro: Callable = Cal
 # con otras formas (un octogono, por ejemplo) las columnas de las esquinas
 # son mas cortas y coronan antes.
 static func corona_en(t: TableroEstado, bando: String, c: Vector2i) -> bool:
-	return t.dentro(c) and not t.dentro(c + Bando.adelante(bando))
+	if not t.dentro(c):
+		return false
+	var f: Vector2i = Bando.adelante(bando)
+	return not t.dentro(c + f) or (bando in t.corona_antes and not t.dentro(c + f * 2))
 
 
 # ---------------------------------------------------------------- piezas
@@ -507,6 +510,8 @@ static func _rey(t: TableroEstado, desde: Vector2i, b: String) -> Array[Vector2i
 			for d: Vector2i in DIAGONALES:
 				if t.transitable(desde + d) and not t.hay_pieza(desde + d) and _puede_pisar(t, desde + d * 2, b):
 					out.append(desde + d * 2)
+			if t.activo(b, "sentido_aracnido") and t.mejorada(b, "sentido_aracnido"):
+				out = _unir(out, _saltos(t, desde, b, SALTOS_ARACNIDO))
 			return out
 		"rosa":
 			return _deslizar(t, desde, b, OCHO, 2)
@@ -523,16 +528,24 @@ static func _rey(t: TableroEstado, desde: Vector2i, b: String) -> Array[Vector2i
 
 # Rey Hereje: el alfil atraviesa piezas (las suyas y las rivales) y puede
 # acabar en cualquier casilla vacia o rival de la diagonal.
-static func _fantasma(t: TableroEstado, desde: Vector2i, b: String, dirs: Array[Vector2i]) -> Array[Vector2i]:
+static func _fantasma(t: TableroEstado, desde: Vector2i, b: String, dirs: Array[Vector2i], pasos: int = 99) -> Array[Vector2i]:
 	var out: Array[Vector2i] = []
 	for d: Vector2i in dirs:
 		var c: Vector2i = desde + d
-		while t.transitable(c):
+		for i: int in pasos:
+			if not t.transitable(c):
+				break
 			var o: Pieza = t.pieza_en(c)
 			if o == null or o.bando != b:
 				out.append(c)
 			c += d
 	return out
+
+
+# Infiltracion del Alfil mejorada (Rey Hereje): tambien los baby alfiles y
+# los emperadores atraviesan.
+static func _infiltra(t: TableroEstado, b: String) -> bool:
+	return t.activo(b, "infiltracion_del_alfil") and t.mejorada(b, "infiltracion_del_alfil")
 
 
 # Reina + caballo que NO salta: la L necesita uno de sus dos caminos libre.

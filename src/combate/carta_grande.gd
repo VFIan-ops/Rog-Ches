@@ -58,7 +58,7 @@ func mostrar(c: Combate, bando: String, i: int) -> void:
 		return
 	indice = i
 	var id: String = lista[i]
-	cara.poner(id)
+	cara.poner(id, String(c.reyes[bando]))
 	var mi_turno: bool = c.turno.bando == bando and not c.acabado
 	_usar.disabled = not mi_turno
 	_vender.disabled = not mi_turno

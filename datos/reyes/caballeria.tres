@@ -20,3 +20,7 @@ sinergia_cartas = {
 "carga_de_caballeria": "Un movimiento extra más.",
 "mejora_de_caballo": "Eliges tú el caballo."
 }
+sinergia_textos = {
+"mejora_de_caballo": ["Instantáneo", 0, "Eliges uno de tus caballos y evoluciona."],
+"carga_de_caballeria": ["Este turno", 0, "Este turno, cada caballo tuyo mueve dos veces y ganas un movimiento más."]
+}

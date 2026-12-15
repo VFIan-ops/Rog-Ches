@@ -59,6 +59,7 @@ var _base := Rect2()               # donde espera el sobre
 var _raya: Line2D
 var _brillo: Line2D
 var _aviso: Label
+var rey: String = ""               # el tuyo, por si mejora alguna carta
 var _cartas: Array[CaraCarta] = []
 var _tiempo: float = 0.0
 
@@ -308,7 +309,7 @@ func _sacar_cartas() -> void:
 		var c := CaraCarta.new(ESCALA_CARTA)
 		c.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		add_child(c)
-		c.poner(_ids[i])
+		c.poner(_ids[i], rey)
 		c.size = lado
 		c.pivot_offset = lado / 2.0
 		c.position = centro - lado / 2.0

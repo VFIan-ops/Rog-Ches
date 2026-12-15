@@ -104,7 +104,9 @@ static func al_empezar_turno(c: Combate, bando: String) -> void:
 	for casilla: Vector2i in t.casillas_de(bando):
 		var p: Pieza = t.pieza_en(casilla)
 		if p.protegida:
-			p.protegida = false   # la proteccion dura hasta que te vuelve el turno
+			# la proteccion dura hasta que te vuelve el turno
+			p.protegida = p.guardia > 0
+			p.guardia = maxi(p.guardia - 1, 0)
 			cambio = true
 	var n: int = int(c.turnos_propios[bando])
 	match t.pasiva(bando):
@@ -204,7 +206,7 @@ static func tras_jugada(c: Combate, hasta: Vector2i, p: Pieza, capturada: Pieza)
 				Habilidades.empujar_alrededor(c, hasta, b)
 			if t.pasiva(b) == "helada_real" and Habilidades.congelar_alrededor(c, hasta, b):
 				c.aviso.emit("HELADA REAL", b)
-		if t.pasiva(b) == "torres_guardia" and p.tipo in TORRES:
+		if t.pasiva(b) == "torres_guardia" and (p.tipo in TORRES or (p.tipo == "caballo_torre" and t.mejorada(b, "caballo_torre"))):
 			p.protegida = true
 			c.estado_cambiado.emit()
 			c.aviso.emit("TORRE DE GUARDIA", b)

@@ -156,7 +156,7 @@ func elegir_carta(c: Combate, desde: int = 0) -> Array:
 			continue
 		var objetivo := Vector2i(-1, -1)
 		var objetivo2 := Vector2i(-1, -1)
-		if Cartas.OBJETIVO.has(id):
+		if Cartas.pide(c, bando, id) != "":
 			objetivo = _elegir(c, bando, c.objetivos_carta(i), id in Cartas.IA_BARATA)
 			if objetivo != Vector2i(-1, -1) and id in Cartas.SEGUNDO:
 				var segundas: Array[Vector2i] = c.objetivos_carta2(i, objetivo)

@@ -197,7 +197,8 @@ static func congelar_alrededor(c: Combate, centro: Vector2i, bando: String, radi
 	return n > 0
 
 
-static func empujar_alrededor(c: Combate, centro: Vector2i, bando: String) -> void:
+# 'veneno': rondas de veneno para las rivales que se mueven (0 = no envenena).
+static func empujar_alrededor(c: Combate, centro: Vector2i, bando: String, veneno: int = 0) -> void:
 	var t: TableroEstado = c.tablero
 	for d: Vector2i in Movimientos.OCHO:
 		var desde: Vector2i = centro + d
@@ -215,6 +216,8 @@ static func empujar_alrededor(c: Combate, centro: Vector2i, bando: String) -> vo
 				t.capturar(desde)
 			continue                     # rebota
 		t.mover(desde, hasta)
+		if veneno > 0 and v.bando != bando:
+			envenenar(v, veneno)
 
 
 # ------------------------------------------------------------ el tiempo

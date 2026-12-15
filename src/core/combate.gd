@@ -158,6 +158,11 @@ func activo(bando: String, id: String) -> bool:
 	return tablero.activo(bando, id)
 
 
+# La sinergia: ¿el rey de ese bando mejora esa carta?
+func mejorada(bando: String, id: String) -> bool:
+	return tablero.mejorada(bando, id)
+
+
 func veces(bando: String, id: String) -> int:
 	return int(((tablero.efectos.get(bando, {}) as Dictionary).get(id, {}) as Dictionary).get("n", 0))
 
@@ -199,7 +204,7 @@ func _actualizar_tienda(bando: String) -> void:
 	elif activo(bando, "buen_regateador"):
 		d = 0.25
 	td.descuento = d
-	td.rebaja = Cartas.BROCHE_REBAJA * veces(bando, "broche_del_constructor")
+	td.rebaja = Cartas.rebaja_broche(self, bando)
 	td.escaparate_cambiado.emit()
 
 
@@ -566,7 +571,7 @@ func _abrir_tienda() -> void:
 			var nombre: String = TranslationServer.translate(Catalogo.pieza(tienda.ofertas[hueco][1]).nombre).to_upper()
 			avisos.append(TranslationServer.translate("CAÍDO EN COMBATE: %s, A MITAD DE PRECIO" if tienda.ofertas[hueco][0] == "caido" else "DESERTOR: %s, A MITAD DE PRECIO") % nombre)
 		if Mercado.al_empezar_turno(self):
-			avisos.append(TranslationServer.translate("MERCADO NEGRO: CAMBIA PIEZAS POR OTRAS MEJORES"))
+			avisos.append(TranslationServer.translate("MERCADO NEGRO: PIEZAS POR OTRAS MEJORES"))
 	for b: String in bajas_ronda:
 		(bajas_ronda[b] as Array).clear()
 	tienda.al_empezar_turno_jugador(turno.numero)

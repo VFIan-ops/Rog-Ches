@@ -21,3 +21,11 @@ sinergia_cartas = {
 "saqueo": "Si falla, no pierdes oro.",
 "tributo_forzoso": "Devuelves lo mismo que te dio: 25."
 }
+sinergia_textos = {
+"tributo_forzoso": ["%d turnos", 2, "Te prestan 25 de oro. En 2 turnos devuelves 25."],
+"buen_regateador": ["%d turnos", 2, "En tus 2 próximos turnos, la tienda cuesta un 25 % menos."],
+"gran_regateador": ["%d turnos", 2, "En tus 2 próximos turnos, la tienda cuesta un 40 % menos."],
+"regateador_magistral": ["%d turnos", 4, "Durante 4 turnos, la tienda cuesta la mitad."],
+"moneda_antigua": ["Instantáneo", 0, "Ganas de 14 a 28 de oro."],
+"saqueo": ["Instantáneo", 0, "Moneda: o robas de 10 a 20 de oro al rival, o no pasa nada."]
+}

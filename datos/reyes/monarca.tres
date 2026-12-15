@@ -22,3 +22,9 @@ sinergia_cartas = {
 "pieza_clave": "Da +6 de oro por turno.",
 "promocion_exclusiva": "Tus peones coronan una fila antes."
 }
+sinergia_textos = {
+"pieza_clave": ["Mientras viva", 0, "Una pieza tuya se vuelve de oro: +6 de oro cada turno mientras viva."],
+"fortificacion_real": ["%d turnos", 2, "En los 2 próximos turnos del rival, tu rey no puede ser atacado."],
+"promocion_exclusiva": ["Permanente", 0, "Tus peones coronan una fila antes y se convierten en arcontes en vez de reinas."],
+"evolucion": ["Instantáneo", 0, "Eliges una pieza tuya y evoluciona."]
+}

@@ -13,6 +13,10 @@ extends RefCounted
 #  - Las piezas que aparecen por una carta salen junto a tu rey (las casillas
 #    de despliegue) y no se mueven ese turno, como las desplegadas.
 #
+#  SINERGIAS: cada rey mejora unas cuantas (ReyDef.sinergia_cartas, con el
+#  texto de la mejora). Lo pregunta Combate.mejorada(); lo que dura cada
+#  carta, con y sin mejora, esta en TURNOS.
+#
 #  Se van metiendo por tandas: IMPLEMENTADAS es la lista de las que ya
 #  funcionan, y los sobres solo reparten esas.
 # =========================================================
@@ -86,7 +90,7 @@ const OBJETIVO := {
 	"cura": "propia", "sangria": "propia", "retirada": "propia",
 	"caballo_guerrero": "propia", "caballo_arquero": "propia",
 	"caballo_torre": "propia", "caballo_alfil": "propia",
-	"mejora_de_caballo": "propia", "hilos_tensos": "propia",
+	"hilos_tensos": "propia",
 	"pocion_extrana": "propia", "tiron_de_cadena": "propia",
 	"casilla_trampa": "rival", "congelacion_absoluta": "rival",
 	"pieza_clave": "propia", "torre_inamovible": "propia", "cura_mas": "propia",
@@ -99,6 +103,20 @@ const OBJETIVO := {
 	"fuente_sagrada": "vacia", "totem_protector": "vacia",
 }
 
+# Al azar, salvo que tu rey las mejore: entonces eliges tu la pieza.
+const ELIGE_MEJORADA: Array[String] = ["evolucion", "mejora_aleatoria", "mejora_de_caballo"]
+
+# Los turnos que dura cada carta: [normal, con la mejora de tu rey]. 0 =
+# este turno; -1 = siempre. Cuentan al empezar los turnos de su bando.
+const TURNOS := {
+	"buen_regateador": [1, 2], "gran_regateador": [1, 2], "regateador_magistral": [3, 4],
+	"peon_rapido": [3, 5], "campo_encantado": [3, 5], "regla_flexible": [0, 2],
+	"dominio_imperial": [4, -1], "cura_mas_mas": [2, 3], "silencio_de_guerra": [2, 3],
+	"fortificacion_real": [1, 2], "prioridad_alterada": [1, 2], "ultima_defensa": [1, 2],
+	"pocion_de_velocidad": [2, 3], "ultimo_aliento": [3, 5], "nigromancia": [3, 5],
+	"congelacion_absoluta": [1, 3], "mal_de_ojo": [3, 6],
+}
+
 # Las que piden una segunda casilla despues de la primera (objetivos2).
 const SEGUNDO: Array[String] = [
 	"duelo", "intercambio_forzado", "sacrificio_estrategico",
@@ -109,6 +127,7 @@ const IA_BARATA: Array[String] = ["duelo", "sacrificio_estrategico"]
 
 const CARA_MOVIMIENTOS := 2
 const DADOS_CARAS: Array[String] = ["oro", "sin_oro", "congelar", "movimiento", "movimientos", "turno"]
+const DADOS_MALOS: Array[String] = ["sin_oro", "turno"]
 const DADOS_ORO := 10
 const DADOS_ORO_PERDIDO := 5
 const SUPER_TURNO_EXTRAS := 2          # mueves 3 veces: el normal y 2 mas
@@ -116,6 +135,7 @@ const TESORO := 30
 const POCION_HIELO := 3
 const TRAMPA_RONDAS := 5
 const BROCHE_REBAJA := 3
+const BROCHE_MEJORADO := 5
 const CARRONERO_ORO := 8
 const PIEZA_CLAVE_ORO := 3
 const TRIBUTO_PRESTAMO := 25
@@ -123,7 +143,6 @@ const TRIBUTO_DEVOLUCION := 30
 const CURA_RADIO := 2
 const VENTISCA_TURNOS := 2
 const BOMBA_TURNOS := 3
-const MAL_DE_OJO_TURNOS := 3
 const MAL_DE_OJO_FALLA := 3            # 1 de cada 3
 const MERCENARIOS := 3
 const MERCENARIO_PRECIO := 1
@@ -133,21 +152,34 @@ const REBOTE_EXTRA := 3                # 1 de cada 3, mueves otra vez
 const REBOTE_MUERE := 5                # 1 de cada 5, tu pieza cae
 
 
-static func pide_objetivo(id: String) -> bool:
-	return OBJETIVO.has(id)
+# Que hay que elegir al jugarla: "propia", "rival", "vacia" o "" (nada).
+static func pide(c: Combate, bando: String, id: String) -> String:
+	if id in ELIGE_MEJORADA and c.mejorada(bando, id):
+		return "propia"
+	return OBJETIVO.get(id, "")
+
+
+static func turnos(c: Combate, bando: String, id: String) -> int:
+	return TURNOS[id][1 if c.mejorada(bando, id) else 0]
+
+
+# Lo que quita el Broche (acumulado) a cada precio de la tienda.
+static func rebaja_broche(c: Combate, bando: String) -> int:
+	return (BROCHE_MEJORADO if c.mejorada(bando, "broche_del_constructor") else BROCHE_REBAJA) * c.veces(bando, "broche_del_constructor")
 
 
 # Las casillas que vale tocar para esa carta (vacio si no pide pieza).
 static func objetivos(c: Combate, bando: String, id: String) -> Array[Vector2i]:
 	var out: Array[Vector2i] = []
-	if not OBJETIVO.has(id):
+	var que: String = pide(c, bando, id)
+	if que == "":
 		return out
 	var t: TableroEstado = c.tablero
-	if OBJETIVO[id] == "vacia":
+	if que == "vacia":
 		out = Economia.casillas_despliegue(t, bando, "torre")
 		out.sort()
 		return out
-	var lado: String = bando if OBJETIVO[id] == "propia" else Bando.contrario(bando)
+	var lado: String = bando if que == "propia" else Bando.contrario(bando)
 	for casilla: Vector2i in t.casillas_de(lado):
 		if _vale(c, bando, id, casilla):
 			out.append(casilla)
@@ -179,6 +211,8 @@ static func _vale(c: Combate, bando: String, id: String, casilla: Vector2i) -> b
 			return c.economia.hay_hueco(bando)
 		"caballo_guerrero", "caballo_arquero", "caballo_torre", "caballo_alfil", "mejora_de_caballo":
 			return p.tipo == "caballo"
+		"evolucion", "mejora_aleatoria":
+			return Reyes.EVOLUCIONES.has(p.tipo)
 		"hilos_tensos":
 			return p.tipo == "marionetista" and p.hilos < Habilidades.HILOS_CARGA
 		"pocion_extrana":
@@ -211,16 +245,18 @@ static func puede_usar(c: Combate, bando: String, id: String) -> String:
 	if not id in IMPLEMENTADAS:
 		return "ESTA CARTA AUN NO FUNCIONA"
 	var t: TableroEstado = c.tablero
-	if OBJETIVO.has(id):
+	if pide(c, bando, id) != "":
 		return "" if not objetivos(c, bando, id).is_empty() else "NO HAY A QUIEN APLICARLA"
 	match id:
+		"mejora_de_caballo":
+			return "" if not _caballos(t, bando).is_empty() else "NO TIENES CABALLOS"
 		"carga_de_caballeria":
 			return "" if _contar(t, bando, Turno.es_caballo) > 0 else "NO TIENES CABALLOS"
 		"hermandad", "muralla_china", "llamada_de_la_manada", "ejercito_aleatorio", \
 				"refuerzos_de_elite", "la_ultima_legion":
 			return "" if not Economia.casillas_despliegue(t, bando, "caballo").is_empty() else "NO HAY SITIO JUNTO A TU REY"
 		"peloton_peon":
-			return "" if not _fila_para_peones(t, bando).is_empty() else "NO HAY SITIO PARA EL PELOTÓN"
+			return "" if not _fila_para_peones(t, bando, _peloton(c, bando)).is_empty() else "NO HAY SITIO PARA EL PELOTÓN"
 		"inversion_dudosa":
 			return "" if c.economia.hay_hueco(bando) else "INVENTARIO LLENO"
 		"fortuna":
@@ -257,7 +293,8 @@ static func puede_usar(c: Combate, bando: String, id: String) -> String:
 		"cazarrecompensas":
 			return "" if not _no_reyes(t, Bando.contrario(bando)).is_empty() else "EL RIVAL NO TIENE PIEZAS"
 		"lazaro", "la_marcha_de_los_caidos":
-			if (c.cementerio[bando] as Array).is_empty():
+			var roba: bool = id != "lazaro" and c.mejorada(bando, id) and not (c.cementerio[Bando.contrario(bando)] as Array).is_empty()
+			if (c.cementerio[bando] as Array).is_empty() and not roba:
 				return "NO SE TE HA MUERTO NADIE"
 			return "" if not Economia.casillas_despliegue(t, bando, "caballo").is_empty() else "NO HAY SITIO JUNTO A TU REY"
 		"pacto_oscuro":
@@ -265,7 +302,7 @@ static func puede_usar(c: Combate, bando: String, id: String) -> String:
 		"rosas_con_espinas":
 			if c.activo(bando, id):
 				return "YA ESTÁ ACTIVA"
-			return "" if _contar(t, bando, func(tipo: String) -> bool: return tipo == "rosa_de_los_vientos") > 0 else "NO TIENES ROSA DE LOS VIENTOS"
+			return "" if _contar(t, bando, func(tipo: String) -> bool: return _pincha(t, bando, tipo)) > 0 else "NO TIENES ROSA DE LOS VIENTOS"
 		"nigromancia":
 			if c.activo(bando, id):
 				return "YA ESTÁ ACTIVA"
@@ -304,7 +341,7 @@ static func objetivos2(c: Combate, bando: String, id: String, primero: Vector2i)
 			for q: Vector2i in _no_reyes(t, bando):
 				if q == primero:
 					continue
-				if id == "intercambio_forzado" and _rareza(t.pieza_en(q)) < _rareza(p):
+				if id == "intercambio_forzado" and _rareza(t.pieza_en(q)) + _margen(c, bando, id) < _rareza(p):
 					continue
 				var sim: TableroEstado = t.copiar()
 				_cambiar_sitio(sim, primero, q)
@@ -312,7 +349,7 @@ static func objetivos2(c: Combate, bando: String, id: String, primero: Vector2i)
 					out.append(q)
 		"sacrificio_estrategico":
 			for q: Vector2i in _no_reyes(t, rival):
-				if _rareza(t.pieza_en(q)) > _rareza(p) or Movimientos.intocable(t, q):
+				if _rareza(t.pieza_en(q)) > _rareza(p) + _margen(c, bando, id) or Movimientos.intocable(t, q):
 					continue
 				var sim2: TableroEstado = t.copiar()
 				sim2.quitar(primero)
@@ -339,7 +376,7 @@ static func usar(c: Combate, bando: String, id: String, objetivo: Vector2i = Vec
 		objetivo2: Vector2i = Vector2i(-1, -1)) -> bool:
 	if puede_usar(c, bando, id) != "":
 		return false
-	if OBJETIVO.has(id) and not objetivo in objetivos(c, bando, id):
+	if pide(c, bando, id) != "" and not objetivo in objetivos(c, bando, id):
 		return false
 	if id in SEGUNDO and not objetivo2 in objetivos2(c, bando, id, objetivo):
 		return false
@@ -347,10 +384,11 @@ static func usar(c: Combate, bando: String, id: String, objetivo: Vector2i = Vec
 	var rival: String = Bando.contrario(bando)
 	var eco: Economia = c.economia
 	var p: Pieza = t.pieza_en(objetivo) if t.dentro(objetivo) else null
+	var mejor: bool = c.mejorada(bando, id)
 	match id:
 		# ---- oro y suerte
 		"moneda_antigua":
-			var n: int = c.azar.randi_range(7, 14)
+			var n: int = c.azar.randi_range(7, 14) * (2 if mejor else 1)
 			eco.ganar(bando, n)
 			c.aviso.emit(Reyes.tr_fmt("+%d DE ORO", n), bando)
 		"tesoro_real":
@@ -363,20 +401,20 @@ static func usar(c: Combate, bando: String, id: String, objetivo: Vector2i = Vec
 				eco.ganar(bando, robo)
 				c.aviso.emit(Reyes.tr_fmt("SAQUEO: ROBAS %d DE ORO", robo), bando)
 			else:
-				var pierde: int = mini(c.azar.randi_range(1, 5), int(eco.oro[bando]))
+				var pierde: int = 0 if mejor else mini(c.azar.randi_range(1, 5), int(eco.oro[bando]))
 				eco.pagar(bando, pierde)
 				c.aviso.emit(Reyes.tr_fmt("SAQUEO FALLIDO: PIERDES %d DE ORO", pierde), bando)
 		"cara_o_cruz":
-			if c.azar.randi_range(0, 1) == 0:
+			if _moneda(c, mejor):
 				c.turno.dar_extras(CARA_MOVIMIENTOS)
 				c.aviso.emit("CARA: MUEVES 2 VECES MÁS", bando)
 			else:
 				c.acabar_turno_tras_carta = true
 				c.aviso.emit("CRUZ: SE ACABA TU TURNO", bando)
 		"dados_del_caos":
-			_dado(c, bando)
+			_dado(c, bando, mejor)
 		"golpe_fortuito":
-			var lado: String = rival if c.azar.randi_range(1, 3) <= 2 else bando
+			var lado: String = rival if c.azar.randi_range(1, 3) <= 2 or (mejor and c.azar.randi_range(1, 3) <= 2) else bando
 			var victimas: Array[Vector2i] = _no_reyes(t, lado)
 			if victimas.is_empty():
 				lado = Bando.contrario(lado)
@@ -392,7 +430,7 @@ static func usar(c: Combate, bando: String, id: String, objetivo: Vector2i = Vec
 			c.turno.dar_extras(SUPER_TURNO_EXTRAS)
 			c.aviso.emit("SUPER TURNO: MUEVES 3 VECES", bando)
 		"carga_de_caballeria":
-			var k: int = _contar(t, bando, Turno.es_caballo)
+			var k: int = _contar(t, bando, Turno.es_caballo) + int(mejor)
 			c.turno.extras_caballo += k
 			c.aviso.emit(Reyes.tr_fmt("CARGA: +%d MOVIMIENTOS DE CABALLO", k), bando)
 		"toque_de_corneta":
@@ -415,42 +453,44 @@ static func usar(c: Combate, bando: String, id: String, objetivo: Vector2i = Vec
 			c.aviso.emit("MARCHA FORZADA", bando)
 		# ---- piezas nuevas
 		"hermandad":
-			_aparecer(c, bando, ["asesino", "asesino"])
+			_aparecer(c, bando, _repetida("asesino", 3 if mejor else 2))
 		"muralla_china":
-			_aparecer(c, bando, ["peon_chino", "peon_chino"])
+			_aparecer(c, bando, _repetida("peon_chino", 3 if mejor else 2))
 		"llamada_de_la_manada":
-			_aparecer(c, bando, ["lobo", "lobo", "lobo", "lobo"])
+			_aparecer(c, bando, _repetida("lobo", 4))
 		"peloton_peon":
-			for casilla: Vector2i in _fila_para_peones(t, bando):
+			for casilla: Vector2i in _fila_para_peones(t, bando, _peloton(c, bando)):
 				t.colocar(casilla, "peon", bando).recien_desplegada = true
 		"refuerzos_inesperados":
 			var tipos: Array[String] = []
-			for i: int in c.azar.randi_range(0, 5):
+			for i: int in c.azar.randi_range(1 if mejor else 0, 5):
 				tipos.append(_al_azar(c, [Rareza.COMUN]))
 			if tipos.is_empty():
 				c.aviso.emit("NO LLEGA NADIE...", bando)
 			_aparecer(c, bando, tipos)
 		"ejercito_aleatorio":
-			_aparecer(c, bando, [_al_azar(c, Rareza.ORDEN), _al_azar(c, Rareza.ORDEN)])
+			var de: Array = _sin_comunes() if mejor else Rareza.ORDEN
+			_aparecer(c, bando, [_al_azar(c, de), _al_azar(c, de)])
 		"refuerzos_de_elite":
-			var buenas: Array[String] = [Rareza.RARA, Rareza.EPICA, Rareza.LEGENDARIA]
-			_aparecer(c, bando, [_al_azar(c, buenas), _al_azar(c, buenas)])
+			_aparecer(c, bando, [_al_azar(c, _sin_comunes()), _al_azar(c, _sin_comunes())])
 		"la_ultima_legion":
-			var buenas2: Array[String] = [Rareza.RARA, Rareza.EPICA, Rareza.LEGENDARIA]
 			var legion: Array[String] = []
 			for i: int in 4:
-				legion.append(_al_azar(c, buenas2))
+				legion.append(_al_azar(c, _sin_comunes()))
 			_aparecer(c, bando, legion)
 		"inversion_dudosa":
-			var tipo: String = _al_azar(c, Rareza.ORDEN)
+			var tipo: String = _al_azar(c, _sin_comunes() if mejor else Rareza.ORDEN)
 			eco.guardar(bando, tipo)
 			c.aviso.emit(TranslationServer.translate("INVERSIÓN: ") + TranslationServer.translate(Catalogo.pieza(tipo).nombre).to_upper(), bando)
 		# ---- mejoras
 		"evolucion":
-			Reyes.evolucionar_menor(c, bando)
+			if mejor:
+				evolucionar(c, objetivo)
+			else:
+				Reyes.evolucionar_menor(c, bando)
 		"mejora_aleatoria":
 			var cands: Array[Vector2i] = _evolucionables(t, bando)
-			evolucionar(c, cands[c.azar.randi_range(0, cands.size() - 1)])
+			evolucionar(c, objetivo if mejor else cands[c.azar.randi_range(0, cands.size() - 1)])
 		"fiebre_del_arconte":
 			for casilla: Vector2i in t.casillas_de(bando):
 				var q2: Pieza = t.pieza_en(casilla)
@@ -462,17 +502,20 @@ static func usar(c: Combate, bando: String, id: String, objetivo: Vector2i = Vec
 			c.aviso.emit("FIEBRE DEL ARCONTE", bando)
 		"promocion_exclusiva":
 			c.corona_a[bando] = "arconte"
+			if mejor:
+				t.corona_antes.append(bando)
 			c.aviso.emit("TUS PEONES CORONARÁN EN ARCONTE", bando)
 		"caballo_guerrero", "caballo_arquero", "caballo_torre", "caballo_alfil":
 			_cambiar(c, objetivo, id)
 		"mejora_de_caballo":
-			_cambiar(c, objetivo, Reyes.CABALLOS_EVOLUCIONADOS[c.azar.randi_range(0, 3)])
+			var caballos: Array[Vector2i] = _caballos(t, bando)
+			_cambiar(c, objetivo if mejor else caballos[c.azar.randi_range(0, caballos.size() - 1)], Reyes.CABALLOS_EVOLUCIONADOS[c.azar.randi_range(0, 3)])
 		"hilos_tensos":
 			p.hilos = Habilidades.HILOS_CARGA
 			c.estado_cambiado.emit()
 			c.aviso.emit("MARIONETISTA: HILOS LISTOS", bando)
 		"pocion_extrana":
-			_pocion(c, objetivo, p)
+			_pocion(c, objetivo, p, mejor)
 		# ---- estados
 		"cura":
 			curar(t, p)
@@ -480,10 +523,14 @@ static func usar(c: Combate, bando: String, id: String, objetivo: Vector2i = Vec
 			c.aviso.emit("¡CURADA!", bando)
 		"casilla_trampa":
 			Habilidades.envenenar(p, TRAMPA_RONDAS)
+			if mejor:
+				for q: Vector2i in _cerca(t, objetivo, 1, rival):
+					if not t.pieza_en(q).es_rey():
+						Habilidades.envenenar(t.pieza_en(q), TRAMPA_RONDAS)
 			c.estado_cambiado.emit()
 			c.aviso.emit("¡ENVENENADA!", bando)
 		"congelacion_absoluta":
-			p.congelada = maxi(p.congelada, 1)
+			p.congelada = maxi(p.congelada, turnos(c, bando, id))
 			c.estado_cambiado.emit()
 			c.aviso.emit("¡CONGELADA!", bando)
 		"sangria":
@@ -517,7 +564,7 @@ static func usar(c: Combate, bando: String, id: String, objetivo: Vector2i = Vec
 			c.aviso.emit(Reyes.tr_fmt("CONTAGIO: %d PIEZAS", nuevas.size()), bando)
 		# ---- tablero
 		"pulso_telurico":
-			Habilidades.empujar_alrededor(c, t.rey_de(rival), bando)
+			Habilidades.empujar_alrededor(c, t.rey_de(rival), bando, TRAMPA_RONDAS if mejor else 0)
 			c.aviso.emit("PULSO TELÚRICO", bando)
 		"retirada":
 			t.quitar(objetivo)
@@ -539,16 +586,17 @@ static func _usar_tanda_2(c: Combate, bando: String, id: String, objetivo: Vecto
 	var t: TableroEstado = c.tablero
 	var rival: String = Bando.contrario(bando)
 	var eco: Economia = c.economia
+	var mejor: bool = c.mejorada(bando, id)
 	match id:
 		"buen_regateador", "gran_regateador":
-			c.poner_efecto(bando, id, 1, 1)      # tu proximo turno
+			c.poner_efecto(bando, id, turnos(c, bando, id), 1)      # tu proximo turno
 			c.aviso.emit("TU PRÓXIMO TURNO, LA TIENDA MÁS BARATA", bando)
 		"regateador_magistral":
-			c.poner_efecto(bando, id, 3)
+			c.poner_efecto(bando, id, turnos(c, bando, id))
 			c.aviso.emit("LA TIENDA A MITAD DE PRECIO", bando)
 		"broche_del_constructor":
 			c.poner_efecto(bando, id, -1)
-			c.aviso.emit(Reyes.tr_fmt("LA TIENDA CUESTA %d MENOS", BROCHE_REBAJA * c.veces(bando, id)), bando)
+			c.aviso.emit(Reyes.tr_fmt("LA TIENDA CUESTA %d MENOS", rebaja_broche(c, bando)), bando)
 		"tributo_forzoso":
 			eco.ganar(bando, TRIBUTO_PRESTAMO)
 			c.poner_efecto(bando, id, 2)
@@ -578,10 +626,10 @@ static func _usar_tanda_2(c: Combate, bando: String, id: String, objetivo: Vecto
 			c.poner_efecto(bando, id, 3)
 			c.aviso.emit("SE BUSCA: CAPTÚRALA Y COBRA", bando)
 		"peon_rapido", "campo_encantado":
-			c.poner_efecto(bando, id, 3)
+			c.poner_efecto(bando, id, turnos(c, bando, id))
 			c.aviso.emit("PEÓN RÁPIDO" if id == "peon_rapido" else "CAMPO ENCANTADO", bando)
 		"infiltracion_del_alfil", "regla_flexible":
-			c.poner_efecto(bando, id, 0)
+			c.poner_efecto(bando, id, turnos(c, bando, id) if TURNOS.has(id) else 0)
 			c.aviso.emit("TUS ALFILES ATRAVIESAN PIEZAS" if id == "infiltracion_del_alfil" else "REGLA FLEXIBLE", bando)
 		"asalto_coordinado":
 			c.turno.dar_extras(1)
@@ -595,10 +643,11 @@ static func _usar_tanda_2(c: Combate, bando: String, id: String, objetivo: Vecto
 			c.poner_efecto(bando, id, -1)
 			c.aviso.emit("TORRE BASTIÓN MEJORADA", bando)
 		"dominio_imperial":
-			c.poner_efecto(bando, id, 4)
+			c.poner_efecto(bando, id, turnos(c, bando, id))
 			c.aviso.emit("DOMINIO IMPERIAL", bando)
 		"torre_inamovible":
 			p.protegida = true
+			p.guardia = int(mejor)
 			c.estado_cambiado.emit()
 			c.aviso.emit("TORRE INAMOVIBLE", bando)
 		"tregua":
@@ -614,30 +663,33 @@ static func _usar_tanda_2(c: Combate, bando: String, id: String, objetivo: Vecto
 				var cp: Pieza = t.pieza_en(q)
 				curar(t, cp)
 				cp.inmune = not cp.es_rey()
-			c.poner_efecto(bando, id, 2)
+			c.poner_efecto(bando, id, turnos(c, bando, id))
 			c.estado_cambiado.emit()
 			c.aviso.emit("CURADAS E INMUNES", bando)
 		"silencio_de_guerra":
-			c.poner_efecto(bando, id, 2)
+			c.poner_efecto(bando, id, turnos(c, bando, id))
 			c.aviso.emit("SILENCIO DE GUERRA", bando)
 		"lazaro":
-			var tipo: String = (c.cementerio[bando] as Array).pop_back()
-			_aparecer(c, bando, [tipo])
+			_revivir(c, bando, 2 if mejor else 1)
 		"la_marcha_de_los_caidos":
 			var caidos: Array = c.cementerio[bando]
 			var huecos: int = Economia.casillas_despliegue(t, bando, "caballo").size()
 			var vuelven: Array = caidos.slice(maxi(0, caidos.size() - huecos))
 			caidos.resize(caidos.size() - vuelven.size())
+			if mejor and vuelven.size() < huecos and not (c.cementerio[rival] as Array).is_empty():
+				vuelven.append((c.cementerio[rival] as Array).pop_back())
 			_aparecer(c, bando, vuelven)
 		"reservas_infinitas":
 			c.poner_efecto(bando, id, -1)
 			c.aviso.emit("RESERVAS INFINITAS", bando)
 		"pacto_oscuro":
 			_aparecer(c, bando, [_al_azar(c, [Rareza.LEGENDARIA])])
+			if mejor:
+				_revivir(c, bando, 1)
 			c.turnos_perdidos[bando] = int(c.turnos_perdidos[bando]) + 1
 			c.aviso.emit("PACTO OSCURO: PIERDES TU PRÓXIMO TURNO", bando)
 		"fallo_critico":
-			if c.azar.randi_range(0, 1) == 0:
+			if _moneda(c, mejor):
 				c.turnos_perdidos[rival] = int(c.turnos_perdidos[rival]) + 1
 				c.aviso.emit("FALLO CRÍTICO: EL RIVAL PIERDE SU TURNO", bando)
 			else:
@@ -690,7 +742,7 @@ static func _usar_tanda_3(c: Combate, bando: String, id: String, objetivo: Vecto
 			c.estado_cambiado.emit()
 			c.aviso.emit(Reyes.tr_fmt("BOMBA: EXPLOTA EN %d TURNOS", BOMBA_TURNOS), bando)
 		"mal_de_ojo":
-			p.maldita = MAL_DE_OJO_TURNOS
+			p.maldita = turnos(c, bando, id)
 			c.estado_cambiado.emit()
 			c.aviso.emit("MAL DE OJO", bando)
 		# ---- reglas que duran (cuentan al empezar tu turno)
@@ -698,17 +750,17 @@ static func _usar_tanda_3(c: Combate, bando: String, id: String, objetivo: Vecto
 			c.poner_efecto(bando, id, -1)
 			c.aviso.emit(Catalogo.carta(id).nombre.to_upper(), bando)
 		"fortificacion_real", "prioridad_alterada", "ultima_defensa":
-			c.poner_efecto(bando, id, 1)    # hasta que te vuelve el turno
+			c.poner_efecto(bando, id, turnos(c, bando, id))    # sin mejora, hasta que te vuelve el turno
 			c.aviso.emit(Catalogo.carta(id).nombre.to_upper(), bando)
 		"impulso_tactico":
 			c.turno.dar_extras(1)
 			c.poner_efecto(bando, id, 0)
 			c.aviso.emit("IMPULSO: MUEVES OTRA VEZ, SIN CAPTURAR", bando)
 		"pocion_de_velocidad":
-			c.poner_efecto(bando, id, 2)
+			c.poner_efecto(bando, id, turnos(c, bando, id))
 			c.aviso.emit("POCIÓN DE VELOCIDAD", bando)
 		"rebote", "ultimo_aliento", "nigromancia":
-			c.poner_efecto(bando, id, 3)
+			c.poner_efecto(bando, id, turnos(c, bando, id) if TURNOS.has(id) else 3)
 			c.aviso.emit(Catalogo.carta(id).nombre.to_upper(), bando)
 		"rosas_con_espinas":
 			c.poner_efecto(bando, id, 4)
@@ -717,7 +769,7 @@ static func _usar_tanda_3(c: Combate, bando: String, id: String, objetivo: Vecto
 			var n: int = 0
 			var sitios: Array[Vector2i] = Economia.casillas_despliegue(t, bando, "asesino")
 			sitios.sort()
-			while n < MERCENARIOS and not sitios.is_empty() and c.economia.pagar(bando, MERCENARIO_PRECIO):
+			while n < MERCENARIOS + int(c.mejorada(bando, id)) and not sitios.is_empty() and c.economia.pagar(bando, MERCENARIO_PRECIO):
 				var m: Vector2i = sitios.pop_at(c.azar.randi_range(0, sitios.size() - 1))
 				var a: Pieza = t.colocar(m, "asesino", bando)
 				a.recien_desplegada = true
@@ -758,13 +810,13 @@ static func tras_jugada(c: Combate, quien: String, hasta: Vector2i, p: Pieza, ca
 			c.aviso.emit("ASCENSO EN CAMPAÑA", quien)
 		if tipo_antes == "bruja" and c.activo(quien, "nigromancia") and not (c.cementerio[quien] as Array).is_empty():
 			_aparecer(c, quien, [(c.cementerio[quien] as Array).pop_back()])
-		if sigue and capturada.tipo == "rosa_de_los_vientos" and not p.es_rey() \
+		if sigue and _pincha(t, capturada.bando, capturada.tipo) and not p.es_rey() \
 				and c.activo(capturada.bando, "rosas_con_espinas"):
 			t.capturar(hasta)
 			sigue = false
 			c.aviso.emit("ROSAS CON ESPINAS: ¡SE PINCHA!", capturada.bando)
 		if sigue and not p.es_rey() and c.activo(quien, "rebote"):
-			if c.azar.randi_range(1, REBOTE_MUERE) == 1:
+			if not c.mejorada(quien, "rebote") and c.azar.randi_range(1, REBOTE_MUERE) == 1:
 				t.capturar(hasta)
 				sigue = false
 				c.aviso.emit("REBOTE: TU PIEZA CAE", quien)
@@ -850,9 +902,9 @@ static func al_empezar_turno(c: Combate, bando: String) -> void:
 		if t.pieza_en(q).de_oro:
 			de_oro += 1
 	if de_oro > 0:
-		eco.ganar(bando, PIEZA_CLAVE_ORO * de_oro)
+		eco.ganar(bando, PIEZA_CLAVE_ORO * de_oro * (2 if c.mejorada(bando, "pieza_clave") else 1))
 	if c.activo(bando, "herencia_maldita") and int(c.turnos_propios[bando]) > 1:
-		if c.azar.randi_range(0, 1) == 0:
+		if _moneda(c, c.mejorada(bando, "herencia_maldita")):
 			eco.ganar(bando, int(eco.oro[bando]))
 			c.aviso.emit("HERENCIA: ¡DOBLAS TU ORO!", bando)
 		else:
@@ -898,7 +950,8 @@ static func al_expirar(c: Combate, bando: String, id: String) -> void:
 	var t: TableroEstado = c.tablero
 	match id:
 		"tributo_forzoso":
-			var n: int = mini(TRIBUTO_DEVOLUCION, int(c.economia.oro[bando]))
+			var debe: int = TRIBUTO_PRESTAMO if c.mejorada(bando, id) else TRIBUTO_DEVOLUCION
+			var n: int = mini(debe, int(c.economia.oro[bando]))
 			c.economia.pagar(bando, n)
 			c.aviso.emit(Reyes.tr_fmt("TRIBUTO: DEVUELVES %d DE ORO", n), bando)
 		"cazarrecompensas":
@@ -955,8 +1008,62 @@ static func _cerca(t: TableroEstado, centro: Vector2i, radio: int, bando: String
 
 # ------------------------------------------------------------ ayudas
 
-static func _dado(c: Combate, bando: String) -> void:
+# Cara o cruz. Con 'repite' (la mejora del Alquimista), la cruz se tira otra
+# vez.
+static func _moneda(c: Combate, repite: bool) -> bool:
+	return c.azar.randi_range(0, 1) == 0 or (repite and c.azar.randi_range(0, 1) == 0)
+
+
+static func _sin_comunes() -> Array[String]:
+	return [Rareza.RARA, Rareza.EPICA, Rareza.LEGENDARIA]
+
+
+static func _repetida(tipo: String, n: int) -> Array[String]:
+	var out: Array[String] = []
+	out.resize(n)
+	out.fill(tipo)
+	return out
+
+
+# Cuantos peones pone el peloton.
+static func _peloton(c: Combate, bando: String) -> int:
+	return 4 if c.mejorada(bando, "peloton_peon") else 3
+
+
+# Escalones de rareza de mas que se admiten al cambiar o sacrificar.
+static func _margen(c: Combate, bando: String, id: String) -> int:
+	return int(c.mejorada(bando, id))
+
+
+# Rosas con Espinas: ¿quien se coma esa pieza se pincha?
+static func _pincha(t: TableroEstado, bando: String, tipo: String) -> bool:
+	return tipo == "rosa_de_los_vientos" or (tipo == "arana" and t.mejorada(bando, "rosas_con_espinas"))
+
+
+static func _caballos(t: TableroEstado, bando: String) -> Array[Vector2i]:
+	var out: Array[Vector2i] = []
+	for casilla: Vector2i in t.casillas_de(bando):
+		if t.pieza_en(casilla).tipo == "caballo":
+			out.append(casilla)
+	out.sort()
+	return out
+
+
+# Vuelven las ultimas 'n' del cementerio, si caben.
+static func _revivir(c: Combate, bando: String, n: int) -> void:
+	var caidos: Array = c.cementerio[bando]
+	var vuelven: Array = []
+	n = mini(n, Economia.casillas_despliegue(c.tablero, bando, "caballo").size())
+	while n > vuelven.size() and not caidos.is_empty():
+		vuelven.append(caidos.pop_back())
+	if not vuelven.is_empty():
+		_aparecer(c, bando, vuelven)
+
+
+static func _dado(c: Combate, bando: String, repite: bool) -> void:
 	var cara: String = DADOS_CARAS[c.azar.randi_range(0, DADOS_CARAS.size() - 1)]
+	if repite and cara in DADOS_MALOS:
+		cara = DADOS_CARAS[c.azar.randi_range(0, DADOS_CARAS.size() - 1)]
 	var eco: Economia = c.economia
 	match cara:
 		"oro":
@@ -985,11 +1092,14 @@ static func _dado(c: Combate, bando: String) -> void:
 			c.aviso.emit("DADO: PIERDES EL TURNO", bando)
 
 
-static func _pocion(c: Combate, casilla: Vector2i, p: Pieza) -> void:
+static func _pocion(c: Combate, casilla: Vector2i, p: Pieza, repite: bool) -> void:
 	var opciones: Array[String] = ["hielo", "reina", "muerte"]
 	if Reyes.EVOLUCIONES.has(p.tipo):
 		opciones.append("evoluciona")
-	match opciones[c.azar.randi_range(0, opciones.size() - 1)]:
+	var sale: String = opciones[c.azar.randi_range(0, opciones.size() - 1)]
+	if repite and sale in ["hielo", "muerte"]:
+		sale = opciones[c.azar.randi_range(0, opciones.size() - 1)]
+	match sale:
 		"hielo":
 			if not p.inmune:
 				p.congelada = maxi(p.congelada, POCION_HIELO)
@@ -1086,22 +1196,24 @@ static func _aparecer(c: Combate, bando: String, tipos: Array) -> int:
 	return n
 
 
-# Tres casillas seguidas libres en tu fila de salida (la segunda empezando
+# 'largo' casillas seguidas libres en tu fila de salida (la segunda empezando
 # por tu lado), lo mas cerca posible de tu rey. Vacio si no hay.
-static func _fila_para_peones(t: TableroEstado, bando: String) -> Array[Vector2i]:
+static func _fila_para_peones(t: TableroEstado, bando: String, largo: int) -> Array[Vector2i]:
 	var fila: int = t.alto - 2 if bando == Bando.BLANCAS else 1
 	var rey: Vector2i = t.rey_de(bando)
 	var mejor: Array[Vector2i] = []
 	var mejor_d: int = 1 << 30
-	for x: int in range(0, t.ancho - 2):
-		var tres: Array[Vector2i] = [Vector2i(x, fila), Vector2i(x + 1, fila), Vector2i(x + 2, fila)]
+	for x: int in range(0, t.ancho - largo + 1):
+		var seguidas: Array[Vector2i] = []
+		for i: int in largo:
+			seguidas.append(Vector2i(x + i, fila))
 		var libre: bool = true
-		for casilla: Vector2i in tres:
+		for casilla: Vector2i in seguidas:
 			if not t.transitable(casilla) or t.hay_pieza(casilla):
 				libre = false
-		var d: int = absi(x + 1 - rey.x) if rey.x >= 0 else 0
+		var d: int = absi(x + largo / 2 - rey.x) if rey.x >= 0 else 0
 		if libre and d < mejor_d:
-			mejor = tres
+			mejor = seguidas
 			mejor_d = d
 	return mejor
 

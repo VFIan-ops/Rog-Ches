@@ -21,6 +21,11 @@ static func gambit_hueco(id: String) -> Texture2D:
 	return _cargar(CARPETA + "gambits/hueco/%s.png" % id)
 
 
+# El simbolo de la sinergia de un rey (32x32).
+static func sinergia(rey: String) -> Texture2D:
+	return _cargar(CARPETA + "sinergias/%s.png" % rey)
+
+
 static func fondo_rareza(r: String) -> Texture2D:
 	return _cargar(CARPETA + "rareza/fondo_%s.png" % r)
 

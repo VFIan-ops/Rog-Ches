@@ -15,8 +15,9 @@ const SALE := 0.35
 const TITULO_COLOR := Color("f4d0b1")
 
 
-# Pone la carta 'id' sobre 'tablero' (en pantalla) y se borra al acabar.
-func ensenar(id: String, tablero: Rect2) -> void:
+# Pone la carta 'id' de ese rey sobre 'tablero' (en pantalla) y se borra al
+# acabar.
+func ensenar(id: String, rey: String, tablero: Rect2) -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	position = tablero.position
 	size = tablero.size
@@ -28,7 +29,7 @@ func ensenar(id: String, tablero: Rect2) -> void:
 	var cara := CaraCarta.new()
 	cara.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(cara)
-	cara.poner(id)
+	cara.poner(id, rey)
 	cara.size = CaraCarta.TAM * CaraCarta.ESCALA_ARTE
 	cara.pivot_offset = cara.size / 2.0
 	cara.position = ((tablero.size - cara.size) / 2.0 + Vector2(0, 16)).round()

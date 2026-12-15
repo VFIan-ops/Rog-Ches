@@ -244,7 +244,7 @@ func prueba_caballos_de_carta() -> String:
 	t.colocar(Vector2i(6, 7), "caballo", B)
 	var c := _combate(t)
 	_usar(c, "caballo_guerrero", Vector2i(1, 7))
-	_usar(c, "mejora_de_caballo", Vector2i(6, 7))
+	_usar(c, "mejora_de_caballo")
 	if t.pieza_en(Vector2i(1, 7)).tipo != "caballo_guerrero":
 		return "no es guerrero"
 	return "bien" if t.pieza_en(Vector2i(6, 7)).tipo in Reyes.CABALLOS_EVOLUCIONADOS else "la mejora no evoluciona"

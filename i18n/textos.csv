@@ -1254,7 +1254,7 @@ MEJORA DE TORRE BASTIÓN,BASTION ROOK UPGRADE
 MENÚ,MENU
 MERCADER DE SOMBRAS,SHADOW MERCHANT
 MERCADO NEGRO,BLACK MARKET
-MERCADO NEGRO: CAMBIA PIEZAS POR OTRAS MEJORES,BLACK MARKET: TRADE PIECES FOR BETTER ONES
+MERCADO NEGRO: PIEZAS POR OTRAS MEJORES,BLACK MARKET: TRADE PIECES FOR BETTER ONES
 MERCADO NEGRO: cambia piezas por otras mejores,BLACK MARKET: trade pieces for better ones
 MERCENARIO: +%d DE ORO,MERCENARY: +%d GOLD
 MERCENARIOS: -%d DE ORO,MERCENARIES: -%d GOLD
@@ -1312,11 +1312,14 @@ Mazo completo,Deck complete
 Meandro,Meander
 Medallas ganadas,Medals earned
 Media luna,Half moon
+Mejora %s.,Upgrades %s.
 Mejora Aleatoria,Random Upgrade
 "Mejora con cada lobo tuyo en el tablero. 1: se mueve y captura 1 casilla en recto. 2: también en diagonal. 3: al moverse, los enemigos de alrededor sangran. 4: además salta 2 en diagonal.","Gets better with every wolf of yours on the board. 1: moves and captures 1 square orthogonally. 2: diagonally too. 3: when it moves, adjacent enemies bleed. 4: it also jumps 2 squares diagonally."
 Mejora de Caballo,Knight Upgrade
 Mejora de Pegaso,Pegasus Upgrade
 Mejora de Torre Bastión,Bastion Rook Upgrade
+Mejorada,Upgraded
+Mejorada por tu rey,Upgraded by your king
 Mercader de Sombras,Shadow Merchant
 Mercenarios,Mercenaries
 Mercenarius: +%d oro por captura,Mercenarius: +%d gold per capture
@@ -1979,6 +1982,7 @@ Sin gambits activos,No active gambits
 Sin reglas de terreno.,No terrain rules.
 Sin reglas especiales.,No special rules.
 Sinergia %s: mejora %s.,%s synergy: improves %s.
+Sinergia: %s,Synergy: %s
 Sobre %s,%s pack
 Sobre básico. Predominan las cartas comunes. Mayor probabilidad de cartas de asesino y peón chino.,Basic pack. Mostly common cards. Assassin and chinese pawn cards are more likely.
 "Sobre temático. La primera carta pertenece a su tema: cartas contra el rival, caballo y pegaso. Las cartas del tema tienen mayor probabilidad de aparecer.","Themed pack. The first card belongs to its theme: cards against the rival, knight and pegasus. Theme cards are more likely to appear."
@@ -2179,7 +2183,7 @@ Tus piezas son inmunes a estados,Your pieces are immune to status effects
 Tus piezas también pueden moverse como el rey.,Your pieces can also move like the king.
 Tus reinas salen convertidas en arcontes.,Your queens enter as archons.
 Tus reinas se convierten en arcontes.,Your queens turn into archons.
-Tus torres quedan protegidas 1 turno despues de moverse.,Your rooks stay protected for 1 turn after moving.
+Tus torres quedan protegidas 1 turno después de moverse.,Your rooks stay protected for 1 turn after moving.
 TÓTEM: PROTEGE A LAS DE AL LADO,TOTEM: PROTECTS THE PIECES NEXT TO IT
 Tótem Protector,Guardian Totem
 Tú,You
@@ -2223,7 +2227,7 @@ Kills an adjacent piece without moving."
 "Una casilla en las 8 direcciones.
 Si captura, gana un movimiento.","One square in all 8 directions.
 If it captures, it gains a move."
-Una evolucion gratis cada 5 turnos.,One free evolution every 5 turns.
+Una evolución gratis cada 5 turnos.,One free evolution every 5 turns.
 Una pieza recién desplegada podrá moverse en tu próximo turno. Puedes desplegar hasta 2 piezas por turno.,A newly deployed piece can move on your next turn. You can deploy up to 2 pieces per turn.
 "Una pieza rival está maldita: 1 de cada 3 veces, falla al moverse.","An enemy piece is cursed: 1 in 3 times, it fails to move."
 Una pieza rival lleva una bomba: al explotar mueren ella y las adyacentes.,"An enemy piece carries a bomb: when it explodes, it and adjacent pieces die."

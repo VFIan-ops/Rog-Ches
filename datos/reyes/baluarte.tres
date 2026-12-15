@@ -11,7 +11,7 @@ coleccion = "fortaleza"
 movimiento = "torre3"
 movimiento_txt = "Hasta 3 casillas en recta."
 pasiva = "torres_guardia"
-pasiva_txt = "Tus torres quedan protegidas 1 turno despues de moverse."
+pasiva_txt = "Tus torres quedan protegidas 1 turno después de moverse."
 oro_inicial = 10
 oro_turno = 12
 sinergia_nombre = "Murallas"
@@ -20,4 +20,9 @@ sinergia_cartas = {
 "caballo_torre": "El caballo torre cuenta como torre para tu pasiva.",
 "cura_mas_mas": "La protección dura 3 turnos.",
 "torre_inamovible": "Dura 2 turnos."
+}
+sinergia_textos = {
+"torre_inamovible": ["%d turnos", 2, "Una torre tuya no puede ser comida en los 2 próximos turnos del rival."],
+"caballo_torre": ["Instantáneo", 0, "Uno de tus caballos se convierte en caballo torre, que hace guardia como tus torres."],
+"cura_mas_mas": ["%d turnos", 3, "Cura a tus piezas y protégelas de veneno, hielo y maldición durante 3 turnos."]
 }

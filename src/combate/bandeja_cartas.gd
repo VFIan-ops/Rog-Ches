@@ -73,7 +73,7 @@ func refrescar() -> void:
 		cara.mouse_filter = Control.MOUSE_FILTER_STOP
 		cara.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		add_child(cara)
-		cara.poner(String(lista[i]))
+		cara.poner(String(lista[i]), String(combate.reyes[bando]))
 		cara.size = CaraCarta.TAM * ESCALA
 		cara.gui_input.connect(_al_pulsar.bind(i))
 		cara.mouse_entered.connect(func() -> void:

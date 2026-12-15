@@ -21,3 +21,7 @@ sinergia_cartas = {
 "campo_encantado": "Dura 2 turnos más.",
 "prioridad_alterada": "Dura un turno más."
 }
+sinergia_textos = {
+"campo_encantado": ["%d turnos", 5, "Durante 5 turnos, las piezas rivales no pueden moverse en diagonal."],
+"prioridad_alterada": ["%d turnos", 2, "En sus 2 próximos turnos, el rival solo puede mover su última pieza movida, salvo para salvar al rey."]
+}

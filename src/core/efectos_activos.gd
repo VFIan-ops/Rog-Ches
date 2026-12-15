@@ -100,7 +100,7 @@ static func de(c: Combate, bando: String, mira: String) -> Array[Dictionary]:
 		var turnos: int = cartas[id][0]
 		var texto: String = _tr(CARTA[id][cara] if CARTA.has(id) else def.texto)
 		if "%d" in texto:
-			texto = texto % (Cartas.BROCHE_REBAJA * maxi(1, c.veces(bando, id)))
+			texto = texto % Cartas.rebaja_broche(c, bando)
 		if turnos < 0:
 			siempre.append(_linea(clase(def), def.nombre, def.duracion, texto))
 		else:

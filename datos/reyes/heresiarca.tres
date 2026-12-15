@@ -20,3 +20,7 @@ sinergia_cartas = {
 "infiltracion_del_alfil": "También atraviesan baby alfiles y emperadores.",
 "silencio_de_guerra": "Dura 3 turnos."
 }
+sinergia_textos = {
+"infiltracion_del_alfil": ["Este turno", 0, "Este turno, tus alfiles, baby alfiles y emperadores atraviesan piezas."],
+"silencio_de_guerra": ["%d turnos", 3, "El rival no puede usar cartas en sus 3 próximos turnos."]
+}

@@ -21,3 +21,7 @@ sinergia_cartas = {
 "pocion_de_velocidad": "Dura 3 turnos.",
 "rebote": "Sin el 1/5 de morir."
 }
+sinergia_textos = {
+"rebote": ["%d turnos", 3, "Durante 3 turnos, al capturar: 1 de cada 3 veces mueves otra vez."],
+"pocion_de_velocidad": ["%d turnos", 3, "Durante 3 turnos, tus piezas avanzan 1 casilla más hacia delante."]
+}

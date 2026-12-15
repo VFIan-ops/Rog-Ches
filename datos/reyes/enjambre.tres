@@ -22,3 +22,8 @@ sinergia_cartas = {
 "rosas_con_espinas": "También protege a tus arañas.",
 "sentido_aracnido": "Tu rey también salta como tus arañas."
 }
+sinergia_textos = {
+"sentido_aracnido": ["Permanente", 0, "Tus arañas y tu rey saltan más lejos, y la telaraña de tus arañas llega más lejos."],
+"pulso_telurico": ["Instantáneo", 0, "Aparta 1 casilla las piezas que rodean al rey rival y las envenena."],
+"rosas_con_espinas": ["%d turnos", 4, "Durante 4 turnos, quien capture a tu Rosa de los Vientos o a una de tus arañas muere."]
+}

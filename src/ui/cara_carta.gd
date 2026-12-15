@@ -13,6 +13,9 @@ extends Control
 #  ilustracion a sangre; los rotulos van con contorno encima del dibujo,
 #  sobre dos degradados oscuros.
 #
+#  Si tu rey la mejora (CartaDef.de_rey), lleva el texto de la mejora y pone
+#  MEJORADA al lado de la rareza.
+#
 #  RESUMIDA, para verla en pequeno (la coleccion): solo el marco, la
 #  ilustracion y el nombre debajo, que lo demas no se podria leer.
 #
@@ -50,9 +53,10 @@ func _init(p_escala: float = ESCALA_ARTE, p_resumida: bool = false) -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST if is_equal_approx(escala, ESCALA_ARTE) else CanvasItem.TEXTURE_FILTER_LINEAR
 
 
-func poner(p_id: String) -> void:
+# 'rey': el del que la juega, por si la mejora.
+func poner(p_id: String, rey: String = "") -> void:
 	id = p_id
-	_def = Catalogo.carta(p_id)
+	_def = Catalogo.carta(p_id).de_rey(Catalogo.rey(rey))
 	_arte = Arte.carta(p_id)
 	queue_redraw()
 
@@ -74,7 +78,7 @@ func _titulo() -> String:
 
 
 func _rareza() -> String:
-	return tr(Rareza.NOMBRE[_def.rareza]).to_upper()
+	return (tr(Rareza.NOMBRE[_def.rareza]) + (" · " + tr("Mejorada") if _def.mejorada else "")).to_upper()
 
 
 func _dibujar_normal(borde: Rect2) -> void:

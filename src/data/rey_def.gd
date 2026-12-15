@@ -16,7 +16,9 @@ extends Resource
 @export var oro_inicial: int = 15
 @export var oro_turno: int = 15
 @export var sinergia_nombre: String = ""
-## Si es false, la sinergia aun no esta programada y no se marca en las cartas.
+## Si es false, este rey no mejora cartas.
 @export var sinergia_activa: bool = false
 ## id de carta -> texto de la mejora con este rey
 @export var sinergia_cartas: Dictionary = {}
+## id de carta -> [duracion, turnos, texto] de la carta ya mejorada
+@export var sinergia_textos: Dictionary = {}

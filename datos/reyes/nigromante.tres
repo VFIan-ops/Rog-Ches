@@ -22,3 +22,10 @@ sinergia_cartas = {
 "pacto_oscuro": "Además revives tu última pieza destruida.",
 "ultimo_aliento": "Dura 2 turnos más."
 }
+sinergia_textos = {
+"lazaro": ["Instantáneo", 0, "Revive hasta tus 2 últimas piezas destruidas."],
+"nigromancia": ["%d turnos", 5, "Durante 5 turnos, cada vez que tu bruja captura, revives una pieza tuya."],
+"ultimo_aliento": ["%d turnos", 5, "Durante 5 turnos, tu primera baja vuelve al inventario o explota (mitad y mitad)."],
+"pacto_oscuro": ["Siguiente turno", 0, "Recibes una pieza legendaria y revives tu última pieza destruida, pero pierdes tu próximo turno."],
+"la_marcha_de_los_caidos": ["Instantáneo", 0, "Vuelven tus piezas muertas, todas las que quepan, y alzas una del cementerio rival para ti."]
+}
