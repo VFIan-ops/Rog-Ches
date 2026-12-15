@@ -14,7 +14,8 @@ extends Node2D
 #  para no asomar por arriba (_encajar). Debajo de las piezas van el hielo
 #  de las congeladas (HieloVista) y las cadenas del grillete (CadenasVista);
 #  encima, otra capa ("Marcas") con escudos, contadores y los objetivos de
-#  las acciones de habilidad, y las placas de estado (EstadosVista).
+#  las acciones de habilidad, los hilos del marionetista (HilosVista) y las
+#  placas de estado (EstadosVista).
 # =========================================================
 
 signal pieza_seleccionada(casilla: Vector2i)
@@ -31,7 +32,6 @@ const TECHO := 2.0                  # lo que queda, como poco, sobre la pieza ma
 const ALFA_MARCA := 0.9             # marcas de las jugadas: casi opacas...
 const ALFA_MARCA_TERRENO := 0.6     # ...salvo donde hay terreno, que se tiene que ver
 const DURACION_JUGADA := 0.18
-const PASO_PORTAL := 0.12           # lo que tarda en hundirse en un portal y en brotar del otro
 const SIN_CASILLA := Vector2i(-1, -1)
 
 const TEX_CLARA := preload("res://assets/arte/tablero/casilla_clara.png")
@@ -50,9 +50,9 @@ const COLOR_RECOMPENSA := Color(0.95, 0.55, 0.15)
 const COLOR_INMUNE := Color(0.95, 0.95, 0.7, 0.8)
 const COLOR_VETADA := Color(0.9, 0.85, 0.55, 0.7)
 const COLOR_BOMBA := Color(0.96, 0.64, 0.39)
-const COLOR_HILOS := Color(0.75, 0.45, 1.0)
 const COLOR_EJECUTAR := Color(1.0, 0.25, 0.22)
-const COLOR_PROTEGIDA := Color(1.0, 0.72, 0.28)   # fuego fatuo
+const COLOR_PROTEGIDA := Color("9cc6f2")         # la cupula de escudo
+const COLOR_PROTEGIDA_FILO := Color("17202c")
 const COLOR_DISPARO := Color(0.45, 0.8, 1.0)
 const COLOR_CARTA := Color(0.75, 0.55, 1.0)
 # La manada: los zarpazos de cada lobo, segun cuantos lobos tiene su bando
@@ -79,6 +79,10 @@ var capa_fx: Node2D   # efectos visuales, encima de todo
 var estados: EstadosVista   # las placas de estado de cada pieza
 var hielo: HieloVista       # la losa y el hielo de las congeladas, debajo
 var cadenas: CadenasVista   # las del grillete, por detras de las piezas
+var hilos: HilosVista       # los del marionetista y sus carretes, encima
+var golpes: GolpesVista     # los que matan sin moverse: tajos y flechas
+var _tarde: Dictionary = {}  # casilla -> segundos que tarda en caer la que coman ahi
+var _barajadas: Array[Vector2i] = []   # las que Turbatio quita y pone ahora mismo
 var _acciones: Dictionary = {}           # casilla -> accion de la pieza elegida
 var _marioneta: Vector2i = SIN_CASILLA   # pieza rival elegida con los hilos
 # Modo carta: la carta del hueco 'carta' espera a que toques una
@@ -114,6 +118,15 @@ func _ready() -> void:
 	_capa_marcas.z_index = 1
 	_capa_marcas.draw.connect(_dibujar_marcas)
 	add_child(_capa_marcas)
+	golpes = GolpesVista.new()
+	golpes.name = "Golpes"
+	golpes.vista = self
+	add_child(golpes)
+	hilos = HilosVista.new()
+	hilos.name = "Hilos"
+	hilos.z_index = 1
+	hilos.vista = self
+	add_child(hilos)
 	estados = EstadosVista.new()
 	estados.name = "Estados"
 	estados.z_index = 1
@@ -131,6 +144,9 @@ func montar(c: Combate) -> void:
 	estados.reiniciar()
 	hielo.reiniciar()
 	cadenas.reiniciar()
+	hilos.montar(c)
+	golpes.montar(c)
+	_tarde.clear()
 	seleccion = SIN_CASILLA
 	_jugadas.clear()
 	_ultima.clear()
@@ -158,10 +174,10 @@ func montar(c: Combate) -> void:
 	c.turno_cambiado.connect(func(_n: int, _b: String) -> void: _deseleccionar())
 	c.tormenta.anillo_caido.connect(_al_caer_anillo)
 	c.meteorito.connect(_al_caer_meteorito)
+	c.barajando.connect(_al_barajar)
 	c.erupcion.connect(_al_erupcionar)
 	_parejas = ArteCampo.parejas(c.tablero)
 	_firma = 0
-	c.accion_hecha.connect(_al_accion)
 	for n: Node in capa_fx.get_children():
 		capa_fx.remove_child(n)
 		n.queue_free()
@@ -210,6 +226,11 @@ func objetivos(accion: String) -> Array[Vector2i]:
 		if _acciones[c] == accion:
 			out.append(c)
 	return out
+
+
+# La marioneta elegida por el marionetista (SIN_CASILLA si aun no).
+func marioneta() -> Vector2i:
+	return _marioneta
 
 
 func sprite_en(c: Vector2i) -> Sprite2D:
@@ -534,8 +555,7 @@ func _dibujar_marcas() -> void:
 			if p.tipo == "lobo":
 				_zarpazos(lienzo, origen(c) + Vector2(5, LADO - 4), manada)
 			if p.protegida:
-				lienzo.draw_rect(r.grow(-3), COLOR_PROTEGIDA, false, 3.0)
-				_escudo(lienzo, origen(c) + Vector2(LADO - 12, 12))
+				_burbuja(lienzo, _centro_de(c))
 			# marcas de las cartas: pieza de oro, recompensa, inmune
 			if p.de_oro:
 				lienzo.draw_circle(origen(c) + Vector2(10, 10), 6.0, COLOR_ORO)
@@ -548,17 +568,12 @@ func _dibujar_marcas() -> void:
 				_texto(lienzo, "M%d" % p.mercenario, origen(c) + Vector2(14, LADO - 10), COLOR_ORO)
 			if p.inmune and not p.es_objeto():
 				lienzo.draw_arc(_centro_de(c), LADO * 0.46, 0.0, TAU, 32, COLOR_INMUNE, 2.0)
-			var cuenta: String = ""
+			# la carga del marionetista son sus carretes (HilosVista)
 			if Habilidades.APRENDICES.has(p.tipo) and p.capturas > 0:
-				cuenta = "%d/%d" % [p.capturas, Habilidades.APRENDIZ_CAPTURAS]
-			elif p.tipo == "marionetista":
-				cuenta = "%d/%d" % [p.hilos, Habilidades.HILOS_CARGA]
-			if cuenta != "":
-				var col2: Color = COLOR_HILOS if p.tipo == "marionetista" else COLOR_SELECCION
-				_texto(lienzo, cuenta, origen(c) + Vector2(LADO - 14, LADO - 8), col2)
-	# objetivos de las acciones de la pieza elegida
+				_texto(lienzo, "%d/%d" % [p.capturas, Habilidades.APRENDIZ_CAPTURAS], origen(c) + Vector2(LADO - 14, LADO - 8), COLOR_SELECCION)
+	# objetivos de las acciones de la pieza elegida (los hilos los dibuja
+	# HilosVista, y las cadenas CadenasVista)
 	if _marioneta != SIN_CASILLA:
-		lienzo.draw_arc(_centro_de(_marioneta), 26.0, 0.0, TAU, 32, COLOR_HILOS, 3.0)
 		return
 	for c: Vector2i in _acciones:
 		var centro: Vector2 = _centro_de(c)
@@ -566,8 +581,6 @@ func _dibujar_marcas() -> void:
 			Habilidades.EJECUTAR, Reyes.GOLPE:
 				lienzo.draw_line(centro + Vector2(-14, -14), centro + Vector2(14, 14), COLOR_EJECUTAR, 4.0)
 				lienzo.draw_line(centro + Vector2(14, -14), centro + Vector2(-14, 14), COLOR_EJECUTAR, 4.0)
-			Habilidades.HILOS:
-				lienzo.draw_arc(centro, 26.0, 0.0, TAU, 32, COLOR_HILOS, 3.0)
 			Reyes.DISPARO:
 				lienzo.draw_arc(centro, 20.0, 0.0, TAU, 32, COLOR_DISPARO, 3.0)
 				for d: Vector2 in [Vector2.UP, Vector2.DOWN, Vector2.LEFT, Vector2.RIGHT]:
@@ -587,14 +600,25 @@ func _zarpazos(lienzo: Node2D, base: Vector2, lobos: int) -> void:
 
 
 # Escudito de la pieza protegida.
-func _escudo(lienzo: Node2D, centro: Vector2) -> void:
-	var puntos := PackedVector2Array([
-		centro + Vector2(-8, -9), centro + Vector2(8, -9), centro + Vector2(8, 1),
-		centro + Vector2(0, 10), centro + Vector2(-8, 1),
-	])
-	lienzo.draw_colored_polygon(puntos, Color(0.08, 0.04, 0.05, 0.9))
-	puntos.append(puntos[0])
-	lienzo.draw_polyline(puntos, COLOR_PROTEGIDA, 2.0)
+# Protegida (no se puede comer): una cupula de cristal azul que la envuelve,
+# con su brillo arriba a la izquierda y un escudo sobre el borde, arriba a
+# la derecha.
+func _burbuja(lienzo: Node2D, centro: Vector2) -> void:
+	var r: float = LADO * 0.43
+	var c: Vector2 = centro + Vector2(0, LADO * 0.04)
+	lienzo.draw_circle(c, r, Color(COLOR_PROTEGIDA, 0.16))
+	lienzo.draw_arc(c, r, 0.0, TAU, 40, Color(COLOR_PROTEGIDA_FILO, 0.5), 4.0)
+	lienzo.draw_arc(c, r, 0.0, TAU, 40, Color(COLOR_PROTEGIDA, 0.95), 2.0)
+	lienzo.draw_arc(c, r * 0.80, PI * 1.08, PI * 1.42, 10, Color(1, 1, 1, 0.55), 2.0)
+	var lado: float = LADO * 0.26
+	var e: Vector2 = c + Vector2(r * 0.72, -r * 0.72)
+	for capa: int in 2:
+		var k: float = 1.3 if capa == 0 else 1.0
+		lienzo.draw_colored_polygon(PackedVector2Array([
+			e + Vector2(-0.5, -0.55) * lado * k, e + Vector2(0.5, -0.55) * lado * k,
+			e + Vector2(0.5, 0.05) * lado * k, e + Vector2(0.0, 0.62) * lado * k,
+			e + Vector2(-0.5, 0.05) * lado * k]), COLOR_PROTEGIDA_FILO if capa == 0 else COLOR_PROTEGIDA)
+	lienzo.draw_rect(Rect2(e + Vector2(-1, -lado * 0.38), Vector2(2, lado * 0.75)), COLOR_PROTEGIDA_FILO)
 
 
 func _centro_de(c: Vector2i) -> Vector2:
@@ -694,13 +718,24 @@ func _encajar(s: Sprite2D) -> void:
 	s.offset = Vector2(0, s.texture.get_height() / 2.0 - parte.end.y)
 
 
+# La pieza que coman en 'c' no cae hasta dentro de 'segundos' (le llega una
+# flecha o un tajo: GolpesVista).
+func retrasar_captura(c: Vector2i, segundos: float) -> void:
+	_tarde[c] = segundos
+
+
 # Llega antes que _al_mover: el sprite de 'c' aun es el de la victima.
 func _al_capturar(c: Vector2i, p: Pieza) -> void:
 	var comida: Sprite2D = _sprites.get(c, null) as Sprite2D
+	var espera: float = float(_tarde.get(c, 0.0))
+	_tarde.erase(c)
 	if comida == null:
 		return
 	_sprites.erase(c)
-	var tw_c := comida.create_tween().set_parallel()
+	var tw_c := comida.create_tween()
+	if espera > 0.0:
+		tw_c.tween_interval(espera)
+	tw_c.set_parallel()
 	tw_c.tween_property(comida, "modulate:a", 0.0, DURACION_JUGADA)
 	tw_c.tween_property(comida, "scale", comida.scale * 1.25, DURACION_JUGADA)
 	tw_c.chain().tween_callback(comida.queue_free)
@@ -709,7 +744,7 @@ func _al_capturar(c: Vector2i, p: Pieza) -> void:
 	var capa: Node2D = capa_fx
 	var centro: Vector2 = _centro_de(c)
 	var tw := create_tween()
-	tw.tween_interval(DURACION_JUGADA * 0.8)
+	tw.tween_interval(espera if espera > 0.0 else DURACION_JUGADA * 0.8)
 	tw.tween_callback(func() -> void:
 		Fx.estallido(capa, centro, color, 18, 240.0)
 		Fx.estallido(capa, centro, COLOR_SANGRE, 8, 180.0)
@@ -747,12 +782,22 @@ func _hasta(tw: Tween, s: Sprite2D, c: Vector2i, segundos: float) -> void:
 # una onda del color de su pareja.
 func _por_portal(tw: Tween, s: Sprite2D, entra: Vector2i, sale: Vector2i) -> void:
 	var color: Color = ArteCampo.PORTALES[int(_parejas.get(entra, 0)) % ArteCampo.PORTALES.size()]
-	tw.tween_callback(func() -> void: Fx.anillo(capa_fx, _centro_de(entra), color, 34.0, 4.0, 0.35))
-	tw.tween_property(s, "modulate:a", 0.0, PASO_PORTAL)
+	tw.tween_callback(func() -> void:
+		Fx.anillo(capa_fx, _centro_de(entra), color, 34.0, 4.0, 0.35)
+		FxTeletransporte.crear(capa_fx, _centro_de(entra), "salida"))
+	tw.tween_property(s, "modulate:a", 0.0, FxTeletransporte.SALIDA)
 	tw.tween_callback(func() -> void:
 		s.position = _pos_pieza(sale)
-		Fx.anillo(capa_fx, _centro_de(sale), color, 34.0, 4.0, 0.35))
-	tw.tween_property(s, "modulate:a", 1.0, PASO_PORTAL)
+		Fx.anillo(capa_fx, _centro_de(sale), color, 34.0, 4.0, 0.35)
+		FxTeletransporte.crear(capa_fx, _centro_de(sale), "llegada"))
+	tw.tween_property(s, "modulate:a", 1.0, FxTeletransporte.LLEGADA)
+
+
+# Turbatio: las piezas se van y vuelven teletransportadas, no se retiran
+# ni se despliegan (lo dicen _al_retirar y _al_poner).
+func _al_barajar(casillas: Array[Vector2i]) -> void:
+	_barajadas = casillas.duplicate()
+	set_deferred("_barajadas", [] as Array[Vector2i])
 
 
 func _al_retirar(c: Vector2i, _p: Pieza) -> void:
@@ -760,6 +805,13 @@ func _al_retirar(c: Vector2i, _p: Pieza) -> void:
 	if s == null:
 		return
 	_sprites.erase(c)
+	if c in _barajadas:
+		if not oculta(c):
+			FxTeletransporte.crear(capa_fx, _centro_de(c), "salida")
+		var sale := s.create_tween()
+		sale.tween_property(s, "modulate:a", 0.0, FxTeletransporte.SALIDA)
+		sale.tween_callback(s.queue_free)
+		return
 	var tw := s.create_tween()
 	tw.tween_property(s, "modulate", Color(COLOR_AVISO, 0.0), 0.4)
 	tw.tween_callback(s.queue_free)
@@ -772,6 +824,13 @@ func _al_poner(c: Vector2i, p: Pieza) -> void:
 	_crear_sprite(c, p)
 	var s: Sprite2D = _sprites[c]
 	s.modulate.a = 0.0
+	if c in _barajadas:
+		if not oculta(c):
+			FxTeletransporte.crear(capa_fx, _centro_de(c), "llegada", FxTeletransporte.SALIDA)
+		var llega := s.create_tween()
+		llega.tween_interval(FxTeletransporte.SALIDA)
+		llega.tween_property(s, "modulate:a", 1.0, FxTeletransporte.LLEGADA)
+		return
 	s.position.y -= 12
 	var tw := s.create_tween().set_parallel()
 	tw.tween_property(s, "modulate:a", 1.0, DURACION_JUGADA)
@@ -832,8 +891,3 @@ func celebrar() -> void:
 		tw.tween_interval(i * 0.15)
 		tw.tween_callback(func() -> void: Fx.estallido(capa_fx, pos, COLOR_ORO, 24, 200.0))
 
-
-# Habilidades (disparos, hechizos...): una onda donde caen.
-func _al_accion(_d: Vector2i, objetivo: Vector2i, _tipo: String) -> void:
-	if combate != null and combate.tablero.dentro(objetivo):
-		Fx.anillo(capa_fx, _centro_de(objetivo), COLOR_DISPARO, 30.0)

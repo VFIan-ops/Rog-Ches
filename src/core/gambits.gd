@@ -247,6 +247,7 @@ static func _turbatio(c: Combate, rival: String) -> void:
 	var sitios: Array[Vector2i] = Cartas._no_reyes(t, rival)
 	if sitios.size() < 2:
 		return
+	c.barajando.emit(sitios)
 	var piezas: Array[Pieza] = []
 	for q: Vector2i in sitios:
 		piezas.append(t.quitar(q))

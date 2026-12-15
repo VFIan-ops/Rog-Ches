@@ -28,12 +28,14 @@ signal desplegada(casilla: Vector2i, pieza: Pieza)
 signal cambiada(casilla: Vector2i, pieza: Pieza)       # aprendiz que asciende
 signal estado_cambiado                                  # veneno, hielo, cadenas, hilos
 signal accion_hecha(desde: Vector2i, objetivo: Vector2i, tipo: String)
+signal accion_por_hacer(desde: Vector2i, objetivo: Vector2i, tipo: String)   # aun sin hacer: para animarla
 signal aviso(texto: String, bando: String)              # para el HUD ("" = los dos)
 # Cartas
 signal carta_usada(bando: String, id: String)
 # Justo antes de que haga su efecto (la vista mira como estaba el tablero).
 signal carta_por_usar(bando: String, id: String, objetivos: Array[Vector2i])
 signal sobre_abierto(bando: String, sobre: String, cartas: Array[String])
+signal barajando(casillas: Array[Vector2i])            # Turbatio, justo antes: se van y vuelven en otro sitio
 signal meteorito(casilla: Vector2i)                    # Meteor (gambit): la casilla se rompe
 # Terreno
 signal erupcion(casillas: Array[Vector2i])              # el volcan: arde lo que hay encima
@@ -258,6 +260,7 @@ func hacer_accion(desde: Vector2i, objetivo: Vector2i) -> bool:
 	if tipo == "" or tipo == Habilidades.HILOS:
 		return false
 	var quien: String = turno.bando
+	accion_por_hacer.emit(desde, objetivo, tipo)
 	if not Habilidades.hacer_accion(self, desde, objetivo):
 		return false
 	Reyes.resolver_pendientes(self)

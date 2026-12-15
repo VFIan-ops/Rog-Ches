@@ -27,13 +27,12 @@ const COLOR_CLASE := {
 const ESTADOS := {
 	"congelada": Color(0.6, 0.85, 1.0), "veneno": Color(0.5, 0.83, 0.29),
 	"sangra": Color(0.85, 0.15, 0.15), "maldita": Color(0.8, 0.3, 0.9),
-	"bomba": Color(0.96, 0.64, 0.39), "protegida": Color(1.0, 0.72, 0.28),
+	"bomba": Color(0.96, 0.64, 0.39), "protegida": Color("9cc6f2"),
 	"inmune": Color(0.95, 0.95, 0.7), "de_oro": Color(0.98, 0.8, 0.25),
 	"recompensa": Color(0.95, 0.55, 0.15), "mercenario": Color(0.98, 0.8, 0.25),
 	"alfa": Color(0.9, 0.25, 0.25),
 }
 const MALOS: Array[String] = ["congelada", "veneno", "sangra", "maldita"]
-const CURA := Color(0.92, 1.0, 0.9)
 const CASCADA := 0.07   # entre una pieza y la siguiente
 
 var combate: Combate
@@ -181,8 +180,7 @@ func _estado(c: Vector2i, e: String) -> void:
 
 
 func _curar(c: Vector2i) -> void:
-	Fx.estallido(vista.capa_fx, _centro(c), CURA, 14, 80.0)
-	Fx.anillo(vista.capa_fx, _centro(c), CURA, 34.0, 3.0, 0.5)
+	FxCura.crear(vista.capa_fx, Rect2(vista.origen(c), Vector2.ONE * TableroVista.LADO))
 
 
 func _deshacer(c: Vector2i, color: Color) -> void:
