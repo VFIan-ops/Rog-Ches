@@ -25,6 +25,8 @@ extends RefCounted
 # =========================================================
 
 signal escaparate_cambiado
+signal vendida(id: String)      # una pieza del escaparate
+signal cambiada                 # un reroll
 
 const HUECOS := 3
 const TOPE_DOBLADOS := 12
@@ -158,9 +160,11 @@ func comprar(i: int, eco: Economia, bando: String) -> bool:
 		return false
 	if evento_en(i) != "":
 		ofertas.erase(i)
+	var id: String = huecos[i]
 	huecos[i] = ""
 	gratis[i] = false
 	escaparate_cambiado.emit()
+	vendida.emit(id)
 	return true
 
 
@@ -169,6 +173,7 @@ func reroll(eco: Economia, bando: String, ronda: int) -> bool:
 		return false
 	rerolls_este_turno += 1
 	tirar(ronda)
+	cambiada.emit()
 	return true
 
 

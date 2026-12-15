@@ -18,6 +18,8 @@ const TEXTOS := {
 	"usar": "USAR LA CARTA ABIERTA",
 	"vender": "VENDER LO ELEGIDO O BAJO EL RATÓN",
 	"cerrar": "CERRAR LA CARTA ABIERTA",
+	"misiones": "FIJAR EL CUADRO DE MISIONES",
+	"bandeja": "ABRIR O RECOGER LA BANDEJA",
 }
 const HUECO := "ELEGIR UN HUECO DEL INVENTARIO"
 const FIJOS := [
@@ -27,11 +29,11 @@ const FIJOS := [
 # Las dos columnas: donde empiezan y lo ancho de su texto. La placa de la
 # tecla va detras.
 const COLUMNAS: Array[Vector2] = [Vector2(56, 420), Vector2(636, 330)]
-const POR_COLUMNA := 5   # las acciones; los huecos van en la otra
+const POR_COLUMNA := 7   # las acciones; los huecos van en la otra
 const PLACA_TECLA := Vector2(120, 40)
 const ENTRE_TEXTO_Y_PLACA := 10.0
 const Y_FILAS := 124.0
-const ENTRE_FILAS := 52.0
+const ENTRE_FILAS := 48.0
 const LETRA := 18
 const LETRA_MINIMA := 12
 const Y_PIE := 548.0
@@ -64,7 +66,7 @@ func _montar() -> void:
 		var caja := Rect2(Vector2(col.x + col.y + ENTRE_TEXTO_Y_PLACA, y), PLACA_TECLA)
 		var b := placa(nombre, esperar.bind(atajo), "Tecla_" + atajo, caja, Ui.ORO if atajo == esperando else Color.WHITE)
 		b.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED   # nombres de teclas
-	var y_fijos: float = Y_FILAS + 6.0 * ENTRE_FILAS + 8.0
+	var y_fijos: float = Y_FILAS + POR_COLUMNA * ENTRE_FILAS + 8.0
 	for i: int in FIJOS.size():
 		var linea: String = tr(String(FIJOS[i][0])) + "  ·  " + tr(String(FIJOS[i][1]))
 		rotulo(linea, Rect2(0, y_fijos + i * 26.0, ANCHO, 24), 16, SUAVE)

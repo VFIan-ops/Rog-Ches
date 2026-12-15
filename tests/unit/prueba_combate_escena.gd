@@ -310,14 +310,44 @@ func prueba_el_sobre_se_abre_en_grande() -> String:
 	ap.fase = AperturaSobre.Fase.ESPERA
 	ap.cortar_por_arriba()
 	ap.call("_sacar_cartas")
-	var cartas: int = (ap.get("_cartas") as Array).size()
-	ap.fase = AperturaSobre.Fase.CARTAS
-	ap.guardar()
-	var guardando: bool = ap.fase == AperturaSobre.Fase.GUARDA
+	var cartas: int = (ap.mesa.get("_cartas") as Array).size()
+	ap.mesa.lista = true
+	ap.mesa.recoger()
+	var guardando: bool = (ap.mesa.get("_cartas") as Array).is_empty() and not ap.mesa.lista
 	esc.free()
 	if cartas != c.economia.cartas[Bando.BLANCAS].size():
 		return "salen %d cartas" % cartas
 	return "bien" if guardando else "no las guarda"
+
+
+# En la mesa cada carta va por su lado: se vende una, se usa otra aunque
+# estuviera en la bandeja, y las demas se quedan donde estaban.
+func prueba_las_cartas_de_la_mesa_una_a_una() -> String:
+	var esc: Node = _montar()
+	var eco: Economia = (esc.get("combate") as Combate).economia
+	var b: String = Bando.BLANCAS
+	for i: int in Economia.HUECOS_CARTAS:
+		eco.guardar_carta(b, "cura")
+	eco.bandeja[b].append_array(["impulso_tactico", "moneda_antigua", "fortuna"])
+	eco.cartas_cambiadas.emit(b)
+	(esc.get("bandeja") as BandejaCartas).abrir()
+	var mesa: MesaCartas = (esc.get("apertura") as AperturaSobre).mesa
+	mesa.lista = true
+	mesa.mirar(0)
+	mesa.guardar_mirada()
+	var no_cabe: bool = eco.bandeja[b].size() == 3
+	var oro: int = eco.oro[b]
+	mesa.vender_mirada()
+	var vendida: bool = eco.bandeja[b] == ["moneda_antigua", "fortuna"] and eco.oro[b] > oro
+	mesa.mirar(0)
+	mesa.usar_mirada()
+	var en_mano: bool = eco.cartas[b].back() == "moneda_antigua" and eco.bandeja[b] == ["fortuna"]
+	mesa.cerrada.emit()
+	var usada: bool = not "moneda_antigua" in eco.cartas[b] and eco.cartas[b].size() == Economia.HUECOS_CARTAS
+	esc.free()
+	if not no_cabe or not vendida:
+		return "guarda sin sitio %s, vende %s" % [not no_cabe, vendida]
+	return "bien" if en_mano and usada else "en la mano %s, usada %s" % [en_mano, usada]
 
 
 # Una pieza tuya que no puede hacer nada dice por que y no queda elegida.

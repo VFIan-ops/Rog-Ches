@@ -59,6 +59,13 @@ func atender(codigo: Key, en_teclado: Key = KEY_NONE) -> bool:
 			return _pulsar(escena.tienda.boton_cambiar())
 		"inventario":
 			return _inventario()
+		"misiones":
+			if escena.combate.misiones == null:
+				return false
+			escena.hud.misiones.fijar()
+			return true
+		"bandeja":
+			return escena.bandeja.abrir()
 		"usar":
 			return _pulsar(escena.carta_grande.boton_usar())
 		"vender":

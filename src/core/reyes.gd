@@ -204,7 +204,7 @@ static func tras_jugada(c: Combate, hasta: Vector2i, p: Pieza, capturada: Pieza)
 		if p.es_rey():
 			if t.movimiento_rey(b) == "bastion":
 				Habilidades.empujar_alrededor(c, hasta, b)
-			if t.pasiva(b) == "helada_real" and Habilidades.congelar_alrededor(c, hasta, b):
+			if t.pasiva(b) == "helada_real" and Habilidades.congelar_alrededor(c, hasta, b) > 0:
 				c.aviso.emit("HELADA REAL", b)
 		if t.pasiva(b) == "torres_guardia" and (p.tipo in TORRES or (p.tipo == "caballo_torre" and t.mejorada(b, "caballo_torre"))):
 			p.protegida = true

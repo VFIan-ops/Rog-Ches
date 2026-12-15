@@ -73,7 +73,9 @@ static func tras_jugada(c: Combate, desde: Vector2i, hasta: Vector2i, p: Pieza, 
 	match p.tipo:
 		"emperador":
 			# Dominio Imperial: a 2 casillas
-			congelar_alrededor(c, hasta, p.bando, 2 if c.activo(p.bando, "dominio_imperial") else 1)
+			var heladas: int = congelar_alrededor(c, hasta, p.bando, 2 if c.activo(p.bando, "dominio_imperial") else 1)
+			if heladas > 0:
+				c.suceso.emit(p.bando, "congela", heladas)
 		"torre_bastion":
 			empujar_alrededor(c, hasta, p.bando)
 		"lobo":
@@ -128,7 +130,8 @@ static func _veneno_de_arana(c: Combate, desde: Vector2i, hasta: Vector2i, p: Pi
 			if Movimientos.ataca(t, a, casilla):
 				if envenenar(p, VENENO_RONDAS):
 					c.estado_cambiado.emit()
-					c.aviso.emit("¡ENVENENADA!", Bando.contrario(p.bando))
+					c.aviso.emit("¡ENVENENADA!", rival)
+					c.suceso.emit(rival, "envenena", 1)
 				return
 
 
@@ -179,7 +182,8 @@ static func _sangrar_alrededor(c: Combate, centro: Vector2i, bando: String) -> v
 		c.aviso.emit("LA MANADA MUERDE", bando)
 
 
-static func congelar_alrededor(c: Combate, centro: Vector2i, bando: String, radio: int = 1) -> bool:
+# Devuelve cuantas congela.
+static func congelar_alrededor(c: Combate, centro: Vector2i, bando: String, radio: int = 1) -> int:
 	var n: int = 0
 	var dirs: Array[Vector2i] = []
 	for dy: int in range(-radio, radio + 1):
@@ -194,7 +198,7 @@ static func congelar_alrededor(c: Combate, centro: Vector2i, bando: String, radi
 		n += 1
 	if n > 0:
 		c.estado_cambiado.emit()
-	return n > 0
+	return n
 
 
 # 'veneno': rondas de veneno para las rivales que se mueven (0 = no envenena).
@@ -209,11 +213,13 @@ static func empujar_alrededor(c: Combate, centro: Vector2i, bando: String, venen
 		if not t.dentro(hasta):
 			if v.bando != bando and not Movimientos.intocable(t, desde):
 				t.capturar(desde)        # se cae del tablero
+				c.suceso.emit(bando, "empuja_fuera", 1)
 			continue
 		if t.hay_pieza(hasta) or not t.transitable(hasta):
 			# Mejora de Torre Bastion: contra algo, la rival muere
 			if v.bando != bando and not Movimientos.intocable(t, desde) and c.activo(bando, "mejora_de_torre_bastion"):
 				t.capturar(desde)
+				c.suceso.emit(bando, "empuja_fuera", 1)
 			continue                     # rebota
 		t.mover(desde, hasta)
 		if veneno > 0 and v.bando != bando:

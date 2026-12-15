@@ -134,6 +134,43 @@ func sacar_de_bandeja(bando: String, i: int) -> bool:
 	return guardar_carta(bando, id)
 
 
+# La carta 'id' al inventario si esperaba en la bandeja. false si no cabe.
+func asegurar_en_inventario(bando: String, id: String) -> bool:
+	var i: int = (bandeja[bando] as Array).rfind(id)
+	return i < 0 or sacar_de_bandeja(bando, i)
+
+
+# Para usar una de la bandeja: pasa a la mano aunque no quepa. Si al final
+# no se usa, apartar_sobrantes la devuelve.
+func traer_a_la_mano(bando: String, id: String) -> void:
+	var i: int = (bandeja[bando] as Array).rfind(id)
+	if i < 0 or id in (cartas[bando] as Array):
+		return
+	(bandeja[bando] as Array).remove_at(i)
+	(cartas[bando] as Array).append(id)
+	cartas_cambiadas.emit(bando)
+
+
+func apartar_sobrantes(bando: String) -> void:
+	var mano: Array = cartas[bando]
+	if mano.size() <= HUECOS_CARTAS:
+		return
+	while mano.size() > HUECOS_CARTAS:
+		(bandeja[bando] as Array).append(mano.pop_back())
+	cartas_cambiadas.emit(bando)
+
+
+# Vende una carta 'id': la de la bandeja o, si no, la del inventario.
+func vender_una(bando: String, id: String) -> bool:
+	var i: int = (bandeja[bando] as Array).rfind(id)
+	if i < 0:
+		return vender_carta(bando, (cartas[bando] as Array).rfind(id)) > 0
+	(bandeja[bando] as Array).remove_at(i)
+	ganar(bando, venta_carta(id))
+	cartas_cambiadas.emit(bando)
+	return true
+
+
 # Lo que dan todas las de la bandeja.
 func valor_bandeja(bando: String) -> int:
 	var total: int = 0

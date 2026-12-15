@@ -9,7 +9,7 @@ extends CanvasLayer
 #  En la barra, de izquierda a derecha: la pausa; la pastilla del turno
 #  ("TU TURNO · 3"), marfil en el tuyo y pizarra en el del rival, con una
 #  ficha de cada color; lo que te queda por mover ("mov 1 · infanteria +1");
-#  cuantas piezas has desplegado y cuantas cartas has usado este turno, de
+#  las misiones; cuantas piezas has desplegado y cuantas cartas has usado este turno, de
 #  su limite; y el oro. Cuando solo te queda la infanteria, la pastilla y el
 #  aviso de mover una comun laten.
 # =========================================================
@@ -30,6 +30,7 @@ const LATE_PASTILLA := Color(1.35, 1.15, 0.6)
 const LATE_AVISO := Color(1.45, 1.3, 0.85)
 const SEPARA_MONEDA := 12.0          # del centro de la moneda al numero
 const EFECTOS := Vector2(1017, 9)     # los medallones de efectos, en la barra
+const MISIONES := Vector2(763, 9)     # y el icono de las misiones
 # Las monedas que vuelan al contador cuando ganas oro: como mucho 12, una
 # cada 0,06 s, en arco; la cifra cambia cuando llega la primera.
 const MONEDAS_MAX := 12
@@ -47,6 +48,7 @@ const LATE_ORO := 1.35                # lo que crece la moneda del contador al l
 @onready var _moneda: TextureRect = %Moneda
 @onready var _oro: Label = %Oro
 var efectos: EfectosBarra
+var misiones: PanelMisiones
 var centro_tablero := Vector2.ZERO    # de donde salen las monedas si no se dice otra cosa
 var desde_oro := Vector2.ZERO         # y de donde salen las proximas (una captura, una venta)
 const MENSAJE_CORTO := 34
@@ -76,6 +78,11 @@ func _ready() -> void:
 	get_node("Barra").add_child(efectos)
 	efectos.position = EFECTOS
 	efectos.size = Vector2(EfectosBarra.LADO + EfectosBarra.PASO, EfectosBarra.LADO)
+	misiones = PanelMisiones.new()
+	misiones.name = "Misiones"
+	get_node("Barra").add_child(misiones)
+	misiones.position = MISIONES
+	misiones.cumplida.connect(_al_cumplir_mision)
 	ArteCombate.boton_placa(_fin_turno, Disposicion.PASAR.size.y)
 	_fin_turno.add_theme_color_override("font_outline_color", ArteCombate.SOMBRA)
 	_fin_turno.add_theme_constant_override("outline_size", 3)
@@ -107,6 +114,8 @@ func montar(c: Combate) -> void:
 	_oro_visto = -1
 	_partida += 1
 	_final.hide()
+	misiones.montar(c.misiones)
+	(get_node("Barra/SeparadorMisiones") as Control).visible = c.misiones != null
 	c.turno_cambiado.connect(func(_n: int, _b: String) -> void: refrescar())
 	c.jugada_hecha.connect(func(_d: Vector2i, _h: Vector2i, _p: Pieza) -> void: refrescar())
 	c.economia.oro_cambiado.connect(func(_b: String, _o: int) -> void: refrescar())
@@ -283,6 +292,12 @@ func latir_oro() -> void:
 		_tw_oro.tween_property(_oro, "scale", Vector2.ONE * 1.25, 0.1)
 		_tw_oro.tween_property(_oro, "scale", Vector2.ONE, 0.16)
 	_tw_oro.tween_property(_oro, "modulate", Color.WHITE, 0.2)
+
+
+func _al_cumplir_mision(oro: int, desde: Vector2) -> void:
+	desde_oro = desde
+	Sonido.efecto("mision")
+	mensaje(tr("MISIÓN CUMPLIDA\n+%d ORO") % oro)
 
 
 func boton_pasar() -> Button:

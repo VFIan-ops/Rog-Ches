@@ -7,9 +7,10 @@ extends Control
 #  la mejor carta que trae, es el corte (un clic suelto, Espacio o Intro
 #  cortan por arriba). Al soltar se parte en dos por ahi; si trae algo mejor
 #  que una comun, un aura de ese color crece y estalla. Luego salen las
-#  cartas una a una, cada una con su onda y su sonido, y un clic (o una
-#  tecla) las guarda: vuelan al inventario (o a la bandeja las que no caben). Mientras esta abierta se come
-#  el raton y las teclas: no se juega con un sobre en la mano.
+#  cartas una a una, cada una con su onda y su sonido, a la mesa
+#  (MesaCartas), donde se usan, se guardan o se venden. Mientras esta
+#  abierta se come el raton y las teclas: no se juega con un sobre en la
+#  mano. ensenar() saca a la mesa, sin sobre, las de la bandeja.
 #
 #  Las cartas ya estan en el inventario al comprarlo (Tienda): esto solo lo
 #  ensena. El corte son dos copias del sobre con un shader que tira la mitad
@@ -20,17 +21,12 @@ signal cerrada
 
 const ALTO_SOBRE := 440.0          # casi toda la pantalla: es el momento del sobre
 const SEPARA := 110.0              # lo que se aparta cada mitad
-const ESCALA_CARTA := CaraCarta.ESCALA_ARTE   # las cartas, como la carta en grande
-const HUECO_CARTAS := 28.0
 const CORTE_MINIMO := 24.0         # una raya mas corta es un clic
 const CORTE_ARRIBA := 0.2          # el corte de un clic, a esta altura del sobre
 const VELO := Color(0.03, 0.02, 0.01, 0.78)
 const LLEGA := 0.45                # de la vitrina al centro
 const PARTE := 0.55                # las dos mitades se separan y se apagan
 const CRECE_AURA := 0.45
-const SALE_CARTA := 0.35
-const ENTRE_CARTAS := 0.22
-const GUARDA := 0.4
 const AURA := {Rareza.RARA: 400.0, Rareza.EPICA: 520.0, Rareza.LEGENDARIA: 640.0}
 const CORTE := """
 shader_type canvas_item;
@@ -51,7 +47,6 @@ static var _shader: Shader
 
 var fase: Fase = Fase.LLEGA
 var _ids: Array[String] = []
-var _destinos: Array[Vector2] = []  # a donde va cada carta al guardarlas
 var _mejor: String = Rareza.COMUN
 var _velo: ColorRect
 var _sobre: TextureRect
@@ -59,8 +54,9 @@ var _base := Rect2()               # donde espera el sobre
 var _raya: Line2D
 var _brillo: Line2D
 var _aviso: Label
-var rey: String = ""               # el tuyo, por si mejora alguna carta
-var _cartas: Array[CaraCarta] = []
+var combate: Combate
+var bando: String = Bando.BLANCAS
+var mesa: MesaCartas
 var _tiempo: float = 0.0
 
 
@@ -77,13 +73,17 @@ func _ready() -> void:
 	_aviso.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_aviso.modulate.a = 0.0
 	add_child(_aviso)
+	mesa = MesaCartas.new()
+	mesa.name = "Mesa"
+	mesa.hide()
+	mesa.cerrada.connect(_al_recoger)
+	add_child(mesa)
 
 
 # Ensena el sobre 'textura' con sus cartas: sale de 'desde' (su dibujo en la
-# vitrina; sin el, del centro) y cada carta acaba en su destino.
-func abrir(textura: Texture2D, ids: Array[String], desde: Rect2, destinos: Array[Vector2]) -> void:
+# vitrina; sin el, del centro).
+func abrir(textura: Texture2D, ids: Array[String], desde: Rect2) -> void:
 	_ids = ids
-	_destinos = destinos
 	for id: String in ids:
 		var r: String = Catalogo.carta(id).rareza
 		if Rareza.indice(r) > Rareza.indice(_mejor):
@@ -105,6 +105,14 @@ func abrir(textura: Texture2D, ids: Array[String], desde: Rect2, destinos: Array
 	tw.chain().tween_callback(func() -> void:
 		fase = Fase.ESPERA
 		_sobre.pivot_offset = _base.size / 2.0)
+
+
+# Sin sobre: las cartas de la bandeja, a la mesa.
+func ensenar(ids: Array[String], desde: Vector2) -> void:
+	fase = Fase.CARTAS
+	create_tween().tween_property(_velo, "modulate:a", 1.0, 0.2)
+	mesa.poner(combate, bando, ids, desde, false)
+	mesa.show()
 
 
 func _dibujo(textura: Texture2D) -> TextureRect:
@@ -143,8 +151,6 @@ func _process(delta: float) -> void:
 		_sobre.rotation = sin(_tiempo * 2.0) * 0.03
 		_sobre.position = _base.position + Vector2(0, sin(_tiempo * 1.6) * 4.0)
 		_aviso.modulate.a = 0.65 + 0.35 * sin(_tiempo * 3.0)
-	elif fase == Fase.CARTAS:
-		_aviso.modulate.a = 0.65 + 0.35 * sin(_tiempo * 3.0)
 
 
 func _gui_input(ev: InputEvent) -> void:
@@ -154,24 +160,19 @@ func _gui_input(ev: InputEvent) -> void:
 			_empezar_corte(boton.position)
 		elif not boton.pressed and fase == Fase.CORTA:
 			_soltar_corte(boton.position)
-		elif boton.pressed and fase == Fase.CARTAS:
-			guardar()
 		accept_event()
 	elif ev is InputEventMouseMotion and fase == Fase.CORTA:
 		_raya.set_point_position(1, (ev as InputEventMouseMotion).position)
 		_brillo.set_point_position(1, _raya.get_point_position(1))
 
 
-# Las teclas: Espacio o Intro cortan y guardan; ninguna llega al combate.
+# Espacio o Intro cortan; ninguna tecla llega al combate.
 func _input(ev: InputEvent) -> void:
 	var k := ev as InputEventKey
-	if k == null:
+	if k == null or fase == Fase.CARTAS:
 		return
-	if k.pressed and not k.echo and k.keycode in [KEY_SPACE, KEY_ENTER, KEY_KP_ENTER]:
-		if fase == Fase.ESPERA:
-			cortar_por_arriba()
-		elif fase == Fase.CARTAS:
-			guardar()
+	if fase == Fase.ESPERA and k.pressed and not k.echo and k.keycode in MesaCartas.INTRO:
+		cortar_por_arriba()
 	get_viewport().set_input_as_handled()
 
 
@@ -297,62 +298,18 @@ func _aura(centro: Vector2) -> void:
 	tw.tween_callback(aura.queue_free)
 
 
-# Las cartas salen del sobre a su sitio, en fila, una tras otra.
+# Las cartas salen del sobre a la mesa (MesaCartas), y cuando se recogen se va
+# el velo.
 func _sacar_cartas() -> void:
-	var centro: Vector2 = _base.get_center()
-	var lado: Vector2 = (CaraCarta.TAM * ESCALA_CARTA).round()
-	var n: int = _ids.size()
-	var ancho: float = lado.x * n + HUECO_CARTAS * (n - 1)
-	var x: float = get_viewport_rect().size.x / 2.0 - ancho / 2.0
-	var y: float = centro.y - lado.y / 2.0
-	for i: int in n:
-		var c := CaraCarta.new(ESCALA_CARTA)
-		c.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		add_child(c)
-		c.poner(_ids[i], rey)
-		c.size = lado
-		c.pivot_offset = lado / 2.0
-		c.position = centro - lado / 2.0
-		c.scale = Vector2.ONE * 0.15
-		c.modulate.a = 0.0
-		_cartas.append(c)
-		var sitio := Vector2(x + (lado.x + HUECO_CARTAS) * i, y)
-		var r: String = Catalogo.carta(_ids[i]).rareza
-		var tw := c.create_tween()
-		tw.tween_interval(ENTRE_CARTAS * i)
-		tw.tween_property(c, "modulate:a", 1.0, 0.1)
-		tw.parallel().tween_property(c, "position", sitio, SALE_CARTA).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-		tw.parallel().tween_property(c, "scale", Vector2.ONE, SALE_CARTA).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-		tw.tween_callback(func() -> void: _revelar(sitio + lado / 2.0, r))
-	get_tree().create_timer(ENTRE_CARTAS * (n - 1) + SALE_CARTA).timeout.connect(func() -> void:
-		_poner_aviso("Haz clic para guardarlas", y + lado.y + 20.0)
-		fase = Fase.CARTAS)
+	fase = Fase.CARTAS
+	mesa.poner(combate, bando, _ids, _base.get_center(), true)
+	move_child(mesa, -1)
+	mesa.show()
 
 
-func _revelar(centro: Vector2, r: String) -> void:
-	var color: Color = Rareza.COLOR[r]
-	Fx.anillo(self, centro, color, 110.0, 4.0, 0.5)
-	if Rareza.indice(r) >= Rareza.indice(Rareza.RARA):
-		Fx.estallido(self, centro, color, 10 + 8 * Rareza.indice(r), 180.0)
-	Sonido.efecto("carta", "" if r == Rareza.COMUN else r)
-
-
-# Las cartas vuelan al inventario, el velo se va y se cierra.
-func guardar() -> void:
-	if fase != Fase.CARTAS:
-		return
+func _al_recoger() -> void:
 	fase = Fase.GUARDA
-	_aviso.modulate.a = 0.0
-	for i: int in _cartas.size():
-		var c: CaraCarta = _cartas[i]
-		var tw := c.create_tween()
-		tw.tween_interval(0.06 * i)
-		var destino: Vector2 = _destinos[mini(i, _destinos.size() - 1)]
-		tw.tween_property(c, "position", destino - c.size / 2.0, GUARDA).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-		tw.parallel().tween_property(c, "scale", Vector2.ONE * 0.1, GUARDA).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-		tw.parallel().tween_property(c, "modulate:a", 0.3, GUARDA)
 	var fin := create_tween()
-	fin.tween_interval(0.06 * _cartas.size() + GUARDA * 0.6)
 	fin.tween_property(_velo, "modulate:a", 0.0, 0.25)
 	fin.tween_callback(func() -> void:
 		cerrada.emit()

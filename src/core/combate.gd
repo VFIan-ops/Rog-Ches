@@ -29,6 +29,9 @@ signal cambiada(casilla: Vector2i, pieza: Pieza)       # aprendiz que asciende
 signal estado_cambiado                                  # veneno, hielo, cadenas, hilos
 signal accion_hecha(desde: Vector2i, objetivo: Vector2i, tipo: String)
 signal accion_por_hacer(desde: Vector2i, objetivo: Vector2i, tipo: String)   # aun sin hacer: para animarla
+# Lo que ha hecho una habilidad y no tiene senal propia: congela, envenena,
+# empuja_fuera. Lo cuentan las Misiones.
+signal suceso(bando: String, que: String, cuantas: int)
 signal aviso(texto: String, bando: String)              # para el HUD ("" = los dos)
 # Cartas
 signal carta_usada(bando: String, id: String)
@@ -109,6 +112,7 @@ var bajas_ronda: Dictionary = {Bando.BLANCAS: [], Bando.NEGRAS: []}
 var eventos_tienda: bool = true
 var turnos_perdidos: Dictionary = {Bando.BLANCAS: 0, Bando.NEGRAS: 0}
 var tienda_rival: Tienda = null
+var misiones: Misiones = null   # las del jugador (null: sin misiones)
 
 var acabado: bool = false
 var ganador: String = ""   # "" con tablas
@@ -409,7 +413,13 @@ func casillas_despliegue(indice: int) -> Array[Vector2i]:
 func puede_usar_carta(indice: int) -> String:
 	var bando: String = turno.bando
 	var lista: Array = economia.cartas[bando]
-	if acabado or indice < 0 or indice >= lista.size():
+	return puede_usar_id(String(lista[indice])) if indice >= 0 and indice < lista.size() else "NO PUEDES USAR CARTAS AHORA"
+
+
+# Lo mismo, para una carta cualquiera (las de la mesa, MesaCartas).
+func puede_usar_id(id: String) -> String:
+	var bando: String = turno.bando
+	if acabado:
 		return "NO PUEDES USAR CARTAS AHORA"
 	if cadena != Vector2i(-1, -1):
 		return "TERMINA ANTES LOS SALTOS"
@@ -417,7 +427,7 @@ func puede_usar_carta(indice: int) -> String:
 		return "LIMITE DE CARTAS POR TURNO"
 	if activo(Bando.contrario(bando), "silencio_de_guerra"):
 		return "SILENCIO DE GUERRA: NO PUEDES USAR CARTAS"
-	return Cartas.puede_usar(self, bando, String(lista[indice]))
+	return Cartas.puede_usar(self, bando, id)
 
 
 func objetivos_carta(indice: int) -> Array[Vector2i]:
@@ -451,6 +461,7 @@ func usar_carta(indice: int, objetivo: Vector2i = Vector2i(-1, -1), objetivo2: V
 		economia.cartas_cambiadas.emit(bando)
 		return false
 	cartas_usadas += 1
+	economia.apartar_sobrantes(bando)
 	carta_usada.emit(bando, id)
 	if Habilidades.revisar_cadenas(tablero):
 		estado_cambiado.emit()

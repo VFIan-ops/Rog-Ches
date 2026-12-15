@@ -7,7 +7,8 @@ extends Control
 #  apiladas en pequeno, con el borde de cada una a la vista para contarlas
 #  de un vistazo, y en abanico con el raton encima. Solo se ve si hay alguna.
 #
-#     clic en una          se guarda en el inventario, si hay sitio
+#     clic (o la tecla B)  salen a la mesa en grande (MesaCartas), para
+#                          usarlas, guardarlas o venderlas una a una
 #     VENDER (+oro)        se venden todas de golpe
 #     raton encima         la ficha dice que hace
 #
@@ -15,7 +16,7 @@ extends Control
 #  en tu turno, como el inventario.
 # =========================================================
 
-signal aviso(texto: String)
+signal abierta(desde: Vector2)         # se quieren ver en la mesa
 signal encima(id: String)              # para la ficha; "" = nada
 signal vendida(desde: Vector2)         # de donde salen las monedas
 
@@ -75,7 +76,7 @@ func refrescar() -> void:
 		add_child(cara)
 		cara.poner(String(lista[i]), String(combate.reyes[bando]))
 		cara.size = CaraCarta.TAM * ESCALA
-		cara.gui_input.connect(_al_pulsar.bind(i))
+		cara.gui_input.connect(_al_pulsar)
 		cara.mouse_entered.connect(func() -> void:
 			_abanico(true)
 			encima.emit(String(lista[i])))
@@ -113,19 +114,22 @@ func _abanico(abrir: bool) -> void:
 	_colocar(true)
 
 
-func _al_pulsar(ev: InputEvent, i: int) -> void:
+func _al_pulsar(ev: InputEvent) -> void:
 	var b := ev as InputEventMouseButton
 	if b == null or not b.pressed or b.button_index != MOUSE_BUTTON_LEFT:
 		return
 	accept_event()
-	if combate.acabado or combate.turno.bando != bando:
-		return
-	if not combate.economia.hay_hueco_carta(bando):
-		aviso.emit("HAZ SITIO EN EL INVENTARIO")
-		return
-	if combate.economia.sacar_de_bandeja(bando, i):
-		encima.emit("")
-		Sonido.efecto("carta")
+	abrir()
+
+
+# A la mesa, si es tu turno. Devuelve si habia algo que sacar.
+func abrir() -> bool:
+	if not visible or combate.acabado or combate.turno.bando != bando:
+		return false
+	encima.emit("")
+	Sonido.efecto("carta")
+	abierta.emit(get_global_rect().get_center())
+	return true
 
 
 func _vender_todas() -> void:

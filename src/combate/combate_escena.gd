@@ -90,7 +90,7 @@ var piezas_tienda: Array[String] = []   # tutorial: lo que ofrece tu tienda ([] 
 var apertura: AperturaSobre = null      # el sobre que se esta abriendo
 var fx_cartas: FxCartas = null          # lo que se ve al usar una carta
 var bandeja: BandejaCartas = null       # las cartas que no te caben
-var _por_abrir: Array = []              # y los que esperan: [sobre, cartas, desde, destinos]
+var _por_abrir: Array = []              # y los que esperan: [sobre, cartas, desde]
 
 @onready var tablero: TableroVista = $Tablero
 @onready var hud: HudCombate = $HUD
@@ -108,6 +108,7 @@ func _ready() -> void:
 	hud.pausa_pulsada.connect(pausar)
 	inventario.elegido.connect(_al_elegir_inventario)
 	inventario.aviso.connect(_avisar_error)
+	hud.misiones.aviso.connect(_avisar_error)
 	tienda.aviso.connect(_avisar_error)
 	tablero.pieza_seleccionada.connect(func(_c: Vector2i) -> void: Sonido.efecto("seleccionar"))
 	tablero.pieza_quieta.connect(func(_c: Vector2i, motivo: String) -> void: _avisar_error(motivo))
@@ -142,6 +143,7 @@ func _conectar_ficha() -> void:
 		elif p == null:
 			ficha.vacia()
 		else:
+			hud.misiones.soltar()
 			ficha.pieza(p.tipo, p.bando, String(combate.reyes[p.bando]) if p.es_rey() else "", Movimientos.esta_girada(combate.tablero, c)))
 	tienda.encima.connect(_ficha_de)
 	inventario.encima.connect(_ficha_de)
@@ -149,6 +151,8 @@ func _conectar_ficha() -> void:
 
 
 func _ficha_de(tipo: String, id: String) -> void:
+	if id != "":
+		hud.misiones.soltar()
 	match tipo:
 		"pieza":
 			ficha.pieza(id)
@@ -174,7 +178,8 @@ func _montar_cartas() -> void:
 	bandeja.position = Disposicion.BANDEJA.position
 	bandeja.size = Disposicion.BANDEJA.size
 	hud.add_child(bandeja)
-	bandeja.aviso.connect(_avisar_error)
+	hud.move_child(bandeja, carta_grande.get_index())
+	bandeja.abierta.connect(_sacar_bandeja)
 	bandeja.encima.connect(func(id: String) -> void: _ficha_de("carta" if id != "" else "", id))
 	bandeja.vendida.connect(func(desde: Vector2) -> void: hud.desde_oro = desde)
 	cartas.elegida.connect(func(i: int) -> void:
@@ -186,7 +191,9 @@ func _montar_cartas() -> void:
 	carta_grande.vender.connect(func(i: int) -> void:
 		vender_carta(i)
 		carta_grande.cerrar_carta())
-	tablero.carta_cancelada.connect(func() -> void: cartas.refrescar())
+	tablero.carta_cancelada.connect(func() -> void:
+		combate.economia.apartar_sobrantes(cartas.bando)
+		cartas.refrescar())
 	tablero.carta_pide_segundo.connect(func() -> void:
 		var id2: String = combate.economia.cartas[combate.turno.bando][tablero.carta]
 		hud.mensaje("ELIGE A DÓNDE VA" if id2 == "ojo_del_vidente" else "ELIGE LA SEGUNDA PIEZA", 0.9))
@@ -438,6 +445,8 @@ func nueva_partida(montaje: TableroEstado = null) -> void:
 		combate.tienda.mazo.assign(run.mazo)
 	if not piezas_tienda.is_empty():
 		combate.tienda.permitidas.assign(piezas_tienda)
+	if not modo_tutorial:
+		combate.misiones = Misiones.new(combate)
 	ia.preparar(combate)
 	combate.poner_rey(Bando.BLANCAS, rb)
 	# el rival estandar se queda con el oro de la dificultad; un jefe, con el suyo
@@ -777,15 +786,7 @@ func _al_abrir_sobre(bando: String, sobre: String, ids: Array[String]) -> void:
 	if not bando in tablero.bandos_humanos or PanelTienda.textura_sobre(sobre) == null:
 		Sonido.efecto("abrir_sobre")
 		return
-	# las ultimas que no cupieron estan al final de la bandeja
-	var apartadas: Array = combate.economia.bandeja[bando]
-	var fuera: int = 0
-	while fuera < mini(ids.size(), apartadas.size()) and apartadas[apartadas.size() - 1 - fuera] == ids[ids.size() - 1 - fuera]:
-		fuera += 1
-	var destinos: Array[Vector2] = []
-	for i: int in ids.size():
-		destinos.append(bandeja.get_global_rect().get_center() if i >= ids.size() - fuera else inventario.destino_cartas())
-	_por_abrir.append([sobre, ids, tienda.dibujo_comprado(), destinos])
+	_por_abrir.append([sobre, ids, tienda.dibujo_comprado()])
 	if apertura == null:
 		_abrir_siguiente()
 
@@ -794,11 +795,37 @@ func _abrir_siguiente() -> void:
 	if _por_abrir.is_empty():
 		return
 	var s: Array = _por_abrir.pop_front()
+	_montar_apertura()
+	apertura.abrir(PanelTienda.textura_sobre(String(s[0])), s[1], s[2])
+
+
+# Las de la bandeja, a la mesa.
+func _sacar_bandeja(desde: Vector2) -> void:
+	if apertura != null:
+		return
+	var ids: Array[String] = []
+	ids.assign(combate.economia.bandeja[cartas.bando])
+	_montar_apertura()
+	apertura.ensenar(ids, desde)
+
+
+func _montar_apertura() -> void:
+	tablero.preparar_carta(-1)
+	carta_grande.cerrar_carta()
+	inventario.cerrar()
 	apertura = AperturaSobre.new()
 	apertura.name = "Apertura"
-	apertura.rey = String(combate.reyes[cartas.bando])
+	apertura.combate = combate
+	apertura.bando = cartas.bando
 	hud.add_child(apertura)
-	apertura.abrir(PanelTienda.textura_sobre(String(s[0])), s[1], s[2], s[3])
+	hud.move_child(apertura, hud.get_node("Mensaje").get_index())   # los avisos, por encima
+	var mesa: MesaCartas = apertura.mesa
+	mesa.al_inventario = inventario.destino_cartas()
+	mesa.a_la_bandeja = bandeja.get_global_rect().get_center()
+	mesa.aviso.connect(_avisar_error)
+	mesa.vendida.connect(func(desde: Vector2) -> void: hud.desde_oro = desde)
+	mesa.usar.connect(func(id: String) -> void:
+		_usar_carta((combate.economia.cartas[cartas.bando] as Array).rfind(id)))
 	apertura.cerrada.connect(func() -> void:
 		apertura = null
 		_abrir_siguiente())

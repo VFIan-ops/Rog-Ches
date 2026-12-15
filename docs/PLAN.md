@@ -76,12 +76,12 @@
     - **10l**: lo que queda por revisar: la herradura del Rey Caballero,
       guardar un combate a medias y lo que traía el tutorial (práctica en
       6x6, primer gambit, jefe del tutorial).
-    - **10m**: las misiones del combate (tres a la vez, con oro de premio y
+    - ✅ **10m**: las misiones del combate (tres a la vez, con oro de premio y
       otra cuando se cumple una; tecla M) y los dos iconos de efectos de la
       barra de arriba (lo que tienes activo tú y lo que tiene el rival).
-    - **10n**: los sobres en la mesa: las cartas salen del sobre a la mesa y
+    - ✅ **10n**: los sobres en la mesa: las cartas salen del sobre a la mesa y
       cada una se usa, se guarda o se vende (A, D, S); las que no caben van
-      a una bandeja (B) en vez de venderse solas.
+      a la bandeja (B).
 11. Exportación y beta: tamaño de la build web, carga, prueba en navegadores.
     Después, el 1 contra 1 (fuera de la build del concurso: no puede llevar
     servidor).

@@ -60,6 +60,7 @@ ABANDONAR RUN,ABANDON RUN
 "ABRE DOS TURNOS DE CADA CINCO, AL LADO DE LOS SOBRES.","IT OPENS TWO TURNS OUT OF EVERY FIVE, NEXT TO THE PACKS."
 ABRIR CARPETA DE REGISTROS,OPEN LOGS FOLDER
 ABRIR EL INVENTARIO Y CAMBIAR DE PESTAÑA,OPEN THE INVENTORY AND SWITCH TABS
+ABRIR O RECOGER LA BANDEJA,OPEN OR PUT AWAY THE TRAY
 ABRIR O RECOGER LA BANDEJA DE CARTAS,OPEN OR PUT AWAY THE CARD TRAY
 ABRIR Y CERRAR LOS AJUSTES,OPEN AND CLOSE THE SETTINGS
 ACTIVADA,ON
@@ -85,6 +86,7 @@ APARECEN %d PIEZAS,%d PIECES APPEAR
 AQUÍ SALEN PIEZAS QUE LA TIENDA NO VENDE NUNCA.,PIECES THE SHOP NEVER SELLS SHOW UP HERE.
 ARAÑAS INOFENSIVAS,HARMLESS SPIDERS
 ARRASTRAR,DRAG
+"ARRIBA, EN EL PERGAMINO, TIENES TRES MISIONES: CÚMPLELAS Y GANAS ORO.","AT THE TOP, IN THE SCROLL, YOU HAVE THREE MISSIONS: COMPLETE THEM TO EARN GOLD."
 ASALTO COORDINADO,COORDINATED ASSAULT
 ASALTO: MUEVE OTRA PIEZA,ASSAULT: MOVE ANOTHER PIECE
 ASCENSO EN CAMPAÑA,FIELD PROMOTION
@@ -335,6 +337,7 @@ CRUZ: SE ACABA TU TURNO,TAILS: YOUR TURN ENDS
 CRUZ: TU TURNO TERMINA,TAILS: YOUR TURN ENDS
 CRÉDITOS,CREDITS
 CUENTA QUE HACIAS CUANDO FALLO,TELL WHAT YOU WERE DOING WHEN IT FAILED
+CUMPLIDA,DONE
 CURA,HEAL
 CURA++,HEAL++
 "CURA++
@@ -390,7 +393,7 @@ Capillas,Chapels
 Captura 2 piezas en un mismo turno,Capture 2 pieces in a single turn
 Captura 5 piezas enemigas,Capture 5 enemy pieces
 Captura tu primera pieza,Capture your first piece
-Captura una pieza epica o legendaria,Capture an epic or legendary piece
+Captura una pieza épica o legendaria,Capture an epic or legendary piece
 Cara o Cruz,Heads or Tails
 Carga de Caballería,Cavalry Charge
 Cargando,Loading
@@ -801,7 +804,7 @@ Enfrentamiento final,Final showdown
 Enfrentarlo,Face it
 Entendido,Got it
 Entregas %d: %s,You give %d: %s
-Envenena 2 piezas con tus aranas,Poison 2 pieces with your spiders
+Envenena 2 piezas con tus arañas,Poison 2 pieces with your spiders
 Envenena el doble.,Poisons twice as much.
 Envenena las 9 casillas de alrededor (3x3).,Poisons the 9 surrounding squares (3x3).
 Envenena las piezas rivales de 3x3 casillas: mueren pasados 5 turnos si no las curan.,Poison the enemy pieces in a 3x3 area: they die after 5 turns unless healed.
@@ -926,6 +929,7 @@ GRAN REGATEADOR,GREAT HAGGLER
 GRAN REGATEADOR ACTIVADO,GREAT HAGGLER ACTIVATED
 GUARDAR,STORE
 GUARDAR PARTIDA,SAVE GAME
+GUARDAR TODAS,KEEP ALL
 GUÍAS,GUIDES
 Galope,Gallop
 Gambit,Gambit
@@ -1009,7 +1013,6 @@ Move a piece to continue."
 Puedes tener una favorita por cada rareza.","Click a piece to mark it as a FAVOURITE with a star. Favourite pieces appear more often in the shop during the run.
 
 You can have one favourite per rarity."
-Haz clic para guardarlas,Click to keep them
 Herejía,Heresy
 Herencia Maldita,Cursed Inheritance
 Herencia maldita del rival,Rival cursed inheritance
@@ -1259,9 +1262,7 @@ MERCADO NEGRO: cambia piezas por otras mejores,BLACK MARKET: trade pieces for be
 MERCENARIO: +%d DE ORO,MERCENARY: +%d GOLD
 MERCENARIOS: -%d DE ORO,MERCENARIES: -%d GOLD
 MERCENARIUS: +%d DE ORO,MERCENARIUS: +%d GOLD
-"MISION COMPLETA
-+%d ORO","MISSION COMPLETE
-+%d GOLD"
+MISIONES,MISSIONS
 "MISIONES
 
 Arriba, junto al oro, tienes tres misiones para este combate. Cumplelas para ganar oro extra.
@@ -1271,6 +1272,9 @@ Pasa el raton por el icono para verlas.","MISSIONS
 Up top, next to your gold, you have three missions for this combat. Complete them to earn extra gold.
 
 Hover over the icon to see them."
+"MISIÓN CUMPLIDA
++%d ORO","MISSION COMPLETE
++%d GOLD"
 MOTOR,ENGINE
 MOVER UNA PIEZA / CORTAR UN SOBRE,MOVE A PIECE / CUT A PACK OPEN
 MOVER UNA PIEZA DEL TABLERO,MOVE A PIECE ON THE BOARD
@@ -1306,7 +1310,7 @@ Mapa,Map
 Marcha Forzada,Forced March
 Marea Roja,Red Tide
 Marionetista,Puppeteer
-Mata una pieza con el rebote del bastion,Kill a piece with the bastion rebound
+Mata una pieza con el empujón del bastión,Kill a piece with the bastion push
 Mazo cartas,Card deck
 Mazo completo,Deck complete
 Meandro,Meander
@@ -1626,7 +1630,7 @@ Pozas,Pools
 Prefiere capturar y amenazar tus piezas caras antes que cualquier otra cosa. No dejes tu mejor pieza sin defensa.,Prefers capturing and threatening your expensive pieces over anything else. Don't leave your best piece undefended.
 Prioridad Alterada,Altered Priority
 Prisa,Rush
-Promociona un peon,Promote a pawn
+Promociona un peón,Promote a pawn
 Promoción Exclusiva,Exclusive Promotion
 Proteccion,Protection
 Próxima legendaria del rival gratis,Rival next legendary is free
@@ -2017,6 +2021,7 @@ Sus piezas avanzan 1 casilla más hacia delante.,Their pieces move 1 extra squar
 Sus piezas también pueden moverse como el rey.,Their pieces can also move like the king.
 Sus reinas salen convertidas en arcontes.,Their queens enter as archons.
 Sus torres quedan protegidas 1 turno después de moverse.,Their rooks are protected for 1 turn after moving.
+SÍ,YES
 Súper Turno,Super Turn
 TABLAS,DRAW
 "TABLAS: ni ganas ni pierdes.
@@ -2419,6 +2424,7 @@ Tu rey esta amenazado. Este turno tienes que sacarlo del jaque: moverlo, tapar l
 Your king is threatened. This turn you must get it out of check: move it, block the threat or capture the threatening piece."
 ¡TOCA EL JEFE!,BOSS TIME!
 ¡TUTORIAL COMPLETADO!,TUTORIAL COMPLETE!
+¿Cambiarla por otra?,Swap it for another?
 ¿PRIMERA VEZ? EMPIEZA POR EL TUTORIAL,FIRST TIME? START WITH THE TUTORIAL
 ¿Que te ha parecido? Cuentamelo en el post: cada comentario ayuda muchisimo.,What did you think? Tell me in the post: every comment helps a lot.
 ¿Que te ha parecido? Cuentamelo: cada comentario ayuda muchisimo.,What did you think? Tell me: every comment helps a lot.
