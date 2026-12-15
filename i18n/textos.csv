@@ -50,6 +50,7 @@ IN 2 TURNS YOU PAY %d"
 -5 ORO,-5 GOLD
 ...y compras otro sobre. Compralo y cortalo.,...and you buy another pack. Buy it and cut it.
 1 PIEZA,1 PIECE
+1 turno,1 turn
 2 movimientos (2 piezas distintas),2 moves (2 different pieces)
 "2 movimientos con 3 piezas o menos, incluido el rey.","2 moves with 3 pieces or fewer, including the king."
 25% de descuento en tienda,25% shop discount
@@ -184,6 +185,7 @@ Locked kings are unlocked by defeating bosses."
 Araña,Spider
 Araña+,Spider+
 Arconte,Archon
+Arrastra por el sobre para abrirlo,Drag across the pack to open it
 "Arriba tienes el TURNO en el que vas, el TIEMPO de partida
 y tu ORO. Ahi apareceran tambien los BENEFICIOS activos:
 los efectos que haya en juego.
@@ -977,6 +979,7 @@ Move a piece to continue."
 Puedes tener una favorita por cada rareza.","Click a piece to mark it as a FAVOURITE with a star. Favourite pieces appear more often in the shop during the run.
 
 You can have one favourite per rarity."
+Haz clic para guardarlas,Click to keep them
 Herejía,Heresy
 Herencia Maldita,Cursed Inheritance
 Herencia maldita del rival,Rival cursed inheritance
@@ -1803,7 +1806,6 @@ YOU WIN"
 HAS PERDIDO","NO PIECES LEFT
 YOU LOSE"
 SOBRE · %d CARTAS,PACK · %d CARDS
-SOBRE:,PACK:
 "SOBRES Y CARTAS
 
 Compra un sobre en la balda de abajo y arrastra el ratón de lado a lado para cortarlo. También puedes abrirlo con un clic.
@@ -2208,7 +2210,9 @@ cartas,cards
 casilla congelada %s (%d %s),frozen square %s (%d %s)
 disponible,available
 el rival está jugando,the rival is playing
+en espera,waiting
 enjambre,swarm
+este turno,this turn
 fortaleza,fortress
 gambits,gambits
 gastada,used

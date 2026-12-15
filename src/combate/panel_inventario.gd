@@ -18,6 +18,7 @@ extends Control
 signal elegido(indice: int)   # -1 = nada
 signal aviso(texto: String)
 signal encima(tipo: String, id: String)   # para la ficha; "" = nada
+signal vendida(desde: Vector2)              # de donde salen las monedas
 
 const PESTANA := preload("res://assets/arte/combate/pestana.png")
 const CABECERA_Y := 10.0          # bajo el filo dorado de la placa
@@ -343,9 +344,17 @@ func vender(i: int) -> bool:
 		return false
 	if combate.economia.vender(bando, i) <= 0:
 		return false
+	vendida.emit(_huecos[i].get_global_rect().get_center())
 	Sonido.efecto("monedas")
 	soltar()
 	return true
+
+
+# A donde van las cartas de un sobre: la pestana de las cartas, o su cuenta
+# si el cajon esta plegado.
+func destino_cartas() -> Vector2:
+	var donde: Control = _pestanas["cartas"] if _cajon.visible else _cuenta_cartas
+	return donde.get_global_rect().get_center()
 
 
 func boton_vender() -> Button:

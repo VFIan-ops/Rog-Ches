@@ -31,7 +31,7 @@ signal accion_hecha(desde: Vector2i, objetivo: Vector2i, tipo: String)
 signal aviso(texto: String, bando: String)              # para el HUD ("" = los dos)
 # Cartas
 signal carta_usada(bando: String, id: String)
-signal sobre_abierto(bando: String, cartas: Array[String])
+signal sobre_abierto(bando: String, sobre: String, cartas: Array[String])
 signal meteorito(casilla: Vector2i)                    # Meteor (gambit): la casilla se rompe
 # Terreno
 signal erupcion(casillas: Array[Vector2i])              # el volcan: arde lo que hay encima
@@ -444,9 +444,10 @@ func comprar_sobre(i: int) -> Array[String]:
 	var bando: String = turno.bando
 	if acabado:
 		return []
+	var sobre: String = tienda_de(bando).sobres[i] if i >= 0 and i < Tienda.HUECOS_SOBRE else ""
 	var cartas: Array[String] = tienda_de(bando).comprar_sobre(i, economia, bando)
 	if not cartas.is_empty():
-		sobre_abierto.emit(bando, cartas)
+		sobre_abierto.emit(bando, sobre, cartas)
 	return cartas
 
 

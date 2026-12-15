@@ -29,6 +29,14 @@ const AGOTADO := Color("ff6b6b")     # ... ya alcanzado
 const LATE_PASTILLA := Color(1.35, 1.15, 0.6)
 const LATE_AVISO := Color(1.45, 1.3, 0.85)
 const SEPARA_MONEDA := 12.0          # del centro de la moneda al numero
+const EFECTOS := Vector2(1017, 9)     # los medallones de efectos, en la barra
+# Las monedas que vuelan al contador cuando ganas oro: como mucho 12, una
+# cada 0,06 s, en arco; la cifra cambia cuando llega la primera.
+const MONEDAS_MAX := 12
+const MONEDAS_CADA := 0.06
+const LLEGADA := 0.55
+const LADO_MONEDA := 12.0
+const LATE_ORO := 1.35                # lo que crece la moneda del contador al llegarle
 
 @onready var _quien: Label = %Quien
 @onready var _pastilla: Panel = %Pastilla
@@ -38,6 +46,12 @@ const SEPARA_MONEDA := 12.0          # del centro de la moneda al numero
 @onready var _limite_cartas: RichTextLabel = %LimiteCartas
 @onready var _moneda: TextureRect = %Moneda
 @onready var _oro: Label = %Oro
+var efectos: EfectosBarra
+var centro_tablero := Vector2.ZERO    # de donde salen las monedas si no se dice otra cosa
+var desde_oro := Vector2.ZERO         # y de donde salen las proximas (una captura, una venta)
+var _oro_meta: int = -1               # el oro de verdad
+var _oro_visto: int = -1              # el que pone el contador (sin las monedas en el aire)
+var _partida: int = 0                 # sube con cada combate: las monedas de otro no cuentan
 @onready var _fin_turno: Button = %FinTurno
 @onready var _mensaje: Label = %Mensaje
 @onready var _final: Control = %Final
@@ -52,6 +66,11 @@ var _estilo_pastilla := StyleBoxFlat.new()
 
 func _ready() -> void:
 	(get_node("Barra") as Panel).add_theme_stylebox_override("panel", ArteCombate.placa(42))
+	efectos = EfectosBarra.new()
+	efectos.name = "Efectos"
+	get_node("Barra").add_child(efectos)
+	efectos.position = EFECTOS
+	efectos.size = Vector2(EfectosBarra.LADO + EfectosBarra.PASO, EfectosBarra.LADO)
 	ArteCombate.boton_placa(_fin_turno, Disposicion.PASAR.size.y)
 	_fin_turno.add_theme_color_override("font_outline_color", ArteCombate.SOMBRA)
 	_fin_turno.add_theme_constant_override("outline_size", 3)
@@ -79,10 +98,15 @@ func _ready() -> void:
 
 func montar(c: Combate) -> void:
 	combate = c
+	_oro_meta = -1
+	_oro_visto = -1
+	_partida += 1
 	_final.hide()
 	c.turno_cambiado.connect(func(_n: int, _b: String) -> void: refrescar())
 	c.jugada_hecha.connect(func(_d: Vector2i, _h: Vector2i, _p: Pieza) -> void: refrescar())
 	c.economia.oro_cambiado.connect(func(_b: String, _o: int) -> void: refrescar())
+	c.estado_cambiado.connect(refrescar)
+	c.carta_usada.connect(func(_b: String, _id: String) -> void: refrescar())
 	refrescar()
 
 
@@ -100,7 +124,8 @@ func refrescar() -> void:
 	var cartas_usadas: int = combate.cartas_usadas if juega else 0
 	_limite_piezas.text = _limite("Piezas %s", piezas, int(combate.economia.limite_despliegues[mio]))
 	_limite_cartas.text = _limite("Cartas %s", cartas_usadas, Cartas.LIMITE_POR_TURNO)
-	_poner_oro(int(combate.economia.oro[bandos_humanos[0]]))
+	_al_oro(int(combate.economia.oro[bandos_humanos[0]]))
+	efectos.refrescar(combate, bandos_humanos[0])
 	_fin_turno.disabled = not humano or combate.acabado
 	var espera: bool = _espera_infanteria(t, humano)
 	set_process(espera)
@@ -159,6 +184,64 @@ func _limite(clave: String, usadas: int, tope: int) -> String:
 
 static func _color(c: Color, texto: String) -> String:
 	return "[color=#%s]%s[/color]" % [c.to_html(false), texto]
+
+
+# El oro de la barra. Si sube, las monedas vuelan desde donde se ha ganado
+# hasta el contador (despues de lo que pase en este fotograma, que puede
+# decir de donde salen); si baja, cambia enseguida.
+func _al_oro(oro: int) -> void:
+	if _oro_meta < 0:
+		_oro_meta = oro
+		_oro_visto = oro
+		_poner_oro(oro)
+		return
+	var antes: int = _oro_meta
+	_oro_meta = oro
+	if oro > antes:
+		_lanzar_monedas.call_deferred(oro - antes)
+	elif oro < antes:
+		_oro_visto -= antes - oro
+		_poner_oro(_oro_visto)
+
+
+func _lanzar_monedas(n: int) -> void:
+	var desde: Vector2 = desde_oro if desde_oro != Vector2.ZERO else centro_tablero
+	desde_oro = Vector2.ZERO
+	var hasta: Vector2 = _moneda.get_global_rect().get_center()
+	for i: int in mini(n, MONEDAS_MAX):
+		_moneda_vuela(desde, hasta, MONEDAS_CADA * i)
+	var partida: int = _partida
+	get_tree().create_timer(LLEGADA).timeout.connect(func() -> void:
+		if partida != _partida:
+			return
+		_oro_visto += n
+		_poner_oro(_oro_visto)
+		_moneda.pivot_offset = _moneda.size / 2.0
+		_moneda.scale = Vector2.ONE * LATE_ORO
+		create_tween().tween_property(_moneda, "scale", Vector2.ONE, 0.25).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT))
+
+
+# Una moneda sale desperdigada alrededor de 'desde', sube en arco y cae en
+# el contador.
+func _moneda_vuela(desde: Vector2, hasta: Vector2, retardo: float) -> void:
+	var m: TextureRect = ArteCombate.icono(ArteCombate.MONEDA, LADO_MONEDA)
+	add_child(m)
+	var salida: Vector2 = desde + Vector2(randf_range(-46.0, 46.0), randf_range(-34.0, 34.0))
+	m.position = salida - m.size / 2.0
+	m.pivot_offset = m.size / 2.0
+	m.modulate.a = 0.0
+	var alto: float = randf_range(50.0, 100.0)
+	var volar := func(k: float) -> void:
+		var p: Vector2 = salida.lerp(hasta, k)
+		p.y -= sin(k * PI) * alto
+		m.position = p - m.size / 2.0
+	var tw := m.create_tween()
+	tw.tween_interval(retardo)
+	tw.tween_property(m, "modulate:a", 1.0, 0.08)
+	tw.parallel().tween_method(volar, 0.0, 1.0, randf_range(0.45, 0.65)).set_trans(Tween.TRANS_SINE)
+	tw.tween_property(m, "modulate:a", 0.0, 0.1)
+	tw.parallel().tween_property(m, "scale", Vector2.ONE * 0.4, 0.1)
+	tw.tween_callback(m.queue_free)
 
 
 # El numero del oro, centrado en su sitio, y la moneda justo delante: se

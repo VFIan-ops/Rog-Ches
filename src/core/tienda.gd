@@ -216,9 +216,9 @@ func comprar_sobre(i: int, eco: Economia, bando: String) -> Array[String]:
 	return cartas
 
 
-# Fortuna: un sobre al azar, gratis.
-func abrir_sobre_gratis(eco: Economia, bando: String, ronda: int) -> Array[String]:
-	var cartas: Array[String] = abrir(sobre_al_azar(ronda), rng_sobres, mazo)
+# Fortuna: el sobre 'id' (uno al azar, sobre_al_azar), gratis.
+func abrir_sobre_gratis(eco: Economia, bando: String, id: String) -> Array[String]:
+	var cartas: Array[String] = abrir(id, rng_sobres, mazo)
 	_entregar(eco, bando, cartas)
 	return cartas
 

@@ -295,6 +295,51 @@ func prueba_comprar_sobre_desde_la_tienda() -> String:
 	return "bien" if n >= 2 and dibujo else "cartas %d, el primer hueco sin dibujo" % n
 
 
+# Tu sobre se abre en grande: espera el corte, lo partes, salen sus cartas
+# y al guardarlas se cierra.
+func prueba_el_sobre_se_abre_en_grande() -> String:
+	var esc: Node = _montar()
+	var c: Combate = esc.get("combate")
+	c.economia.oro[Bando.BLANCAS] = 100
+	var fila: Node = esc.get_node("HUD/Tienda").find_child("Sobres", true, false)
+	(fila.get_child(0) as Button).pressed.emit()
+	var ap: AperturaSobre = esc.get("apertura")
+	if ap == null:
+		esc.free()
+		return "no se abre"
+	ap.fase = AperturaSobre.Fase.ESPERA
+	ap.cortar_por_arriba()
+	ap.call("_sacar_cartas")
+	var cartas: int = (ap.get("_cartas") as Array).size()
+	ap.fase = AperturaSobre.Fase.CARTAS
+	ap.guardar()
+	var guardando: bool = ap.fase == AperturaSobre.Fase.GUARDA
+	esc.free()
+	if cartas != c.economia.cartas[Bando.BLANCAS].size():
+		return "salen %d cartas" % cartas
+	return "bien" if guardando else "no las guarda"
+
+
+# Los efectos de cartas de cada bando, en la barra: los que acaban antes
+# primero, con el simbolo de su clase.
+func prueba_los_efectos_salen_en_la_barra() -> String:
+	var esc: Node = _montar()
+	var c: Combate = esc.get("combate")
+	c.poner_efecto(Bando.BLANCAS, "buen_regateador", 2)
+	c.poner_efecto(Bando.BLANCAS, "carga_de_caballeria", 0)
+	c.poner_efecto(Bando.NEGRAS, "campo_encantado", 3)
+	var efectos: EfectosBarra = (esc.get("hud") as HudCombate).efectos
+	var tuyas: Array = efectos.lineas(Bando.BLANCAS)
+	var suyas: Array = efectos.lineas(Bando.NEGRAS)
+	esc.free()
+	if tuyas.size() != 2 or suyas.size() != 1:
+		return "tuyos %d, del rival %d" % [tuyas.size(), suyas.size()]
+	var primera: String = TranslationServer.translate(Catalogo.carta("carga_de_caballeria").nombre)
+	if not String(tuyas[0][1]).begins_with(primera):
+		return "la primera es '%s'" % tuyas[0][1]
+	return "bien" if String(tuyas[1][0]) == "economia" else "el regateador es de '%s'" % tuyas[1][0]
+
+
 # ------------------------------------------------------------ arte (10b)
 
 func prueba_el_marco_rodea_el_tablero() -> String:

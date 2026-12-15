@@ -58,6 +58,10 @@ const COJIN := Rect2(17, 52, 54, 29)
 const ASIENTO := Vector2(44, 63.5)
 const ESCALA_PIEZA := 0.37
 const SOBRE_ABAJO := Vector2(52, 78)
+# El dibujo del sobre es grande (se abre en grande, AperturaSobre): en la
+# vitrina va a 58 de alto y algo estrechado.
+const ALTO_SOBRE := 58.0
+const ESTRECHA_SOBRE := 0.805
 const CANTO_PIEZAS := 90.4
 const CANTO_SOBRES := 88.8
 # La silueta en el fondo, desplazada como con luz de arriba a la izquierda.
@@ -70,6 +74,7 @@ var combate: Combate
 var bando: String = Bando.BLANCAS
 var _huecos: Array[Button] = []
 var _sobres: Array[Button] = []
+var _comprado := Rect2()          # el dibujo del sobre recien comprado
 var _reroll: Button
 var _precio_reroll: HBoxContainer
 var _blanda: GradientTexture2D   # la sombra de contacto
@@ -242,7 +247,7 @@ func refrescar() -> void:
 		var id: String = combate.tienda.huecos[i]
 		var def: PiezaDef = Catalogo.pieza(id) if id != "" else null
 		(b.get_node("Cojin") as TextureRect).texture = COJINES[def.rareza if def != null else Rareza.COMUN]
-		_de_pie(b, "Pieza", TableroVista.textura_de(Pieza.new(id, bando)) if def != null else null, ASIENTO, ESCALA_PIEZA)
+		_de_pie(b, "Pieza", TableroVista.textura_de(Pieza.new(id, bando)) if def != null else null, ASIENTO, Vector2.ONE * ESCALA_PIEZA)
 		_poner_precio(b, def.precio if def != null else -1)
 		b.disabled = def == null or not mi_turno
 		b.modulate = Color.WHITE if mi_turno else APAGADO
@@ -251,7 +256,8 @@ func refrescar() -> void:
 		var sid: String = combate.tienda.sobres[i]
 		var info: Array = SOBRES.get(sid, [sid, Rareza.COMUN])
 		var tex: Texture2D = PanelTienda.textura_sobre(sid) if sid != "" else null
-		_de_pie(s, "Sobre", tex, SOBRE_ABAJO, 1.0 / ArteCombate.DETALLE)
+		var k: float = ALTO_SOBRE / tex.get_height() if tex != null else 1.0
+		_de_pie(s, "Sobre", tex, SOBRE_ABAJO, Vector2(k * ESTRECHA_SOBRE, k))
 		_poner_luz(s, String(info[1]), tex)
 		_poner_precio(s, combate.tienda.precio_sobre(i) if sid != "" else -1)
 		s.tooltip_text = PanelTienda.nombre_sobre(sid) if sid != "" else ""
@@ -265,7 +271,7 @@ func refrescar() -> void:
 # Pone el dibujo de una cosa de la vitrina de pie en base (el centro de
 # abajo de lo que se ve de el, en su columna) a escala k, con su silueta y su
 # sombra de contacto.
-func _de_pie(b: Button, nombre: String, tex: Texture2D, base: Vector2, k: float) -> void:
+func _de_pie(b: Button, nombre: String, tex: Texture2D, base: Vector2, k: Vector2) -> void:
 	var dibujo: TextureRect = b.get_node(nombre)
 	var silueta: TextureRect = b.get_node("Silueta")
 	var contacto: TextureRect = b.get_node("Contacto")
@@ -279,7 +285,7 @@ func _de_pie(b: Button, nombre: String, tex: Texture2D, base: Vector2, k: float)
 	dibujo.position = base - Vector2(visto.get_center().x, visto.end.y) * k
 	silueta.size = dibujo.size
 	silueta.position = dibujo.position + SILUETA_DESPLAZA
-	var ancho: float = visto.size.x * k * 1.05
+	var ancho: float = visto.size.x * k.x * 1.05
 	contacto.size = Vector2(ancho, ancho * 0.24)
 	contacto.position = base - contacto.size / 2.0
 
@@ -301,6 +307,14 @@ func _poner_precio(b: Button, precio: int) -> void:
 	var p: HBoxContainer = b.get_node("Precio")
 	p.visible = precio >= 0
 	(p.get_node("Cifra") as Label).text = str(precio)
+
+
+# Donde estaba en la vitrina el sobre que se acaba de comprar (de ahi sale
+# al abrirse), una vez.
+func dibujo_comprado() -> Rect2:
+	var r: Rect2 = _comprado
+	_comprado = Rect2()
+	return r
 
 
 static func textura_sobre(id: String) -> Texture2D:
@@ -365,6 +379,7 @@ func _comprar_sobre(i: int) -> void:
 		aviso.emit("NO TE CABEN MÁS CARTAS")
 	else:
 		var sid: String = combate.tienda.sobres[i]
+		_comprado = (_sobres[i].get_node("Sobre") as TextureRect).get_global_rect()
 		if combate.comprar_sobre(i).is_empty():
 			aviso.emit("NO TIENES ORO SUFICIENTE")
 		else:

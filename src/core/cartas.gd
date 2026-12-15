@@ -384,8 +384,9 @@ static func usar(c: Combate, bando: String, id: String, objetivo: Vector2i = Vec
 			t.capturar(victimas[c.azar.randi_range(0, victimas.size() - 1)])
 			c.aviso.emit("¡BOOM! EXPLOTA UNA PIEZA RIVAL" if lado == rival else "¡BOOM! EXPLOTA UNA PIEZA TUYA", bando)
 		"fortuna":
-			var cartas: Array[String] = c.tienda_de(bando).abrir_sobre_gratis(eco, bando, c.turno.numero)
-			c.sobre_abierto.emit(bando, cartas)
+			var sobre: String = c.tienda_de(bando).sobre_al_azar(c.turno.numero)
+			var cartas: Array[String] = c.tienda_de(bando).abrir_sobre_gratis(eco, bando, sobre)
+			c.sobre_abierto.emit(bando, sobre, cartas)
 		# ---- movimientos
 		"super_turno":
 			c.turno.dar_extras(SUPER_TURNO_EXTRAS)

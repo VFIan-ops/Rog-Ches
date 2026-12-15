@@ -87,6 +87,8 @@ var pausa: CanvasLayer = null
 var _esperas: Array[Timer] = []
 var _saliendo: bool = false
 var piezas_tienda: Array[String] = []   # tutorial: lo que ofrece tu tienda ([] = todo)
+var apertura: AperturaSobre = null      # el sobre que se esta abriendo
+var _por_abrir: Array = []              # y los que esperan: [sobre, cartas, desde]
 
 @onready var tablero: TableroVista = $Tablero
 @onready var hud: HudCombate = $HUD
@@ -140,6 +142,7 @@ func _conectar_ficha() -> void:
 			ficha.pieza(p.tipo, p.bando, String(combate.reyes[p.bando]) if p.es_rey() else ""))
 	tienda.encima.connect(_ficha_de)
 	inventario.encima.connect(_ficha_de)
+	inventario.vendida.connect(func(desde: Vector2) -> void: hud.desde_oro = desde)
 
 
 func _ficha_de(tipo: String, id: String) -> void:
@@ -182,6 +185,7 @@ func _montar_cartas() -> void:
 func vender_carta(i: int) -> bool:
 	if combate.acabado or combate.turno.bando != cartas.bando or combate.economia.vender_carta(cartas.bando, i) <= 0:
 		return false
+	hud.desde_oro = carta_grande.get_global_rect().get_center() if carta_grande.visible else inventario.get_global_rect().get_center()
 	Sonido.efecto("monedas")
 	return true
 
@@ -431,6 +435,8 @@ func nueva_partida(montaje: TableroEstado = null) -> void:
 	hud.bandos_humanos = humanos
 	tablero.montar(combate)
 	hud.montar(combate)
+	var t: TableroEstado = combate.tablero
+	hud.centro_tablero = tablero.to_global(Vector2(t.ancho, t.alto) * TableroVista.LADO / 2.0)
 	tienda.montar(combate)
 	inventario.montar(combate)
 	if cartas != null:
@@ -500,7 +506,6 @@ func _conectar_sonidos() -> void:
 		var def: CartaDef = Catalogo.carta(id)
 		var r: String = def.rareza if def != null else Rareza.COMUN
 		Sonido.efecto("carta", "" if r == Rareza.COMUN else r))
-	combate.sobre_abierto.connect(func(_b: String, _ids: Array[String]) -> void: Sonido.efecto("abrir_sobre"))
 	combate.tormenta.anillo_caido.connect(func(_a: int, _cs: Array[Vector2i]) -> void: Sonido.efecto("tormenta"))
 	combate.meteorito.connect(func(_c: Vector2i) -> void: Sonido.efecto("meteorito"))
 	combate.erupcion.connect(func(_cs: Array[Vector2i]) -> void: Sonido.efecto("meteorito"))
@@ -524,6 +529,8 @@ func _fin_turno() -> void:
 
 func _al_jugar(_desde: Vector2i, hasta: Vector2i, comida: Pieza) -> void:
 	Sonido.efecto("capturar" if comida != null else "mover")
+	if comida != null:
+		hud.desde_oro = _centro_casilla(hasta)   # lo que se gane al comer sale de ahi
 	if combate.acabado:
 		return
 	var p: Pieza = combate.tablero.pieza_en(hasta)
@@ -536,6 +543,11 @@ func _al_jugar(_desde: Vector2i, hasta: Vector2i, comida: Pieza) -> void:
 		hud.mensaje("JAQUE: TERMINA TU TURNO")
 	else:
 		hud.mensaje("JAQUE")
+
+
+# El centro de una casilla en la pantalla.
+func _centro_casilla(c: Vector2i) -> Vector2:
+	return tablero.to_global(tablero.origen(c) + Vector2.ONE * TableroVista.LADO / 2.0)
 
 
 func _al_cambiar_turno(_n: int, bando: String) -> void:
@@ -693,10 +705,25 @@ func salir_al_menu() -> void:
 	Ui.ir_a(self, MENU)
 
 
-func _al_abrir_sobre(bando: String, ids: Array[String]) -> void:
-	if not bando in tablero.bandos_humanos:
+# Tus sobres se abren en grande (AperturaSobre), uno tras otro; el del
+# rival solo suena.
+func _al_abrir_sobre(bando: String, sobre: String, ids: Array[String]) -> void:
+	if not bando in tablero.bandos_humanos or PanelTienda.textura_sobre(sobre) == null:
+		Sonido.efecto("abrir_sobre")
 		return
-	var nombres: Array[String] = []
-	for id: String in ids:
-		nombres.append(tr(Catalogo.carta(id).nombre).to_upper())
-	hud.mensaje(tr("SOBRE:") + "\n" + "\n".join(nombres), 2.2)
+	_por_abrir.append([sobre, ids, tienda.dibujo_comprado()])
+	if apertura == null:
+		_abrir_siguiente()
+
+
+func _abrir_siguiente() -> void:
+	if _por_abrir.is_empty():
+		return
+	var s: Array = _por_abrir.pop_front()
+	apertura = AperturaSobre.new()
+	apertura.name = "Apertura"
+	hud.add_child(apertura)
+	apertura.abrir(PanelTienda.textura_sobre(String(s[0])), s[1], s[2], inventario.destino_cartas())
+	apertura.cerrada.connect(func() -> void:
+		apertura = null
+		_abrir_siguiente())
