@@ -66,26 +66,41 @@ func prueba_garantia_del_sobre() -> String:
 	return "bien"
 
 
-func prueba_comprar_sobre_llena_el_inventario_y_lo_que_sobra_se_vende() -> String:
+func prueba_comprar_sobre_llena_el_inventario_y_lo_que_sobra_va_a_la_bandeja() -> String:
 	var c := _combate()
-	c.economia.oro[B] = 100
+	var eco: Economia = c.economia
+	eco.oro[B] = 100
 	for i: int in Economia.HUECOS_CARTAS - 1:
-		c.economia.guardar_carta(B, "tesoro_real")
+		eco.guardar_carta(B, "tesoro_real")
 	c.tienda.sobres[0] = "stargazer"   # 3 cartas, solo cabe 1
-	var oro_antes: int = int(c.economia.oro[B])
 	var cartas: Array[String] = c.comprar_sobre(0)
-	if cartas.size() != 3 or c.economia.cartas[B].size() != Economia.HUECOS_CARTAS:
-		return "cartas %d, inventario %d" % [cartas.size(), c.economia.cartas[B].size()]
-	var esperado: int = oro_antes - Catalogo.sobre("stargazer").precio + Economia.venta_carta(cartas[1]) + Economia.venta_carta(cartas[2])
-	return "bien" if int(c.economia.oro[B]) == esperado else "oro %d, no %d" % [c.economia.oro[B], esperado]
+	if cartas.size() != 3 or eco.cartas[B].size() != Economia.HUECOS_CARTAS:
+		return "cartas %d, inventario %d" % [cartas.size(), eco.cartas[B].size()]
+	if eco.bandeja[B] != [cartas[1], cartas[2]]:
+		return "bandeja %s" % [eco.bandeja[B]]
+	# con la bandeja llena no se abre otro
+	c.tienda.sobres[1] = "starter_pack"
+	if not c.comprar_sobre(1).is_empty():
+		return "abre otro con la bandeja llena"
+	# se vende todo de golpe y ya se puede
+	var oro: int = int(eco.oro[B])
+	var valor: int = eco.valor_bandeja(B)
+	eco.vender_bandeja(B)
+	if int(eco.oro[B]) != oro + valor or not eco.bandeja[B].is_empty():
+		return "vender la bandeja da %d, no %d" % [int(eco.oro[B]) - oro, valor]
+	return "bien" if not c.comprar_sobre(1).is_empty() else "vacia, no deja comprar"
 
 
-func prueba_sin_hueco_no_se_compra() -> String:
+func prueba_de_la_bandeja_se_guarda_con_sitio() -> String:
 	var c := _combate()
-	c.economia.oro[B] = 100
+	var eco: Economia = c.economia
 	for i: int in Economia.HUECOS_CARTAS:
-		c.economia.guardar_carta(B, "tesoro_real")
-	return "bien" if c.comprar_sobre(0).is_empty() and int(c.economia.oro[B]) == 100 else "se ha comprado sin sitio"
+		eco.guardar_carta(B, "tesoro_real")
+	eco.guardar_o_apartar(B, "cura")
+	if eco.sacar_de_bandeja(B, 0):
+		return "sale sin sitio"
+	eco.vender_carta(B, 0)
+	return "bien" if eco.sacar_de_bandeja(B, 0) and eco.cartas[B].has("cura") and eco.bandeja[B].is_empty() else "no sale con sitio"
 
 
 func prueba_limite_de_dos_por_turno() -> String:

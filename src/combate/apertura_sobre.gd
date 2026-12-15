@@ -8,7 +8,7 @@ extends Control
 #  cortan por arriba). Al soltar se parte en dos por ahi; si trae algo mejor
 #  que una comun, un aura de ese color crece y estalla. Luego salen las
 #  cartas una a una, cada una con su onda y su sonido, y un clic (o una
-#  tecla) las guarda: vuelan al inventario. Mientras esta abierta se come
+#  tecla) las guarda: vuelan al inventario (o a la bandeja las que no caben). Mientras esta abierta se come
 #  el raton y las teclas: no se juega con un sobre en la mano.
 #
 #  Las cartas ya estan en el inventario al comprarlo (Tienda): esto solo lo
@@ -50,7 +50,7 @@ static var _shader: Shader
 
 var fase: Fase = Fase.LLEGA
 var _ids: Array[String] = []
-var _destino := Vector2.ZERO       # a donde van las cartas al guardarlas
+var _destinos: Array[Vector2] = []  # a donde va cada carta al guardarlas
 var _mejor: String = Rareza.COMUN
 var _velo: ColorRect
 var _sobre: TextureRect
@@ -78,10 +78,10 @@ func _ready() -> void:
 
 
 # Ensena el sobre 'textura' con sus cartas: sale de 'desde' (su dibujo en la
-# vitrina; sin el, del centro) y las cartas acaban en 'destino'.
-func abrir(textura: Texture2D, ids: Array[String], desde: Rect2, destino: Vector2) -> void:
+# vitrina; sin el, del centro) y cada carta acaba en su destino.
+func abrir(textura: Texture2D, ids: Array[String], desde: Rect2, destinos: Array[Vector2]) -> void:
 	_ids = ids
-	_destino = destino
+	_destinos = destinos
 	for id: String in ids:
 		var r: String = Catalogo.carta(id).rareza
 		if Rareza.indice(r) > Rareza.indice(_mejor):
@@ -342,7 +342,8 @@ func guardar() -> void:
 		var c: CaraCarta = _cartas[i]
 		var tw := c.create_tween()
 		tw.tween_interval(0.06 * i)
-		tw.tween_property(c, "position", _destino - c.size / 2.0, GUARDA).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		var destino: Vector2 = _destinos[mini(i, _destinos.size() - 1)]
+		tw.tween_property(c, "position", destino - c.size / 2.0, GUARDA).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 		tw.parallel().tween_property(c, "scale", Vector2.ONE * 0.1, GUARDA).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 		tw.parallel().tween_property(c, "modulate:a", 0.3, GUARDA)
 	var fin := create_tween()

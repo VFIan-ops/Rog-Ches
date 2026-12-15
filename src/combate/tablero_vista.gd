@@ -43,14 +43,12 @@ const COLOR_AVISO := Color(0.72, 0.45, 1.0)              # el morado de la torme
 const COLOR_SELECCION := Color(1.0, 0.85, 0.3)
 const COLOR_ULTIMA := Color(1.0, 0.95, 0.6, 0.18)
 const COLOR_DESPLIEGUE := Color(0.45, 1.0, 0.55)
-const COLOR_VENENO := Color(0.5, 0.83, 0.29)       # el verde del veneno
 const COLOR_SANGRE := Color(0.85, 0.15, 0.15)
 const COLOR_ORO := Color(0.98, 0.8, 0.25)
 const COLOR_RECOMPENSA := Color(0.95, 0.55, 0.15)
 const COLOR_INMUNE := Color(0.95, 0.95, 0.7, 0.8)
 const COLOR_VETADA := Color(0.9, 0.85, 0.55, 0.7)
 const COLOR_BOMBA := Color(0.96, 0.64, 0.39)
-const COLOR_MALDITA := Color(0.8, 0.3, 0.9)
 const COLOR_HIELO := Color(0.6, 0.85, 1.0)
 const COLOR_CADENA := Color(0.82, 0.82, 0.88)
 const COLOR_HILOS := Color(0.75, 0.45, 1.0)
@@ -79,6 +77,7 @@ var _sprites: Dictionary = {}       # Vector2i -> Sprite2D
 var _capa_piezas: Node2D
 var _capa_marcas: Node2D
 var capa_fx: Node2D   # efectos visuales, encima de todo
+var estados: EstadosVista   # las placas de estado de cada pieza
 var _acciones: Dictionary = {}           # casilla -> accion de la pieza elegida
 var _marioneta: Vector2i = SIN_CASILLA   # pieza rival elegida con los hilos
 # Modo carta: la carta del hueco 'carta' espera a que toques una
@@ -104,6 +103,11 @@ func _ready() -> void:
 	_capa_marcas.z_index = 1
 	_capa_marcas.draw.connect(_dibujar_marcas)
 	add_child(_capa_marcas)
+	estados = EstadosVista.new()
+	estados.name = "Estados"
+	estados.z_index = 1
+	estados.vista = self
+	add_child(estados)
 	capa_fx = Node2D.new()
 	capa_fx.name = "Fx"
 	capa_fx.z_index = 2
@@ -112,6 +116,7 @@ func _ready() -> void:
 
 func montar(c: Combate) -> void:
 	combate = c
+	estados.reiniciar()
 	seleccion = SIN_CASILLA
 	_jugadas.clear()
 	_ultima.clear()
@@ -484,27 +489,14 @@ func _dibujar_marcas() -> void:
 			if p.protegida:
 				lienzo.draw_rect(r.grow(-3), COLOR_PROTEGIDA, false, 3.0)
 				_escudo(lienzo, origen(c) + Vector2(LADO - 12, 12))
-			if p.veneno > 0:
-				var col: Color = COLOR_SANGRE if p.sangra else COLOR_VENENO
-				var pos: Vector2 = origen(c) + Vector2(11, 11)
-				lienzo.draw_circle(pos, 9.0, Color(0.08, 0.04, 0.05, 0.85))
-				lienzo.draw_circle(pos, 9.0, col, false, 2.0)
-				_texto(lienzo, str(p.veneno), pos, col)
 			# marcas de las cartas: pieza de oro, recompensa, inmune
 			if p.de_oro:
-				lienzo.draw_circle(origen(c) + Vector2(LADO - 10, LADO - 22), 6.0, COLOR_ORO)
+				lienzo.draw_circle(origen(c) + Vector2(10, 10), 6.0, COLOR_ORO)
 			if p.recompensa:
 				lienzo.draw_rect(r.grow(-1), COLOR_RECOMPENSA, false, 2.0)
 				_texto(lienzo, "$", origen(c) + Vector2(10, LADO - 10), COLOR_RECOMPENSA)
-			# bomba (turnos que le quedan), Mal de Ojo, mercenario
-			if p.bomba > 0:
-				var pb: Vector2 = origen(c) + Vector2(LADO - 11, 11)
-				lienzo.draw_circle(pb, 9.0, Color(0.08, 0.04, 0.05, 0.85))
-				lienzo.draw_circle(pb, 9.0, COLOR_BOMBA, false, 2.0)
-				_texto(lienzo, str(p.bomba), pb, COLOR_BOMBA)
-			if p.maldita > 0:
-				lienzo.draw_rect(r.grow(-5), COLOR_MALDITA, false, 2.0)
-				_texto(lienzo, "!", origen(c) + Vector2(LADO - 10, LADO - 22), COLOR_MALDITA)
+			# veneno, sangrado, hielo, maldicion y bomba llevan su placa con
+			# los turnos que les quedan (EstadosVista)
 			if p.mercenario > 0:
 				_texto(lienzo, "M%d" % p.mercenario, origen(c) + Vector2(14, LADO - 10), COLOR_ORO)
 			if p.inmune and not p.es_objeto():

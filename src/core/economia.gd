@@ -14,6 +14,10 @@ extends RefCounted
 #    del tablero (si no, con el rey adelantado naceria a un paso de coronar).
 #  - Como mucho 2 despliegues por turno. La pieza desplegada no se mueve ese
 #    turno.
+#  - Las cartas de un sobre que no caben en el inventario esperan en la
+#    BANDEJA: de ahi se guardan cuando hay sitio o se venden todas de golpe.
+#    Mientras quede alguna no se abre otro sobre (si no, seria un segundo
+#    inventario sin limite).
 # =========================================================
 
 signal oro_cambiado(bando: String, oro: int)
@@ -31,6 +35,7 @@ const HUECOS_CARTAS := 6
 # Lo que se cobra al vender una carta, por rareza.
 const VENTA_CARTA := {"comun": 5, "rara": 10, "epica": 20, "legendaria": 50}
 var cartas: Dictionary = {Bando.BLANCAS: [], Bando.NEGRAS: []}
+var bandeja: Dictionary = {Bando.BLANCAS: [], Bando.NEGRAS: []}   # las que no cabian
 const DESPLIEGUES := 2
 var limite_despliegues: Dictionary = {Bando.BLANCAS: DESPLIEGUES, Bando.NEGRAS: DESPLIEGUES}   # la Horda despliega 3
 var despliegues: Dictionary = {Bando.BLANCAS: 0, Bando.NEGRAS: 0}
@@ -108,6 +113,42 @@ func quitar_carta(bando: String, indice: int) -> String:
 	lista.remove_at(indice)
 	cartas_cambiadas.emit(bando)
 	return id
+
+
+# Guarda la carta o, si no cabe, la deja en la bandeja. true si se guardo.
+func guardar_o_apartar(bando: String, id: String) -> bool:
+	if guardar_carta(bando, id):
+		return true
+	(bandeja[bando] as Array).append(id)
+	cartas_cambiadas.emit(bando)
+	return false
+
+
+# Pasa la carta i de la bandeja al inventario, si hay sitio.
+func sacar_de_bandeja(bando: String, i: int) -> bool:
+	var lista: Array = bandeja[bando]
+	if i < 0 or i >= lista.size() or not hay_hueco_carta(bando):
+		return false
+	var id: String = lista[i]
+	lista.remove_at(i)
+	return guardar_carta(bando, id)
+
+
+# Lo que dan todas las de la bandeja.
+func valor_bandeja(bando: String) -> int:
+	var total: int = 0
+	for id: String in bandeja[bando]:
+		total += venta_carta(id)
+	return total
+
+
+func vender_bandeja(bando: String) -> int:
+	var cobro: int = valor_bandeja(bando)
+	(bandeja[bando] as Array).clear()
+	if cobro > 0:
+		ganar(bando, cobro)
+	cartas_cambiadas.emit(bando)
+	return cobro
 
 
 static func venta_carta(id: String) -> int:

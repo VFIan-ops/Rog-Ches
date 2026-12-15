@@ -107,12 +107,21 @@ const RESERVA_SOBRE := 10   # oro que quiere seguir teniendo tras el sobre
 # Devuelve las cartas que le han salido.
 func comprar_sobre(c: Combate) -> Array[String]:
 	var eco: Economia = c.economia
+	_vaciar_bandeja(eco)
 	if c.acabado or not eco.hay_hueco_carta(bando) or rng.randf() > float(GANAS_SOBRE[dificultad]):
 		return []
 	for i: int in Tienda.HUECOS_SOBRE:
 		if tienda.sobres[i] != "" and int(eco.oro[bando]) - tienda.precio_sobre(i) >= RESERVA_SOBRE:
 			return c.comprar_sobre(i)
 	return []
+
+
+# Su bandeja: guarda las que caben y vende las demas.
+func _vaciar_bandeja(eco: Economia) -> void:
+	while not (eco.bandeja[bando] as Array).is_empty() and eco.sacar_de_bandeja(bando, 0):
+		pass
+	if not (eco.bandeja[bando] as Array).is_empty():
+		eco.vender_bandeja(bando)
 
 
 # Usa las cartas que puede (hasta el tope del turno), una tras otra

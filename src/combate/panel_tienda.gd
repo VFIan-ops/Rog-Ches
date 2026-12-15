@@ -375,8 +375,8 @@ func boton_cambiar() -> Button:
 func _comprar_sobre(i: int) -> void:
 	if combate.turno.bando != bando:
 		return
-	if not combate.economia.hay_hueco_carta(bando):
-		aviso.emit("NO TE CABEN MÁS CARTAS")
+	if not (combate.economia.bandeja[bando] as Array).is_empty():
+		aviso.emit("VACÍA LA BANDEJA ANTES DE ABRIR OTRO SOBRE")
 	else:
 		var sid: String = combate.tienda.sobres[i]
 		_comprado = (_sobres[i].get_node("Sobre") as TextureRect).get_global_rect()

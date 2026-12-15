@@ -20,6 +20,8 @@ const TABLERO := Rect2(165, 89, 480, 480)
 const TIENDA := Rect2(814, 54, 326, 258)
 const FICHA := Rect2(818, 318, 322, 266)
 const PASAR := Rect2(940, 596, 200, 36)
+# Las cartas que no caben: a la derecha del tablero, bajo los gambits rivales.
+const BANDEJA := Rect2(670, 466, 142, 130)
 # La pestana del inventario y, abierto, su cajon: sale de ella hacia arriba
 # y la tapa.
 const PESTANA := Rect2(150, 600, 500, 34)

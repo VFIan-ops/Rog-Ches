@@ -368,6 +368,42 @@ func prueba_usar_una_carta_se_ve() -> String:
 	return "bien" if usada and despues > antes else "usada %s, efectos %d -> %d" % [usada, antes, despues]
 
 
+# Lo que no cabe de un sobre va a la bandeja: se ve, no deja abrir otro y
+# VENDER la vacia.
+func prueba_la_bandeja_guarda_lo_que_no_cabe() -> String:
+	var esc: Node = _montar()
+	var c: Combate = esc.get("combate")
+	var eco: Economia = c.economia
+	eco.oro[Bando.BLANCAS] = 300
+	for i: int in Economia.HUECOS_CARTAS - 1:
+		eco.guardar_carta(Bando.BLANCAS, "cura")
+	c.tienda.sobres[0] = "stargazer"
+	c.tienda.sobres[1] = "starter_pack"
+	var tienda: PanelTienda = esc.get_node("HUD/Tienda")
+	tienda.call("_comprar_sobre", 0)
+	var bandeja: BandejaCartas = esc.get("bandeja")
+	var vista: bool = bandeja.visible and eco.bandeja[Bando.BLANCAS].size() == 2
+	tienda.call("_comprar_sobre", 1)
+	var otro: bool = c.tienda.sobres[1] == ""
+	bandeja.boton_vender().pressed.emit()
+	var vacia: bool = eco.bandeja[Bando.BLANCAS].is_empty() and not bandeja.visible
+	esc.free()
+	if not vista or otro:
+		return "se ve %s, abre otro %s" % [vista, otro]
+	return "bien" if vacia else "VENDER no la vacia"
+
+
+# Cada estado de una pieza lleva su placa, en orden.
+func prueba_las_placas_de_estado() -> String:
+	var p := Pieza.new("torre", Bando.BLANCAS)
+	p.veneno = 2
+	p.sangra = true
+	p.congelada = 1
+	p.bomba = 3
+	var lista: Array = EstadosVista.de(p)
+	return "bien" if lista == [["sangrado", 2], ["hielo", 1], ["bomba", 3]] else "placas %s" % [lista]
+
+
 # Los efectos de cartas de cada bando, en la barra: los que acaban antes
 # primero, con el simbolo de su clase.
 func prueba_los_efectos_salen_en_la_barra() -> String:

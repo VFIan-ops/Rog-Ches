@@ -931,6 +931,7 @@ HAS PERDIDO,YOU LOSE
 HAS VENCIDO A %s,YOU BEAT %s
 HAS VENCIDO A TODOS LOS JEFES,YOU BEAT EVERY BOSS
 HAZ CLIC EN UNA TECLA PARA CAMBIARLA,CLICK A KEY TO CHANGE IT
+HAZ SITIO EN EL INVENTARIO,MAKE ROOM IN YOUR INVENTORY
 "HAZ SITIO PARA %d CARTA%s
 ANTES DE USAR ESTA","MAKE ROOM FOR %d CARD%s
 BEFORE USING THIS ONE"
@@ -2147,6 +2148,7 @@ Uno de tus caballos se convierte en caballo guerrero.,Turn one of your knights i
 "Uno de tus caballos se convierte en caballo torre, que hace guardia como tus torres.",One of your knights becomes a rook knight that stands guard like your rooks.
 Uno de tus caballos se convierte en caballo torre.,Turn one of your knights into a rook knight.
 Usa una carta legendaria,Use a legendary card
+VACÍA LA BANDEJA ANTES DE ABRIR OTRO SOBRE,EMPTY THE TRAY BEFORE OPENING ANOTHER PACK
 VENCE A ESTE REY COMO JEFE O CÓMPRALO POR %s,BEAT THIS KING AS A BOSS OR BUY IT FOR %s
 VENCE A UN JEFE O COMPRA SU REY CON MEDALLAS (%d BLOQUEADOS),BEAT A BOSS OR BUY ITS KING WITH MEDALS (%d LOCKED)
 VENCE A UN JEFE PARA DESBLOQUEAR SU REY (%d BLOQUEADOS),BEAT A BOSS TO UNLOCK ITS KING (%d LOCKED)

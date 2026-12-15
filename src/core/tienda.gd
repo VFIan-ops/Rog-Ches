@@ -203,9 +203,9 @@ func precio_sobre(i: int) -> int:
 
 
 # Compra el sobre del hueco i. Devuelve las cartas que traia ([] si no se ha
-# podido: sin oro o sin un hueco de carta libre).
+# podido: sin oro o con cartas esperando en la bandeja).
 func comprar_sobre(i: int, eco: Economia, bando: String) -> Array[String]:
-	if i < 0 or i >= HUECOS_SOBRE or sobres[i] == "" or not eco.hay_hueco_carta(bando):
+	if i < 0 or i >= HUECOS_SOBRE or sobres[i] == "" or not (eco.bandeja[bando] as Array).is_empty():
 		return []
 	if not eco.pagar(bando, precio_sobre(i)):
 		return []
@@ -223,10 +223,10 @@ func abrir_sobre_gratis(eco: Economia, bando: String, id: String) -> Array[Strin
 	return cartas
 
 
+# Al inventario; las que no caben, a la bandeja.
 func _entregar(eco: Economia, bando: String, cartas: Array[String]) -> void:
 	for id: String in cartas:
-		if not eco.guardar_carta(bando, id):
-			eco.ganar(bando, Economia.venta_carta(id))   # no cabe: se vende sola
+		eco.guardar_o_apartar(bando, id)
 
 
 # Las cartas de un sobre: la primera con su garantia (rareza minima o una
