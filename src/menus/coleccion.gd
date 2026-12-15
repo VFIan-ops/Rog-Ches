@@ -396,6 +396,6 @@ static func nota(tipo: String, id: String) -> String:
 		"run":
 			return TranslationServer.translate("En tu run actual")
 		"especial":
-			return TranslationServer.translate("No sale en la tienda: lo dan las cartas")
+			return TranslationServer.translate("No sale en la tienda: lo dan las cartas y el Mercado Negro")
 	var precio: String = Encrucijada.txt_medallas(Progreso.precio(tipo, id), false).to_lower()
 	return TranslationServer.translate("Bloqueado: vence a este jefe o %s" if tipo == "rey" else "Bloqueado: %s en la tienda") % precio

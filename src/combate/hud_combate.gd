@@ -49,6 +49,11 @@ const LATE_ORO := 1.35                # lo que crece la moneda del contador al l
 var efectos: EfectosBarra
 var centro_tablero := Vector2.ZERO    # de donde salen las monedas si no se dice otra cosa
 var desde_oro := Vector2.ZERO         # y de donde salen las proximas (una captura, una venta)
+const MENSAJE_CORTO := 34
+const LETRA_MENSAJE := 28
+const LETRA_MENSAJE_LARGO := 18
+const LATIDOS := 3
+var _tw_oro: Tween
 var _oro_meta: int = -1               # el oro de verdad
 var _oro_visto: int = -1              # el que pone el contador (sin las monedas en el aire)
 var _partida: int = 0                 # sube con cada combate: las monedas de otro no cuentan
@@ -267,12 +272,32 @@ func _process(_delta: float) -> void:
 	_movs.modulate = Color.WHITE.lerp(LATE_AVISO, golpe)
 
 
+# El oro late en rojo: no te llega para eso.
+func latir_oro() -> void:
+	if _tw_oro != null and _tw_oro.is_valid():
+		_tw_oro.kill()
+	_oro.pivot_offset = _oro.size / 2.0
+	_tw_oro = create_tween()
+	for i: int in LATIDOS:
+		_tw_oro.tween_callback(func() -> void: _oro.modulate = Color("ff5a4a"))
+		_tw_oro.tween_property(_oro, "scale", Vector2.ONE * 1.25, 0.1)
+		_tw_oro.tween_property(_oro, "scale", Vector2.ONE, 0.16)
+	_tw_oro.tween_property(_oro, "modulate", Color.WHITE, 0.2)
+
+
 func boton_pasar() -> Button:
 	return _fin_turno
 
 
+# Una frase corta va en grande; las largas, mas pequenas (si no, tapan el
+# tablero) y el doble de tiempo.
 func mensaje(texto: String, segundos: float = 1.2) -> void:
-	_mensaje.text = tr(texto)
+	var dicho: String = tr(texto)
+	var largo: bool = dicho.length() > MENSAJE_CORTO
+	_mensaje.text = dicho
+	_mensaje.add_theme_font_size_override("font_size", LETRA_MENSAJE_LARGO if largo else LETRA_MENSAJE)
+	if largo:
+		segundos = maxf(segundos, 2.4)
 	if _tw_msg != null and _tw_msg.is_valid():
 		_tw_msg.kill()
 	_mensaje.modulate.a = 1.0

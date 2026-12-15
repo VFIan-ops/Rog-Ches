@@ -8,16 +8,25 @@ extends Control
 #  el canto de su balda y el cristal por encima de todo. Cada cosa echa su
 #  silueta en el fondo, como con luz de arriba a la izquierda, y una sombra
 #  de contacto bajo su base. Arriba, el titulo y el boton de cambiar el
-#  genero con su precio.
+#  genero con su precio. Lo que vuelve a mitad de precio lleva su letrero
+#  (CAIDO, DESERTOR) y la cifra en verde.
+#
+#  Con el MERCADO NEGRO abierto, los sobres se corren a la izquierda y en la
+#  tercera columna de abajo sale su trueque, sobre terciopelo negro y con lo
+#  que hay que entregar en vez del precio.
+#
+#  Las cortinas (CortinasTienda) tapan el genero mientras juega el rival y
+#  cada vez que cambia.
 #
 #  Compra en tiempo real, en tu turno, sin salir del combate (lo que separa
 #  RogChess de un ajedrez normal). Los botones son zonas sin dibujo: Hueco0
-#  a Hueco2 (piezas), los de Sobres y Reroll.
+#  a Hueco2 (piezas), los de Sobres, Trueque y Reroll.
 # =========================================================
 
 signal aviso(texto: String)
 signal encima(tipo: String, id: String)   # para la ficha; "" = nada
 
+const SIN_ORO := "NO TIENES ORO SUFICIENTE"
 const VITRINA := preload("res://assets/arte/combate/vitrina.png")
 const CRISTAL := preload("res://assets/arte/combate/cristal.png")
 const BOLSA := preload("res://assets/arte/combate/bolsa.png")
@@ -27,6 +36,7 @@ const COJINES := {
 	Rareza.EPICA: preload("res://assets/arte/combate/cojin_epica.png"),
 	Rareza.LEGENDARIA: preload("res://assets/arte/combate/cojin_legendaria.png"),
 }
+const COJIN_MERCADO := preload("res://assets/arte/combate/cojin_mercado.png")
 const REROLL: Array[Texture2D] = [
 	preload("res://assets/arte/combate/reroll_1.png"), preload("res://assets/arte/combate/reroll_2.png"),
 	preload("res://assets/arte/combate/reroll_3.png"), preload("res://assets/arte/combate/reroll_4.png"),
@@ -50,6 +60,7 @@ const REROLL_EN := Rect2(247, 8, 30, 30)       # centrado en la franja del titul
 const PRECIO_REROLL_X := 282.0                 # el precio, pegado a la derecha del boton
 const PIEZAS_X: Array[float] = [69.0, 163.0, 257.0]
 const SOBRES_X: Array[float] = [92.5, 233.5]
+const COLUMNA_TRUEQUE := Rect2(-44, 146.4, 88, 98)
 const COLUMNA_PIEZA := Rect2(-44, 49, 88, 98)   # x relativa a su centro
 const COLUMNA_SOBRE := Rect2(-52, 148, 104, 96)
 # Dentro de cada columna: el cojin, donde apoya la base de la pieza, donde
@@ -69,11 +80,20 @@ const SILUETA_DESPLAZA := Vector2(3.5, 1.0)
 const SILUETA := Color(0.06, 0.0, 0.02, 0.42)
 const CONTACTO := Color(0, 0, 0, 0.55)
 const APAGADO := Color(0.72, 0.7, 0.7)
+# Los letreros, arriba de su balda, y el precio de una oferta.
+const LETRERO := Rect2(0, 1, 88, 12)
+const EVENTO := {"caido": ["CAÍDO", Color("ff8a7a")], "desertor": ["DESERTOR", Color("ffb85c")]}
+const COLOR_MERCADO := Color("c9a8ff")
+const COLOR_OFERTA := Color("8cff8c")
+const ALTO_ENTREGA := 13.0
 
 var combate: Combate
 var bando: String = Bando.BLANCAS
 var _huecos: Array[Button] = []
 var _sobres: Array[Button] = []
+var _trueque: Button
+var _cortinas: CortinasTienda
+var _tapado: bool = false         # el genero ya es otro, pero aun no se ensena
 var _comprado := Rect2()          # el dibujo del sobre recien comprado
 var _reroll: Button
 var _precio_reroll: HBoxContainer
@@ -125,6 +145,7 @@ func _ready() -> void:
 		b.add_child(_capa("Cojin", COJIN, null))
 		_capas_de_pie(b, "Pieza")
 		_precio_en(b, CANTO_PIEZAS)
+		_letrero_en(b)
 		b.pressed.connect(_comprar.bind(i))
 		b.mouse_entered.connect(func() -> void: _encima_pieza(i))
 		_huecos.append(b)
@@ -140,10 +161,53 @@ func _ready() -> void:
 		b.pressed.connect(_comprar_sobre.bind(i))
 		b.mouse_entered.connect(func() -> void: _encima_sobre(i))
 		_sobres.append(b)
+	_montar_trueque()
+	_cortinas = CortinasTienda.new()
+	_cortinas.movidas.connect(_desvanecer_precios)
+	add_child(_cortinas)
 	var cristal := TextureRect.new()
 	cristal.texture = CRISTAL
 	cristal.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(cristal)
+
+
+func _montar_trueque() -> void:
+	_trueque = _columna("Trueque", COLUMNA_TRUEQUE, PIEZAS_X[2])
+	_trueque.add_child(_capa("Cojin", COJIN, COJIN_MERCADO))
+	_capas_de_pie(_trueque, "Pieza")
+	_letrero_en(_trueque)
+	_poner_letrero(_trueque, "MERCADO NEGRO", COLOR_MERCADO)
+	_precio_en(_trueque, CANTO_PIEZAS)
+	var precio: HBoxContainer = _trueque.get_node("Precio")
+	var entrega: TextureRect = precio.get_child(0)
+	entrega.name = "Entrega"
+	precio.move_child(entrega, 1)
+	(precio.get_node("Cifra") as Label).add_theme_color_override("font_color", COLOR_MERCADO)
+	_trueque.pressed.connect(_cambiar_en_mercado)
+	_trueque.mouse_entered.connect(func() -> void:
+		if combate != null and not combate.tienda.trueque.is_empty():
+			encima.emit("pieza", combate.tienda.trueque["recibes"]))
+
+
+func _letrero_en(b: Button) -> void:
+	var l := ArteCombate.rotulo("", 8)
+	l.name = "Letrero"
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_poner_en(l, b, LETRERO)
+
+
+func _poner_letrero(b: Button, texto: String, color: Color = Color.WHITE) -> void:
+	var l: Label = b.get_node("Letrero")
+	l.text = tr(texto) if texto != "" else ""
+	l.add_theme_color_override("font_color", color)
+
+
+# Los precios van en el canto, fuera de la cortina: se van con ella.
+func _desvanecer_precios() -> void:
+	for b: Button in _huecos:
+		(b.get_node("Precio") as Control).modulate.a = _cortinas.se_ve(0)
+	for b: Button in _sobres + [_trueque]:
+		(b.get_node("Precio") as Control).modulate.a = _cortinas.se_ve(1)
 
 
 # Un boton sin dibujo que ocupa la columna de una cosa de la vitrina.
@@ -234,12 +298,21 @@ func montar(c: Combate) -> void:
 	c.tienda.escaparate_cambiado.connect(refrescar)
 	c.economia.oro_cambiado.connect(func(_b: String, _o: int) -> void: refrescar())
 	c.economia.inventario_cambiado.connect(func(_b: String) -> void: refrescar())
-	c.turno_cambiado.connect(func(_n: int, _b: String) -> void: refrescar())
+	c.turno_cambiado.connect(func(_n: int, _b: String) -> void: _al_cambiar_turno())
+	_tapado = false
+	_al_cambiar_turno()
+
+
+func _al_cambiar_turno() -> void:
 	refrescar()
+	if combate.turno.bando == bando:
+		_cortinas.abrir()
+	else:
+		_cortinas.cerrar()
 
 
 func refrescar() -> void:
-	if combate == null:
+	if combate == null or _tapado:
 		return
 	var mi_turno: bool = combate.turno.bando == bando and not combate.acabado
 	for i: int in _huecos.size():
@@ -248,24 +321,47 @@ func refrescar() -> void:
 		var def: PiezaDef = Catalogo.pieza(id) if id != "" else null
 		(b.get_node("Cojin") as TextureRect).texture = COJINES[def.rareza if def != null else Rareza.COMUN]
 		_de_pie(b, "Pieza", TableroVista.textura_de(Pieza.new(id, bando)) if def != null else null, ASIENTO, Vector2.ONE * ESCALA_PIEZA)
-		_poner_precio(b, def.precio if def != null else -1)
+		var evento: Array = EVENTO.get(combate.tienda.evento_en(i), ["", Color.WHITE])
+		_poner_letrero(b, evento[0], evento[1])
+		_poner_precio(b, combate.tienda.precio(i) if def != null else -1, def != null and combate.tienda.precio(i) < def.precio)
 		b.disabled = def == null or not mi_turno
 		b.modulate = Color.WHITE if mi_turno else APAGADO
 	for i: int in _sobres.size():
 		var s: Button = _sobres[i]
 		var sid: String = combate.tienda.sobres[i]
 		var info: Array = SOBRES.get(sid, [sid, Rareza.COMUN])
+		s.position.x = (PIEZAS_X[i] if combate.tienda.mercado else SOBRES_X[i]) + COLUMNA_SOBRE.position.x
 		var tex: Texture2D = PanelTienda.textura_sobre(sid) if sid != "" else null
 		var k: float = ALTO_SOBRE / tex.get_height() if tex != null else 1.0
 		_de_pie(s, "Sobre", tex, SOBRE_ABAJO, Vector2(k * ESTRECHA_SOBRE, k))
 		_poner_luz(s, String(info[1]), tex)
-		_poner_precio(s, combate.tienda.precio_sobre(i) if sid != "" else -1)
+		_poner_precio(s, combate.tienda.precio_sobre(i) if sid != "" else -1,
+			sid != "" and combate.tienda.precio_sobre(i) < Catalogo.sobre(sid).precio)
 		s.tooltip_text = PanelTienda.nombre_sobre(sid) if sid != "" else ""
 		s.disabled = sid == "" or not mi_turno
 		s.modulate = Color.WHITE if mi_turno else APAGADO
+	_pintar_trueque(mi_turno)
 	(_precio_reroll.get_node("Cifra") as Label).text = str(combate.tienda.precio_reroll())
 	_reroll.disabled = not mi_turno
 	_reroll.modulate = Color.WHITE if mi_turno else APAGADO
+
+
+# El trueque del mercado: lo que recibes, de pie, y debajo lo que entregas.
+func _pintar_trueque(mi_turno: bool) -> void:
+	var t: Dictionary = combate.tienda.trueque
+	_trueque.visible = combate.tienda.mercado
+	_trueque.disabled = t.is_empty() or not mi_turno
+	_trueque.modulate = Color.WHITE if mi_turno else APAGADO
+	(_trueque.get_node("Precio") as Control).visible = not t.is_empty()
+	_de_pie(_trueque, "Pieza", TableroVista.textura_de(Pieza.new(t["recibes"], bando)) if not t.is_empty() else null, ASIENTO, Vector2.ONE * ESCALA_PIEZA)
+	_trueque.tooltip_text = ""
+	if t.is_empty():
+		return
+	(_trueque.get_node("Precio/Cifra") as Label).text = "%dx" % t["cuantas"]
+	var entrega: TextureRect = _trueque.get_node("Precio/Entrega")
+	entrega.texture = FichaCombate.recortar(TableroVista.textura_de(Pieza.new(t["entregas"], bando)))
+	entrega.custom_minimum_size = entrega.texture.get_size() * ALTO_ENTREGA / entrega.texture.get_height()
+	_trueque.tooltip_text = tr("Entregas %d: %s") % [t["cuantas"], tr(Catalogo.pieza(t["entregas"]).nombre)]
 
 
 # Pone el dibujo de una cosa de la vitrina de pie en base (el centro de
@@ -303,10 +399,13 @@ func _poner_luz(b: Button, r: String, tex: Texture2D) -> void:
 	luz.modulate = Color(LUZ[r] as Color, 0.75)
 
 
-func _poner_precio(b: Button, precio: int) -> void:
+# En verde si esta rebajado.
+func _poner_precio(b: Button, precio: int, rebajado: bool = false) -> void:
 	var p: HBoxContainer = b.get_node("Precio")
 	p.visible = precio >= 0
-	(p.get_node("Cifra") as Label).text = str(precio)
+	var cifra: Label = p.get_node("Cifra")
+	cifra.text = str(precio)
+	cifra.add_theme_color_override("font_color", COLOR_OFERTA if rebajado else ArteCombate.CREMA)
 
 
 # Donde estaba en la vitrina el sobre que se acaba de comprar (de ahi sale
@@ -341,25 +440,41 @@ func _encima_sobre(i: int) -> void:
 
 
 func _comprar(i: int) -> void:
-	if combate.turno.bando != bando:
+	if combate.turno.bando != bando or _tapado:
 		return
 	if not combate.economia.hay_hueco(bando):
 		aviso.emit("INVENTARIO LLENO")
 	else:
 		var tipo: String = combate.tienda.huecos[i]
 		if not combate.tienda.comprar(i, combate.economia, bando):
-			aviso.emit("NO TIENES ORO SUFICIENTE")
+			aviso.emit(SIN_ORO)
 		elif tipo != "":
 			var r: String = Catalogo.pieza(tipo).rareza
 			Sonido.efecto("comprar", "" if r == Rareza.COMUN else r)
 
 
-func _cambiar() -> void:
-	if combate.turno.bando != bando:
+func _cambiar_en_mercado() -> void:
+	if combate.turno.bando != bando or _tapado or combate.tienda.trueque.is_empty():
 		return
-	if not combate.tienda.reroll(combate.economia, bando, combate.turno.numero):
-		aviso.emit("NO TIENES ORO SUFICIENTE")
+	var r: String = Catalogo.pieza(combate.tienda.trueque["recibes"]).rareza
+	var pega: String = combate.cambiar_en_mercado()
+	if pega != "":
+		aviso.emit(pega)
 	else:
+		Sonido.efecto("comprar", "" if r == Rareza.COMUN else r)
+
+
+func _cambiar() -> void:
+	if combate.turno.bando != bando or _tapado:
+		return
+	_tapado = true
+	if not combate.tienda.reroll(combate.economia, bando, combate.turno.numero):
+		_tapado = false
+		aviso.emit(SIN_ORO)
+	else:
+		_cortinas.tapar(func() -> void:
+			_tapado = false
+			refrescar())
 		Sonido.efecto("cambiar_tienda")
 		# las flechas dan media vuelta
 		var tw := create_tween()
@@ -373,7 +488,7 @@ func boton_cambiar() -> Button:
 
 
 func _comprar_sobre(i: int) -> void:
-	if combate.turno.bando != bando:
+	if combate.turno.bando != bando or _tapado:
 		return
 	if not (combate.economia.bandeja[bando] as Array).is_empty():
 		aviso.emit("VACÍA LA BANDEJA ANTES DE ABRIR OTRO SOBRE")
@@ -381,6 +496,6 @@ func _comprar_sobre(i: int) -> void:
 		var sid: String = combate.tienda.sobres[i]
 		_comprado = (_sobres[i].get_node("Sobre") as TextureRect).get_global_rect()
 		if combate.comprar_sobre(i).is_empty():
-			aviso.emit("NO TIENES ORO SUFICIENTE")
+			aviso.emit(SIN_ORO)
 		else:
 			Sonido.efecto("comprar_sobre", String(SOBRES.get(sid, ["", Rareza.COMUN])[1]))

@@ -64,7 +64,7 @@
       pasa el turno, R cambia la tienda, TAB abre el inventario y cambia de
       pestaña, 1-6 eligen un hueco, A usa la carta abierta y S vende. Cada
       botón lleva dibujada su tecla y se cambian en Opciones > CONTROLES.
-    - **10i**: eventos de la tienda: Caído en combate y Desertor (una pieza
+    - ✅ **10i**: eventos de la tienda: Caído en combate y Desertor (una pieza
       caída vuelve a mitad de precio) y el mercado negro (un trueque de
       piezas tuyas por una mejor).
     - **10j**: los jefes con su puesta en escena: la presentación antes de

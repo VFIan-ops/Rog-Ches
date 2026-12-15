@@ -103,6 +103,10 @@ var fulgur: Dictionary = {Bando.BLANCAS: 0, Bando.NEGRAS: 0}
 var rey_caido_pendiente: Dictionary = {Bando.BLANCAS: false, Bando.NEGRAS: false}
 var extras_pendientes: Dictionary = {Bando.BLANCAS: 0, Bando.NEGRAS: 0}
 var cementerio: Dictionary = {Bando.BLANCAS: [], Bando.NEGRAS: []}
+# Lo que ha caido desde tu ultimo turno y si la tienda lo aprovecha (eventos y
+# mercado negro; el tutorial los quita).
+var bajas_ronda: Dictionary = {Bando.BLANCAS: [], Bando.NEGRAS: []}
+var eventos_tienda: bool = true
 var turnos_perdidos: Dictionary = {Bando.BLANCAS: 0, Bando.NEGRAS: 0}
 var tienda_rival: Tienda = null
 
@@ -128,6 +132,7 @@ func _al_perder_pieza(casilla: Vector2i, p: Pieza) -> void:
 	Gambits.al_perder(self, casilla, p)
 	if not p.es_rey():
 		(cementerio[p.bando] as Array).append(p.tipo)
+		(bajas_ronda[p.bando] as Array).append(p.tipo)
 	Cartas.al_perder(self, casilla, p)
 
 
@@ -540,7 +545,7 @@ func _al_empezar_turno() -> void:
 	economia.al_empezar_turno(bando)
 	Terreno.al_empezar_turno(self, bando)
 	if bando == Bando.BLANCAS:
-		tienda.al_empezar_turno_jugador(turno.numero)
+		_abrir_tienda()
 		if turno.numero > 1 and Habilidades.pasar_ronda(self) > 0:
 			Habilidades.revisar_cadenas(tablero)
 	Habilidades.al_empezar_turno(self, bando)
@@ -550,6 +555,30 @@ func _al_empezar_turno() -> void:
 	Cartas.al_empezar_turno(self, bando)
 	Gambits.al_empezar_turno(self, bando)
 	Reyes.resolver_pendientes(self)
+
+
+# El genero de este turno, con sus eventos y el mercado negro.
+func _abrir_tienda() -> void:
+	var avisos: PackedStringArray = []
+	if eventos_tienda:
+		tienda.tomar_eventos({"caido": bajas_ronda[Bando.BLANCAS], "desertor": bajas_ronda[Bando.NEGRAS]})
+		for hueco: int in tienda.ofertas:
+			var nombre: String = TranslationServer.translate(Catalogo.pieza(tienda.ofertas[hueco][1]).nombre).to_upper()
+			avisos.append(TranslationServer.translate("CAÍDO EN COMBATE: %s, A MITAD DE PRECIO" if tienda.ofertas[hueco][0] == "caido" else "DESERTOR: %s, A MITAD DE PRECIO") % nombre)
+		if Mercado.al_empezar_turno(self):
+			avisos.append(TranslationServer.translate("MERCADO NEGRO: CAMBIA PIEZAS POR OTRAS MEJORES"))
+	for b: String in bajas_ronda:
+		(bajas_ronda[b] as Array).clear()
+	tienda.al_empezar_turno_jugador(turno.numero)
+	if not avisos.is_empty():
+		aviso.emit("\n".join(avisos), Bando.BLANCAS)
+
+
+# El trueque del mercado negro. Devuelve "" o por que no se puede.
+func cambiar_en_mercado() -> String:
+	if acabado or turno.bando != Bando.BLANCAS:
+		return "NO ES TU TURNO"
+	return Mercado.cambiar(self)
 
 
 func _acabar(p_ganador: String, p_motivo: String) -> void:

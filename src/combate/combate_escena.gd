@@ -426,6 +426,7 @@ func nueva_partida(montaje: TableroEstado = null) -> void:
 		var campo: Dictionary = run.rival if run != null else ({} if modo_tutorial else campo_libre)
 		montaje = Montajes.campo(campo)
 	combate = Combate.new(montaje)
+	combate.eventos_tienda = not modo_tutorial
 	ia = IARival.new(dif)
 	if run != null:
 		ia.tienda.favoritas.assign(run.rival["favoritas"])
@@ -523,6 +524,8 @@ func es_jefe() -> bool:
 
 func _avisar_error(texto: String) -> void:
 	hud.mensaje(texto)
+	if texto == PanelTienda.SIN_ORO:
+		hud.latir_oro()
 	Sonido.efecto("error")
 
 
@@ -585,6 +588,8 @@ func _al_cambiar_turno(_n: int, bando: String) -> void:
 			_pasar_rival.call_deferred(combate)
 		else:
 			_mover_rival()
+	elif combate.tienda.mercado and bando == Bando.BLANCAS and not modo_tutorial:
+		Guia.mostrar(self, "mercado")
 
 
 func _pasar_rival(este: Combate) -> void:

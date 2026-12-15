@@ -15,8 +15,13 @@ extends RefCounted
 #  - SOBRES: dos huecos mas, que cambian con el escaparate. Que
 #    sobre sale va de la tabla de INICIO a la FINAL como las piezas;
 #    "theme_pack" es uno de los tematicos al azar. Al comprarlo las cartas van
-#    a tu inventario de cartas; las que no caben se venden solas. Solo salen
+#    a tu inventario de cartas; las que no caben, a la bandeja. Solo salen
 #    cartas que ya funcionan (Cartas.IMPLEMENTADAS).
+#  - EVENTOS: al empezar tu turno, una de las bajas de la ronda puede volver
+#    a la tienda a mitad de precio: CAIDO (la mas cara de las tuyas, en el
+#    primer hueco) y DESERTOR (la mas cara del rival, en el segundo). Aguanta
+#    los cambios de escaparate de ese turno.
+#  - El MERCADO NEGRO (Mercado): un trueque de piezas al lado de los sobres.
 # =========================================================
 
 signal escaparate_cambiado
@@ -38,6 +43,15 @@ var sobres: Array[String] = ["", ""]     # id de sobre, "" = comprado
 var descuento: float = 0.0
 var rebaja: int = 0
 var gratis: Array[bool] = [false, false, false]
+# Los eventos de este turno: hueco -> [evento, id de pieza].
+const EVENTO_HUECO := {"caido": 0, "desertor": 1}
+const EVENTO_PRECIO := 0.5
+const EVENTO_PROB := 0.10
+var ofertas: Dictionary = {}
+# El mercado negro: si esta abierto y su trueque ({} = ya hecho). Ver Mercado.
+var mercado: bool = false
+var trueque: Dictionary = {}
+var rng_eventos := RandomNumberGenerator.new()
 # Los sobres tiran de otro dado: asi no cambian las piezas de una semilla.
 var rng_sobres := RandomNumberGenerator.new()
 # Rival de la run: sus piezas favoritas salen mas a menudo y no
@@ -55,9 +69,11 @@ func _init(semilla: int = -1) -> void:
 	if semilla >= 0:
 		rng.seed = semilla
 		rng_sobres.seed = semilla + 7919
+		rng_eventos.seed = semilla + 104729
 	else:
 		rng.randomize()
 		rng_sobres.randomize()
+		rng_eventos.randomize()
 
 
 # Piezas que puede ofrecer: en tienda y con movimiento ya programado.
@@ -84,11 +100,29 @@ func tirar(ronda: int) -> void:
 		if gratis[i] and huecos[i] != "":
 			continue   # lo del Mercader espera a que lo compres
 		gratis[i] = false
-		huecos[i] = _sortear(ronda, vetadas)
+		huecos[i] = ofertas[i][1] if ofertas.has(i) else _sortear(ronda, vetadas)
 		vetadas.append(huecos[i])
 	for i: int in HUECOS_SOBRE:
 		sobres[i] = sobre_al_azar(ronda)
 	escaparate_cambiado.emit()
+
+
+# Las bajas de la ronda (evento -> tipos) que vuelven este turno.
+func tomar_eventos(bajas: Dictionary, probabilidad: float = EVENTO_PROB) -> void:
+	ofertas.clear()
+	for evento: String in EVENTO_HUECO:
+		var mejor: PiezaDef = null
+		for tipo: String in bajas.get(evento, []):
+			var p: PiezaDef = Catalogo.pieza(tipo)
+			if p != null and p.en_tienda and (mejor == null or p.precio > mejor.precio):
+				mejor = p
+		if mejor != null and rng_eventos.randf() < probabilidad:
+			ofertas[EVENTO_HUECO[evento]] = [evento, mejor.id]
+
+
+# El evento de lo que hay en ese hueco, o "".
+func evento_en(i: int) -> String:
+	return ofertas[i][0] if ofertas.has(i) and huecos[i] == ofertas[i][1] and not gratis[i] else ""
 
 
 func al_empezar_turno_jugador(ronda: int) -> void:
@@ -100,7 +134,7 @@ func precio(i: int) -> int:
 	var p: PiezaDef = Catalogo.pieza(huecos[i]) if huecos[i] != "" else null
 	if p == null or gratis[i]:
 		return 0
-	return rebajado(p.precio)
+	return rebajado(ceili(p.precio * EVENTO_PRECIO) if evento_en(i) != "" else p.precio)
 
 
 func rebajado(precio_base: int) -> int:
@@ -122,6 +156,8 @@ func comprar(i: int, eco: Economia, bando: String) -> bool:
 		return false
 	if not eco.comprar(bando, huecos[i], precio(i)):
 		return false
+	if evento_en(i) != "":
+		ofertas.erase(i)
 	huecos[i] = ""
 	gratis[i] = false
 	escaparate_cambiado.emit()
