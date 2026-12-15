@@ -22,6 +22,7 @@ extends Control
 
 const COMBATE := "res://src/combate/combate.tscn"
 const COLECCION := "res://src/menus/coleccion.tscn"
+const BOTON_COLECCION := Rect2(908, 40, 48, 48)   # junto a las medallas
 const MENU := "res://src/menus/menu_principal.tscn"
 
 const TIPO := {"carta": ["CARTA", "CARTAS"], "pieza": ["PIEZA", "PIEZAS"], "gambit": ["GAMBIT", "GAMBITS"]}
@@ -93,6 +94,7 @@ func refrescar() -> void:
 		vista = VistaCamino.new(self, run)
 	vista.name = "Vista"
 	add_child(vista)
+	vista.add_child(BotonColeccion.new(BOTON_COLECCION, 10.0))
 	if vista is VistaJefe and _presentado != run.jefe:
 		_presentado = run.jefe
 		(vista as VistaJefe).entrar()

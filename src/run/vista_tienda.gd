@@ -51,7 +51,7 @@ func _oferta(o: Dictionary, i: int) -> Control:
 	var caja := Control.new()
 	caja.name = "Oferta%d" % i
 	caja.custom_minimum_size = EXPOSITOR
-	caja.tooltip_text = "%s\n%s" % [tr(String(f["nombre"])).to_upper(), tr(String(f["texto"]))]
+	caja.tooltip_text = Ui.nota("%s\n%s" % [tr(String(f["nombre"])).to_upper(), tr(String(f["texto"]))])
 	ArteRun.imagen(caja, ArteRun.EXPOSITOR, Rect2(Vector2.ZERO, EXPOSITOR))
 	var que: String = tr("REY DE NIVEL %d") % Catalogo.rey(id).nivel if tipo == "rey" else tr(Encrucijada.cosa(tipo, rareza, false))
 	ArteRun.rotulo(caja, que, Rect2(28, 26, 134, 20), 13, Rareza.COLOR.get(rareza, Ui.ORO))

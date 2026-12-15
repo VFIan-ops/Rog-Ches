@@ -25,6 +25,8 @@ extends Control
 #  tuyo lo equipa. Las piezas especiales no salen: no se pueden preparar.
 # =========================================================
 
+signal cerrada
+
 const MENU := "res://src/menus/menu_principal.tscn"
 const COMBATE := "res://src/combate/combate.tscn"
 const PESTANAS := ["rey", "pieza", "carta", "gambit"]
@@ -45,6 +47,7 @@ static var pestana: String = "rey"
 static var rareza_cartas: String = Rareza.COMUN
 # La abre la Encrucijada al elegir rival: se prepara el combate.
 static var preparando: bool = false
+var encima: bool = false     # abierta sobre otra pantalla (BotonColeccion): volver la cierra
 
 var seleccion: String = ""
 var _carta_fijada: bool = false
@@ -56,7 +59,8 @@ var _botones_pestana: Dictionary = {}
 
 
 func _ready() -> void:
-	Sonido.musica("coleccion")
+	if not encima:
+		Sonido.musica("coleccion")
 	if not Progreso.cargado:
 		Progreso.cargar()
 	if preparando and (EstadoRun.actual == null or EstadoRun.actual.rival.is_empty()):
@@ -142,10 +146,14 @@ func _boton_placa(texto: String, al_pulsar: Callable, nombre: String, caja: Rect
 # Esc vuelve, salvo preparando: el rival ya esta elegido.
 func _unhandled_input(ev: InputEvent) -> void:
 	if ev is InputEventKey and ev.pressed and (ev as InputEventKey).keycode == KEY_ESCAPE and not preparando:
+		get_viewport().set_input_as_handled()
 		volver()
 
 
 func volver() -> void:
+	if encima:
+		cerrada.emit()
+		return
 	Ui.ir_a(self, MENU)
 
 

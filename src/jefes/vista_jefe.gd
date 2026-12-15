@@ -74,7 +74,7 @@ func _cabecera() -> void:
 		Forma.texto(String(jefe.get("forma", Forma.CUADRADO)), int(jefe.get("lado", 8)), true),
 		tr("JUEGA EN %s") % tr(VistaCamino.NOMBRE_DIFICULTAD[int(jefe["dificultad"])])], Rect2(62, 118, 900, 22), 15, VistaCamino.VERDE_CAMPO)
 	campo.name = "Campo"
-	campo.tooltip_text = tr(Terreno.texto(terreno))
+	campo.tooltip_text = Ui.nota(tr(Terreno.texto(terreno)))
 	campo.mouse_filter = Control.MOUSE_FILTER_PASS
 
 
@@ -104,7 +104,7 @@ func _ejercito() -> void:
 	var piezas: Array[Control] = []
 	for p: String in jefe["favoritas"]:
 		var d := ArteRun.dibujo("pieza", p, 64)
-		d.tooltip_text = tr(Catalogo.pieza(p).nombre).to_upper() + "\n" + tr(Catalogo.pieza(p).descripcion)
+		d.tooltip_text = Ui.nota(tr(Catalogo.pieza(p).nombre).to_upper() + "\n" + tr(Catalogo.pieza(p).descripcion))
 		piezas.append(d)
 	_bloque("Piezas favoritas", 20, piezas)
 	var gambits: Array[Control] = []

@@ -74,7 +74,7 @@ func _objeto(it: Dictionary, i: int, draft: bool) -> Button:
 	b.custom_minimum_size = SOPORTE
 	b.focus_mode = Control.FOCUS_NONE
 	b.toggle_mode = draft
-	b.tooltip_text = "%s\n%s" % [tr(String(f["nombre"])).to_upper(), tr(String(f["texto"]))]
+	b.tooltip_text = Ui.nota("%s\n%s" % [tr(String(f["nombre"])).to_upper(), tr(String(f["texto"]))])
 	for estado: String in ["normal", "hover", "pressed", "hover_pressed", "disabled", "focus"]:
 		b.add_theme_stylebox_override(estado, StyleBoxEmpty.new())
 	ArteRun.imagen(b, ArteRun.SOPORTE, Rect2(Vector2.ZERO, SOPORTE))
@@ -82,7 +82,7 @@ func _objeto(it: Dictionary, i: int, draft: bool) -> Button:
 	var d: Control = ArteRun.dibujo(tipo, id, 120)
 	d.position = (DIBUJO.position + (DIBUJO.size - d.size) / 2.0).round()
 	b.add_child(d)
-	ArteRun.rotulo(b, tr(String(f["nombre"])).to_upper(), Rect2(22, 218, 156, 34), 15, Ui.CREMA, true)
+	ArteRun.rotulo(b, tr(String(f["nombre"])).to_upper(), Rect2(22, 231, 156, 34), 15, Ui.CREMA, true)
 	if draft:
 		b.toggled.connect(_marcar.bind(i, b))
 	b.mouse_entered.connect(func() -> void: if not b.button_pressed: b.modulate = Ui.BRILLO)

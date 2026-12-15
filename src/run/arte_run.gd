@@ -95,8 +95,8 @@ static func icono(tex: Texture2D, tam: Vector2, nota: String = "") -> TextureRec
 	t.custom_minimum_size = tam
 	t.size = tam
 	t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	t.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
-	t.tooltip_text = nota
+	t.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	t.tooltip_text = Ui.nota(nota)
 	t.mouse_filter = Control.MOUSE_FILTER_PASS if nota != "" else Control.MOUSE_FILTER_IGNORE
 	return t
 

@@ -286,7 +286,7 @@ func _montar_campo_libre() -> void:
 	elige_terreno = _desplegable(col, "TERRENO", ids, nombres, String(campo_libre.get("terreno", Terreno.LLANURA)))
 	elige_terreno.add_theme_font_size_override("font_size", 12)   # FORTALEZA ABANDONADA, sin partir palabras
 	for i: int in ids.size():
-		elige_terreno.set_item_tooltip(i, tr(Terreno.texto(ids[i])))
+		elige_terreno.set_item_tooltip(i, Ui.nota(tr(Terreno.texto(ids[i]))))
 	ids = []
 	nombres = []
 	for lado: int in Forma.LADOS:
@@ -376,7 +376,7 @@ func _opcion_rey(col: VBoxContainer, titulo: String, actual: String) -> OptionBu
 	var o: OptionButton = _desplegable(col, titulo, ids, nombres, actual)
 	for i: int in ids.size():
 		var def: ReyDef = Catalogo.rey(ids[i])
-		o.set_item_tooltip(i, "%s\n%s" % [tr(def.movimiento_txt), tr(def.pasiva_txt)])
+		o.set_item_tooltip(i, Ui.nota("%s\n%s" % [tr(def.movimiento_txt), tr(def.pasiva_txt)]))
 	return o
 
 

@@ -69,7 +69,7 @@ func _cartel_jefe() -> void:
 	var c := ArteRun.cartel(self, "%s %s\n%s" % [tr("JEFE %d:") % run.nivel_jefe, tr(jefe.nombre).to_upper(), linea], PLACA_JEFE, 17, Ui.ORO)
 	c.name = "Jefe"
 	c.z_index = 1
-	c.tooltip_text = tr(jefe.pasiva_txt)
+	c.tooltip_text = Ui.nota(tr(jefe.pasiva_txt))
 	c.mouse_filter = Control.MOUSE_FILTER_STOP
 	c.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	c.mouse_entered.connect(func() -> void:
@@ -104,7 +104,7 @@ func _montar_fichas() -> void:
 	base.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(base)
 	var rey := ArteRun.imagen(self, Encrucijada.textura_rey(run.rey, Bando.BLANCAS), Rect2(BASE - Vector2(16, 4), Vector2(32, 34)), "TuRey")
-	rey.tooltip_text = tr(Catalogo.rey(run.rey).nombre).to_upper()
+	rey.tooltip_text = Ui.nota(tr(Catalogo.rey(run.rey).nombre).to_upper())
 	rey.mouse_filter = Control.MOUSE_FILTER_PASS
 	_camino.jugador = BASE - Vector2(0, 10)
 	_camino.jefe = Vector2(PLACA_JEFE.get_center().x, PLACA_JEFE.end.y)
@@ -157,7 +157,7 @@ func _ficha(r: Dictionary, i: int) -> Button:
 	if (r["gambits"] as Array).is_empty():
 		nota.append(tr("SIN GAMBITS"))
 	nota.append(recompensa)
-	b.tooltip_text = "\n".join(nota)
+	b.tooltip_text = Ui.nota("\n".join(nota))
 	return b
 
 

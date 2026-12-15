@@ -88,7 +88,7 @@ func _boton_rey(id: String) -> Button:
 	b.focus_mode = Control.FOCUS_NONE
 	b.toggle_mode = true
 	b.button_pressed = id == Encrucijada.rey_elegido
-	b.tooltip_text = "%s\n%s" % [tr(def.movimiento_txt), tr(def.pasiva_txt)]
+	b.tooltip_text = Ui.nota("%s\n%s" % [tr(def.movimiento_txt), tr(def.pasiva_txt)])
 	Ui.marco_dorado(b)
 	b.pressed.connect(enc.elegir_rey.bind(id))
 	ArteRun.imagen(b, Encrucijada.textura_rey(id, Bando.BLANCAS), Rect2(24, 10, 72, 86))
@@ -145,7 +145,7 @@ func _parar(i: int, id: String, reloj: Timer) -> void:
 	_parados = i + 1
 	var def: PiezaDef = Catalogo.pieza(id)
 	_rodillos[i].poner(def.rareza, TableroVista.textura_de(Pieza.new(id, Bando.BLANCAS)))
-	_rodillos[i].tooltip_text = "%s\n%s" % [tr(def.nombre).to_upper(), tr(def.descripcion)]
+	_rodillos[i].tooltip_text = Ui.nota("%s\n%s" % [tr(def.nombre).to_upper(), tr(def.descripcion)])
 	_rodillos[i].mouse_filter = Control.MOUSE_FILTER_PASS
 	var nombre := ArteRun.rotulo(self, tr(def.nombre).to_upper(), Rect2(_rodillos[i].position.x - 8, MAQUINA_EN.y + 312, 106, 36), 14, Rareza.COLOR[def.rareza], true)
 	nombre.name = "Nombre%d" % i
@@ -195,7 +195,7 @@ func _repartir(mazo: Array[String]) -> void:
 			c.size = c.custom_minimum_size
 			c.position = Vector2(532 + k * 66, y)
 			c.poner(r, Arte.carta(de_esta[k]), "lamina")
-			c.tooltip_text = tr(Catalogo.carta(de_esta[k]).nombre).to_upper()
+			c.tooltip_text = Ui.nota(tr(Catalogo.carta(de_esta[k]).nombre).to_upper())
 			c.mouse_filter = Control.MOUSE_FILTER_PASS
 			c.modulate.a = 0.0
 			cartas.add_child(c)

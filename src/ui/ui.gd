@@ -21,6 +21,7 @@ const TEX_PIEDRA_PULSADO := preload("res://assets/arte/interfaz/menu/boton_piedr
 const TEX_MARCO := preload("res://assets/arte/interfaz/marco_dorado.png")
 const TEX_FONDO := preload("res://assets/arte/interfaz/fondo_pantalla.webp")
 const TEX_MEDALLA := preload("res://assets/arte/interfaz/medalla.png")
+const LETRAS_NOTA := 52                    # por linea, en las notas del raton
 const BRILLO := Color(1.3, 1.2, 1.05)      # al pasar el raton
 const MARCADO := Color(1.6, 1.35, 0.9)     # lo elegido, que se vea a la primera
 const GRIS := Color(0.55, 0.5, 0.5)        # desactivado
@@ -34,6 +35,22 @@ static func texto(t: String, tam: int, color: Color, centrado: bool = false) -> 
 	if centrado:
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	return l
+
+
+# Una nota para el raton (tooltip_text), partida en lineas: Godot las pone
+# en una sola, que puede ser mas ancha que la pantalla.
+static func nota(t: String) -> String:
+	var lineas: Array[String] = []
+	for parrafo: String in t.split("\n"):
+		var linea: String = ""
+		for palabra: String in parrafo.split(" "):
+			if linea != "" and linea.length() + palabra.length() >= LETRAS_NOTA:
+				lineas.append(linea)
+				linea = palabra
+			else:
+				linea = palabra if linea == "" else linea + " " + palabra
+		lineas.append(linea)
+	return "\n".join(lineas)
 
 
 static func boton(t: String, al_pulsar: Callable, nombre: String) -> Button:
