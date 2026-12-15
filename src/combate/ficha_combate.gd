@@ -57,7 +57,7 @@ func _ready() -> void:
 	_icono = TextureRect.new()
 	_icono.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_icono.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	_icono.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	_icono.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	_icono.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_poner_en(_icono, Rect2(ICONO.get_center() - Vector2.ONE * ICONO_LADO / 2.0, Vector2.ONE * ICONO_LADO))
 	_nombre = ArteCombate.rotulo("", 16, ArteCombate.CREMA, 2)

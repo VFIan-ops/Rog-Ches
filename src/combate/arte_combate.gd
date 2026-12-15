@@ -15,7 +15,6 @@ const MADERA := preload("res://assets/arte/combate/madera.png")
 const MARCO_FINO := preload("res://assets/arte/combate/marco_fino.png")
 const PLACA := preload("res://assets/arte/combate/placa.png")
 const MONEDA := preload("res://assets/arte/combate/moneda.png")
-const MONEDA_CHICA := preload("res://assets/arte/combate/moneda_chica.png")
 const ENGRANAJE := preload("res://assets/arte/combate/engranaje.png")
 const ICONO_PIEZA := preload("res://assets/arte/combate/icono_pieza.png")
 const ICONO_CARTA := preload("res://assets/arte/combate/icono_carta.png")
@@ -26,6 +25,13 @@ const VERDE := Color("8fd98f")
 const GRIS := Color("a08f78")
 const ORO := Color("ffd166")
 const BRILLO := Color(1.16, 1.16, 1.08)
+# Los dibujos con detalle que se ven pequenos (los sobres, la bolsa de la
+# tienda, los emblemas de los gambits, los iconos) van a 3 veces su tamano en
+# 1152x640 y se dibujan a un tercio: la pantalla suele verse a 2 o 3 veces ese
+# tamano y, ampliados, se emborronan.
+const DETALLE := 3.0
+const ALTO_MONEDA := 16.0            # la de la barra
+const ALTO_MONEDA_PRECIO := 9.0      # la de los precios de la tienda
 
 static var _espaciada: FontVariation
 
@@ -124,6 +130,20 @@ static func texto(t: String, tam: int, color: Color = CREMA) -> Label:
 	return l
 
 
+# Un icono con detalle (ver DETALLE) de alto pixeles en 1152x640, reducido
+# con suavidad. Su tamano va en el minimo, para las filas.
+static func icono(tex: Texture2D, alto: float) -> TextureRect:
+	var t := TextureRect.new()
+	t.texture = tex
+	t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	t.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	t.custom_minimum_size = Vector2(roundf(tex.get_width() * alto / tex.get_height()), alto)
+	t.size = t.custom_minimum_size
+	return t
+
+
 # Un precio de la tienda: la moneda pequena y la cifra, en fila y centradas.
 # La cifra baja un pixel para quedar a la altura de la moneda.
 static func precio() -> HBoxContainer:
@@ -132,10 +152,8 @@ static func precio() -> HBoxContainer:
 	fila.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	fila.add_theme_constant_override("separation", 2)
 	fila.alignment = BoxContainer.ALIGNMENT_CENTER
-	var m := TextureRect.new()
-	m.texture = MONEDA_CHICA
-	m.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
-	m.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var m := icono(MONEDA, ALTO_MONEDA_PRECIO)
+	m.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	fila.add_child(m)
 	var l := rotulo("", 8)
 	l.name = "Cifra"

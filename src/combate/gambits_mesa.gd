@@ -101,7 +101,8 @@ func _ready() -> void:
 		var moneda := TextureRect.new()
 		moneda.name = "Moneda"
 		moneda.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		moneda.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR   # crece a escala no entera
+		moneda.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		moneda.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS   # reducida y creciendo
 		b.add_child(moneda)
 		add_child(b)
 		_huecos.append(b)
@@ -135,7 +136,7 @@ func poner(ids: Array, huecos: int, anulados: Array) -> void:
 		var moneda: TextureRect = b.get_node("Moneda")
 		moneda.texture = Arte.gambit_hueco(id) if id != "" else null
 		if moneda.texture != null:
-			moneda.size = moneda.texture.get_size()
+			moneda.size = moneda.texture.get_size() / ArteCombate.DETALLE
 			moneda.position = (CENTRO_HUECO - moneda.size / 2.0).round()
 			moneda.pivot_offset = moneda.size / 2.0
 		moneda.modulate = APAGADO if id in anulados else Color.WHITE

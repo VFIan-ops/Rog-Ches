@@ -134,7 +134,9 @@ offset_top = 13.0
 offset_right = 1100.0
 offset_bottom = 29.0
 mouse_filter = 2
+texture_filter = 4
 texture = ExtResource("9_mon")
+expand_mode = 1
 
 [node name="Oro" type="Label" parent="HUD/Barra"]
 unique_name_in_owner = true

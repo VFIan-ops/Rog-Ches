@@ -89,11 +89,9 @@ func _ready() -> void:
 	fondo.texture = VITRINA
 	fondo.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(fondo)
-	var bolsa := TextureRect.new()
-	bolsa.texture = BOLSA
-	bolsa.position = BOLSA_EN
-	bolsa.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(bolsa)
+	var bolsa := _capa("Bolsa", Rect2(), BOLSA)
+	bolsa.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	_poner_en(bolsa, self, Rect2(BOLSA_EN, BOLSA.get_size() / ArteCombate.DETALLE))
 	var titulo := ArteCombate.rotulo("TIENDA", 15)
 	titulo.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_poner_en(titulo, self, TITULO)
@@ -182,8 +180,10 @@ func _capas_de_pie(b: Button, nombre: String) -> void:
 	contacto.modulate = CONTACTO
 	b.add_child(contacto)
 	var dibujo := _capa(nombre, Rect2(), null)
-	dibujo.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR   # las piezas, reducidas
 	b.add_child(dibujo)
+	# las piezas y los sobres van reducidos
+	for n: TextureRect in [silueta, dibujo]:
+		n.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 
 
 func _precio_en(b: Button, y: float) -> void:
@@ -251,7 +251,7 @@ func refrescar() -> void:
 		var sid: String = combate.tienda.sobres[i]
 		var info: Array = SOBRES.get(sid, [sid, Rareza.COMUN])
 		var tex: Texture2D = PanelTienda.textura_sobre(sid) if sid != "" else null
-		_de_pie(s, "Sobre", tex, SOBRE_ABAJO, 1.0)
+		_de_pie(s, "Sobre", tex, SOBRE_ABAJO, 1.0 / ArteCombate.DETALLE)
 		_poner_luz(s, String(info[1]), tex)
 		_poner_precio(s, combate.tienda.precio_sobre(i) if sid != "" else -1)
 		s.tooltip_text = PanelTienda.nombre_sobre(sid) if sid != "" else ""

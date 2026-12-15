@@ -80,12 +80,10 @@ func _montar_lengueta() -> void:
 
 # Un icono y, a su lado, cuantos llevas.
 func _cuenta(icono: Texture2D, x: float) -> Label:
-	var t := TextureRect.new()
-	t.texture = icono
-	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_poner_en(t, _lengueta, Rect2(Vector2(x, roundf((size.y - icono.get_height()) / 2.0)), icono.get_size()))
+	var t := ArteCombate.icono(icono, icono.get_height() / ArteCombate.DETALLE)
+	_poner_en(t, _lengueta, Rect2(Vector2(x, roundf((size.y - t.size.y) / 2.0)), t.size))
 	var l := _rotulo("")
-	_poner_en(l, _lengueta, Rect2(x + icono.get_width() + 5.0, 0, 40, size.y))
+	_poner_en(l, _lengueta, Rect2(x + t.size.x + 5.0, 0, 40, size.y))
 	return l
 
 
@@ -170,11 +168,8 @@ func _pestana(p: String, texto: String, icono: Texture2D) -> Button:
 	fila.add_theme_constant_override("separation", 3)
 	fila.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	b.add_child(fila)
-	var t := TextureRect.new()
-	t.texture = icono
-	t.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+	var t := ArteCombate.icono(icono, icono.get_height() / ArteCombate.DETALLE)
 	t.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	fila.add_child(t)
 	var l := ArteCombate.texto(texto, 12)
 	l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
