@@ -6,10 +6,13 @@ extends Node2D
 #  Combate que jugadas valen y le pasa la elegida.
 #
 #  Las casillas, las marcas y la tormenta se pintan en _draw (una llamada,
-#  sin un nodo por casilla). Las piezas son Sprite2D hijos, para poder
-#  animarlas; van en un nodo con y_sort para que la de delante tape a la de
-#  detras, que en estos sprites altos se nota. Encima de las piezas va otra
-#  capa ("Marcas") con los estados (veneno, hielo, cadenas, contadores) y los
+#  sin un nodo por casilla); la marca de una jugada ocupa la casilla entera.
+#  Las piezas son Sprite2D hijos, para poder animarlas; van en un nodo con
+#  y_sort para que, al cruzarse en una animacion, la de delante tape a la de
+#  detras. Cada pieza cabe en su casilla: apoya cerca del borde de abajo y,
+#  si es de las altas (el rey, los reyes de clase...), se encoge lo justo
+#  para no asomar por arriba (_encajar). Encima de las piezas va otra capa
+#  ("Marcas") con los estados (veneno, hielo, cadenas, contadores) y los
 #  objetivos de las acciones de habilidad.
 # =========================================================
 
@@ -20,8 +23,11 @@ signal carta_pide_segundo    # Duelo, Intercambio...: ya tiene la primera casill
 signal encima(casilla: Vector2i)   # el raton pasa a otra casilla (SIN_CASILLA = fuera)
 
 const LADO := 60
-const ESCALA_PIEZA := 0.52          # tamano del sprite dentro de la casilla
-const BASE_PIEZA := 54.0            # altura, dentro de la casilla, donde apoya la pieza
+const ESCALA_PIEZA := 0.52          # tamano de las piezas, si caben en su casilla
+const SUELO := 4.0                  # de la base de la pieza al borde de abajo de la casilla
+const TECHO := 2.0                  # lo que queda, como poco, sobre la pieza mas alta
+const ALFA_MARCA := 0.9             # marcas de las jugadas: casi opacas...
+const ALFA_MARCA_TERRENO := 0.6     # ...salvo donde hay terreno, que se tiene que ver
 const DURACION_JUGADA := 0.18
 const SIN_CASILLA := Vector2i(-1, -1)
 
@@ -402,7 +408,8 @@ func _draw() -> void:
 		draw_rect(r.grow(-3), COLOR_CARTA, false, 2.0)
 	for c: Vector2i in _jugadas:
 		var tex: Texture2D = TEX_COMER if t.hay_pieza(c) and not oculta(c) else TEX_MOVER
-		draw_texture_rect(tex, Rect2(origen(c) + Vector2(16, 16), Vector2(32, 32)), false, Color(1, 1, 1, 0.75))
+		var alfa: float = ALFA_MARCA_TERRENO if campo.has(c) or Terreno.en_volcan(t, c) else ALFA_MARCA
+		draw_texture_rect(tex, Rect2(origen(c), Vector2(LADO, LADO)), false, Color(1, 1, 1, alfa))
 
 
 # Estados y acciones, encima de las piezas.
@@ -536,20 +543,58 @@ func _textura_vista(p: Pieza) -> Texture2D:
 	return textura_de(p, _rey_de(p))
 
 
+# Donde apoya la pieza de 'c': en el centro, cerca del borde de abajo.
 func _pos_pieza(c: Vector2i) -> Vector2:
-	return origen(c) + Vector2(LADO / 2.0, BASE_PIEZA)
+	return origen(c) + Vector2(LADO / 2.0, LADO - SUELO)
 
 
 func _crear_sprite(c: Vector2i, p: Pieza) -> void:
 	var s := Sprite2D.new()
 	s.texture = _textura_vista(p)
-	s.scale = Vector2(ESCALA_PIEZA, ESCALA_PIEZA)
-	# El sprite apoya en su borde de abajo: asi la y_sort ordena por la base.
-	if s.texture != null:
-		s.offset = Vector2(0, -s.texture.get_height() / 2.0)
+	_encajar(s)
 	s.position = _pos_pieza(c)
 	_capa_piezas.add_child(s)
 	_sprites[c] = s
+
+
+# Lo que se ve de cada dibujo (sin el aire transparente de alrededor), por
+# textura. Se mira una vez.
+static var _partes_visibles: Dictionary = {}   # ruta -> Rect2
+
+
+static func parte_visible(tex: Texture2D) -> Rect2:
+	var clave: String = tex.resource_path if tex.resource_path != "" else str(tex.get_instance_id())
+	if _partes_visibles.has(clave):
+		return _partes_visibles[clave]
+	var parte := Rect2(Vector2.ZERO, tex.get_size())
+	var img: Image = tex.get_image()
+	if img != null and not img.is_empty():
+		var usada: Rect2i = img.get_used_rect()
+		if usada.has_area():
+			parte = Rect2(usada)
+	_partes_visibles[clave] = parte
+	return parte
+
+
+# La escala de una pieza de ese tamano visible: la de siempre si cabe en la
+# casilla; si no, la justa para que quepa.
+static func escala_para(visible: Vector2) -> float:
+	var alto: float = LADO - SUELO - TECHO
+	var ancho: float = LADO - 2.0 * TECHO
+	return minf(ESCALA_PIEZA, minf(alto / visible.y, ancho / visible.x))
+
+
+# Escala el sprite para que quepa y lo apoya: su origen queda en la base de
+# lo que se ve, en el centro de su caja (asi la y_sort ordena por la base).
+func _encajar(s: Sprite2D) -> void:
+	Fx.parar_rebote(s)
+	if s.texture == null:
+		s.offset = Vector2.ZERO
+		return
+	var parte: Rect2 = parte_visible(s.texture)
+	var e: float = escala_para(parte.size)
+	s.scale = Vector2(e, e)
+	s.offset = Vector2(0, s.texture.get_height() / 2.0 - parte.end.y)
 
 
 # Llega antes que _al_mover: el sprite de 'c' aun es el de la victima.
@@ -625,7 +670,8 @@ func _al_coronar(c: Vector2i, p: Pieza) -> void:
 	var s: Sprite2D = sprite_en(c)
 	if s != null:
 		s.texture = _textura_vista(p)
-		s.offset = Vector2(0, -s.texture.get_height() / 2.0) if s.texture != null else Vector2.ZERO
+		_encajar(s)   # la nueva puede ser mas alta (el arconte)
+		Fx.rebote(s, DURACION_JUGADA)
 
 
 # La tormenta cierra un anillo: las casillas se iluminan de morado y el

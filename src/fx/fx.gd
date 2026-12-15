@@ -11,6 +11,7 @@ extends RefCounted
 #      Fx.destello(capa, rect, color)    rectangulo que se apaga (casilla)
 #      Fx.temblor(nodo, fuerza)          sacude un nodo y lo deja donde estaba
 #      Fx.rebote(sprite)                 la pieza "aterriza" (se aplasta un poco)
+#      Fx.parar_rebote(sprite)           lo corta y la deja en su tamano
 #
 #  Todo dura menos de un segundo y no bloquea nada: el juego no espera a los
 #  efectos. Fx.temblores = false (Opciones) apaga los temblores.
@@ -99,16 +100,37 @@ static func temblor(nodo: Node2D, fuerza: float = 6.0, segundos: float = 0.3) ->
 			nodo.remove_meta("pos_base"))
 
 
-# La pieza aterriza: se aplasta un poco y vuelve.
+# La pieza aterriza: se aplasta un poco y vuelve. Otro rebote antes de que
+# acabe empieza desde su tamano de verdad, no desde el aplastado.
 static func rebote(s: Node2D, retraso: float = 0.0) -> void:
 	if s == null:
 		return
+	parar_rebote(s)
 	var normal: Vector2 = s.scale
+	s.set_meta("escala_base", normal)
 	var tw := s.create_tween()
 	if retraso > 0.0:
 		tw.tween_interval(retraso)
 	tw.tween_property(s, "scale", Vector2(normal.x * 1.12, normal.y * 0.88), 0.06)
 	tw.tween_property(s, "scale", normal, 0.12).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_callback(func() -> void:
+		if is_instance_valid(s):
+			s.remove_meta("escala_base")
+			s.remove_meta("rebote"))
+	s.set_meta("rebote", tw)
+
+
+# Corta el rebote que lleve 's' y lo deja en su tamano de verdad (antes de
+# cambiarle el dibujo y la escala, por ejemplo).
+static func parar_rebote(s: Node2D) -> void:
+	if s.has_meta("rebote"):
+		var tw: Tween = s.get_meta("rebote")
+		if tw != null and tw.is_valid():
+			tw.kill()
+		s.remove_meta("rebote")
+	if s.has_meta("escala_base"):
+		s.scale = s.get_meta("escala_base")
+		s.remove_meta("escala_base")
 
 
 static func _borrar_en(n: Node, segundos: float) -> void:

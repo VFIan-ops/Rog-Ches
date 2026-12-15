@@ -368,3 +368,63 @@ func prueba_los_huecos_de_gambits_eligen_en_la_partida_libre() -> String:
 	esc.free()
 	CombateEscena.gambits_jugador = antes
 	return "bien" if ok else "el hueco no lleva la moneda del gambit elegido"
+
+
+# Todas las piezas caben en su casilla: apoyan en el suelo y no asoman por
+# arriba ni por los lados. Las que ya cabian siguen a su tamano.
+func prueba_las_piezas_caben_en_su_casilla() -> String:
+	var rutas: Array[String] = []
+	for dir: String in ["res://assets/arte/piezas/", "res://assets/arte/piezas/reyes/"]:
+		for f: String in DirAccess.get_files_at(dir):
+			if f.ends_with(".png"):
+				rutas.append(dir + f)
+	if rutas.size() < 40:
+		return "solo hay %d dibujos de piezas" % rutas.size()
+	var lado: float = TableroVista.LADO
+	for ruta: String in rutas:
+		var tex: Texture2D = load(ruta)
+		var parte: Rect2 = TableroVista.parte_visible(tex)
+		var e: float = TableroVista.escala_para(parte.size)
+		var arriba: float = lado - TableroVista.SUELO - parte.size.y * e
+		var izquierda: float = lado / 2.0 + (parte.position.x - tex.get_width() / 2.0) * e
+		var derecha: float = lado / 2.0 + (parte.end.x - tex.get_width() / 2.0) * e
+		if arriba < TableroVista.TECHO - 0.01 or izquierda < 0.0 or derecha > lado:
+			return "%s se sale de la casilla (arriba %.1f, de %.1f a %.1f)" % [ruta.get_file(), arriba, izquierda, derecha]
+	var peon: float = TableroVista.escala_para(TableroVista.parte_visible(load("res://assets/arte/piezas/peon_blancas.png")).size)
+	var rey: float = TableroVista.escala_para(TableroVista.parte_visible(load("res://assets/arte/piezas/rey_blancas.png")).size)
+	if not is_equal_approx(peon, TableroVista.ESCALA_PIEZA):
+		return "el peon ha cambiado de tamano (%.3f)" % peon
+	return "bien" if rey < TableroVista.ESCALA_PIEZA else "el rey no se ha encogido"
+
+
+func prueba_el_rey_no_asoma_de_su_casilla() -> String:
+	var esc: Node = _montar_clasico()
+	var tab: TableroVista = esc.get_node("Tablero")
+	var motivo: String = "bien"
+	for c: Vector2i in [Vector2i(4, 7), Vector2i(4, 0)]:
+		var s: Sprite2D = tab.sprite_en(c)
+		var parte: Rect2 = TableroVista.parte_visible(s.texture)
+		var arriba: float = s.position.y + (s.offset.y - s.texture.get_height() / 2.0 + parte.position.y) * s.scale.y
+		var abajo: float = s.position.y + (s.offset.y - s.texture.get_height() / 2.0 + parte.end.y) * s.scale.y
+		if arriba < tab.origen(c).y or abajo > tab.origen(c).y + TableroVista.LADO:
+			motivo = "el rey de %s va de %.1f a %.1f y su casilla empieza en %.1f" % [c, arriba, abajo, tab.origen(c).y]
+	esc.free()
+	return motivo
+
+
+# Coronar en arconte (mas alto que el peon) lo encoge para que quepa.
+func prueba_al_coronar_la_pieza_cabe() -> String:
+	var esc: Node = _montar_clasico()
+	var tab: TableroVista = esc.get_node("Tablero")
+	var c: Combate = esc.get("combate")
+	var casilla := Vector2i(0, 6)
+	var p: Pieza = c.tablero.pieza_en(casilla)
+	p.tipo = "arconte"
+	c.coronada.emit(casilla, p)
+	var s: Sprite2D = tab.sprite_en(casilla)
+	var quiere: float = TableroVista.escala_para(TableroVista.parte_visible(s.texture).size)
+	var ok: bool = s.texture.resource_path.get_file() == "arconte_blancas.png" and is_equal_approx(s.scale.x, quiere) \
+		and quiere < TableroVista.ESCALA_PIEZA
+	var escala: float = s.scale.x
+	esc.free()
+	return "bien" if ok else "el arconte coronado tiene escala %.3f (quiere %.3f)" % [escala, quiere]

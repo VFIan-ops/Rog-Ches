@@ -122,3 +122,20 @@ func prueba_opcion_de_temblor() -> String:
 	Fx.temblores = true
 	p.free()
 	return motivo
+
+
+# Un rebote encima de otro empieza desde el tamano de verdad, y pararlo lo
+# deja en ese tamano.
+func prueba_rebote_sobre_rebote() -> String:
+	var n := Node2D.new()
+	_arbol().root.add_child(n)
+	n.scale = Vector2(0.5, 0.5)
+	Fx.rebote(n)
+	n.scale = Vector2(0.56, 0.44)   # como a medio aplastar
+	Fx.rebote(n)
+	var base: Vector2 = n.get_meta("escala_base", Vector2.ZERO)
+	n.scale = Vector2(0.56, 0.44)
+	Fx.parar_rebote(n)
+	var ok: bool = base == Vector2(0.5, 0.5) and n.scale == Vector2(0.5, 0.5) and not n.has_meta("rebote")
+	n.free()
+	return "bien" if ok else "el rebote vuelve a %s" % base

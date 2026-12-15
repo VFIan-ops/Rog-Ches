@@ -19,7 +19,7 @@ pregunta antes de inventarla.
 | `src/data/` | tipos de recurso (`PiezaDef`, `CartaDef`, `GambitDef`, `ReyDef`...) |
 | `datos/` | los `.tres` con los datos del juego. Balancear = editar aquí, no código |
 | `src/combate/`, `src/run/`, `src/menus/` | escenas y su lógica de vista |
-| `src/fx/` | efectos visuales: `Fx` (estático) con `estallido`, `anillo`, `destello`, `temblor` y `rebote`; nodos que se borran solos |
+| `src/fx/` | efectos visuales: `Fx` (estático) con `estallido`, `anillo`, `destello`, `temblor` y `rebote` (`parar_rebote` lo corta); nodos que se borran solos |
 | `src/ui/` | componentes reutilizables y el Theme |
 | `src/audio/` | `Sonido` (estático): por donde se piden los sonidos |
 | `src/autoload/` | `Debug`, `Ajustes` (idioma, pantalla completa, volumen, temblor y las teclas del combate: `ATAJOS`, `teclas`, `asignar_tecla` (intercambia si ya era de otro), señal `teclas_cambiadas`), `Audio` (hace sonar lo que pide `Sonido`) y `Transicion` (fundido entre pantallas y tema común) |
@@ -347,7 +347,7 @@ desde el menú, aunque haya un combate de la run a medias).
 | `arte_combate.gd` | `ArteCombate`: las texturas de la pantalla y lo que se monta con ellas: `placa()` y `boton_placa()` (placa oscura con doble filo), `placa_madera()` (madera con marco fino), `texto()` (crema con sombra) y `precio()` (moneda y cifra) |
 | `ficha_combate.gd` | `FichaCombate`: la ficha de abajo a la derecha. `pieza()`, `sobre()`, `carta()`, `gambit()`, `terreno()` y `vacia()`; en las piezas, la rejilla de 7x7 de `patron(tipo)` (verde mueve, rojo captura sin poder moverse) y en los sobres, una barra por rareza |
 | `gambits_mesa.gd` | `GambitsMesa`: los huecos hexagonales de un bando unidos por un surco (2, o 3 con el Soberano; con 2 van abajo), con la moneda del gambit (`Arte.gambit`) y en gris el anulado. En la partida libre (`elegible`) un clic abre la lista |
-| `tablero_vista.gd` | `TableroVista`: casillas de 60 px, marcas, terreno (`ArteCampo`) y tormenta en `_draw` (los huecos no se pintan); piezas como `Sprite2D` con y_sort; `pulsar(casilla)` es el clic (público para las pruebas) y `encima` avisa de la casilla bajo el ratón. Con niebla tapa lo que el jugador no ve y esconde ahí las piezas rivales (`oculta()`). Dibuja también los estados: veneno (círculo verde con las rondas), congelada (casilla azulada), cadenas (raya discontinua), ejecutables (X roja), protegidas (escudo) y el contador de los aprendices |
+| `tablero_vista.gd` | `TableroVista`: casillas de 60 px, marcas, terreno (`ArteCampo`) y tormenta en `_draw` (los huecos no se pintan); piezas como `Sprite2D` con y_sort, cada una dentro de su casilla (`_encajar`: apoyan a `SUELO` del borde de abajo y las altas, como el rey, se encogen lo justo; `parte_visible`, `escala_para`); la marca de una jugada ocupa la casilla (verde, o roja si come; más transparente sobre terreno); `pulsar(casilla)` es el clic (público para las pruebas) y `encima` avisa de la casilla bajo el ratón. Con niebla tapa lo que el jugador no ve y esconde ahí las piezas rivales (`oculta()`). Dibuja también los estados: veneno (círculo verde con las rondas), congelada (casilla azulada), cadenas (raya discontinua), ejecutables (X roja), protegidas (escudo) y el contador de los aprendices |
 | `hud_combate.gd` | `HudCombate`: la barra de arriba (engranaje de pausa, pastilla del turno marfil o pizarra, ronda, movimientos con la cuenta de la pasiva de tu rey, oro), PASAR TURNO, mensajes y cartel final. Los nodos están en la escena, el script los viste y los rellena |
 | `panel_tienda.gd` | `PanelTienda`: la vitrina. Las 3 piezas sobre cojines de su rareza, los 2 sobres, los precios en el canto de las baldas, un resplandor por rareza, el cristal encima y el botón de cambiar con su precio. Los botones (`%Hueco0` a `2`, los de `Sobres`, `%Reroll`) son zonas sin dibujo; `encima` avisa a la ficha |
 | `panel_inventario.gd` | `PanelInventario`: la pestaña bajo el tablero (piezas y cartas que llevas) y el cajón que abre hacia arriba (clic o su tecla) con las pestañas PIEZAS (6 casillas de rareza, VENDER y despliegues) y CARTAS (`PanelCartas`). Elegir un hueco pone el tablero en modo despliegue (`TableroVista.preparar_despliegue`) y pliega el cajón |
@@ -362,8 +362,9 @@ Piezas: `assets/arte/piezas/<tipo>_<bando>.png` (72×120, misma caja para todos
 para que apoyen igual; la araña, 100×120, y la rosa de los vientos, 76×120,
 son más anchas y tienen la caja ensanchada por igual a los dos lados) y
 `assets/arte/tablero/`. Los reyes de clase están en
-`assets/arte/piezas/reyes/<id>_<bando>.png`, más altos que el resto; el
-estándar usa `rey_<bando>.png`. `TableroVista.textura_de(pieza, id_rey)`
+`assets/arte/piezas/reyes/<id>_<bando>.png`, más altos que el resto (en el
+tablero se encogen lo justo para caber en su casilla); el estándar usa
+`rey_<bando>.png`. `TableroVista.textura_de(pieza, id_rey)`
 elige el dibujo.
 
 Fuente: `assets/fuentes/rogchess_jersey.ttf` ("RogChess Jersey"), la única
@@ -441,7 +442,7 @@ combate, Esc no hace nada (el rival ya está elegido).
 ### Efectos visuales
 
 `TableroVista` tiene una capa de efectos (`capa_fx`, encima de todo) y le pide
-a `Fx`: rebote al aterrizar (mover y desplegar); chispas al capturar (del
+a `Fx`: rebote al aterrizar (mover, desplegar y coronar); chispas al capturar (del
 color del que cae, y rojas) con un temblor pequeño; una onda del color de la
 rareza al desplegar (y chispas si es épica o legendaria); onda, chispas y
 destello dorados al coronar; onda roja y temblor en jaque; destello morado
