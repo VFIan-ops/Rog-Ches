@@ -20,6 +20,7 @@ extends Control
 #  Cada cambio deja el progreso guardado en disco.
 # =========================================================
 
+const COMBATE := "res://src/combate/combate.tscn"
 const COLECCION := "res://src/menus/coleccion.tscn"
 const MENU := "res://src/menus/menu_principal.tscn"
 
@@ -141,14 +142,17 @@ func nueva_run() -> void:
 func luchar(i: int) -> void:
 	var run: EstadoRun = EstadoRun.actual
 	if run != null and run.elegir(i):
-		# Con el rival ya en disco: si cierras a mitad del combate, al volver
-		# se repite contra el mismo (no se puede huir de el cerrando).
+		# con el rival ya en disco: no se puede huir de el cerrando
 		Progreso.guardar()
 		volver_al_combate()
 
 
-# Antes del combate se prepara el equipo en la Coleccion.
+# Antes del combate se prepara el equipo en la Coleccion; el que se quedo a
+# medias sigue tal cual.
 func volver_al_combate() -> void:
+	if not EstadoRun.actual.partida.is_empty():
+		Ui.ir_a(self, COMBATE)
+		return
 	Coleccion.preparando = true
 	Coleccion.pestana = "pieza"
 	Ui.ir_a(self, COLECCION)

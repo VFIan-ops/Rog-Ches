@@ -332,7 +332,7 @@ func pulsar(c: Vector2i) -> void:
 			combate.usar_hilos(desde, marioneta, c)
 		else:
 			combate.jugar(desde, c)
-		_seguir_cadena()
+		seguir_cadena()
 		return
 	if seleccion != SIN_CASILLA and _acciones.has(c) and _marioneta == SIN_CASILLA:
 		if _acciones[c] == Habilidades.HILOS:
@@ -411,7 +411,7 @@ func _tras_jugada(_d: Vector2i, _h: Vector2i, _p: Pieza) -> void:
 			Fx.temblor(self, 3.0)
 
 
-func _seguir_cadena() -> void:
+func seguir_cadena() -> void:
 	if combate.cadena != SIN_CASILLA and combate.turno.bando in bandos_humanos:
 		seleccion = combate.cadena
 		_jugadas = combate.jugadas(seleccion)

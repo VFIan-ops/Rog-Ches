@@ -180,9 +180,10 @@ func elegir(i: int) -> void:
 		_confirmar.disabled = false
 
 
-# Cerraste a mitad de un combate: se vuelve a jugar, contra el mismo.
+# Lo dejaste a mitad de un combate, o antes de empezarlo.
 func _combate_a_medias() -> void:
-	var c := ArteRun.cartel(self, tr("TIENES UN COMBATE A MEDIAS CONTRA %s") % tr(String(run.rival["nombre"])).to_upper() + "\n" + tr("EMPIEZA DE NUEVO, CONTRA EL MISMO RIVAL"), Rect2(296, 250, 560, 90), 20)
+	var nota: String = "AÚN NO HA EMPEZADO" if run.partida.is_empty() else "SIGUE DONDE LO DEJASTE"
+	var c := ArteRun.cartel(self, tr("TIENES UN COMBATE A MEDIAS CONTRA %s") % tr(String(run.rival["nombre"])).to_upper() + "\n" + tr(nota), Rect2(296, 250, 560, 90), 20)
 	c.name = "AMedias"
 	ArteRun.boton(self, "VOLVER AL COMBATE", enc.volver_al_combate, "VolverCombate", Vector2(576, 390), 280)
 

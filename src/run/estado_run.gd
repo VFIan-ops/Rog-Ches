@@ -76,6 +76,7 @@ var cuentas: Dictionary = {}      # lo hecho en los combates (CuentasCombate)
 var ultimo_rival: String = ""     # el nombre del ultimo elegido
 # Como acabo: "victoria", "derrota", "tablas" o "abandono" ("" = sigue).
 var final: String = ""
+var partida: Dictionary = {}      # el combate a medias (CombateGuardado)
 var rng := RandomNumberGenerator.new()
 
 
@@ -401,7 +402,7 @@ func _al_azar(de: Array[String], n: int) -> Array[String]:
 
 const CAMPOS := ["activa", "ganada", "rey", "jefe", "nivel_jefe", "combates", "victorias",
 	"ofertas", "rival", "ultimo", "premio", "medallas", "en_tablas", "tablas", "cuentas",
-	"ultimo_rival", "final"]
+	"ultimo_rival", "final", "partida"]
 const LISTAS := ["jefes_vencidos", "piezas", "mazo", "gambits", "equipados", "favoritas"]
 
 
@@ -454,6 +455,7 @@ func pagar_tablas() -> bool:
 func perder(por: String = "derrota") -> void:
 	activa = false
 	en_tablas = false
+	partida = {}
 	final = por
 	rival = {}
 	ultimo = {}

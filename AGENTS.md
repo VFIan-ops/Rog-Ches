@@ -51,6 +51,7 @@ pregunta antes de inventarla.
 | `Tienda` | `src/core/tienda.gd` | 3 huecos de pieza por rareza según la ronda, sin repetidas, y 2 de sobre; reroll de 10 que dobla y vuelve a 10 cada turno. Eventos (`tomar_eventos()`, `evento_en()`): al empezar tu turno, un 10 % de que vuelva a mitad de precio la baja más cara de la ronda, tuya (CAÍDO, primer hueco) o del rival (DESERTOR, segundo); salen de `Combate.bajas_ronda` |
 | `Mercado` | `src/core/mercado.gd` | el Mercado Negro (estático): abre las rondas 4-5, 9-10, 14-15... con un trueque (`Tienda.trueque`) de una o dos piezas tuyas por una de una rareza más. Es el único sitio, con las cartas, donde salen los caballos evolucionados y el arconte (`PiezaDef.en_tienda = false`). `Combate.eventos_tienda = false` apaga mercado y eventos (el tutorial) |
 | `Misiones` | `src/core/misiones.gd` | las tres misiones del combate, solo del jugador (`Combate.misiones`; null en el tutorial). Escuchan las señales del combate y, lo que no tiene una propia (congelar, envenenar, tirar del tablero), `Combate.suceso(bando, que, cuantas)`. Al cumplirse pagan oro y `renovar()` pone otra; `cambiar(i)` la cambia por 5 de oro. No encargan lo imposible: las de una pieza piden que tu tienda la ofrezca. Una nueva: su línea en `LISTA` (texto, oro, qué cuenta, cuántas) |
+| `CombateGuardado` | `src/core/combate_guardado.gd` | el combate a medias, para el disco (estático): `guardar(combate, ia, cuentas)` y `cargar(datos)`. Recorre las variables de script de cada objeto, así que una variable nueva se guarda sola; las `Pieza` van por número y los dados, con su estado. Si cambia lo que significa un dato, sube `VERSION`. Un objeto nuevo colgado de `Combate` hay que añadirlo en `_objetos()` |
 
 Reglas propias que ya están (y tienen prueba): el peón avanza solo una
 casilla y no hay captura al paso ni enroque; el rey rival no se captura
@@ -296,14 +297,14 @@ en `Reyes`):
   `Reyes` (la casilla, o `Reyes.SIN_CASILLA` si no tiene una).
 
 - Todo el azar de la run va con un `RandomNumberGenerator` que se pasa: con
-  la misma semilla sale la misma tirada (lo necesitan las pruebas y lo
-  necesitará el guardado).
+  la misma semilla sale la misma tirada (lo necesitan las pruebas y el
+  guardado).
 - `EstadoRun.actual` y todo `Progreso` son estáticos y van a disco: la
   Encrucijada carga el guardado una vez (`Progreso.cargado`) y guarda en cada
-  `refrescar()`; el combate de la run guarda al acabar. Si cierras a mitad de
-  un combate, al volver sale "TIENES UN COMBATE A MEDIAS" y ese combate se
-  repite contra el mismo rival (VOLVER AL COMBATE): cerrar no te salva de
-  una derrota.
+  `refrescar()`. El combate de la run se guarda en `EstadoRun.partida` al
+  empezar cada turno y tras cada cosa que haces en el tuyo
+  (`CombateEscena._vigilar_partida`): al volver sale "TIENES UN COMBATE A
+  MEDIAS" y sigue donde estaba (VOLVER AL COMBATE), con los mismos dados.
 - Las pruebas guardan en `user://pruebas_progreso.save`: lo pone
   `tests/correr_pruebas.gd` y lo borra al final, así que nunca pisan el
   guardado del juego.
@@ -469,7 +470,7 @@ el panel (`PROCESS_MODE_ALWAYS`). El rival espera con
 un `Timer` hijo de la escena (`_esperar`), así que la pausa también le
 para. Si sales mientras piensa, `_exit_tree` acaba a mano sus esperas: una
 espera colgada guardaría el combate en memoria para siempre. Salir de un
-combate de la run lo deja a medias: se repite al volver. En la Encrucijada,
+combate de la run lo deja a medias: sigue al volver. En la Encrucijada,
 Esc cierra la tienda o vuelve al menú; en la Colección preparando un
 combate, Esc no hace nada (el rival ya está elegido).
 

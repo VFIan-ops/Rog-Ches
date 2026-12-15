@@ -35,7 +35,8 @@ extends Node2D
 #  OPCIONES, SALIR AL MENU).
 #  TECLADO: los atajos (pasar turno, cambiar la tienda, el inventario...)
 #  los lleva AtajosCombate, un hijo de la escena.
-#  Salir de un combate de la run lo deja a medias: se repite al volver.
+#  Salir de un combate de la run lo deja a medias: se guarda solo
+#  (CombateGuardado) y al volver sigue por donde iba.
 #
 #  SONIDO: _conectar_sonidos() pide a Sonido lo que pasa en el
 #  combate (mover, capturar, desplegar por rareza, coronar, cartas, sobres,
@@ -99,6 +100,7 @@ var piezas_tienda: Array[String] = []   # tutorial: lo que ofrece tu tienda ([] 
 var apertura: AperturaSobre = null      # el sobre que se esta abriendo
 var fx_cartas: FxCartas = null          # lo que se ve al usar una carta
 var bandeja: BandejaCartas = null       # las cartas que no te caben
+var _por_guardar: bool = false
 var _por_abrir: Array = []              # y los que esperan: [sobre, cartas, desde]
 
 @onready var tablero: TableroVista = $Tablero
@@ -339,13 +341,21 @@ func _al_elegir_gambit(hueco: int, id: String, b: String) -> void:
 	nueva_partida()
 
 
+# Los elegidos de cada bando (en la partida libre puede haber huecos vacios).
+func _gambits_de(b: String) -> Array:
+	if modo_tutorial:
+		return []
+	if run != null:
+		return run.equipados if b == Bando.BLANCAS else run.rival["gambits"]
+	return gambits_jugador if b == Bando.BLANCAS else gambits_rival
+
+
 # Pone en cada hueco lo que lleva cada bando: el tercero solo con el
 # Soberano, y en gris el que ha anulado el Vidente.
-func _refrescar_gambits(gb: Array, gn: Array) -> void:
+func _refrescar_gambits() -> void:
 	for b: String in gambits:
 		var huecos: int = Gambits.huecos(combate.tablero, b)
-		var elegidos: Array = gb if b == Bando.BLANCAS else gn
-		(gambits[b] as GambitsMesa).poner(elegidos.slice(0, huecos), huecos, combate.gambits_anulados[b])
+		(gambits[b] as GambitsMesa).poner(_gambits_de(b).slice(0, huecos), huecos, combate.gambits_anulados[b])
 	_contar_gambits()
 
 
@@ -422,29 +432,45 @@ func _poner_bajo_los_carteles(n: Control) -> void:
 	hud.move_child(n, tienda.get_index())
 
 
+# Empieza una partida o, en la run, sigue la que se quedo a medias. Con
+# montaje, en ese tablero (el tutorial y las pruebas).
 func nueva_partida(montaje: TableroEstado = null) -> void:
-	var humanos: Array[String] = [Bando.BLANCAS]
-	if not rival_al_azar:
-		humanos.append(Bando.NEGRAS)
-	if is_instance_valid(cierre):
-		cierre.queue_free()
-	if is_instance_valid(gambits_activos):
-		gambits_activos.queue_free()
+	for capa: Control in [cierre, gambits_activos].filter(is_instance_valid):
+		capa.queue_free()
+	var a_medias: Dictionary = {}
+	if run != null and montaje == null:
+		a_medias = CombateGuardado.cargar(run.partida)
+	if a_medias.is_empty():
+		_crear_combate(montaje)
+	else:
+		combate = a_medias["combate"]
+		ia = a_medias["ia"]
+		cuentas = a_medias["cuentas"]
+	_montar_vistas()
+	if run != null:
+		_vigilar_partida()
+	if a_medias.is_empty():
+		if run != null:
+			cuentas = CuentasCombate.new()
+			cuentas.escuchar(combate)
+		combate.empezar()
+		_refrescar_gambits()
+		_presentar()
+	else:
+		_refrescar_gambits()
+		_seguir_partida()
+
+
+func _crear_combate(montaje: TableroEstado) -> void:
 	var rb: String = rey_jugador
 	var rn: String = rey_rival
-	var gb: Array = gambits_jugador
-	var gn: Array = gambits_rival
 	var dif: IARival.Dificultad = dificultad
 	if modo_tutorial:
 		rb = "estandar"
 		rn = "estandar"
-		gb = []
-		gn = []
 	elif run != null:
 		rb = run.rey
 		rn = String(run.rival["rey"])
-		gb = run.equipados
-		gn = run.rival["gambits"]
 		dif = int(run.rival["dificultad"]) as IARival.Dificultad
 	if montaje == null:
 		var campo: Dictionary = run.rival if run != null else ({} if modo_tutorial else campo_libre)
@@ -468,13 +494,20 @@ func nueva_partida(montaje: TableroEstado = null) -> void:
 	# el rival estandar se queda con el oro de la dificultad; un jefe, con el suyo
 	combate.poner_rey(Bando.NEGRAS, rn, rn != "estandar")
 	# el tercer hueco solo cuenta con el Soberano
-	combate.poner_gambits(Bando.BLANCAS, gb.slice(0, Gambits.huecos(combate.tablero, Bando.BLANCAS)))
-	combate.poner_gambits(Bando.NEGRAS, gn.slice(0, Gambits.huecos(combate.tablero, Bando.NEGRAS)))
+	for b: String in gambits:
+		combate.poner_gambits(b, _gambits_de(b).slice(0, Gambits.huecos(combate.tablero, b)))
 	for o: OptionButton in [elige_rey, elige_rival]:
 		if o != null:
 			for i: int in o.item_count:
 				if o.get_item_metadata(i) == (rey_jugador if o == elige_rey else rey_rival):
 					o.select(i)
+
+
+# Todo lo que ensena el combate, enganchado a el.
+func _montar_vistas() -> void:
+	var humanos: Array[String] = [Bando.BLANCAS]
+	if not rival_al_azar:
+		humanos.append(Bando.NEGRAS)
 	tablero.bandos_humanos = humanos
 	hud.bandos_humanos = humanos
 	tablero.montar(combate)
@@ -527,26 +560,21 @@ func nueva_partida(montaje: TableroEstado = null) -> void:
 	marco.poner(casillas, combate.tablero.ancho, combate.tablero.alto)
 	for g: GambitsMesa in gambits.values():
 		g.lados_marco = marco.lados()
-	_montar_medidores({Bando.BLANCAS: rb, Bando.NEGRAS: rn})
+	_montar_medidores(combate.reyes)
 	if ambiente != null:
 		ambiente.escuchar(combate)
 	ficha.vacia()
 	_conectar_sonidos()
-	Sonido.musica("jefe" if es_jefe() else "combate")
-	if run != null:
-		cuentas = CuentasCombate.new()
-		cuentas.escuchar(combate)
-	combate.empezar()
-	_refrescar_gambits(gb, gn)
-	_presentar(rb)
+	Sonido.musica("jefe" if es_jefe() else ("tormenta" if combate.tormenta.activa else "combate"))
 
 
 # Lo primero que se lee: en la run, los gambits de cada uno; luego, la pasiva
 # de tu rey.
-func _presentar(rb: String) -> void:
+func _presentar() -> void:
 	var lineas: Array[String] = []
-	var def: ReyDef = Catalogo.rey(rb)
-	if def != null and rb != "estandar":
+	var rey: String = combate.reyes[Bando.BLANCAS]
+	var def: ReyDef = Catalogo.rey(rey)
+	if def != null and rey != "estandar":
 		lineas.append_array([tr(def.nombre), tr(def.pasiva_txt)])
 	gambits_activos = GambitsActivos.mostrar(self) if run != null else null
 	if gambits_activos == null:
@@ -560,6 +588,51 @@ func _presentar(rb: String) -> void:
 		hud.mensaje("\n".join(lineas), 2.5)
 	else:
 		gambits_activos.cerrado.connect(hud.mensaje.bind("\n".join(lineas), 2.5))
+
+
+# ------------------------------------------------------------ la partida a medias
+
+# La run guarda el combate al empezar cada turno y tras cada cosa que haces
+# en el tuyo. Cerrar en el del rival lo deja al principio de su turno.
+func _vigilar_partida() -> void:
+	combate.turno_cambiado.connect(_apuntar_partida.unbind(2))
+	for s: Signal in [combate.jugada_hecha, combate.desplegada, combate.accion_hecha, combate.carta_usada,
+			combate.economia.oro_cambiado, combate.economia.inventario_cambiado, combate.economia.cartas_cambiadas]:
+		s.connect(_apuntar_en_tu_turno.unbind(_argumentos(s)))
+
+
+static func _argumentos(s: Signal) -> int:
+	for d: Dictionary in s.get_object().get_signal_list():
+		if d["name"] == s.get_name():
+			return (d["args"] as Array).size()
+	return 0
+
+
+func _apuntar_en_tu_turno() -> void:
+	if combate.turno.bando == Bando.BLANCAS:
+		_apuntar_partida()
+
+
+# Al acabar lo que se este haciendo, y una vez por mucho que haya cambiado.
+func _apuntar_partida() -> void:
+	if not _por_guardar:
+		_por_guardar = true
+		_guardar_partida.call_deferred()
+
+
+func _guardar_partida() -> void:
+	_por_guardar = false
+	if not combate.acabado:
+		run.partida = CombateGuardado.guardar(combate, ia, cuentas)
+		Progreso.guardar()
+
+
+func _seguir_partida() -> void:
+	hud.mensaje("SIGUES DONDE LO DEJASTE", 2.0)
+	if combate.turno.bando in tablero.bandos_humanos:
+		tablero.seguir_cadena()
+	else:
+		_al_cambiar_turno(combate.turno.numero, combate.turno.bando)
 
 
 # El de cada rey que cuenta algo. El del rival, solo si no lleva su objeto
@@ -776,6 +849,7 @@ func _al_terminar(ganador: String, motivo: String) -> void:
 # En la run el resultado cuenta en cuanto se acaba la partida.
 func _contar_resultado(ganador: String) -> void:
 	run.sumar_cuentas(cuentas.datos)
+	run.partida = {}
 	if ganador == "":
 		run.en_tablas = true
 	elif ganador == Bando.BLANCAS:   # en la run tu eres las blancas
@@ -844,7 +918,7 @@ func pausar() -> void:
 	pausa.layer = 10
 	pausa.process_mode = Node.PROCESS_MODE_ALWAYS
 	add_child(pausa)
-	var nota: String = "SI SALES, ESTE COMBATE EMPIEZA DE NUEVO AL VOLVER" if run != null else ""
+	var nota: String = "SI SALES, AL VOLVER SIGUES DONDE LO DEJAS" if run != null else ""
 	var panel := PanelOpciones.new(true, nota)
 	panel.cerrado.connect(seguir)
 	panel.salir.connect(salir_al_menu)
