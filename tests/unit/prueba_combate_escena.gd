@@ -354,7 +354,12 @@ func prueba_la_rejilla_de_movimientos() -> String:
 		return "la torre mueve a %s y captura en %s" % [torre[0], torre[1]]
 	var peon: Array = FichaCombate.patron("peon")
 	var ok: bool = peon[0] == [Vector2i(3, 2)] and Vector2i(2, 2) in peon[1] and Vector2i(4, 2) in peon[1]
-	return "bien" if ok else "el peon mueve a %s y captura en %s" % [peon[0], peon[1]]
+	if not ok:
+		return "el peon mueve a %s y captura en %s" % [peon[0], peon[1]]
+	# un rey, segun su clase: el de caballeria salta en L
+	var rey: Array = FichaCombate.patron("rey", Catalogo.rey("caballeria"))
+	ok = (rey[0] as Array).size() == 8 and Vector2i(4, 1) in rey[0] and not Vector2i(3, 2) in rey[0]
+	return "bien" if ok else "el rey de caballeria mueve a %s" % [rey[0]]
 
 
 func prueba_los_huecos_de_gambits_eligen_en_la_partida_libre() -> String:

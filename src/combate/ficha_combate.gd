@@ -7,11 +7,11 @@ extends Control
 #
 #  La placa oscura con doble filo dorado. Arriba, el dibujo en un hueco y,
 #  centrados, el nombre y la rareza en su color; una raya dorada; y debajo,
-#  en las piezas, la rejilla de movimientos (donde se mueve y donde captura,
-#  desde el centro de un tablero vacio de 7x7) a la izquierda y la
-#  descripcion a la derecha. En un sobre, la rejilla son las probabilidades
-#  de cada rareza; en los reyes, las cartas y los gambits, el texto va a todo
-#  el ancho. Los textos van como se escriben, no en mayusculas.
+#  en las piezas y los reyes, la rejilla de movimientos (donde se mueve y
+#  donde captura, desde el centro de un tablero vacio de 7x7) a la izquierda
+#  y la descripcion a la derecha. En un sobre, la rejilla son las
+#  probabilidades de cada rareza; en las cartas y los gambits, el texto va a
+#  todo el ancho. Los textos van como se escriben, no en mayusculas.
 # =========================================================
 
 const HUNDIDO := Color("1e0f07")
@@ -128,8 +128,10 @@ func pieza(tipo: String, bando: String = Bando.BLANCAS, id_rey: String = "") -> 
 	var tex: Texture2D = TableroVista.textura_de(p, id_rey)
 	if p.es_rey() and id_rey != "":
 		var r: ReyDef = Catalogo.rey(id_rey)
+		var del_rey: Array = FichaCombate.patron(tipo, r)
+		_rejilla.piezas(del_rey[0], del_rey[1])
 		_poner(tex, tr(r.nombre), tr("Rey de nivel %d") % r.nivel, ArteCombate.ORO,
-			"%s\n\n%s" % [tr(r.movimiento_txt), tr(r.pasiva_txt)], false)
+			"%s\n\n%s" % [tr(r.movimiento_txt), tr(r.pasiva_txt)], true)
 		return
 	var def: PiezaDef = Catalogo.pieza(tipo)
 	if def == null:
@@ -194,12 +196,15 @@ func _visible(tex: Texture2D) -> Texture2D:
 # Donde se mueve y donde captura una pieza desde el centro de un tablero de
 # 7x7: [mueve, captura]. Para capturar se llena el resto de peones rivales;
 # en rojo solo va donde captura sin poder moverse (el peon, en diagonal).
-static func patron(tipo: String) -> Array:
+# Un rey se mueve segun su clase: se pasa su ReyDef.
+static func patron(tipo: String, rey: ReyDef = null) -> Array:
 	var centro := Vector2i(LADO_REJILLA / 2, LADO_REJILLA / 2)
 	var vacio := TableroEstado.new(LADO_REJILLA, LADO_REJILLA)
+	vacio.poner_rey(Bando.BLANCAS, rey)
 	vacio.colocar(centro, tipo, Bando.BLANCAS)
 	var mueve: Array[Vector2i] = Movimientos.pseudo(vacio, centro)
 	var lleno := TableroEstado.new(LADO_REJILLA, LADO_REJILLA)
+	lleno.poner_rey(Bando.BLANCAS, rey)
 	lleno.colocar(centro, tipo, Bando.BLANCAS)
 	for x: int in LADO_REJILLA:
 		for y: int in LADO_REJILLA:
