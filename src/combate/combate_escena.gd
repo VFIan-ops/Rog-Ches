@@ -142,7 +142,7 @@ func _conectar_ficha() -> void:
 		elif p == null:
 			ficha.vacia()
 		else:
-			ficha.pieza(p.tipo, p.bando, String(combate.reyes[p.bando]) if p.es_rey() else ""))
+			ficha.pieza(p.tipo, p.bando, String(combate.reyes[p.bando]) if p.es_rey() else "", Movimientos.esta_girada(combate.tablero, c)))
 	tienda.encima.connect(_ficha_de)
 	inventario.encima.connect(_ficha_de)
 	inventario.vendida.connect(func(desde: Vector2) -> void: hud.desde_oro = desde)

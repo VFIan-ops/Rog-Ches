@@ -129,7 +129,9 @@ func vacia() -> void:
 	_poner(null, tr("FICHA"), "", Color.WHITE, "Pasa el ratón por una pieza o un gambit para ver qué hace.", true)
 
 
-func pieza(tipo: String, bando: String = Bando.BLANCAS, id_rey: String = "") -> void:
+# 'girada': la tiene al lado una rosa de los vientos, y se ensena como se
+# mueve ahora.
+func pieza(tipo: String, bando: String = Bando.BLANCAS, id_rey: String = "", girada: bool = false) -> void:
 	var p := Pieza.new(tipo, bando)
 	var tex: Texture2D = TableroVista.textura_de(p, id_rey)
 	if p.es_rey() and id_rey != "":
@@ -143,8 +145,11 @@ func pieza(tipo: String, bando: String = Bando.BLANCAS, id_rey: String = "") -> 
 	if def == null:
 		vacia()
 		return
-	var patron: Array = FichaCombate.patron(tipo)
+	var patron: Array = FichaCombate.patron(tipo, null, girada)
 	_rejilla.piezas(patron[0], patron[1])
+	if girada:
+		_poner(tex, tr(def.nombre), tr("Girada por la rosa"), RosaVista.COLOR, "Junto a una rosa de los vientos, lo recto pasa a diagonal y lo diagonal a recto.", true)
+		return
 	_poner(tex, tr(def.nombre), tr(Rareza.NOMBRE[def.rareza]), Rareza.COLOR[def.rareza], tr(def.descripcion), true)
 
 
@@ -210,13 +215,16 @@ static func recortar(tex: Texture2D) -> Texture2D:
 # Donde se mueve y donde captura una pieza desde el centro de un tablero de
 # 7x7: [mueve, captura]. Para capturar se llena el resto de peones rivales;
 # en rojo solo va donde captura sin poder moverse (el peon, en diagonal).
-# Un rey se mueve segun su clase: se pasa su ReyDef.
-static func patron(tipo: String, rey: ReyDef = null) -> Array:
+# Un rey se mueve segun su clase: se pasa su ReyDef. 'girada', como si
+# tuviera al lado una rosa de los vientos.
+static func patron(tipo: String, rey: ReyDef = null, girada: bool = false) -> Array:
 	var centro := Vector2i(LADO_REJILLA / 2, LADO_REJILLA / 2)
 	var vacio := TableroEstado.new(LADO_REJILLA, LADO_REJILLA)
 	vacio.poner_rey(Bando.BLANCAS, rey)
 	vacio.colocar(centro, tipo, Bando.BLANCAS)
-	var mueve: Array[Vector2i] = Movimientos.pseudo(vacio, centro)
+	var jugadas: Callable = func(t: TableroEstado) -> Array[Vector2i]:
+		return Movimientos.pseudo_girada(t, centro, t.pieza_en(centro)) if girada else Movimientos.pseudo(t, centro)
+	var mueve: Array[Vector2i] = jugadas.call(vacio)
 	var lleno := TableroEstado.new(LADO_REJILLA, LADO_REJILLA)
 	lleno.poner_rey(Bando.BLANCAS, rey)
 	lleno.colocar(centro, tipo, Bando.BLANCAS)
@@ -225,7 +233,7 @@ static func patron(tipo: String, rey: ReyDef = null) -> Array:
 			if Vector2i(x, y) != centro:
 				lleno.colocar(Vector2i(x, y), "peon", Bando.NEGRAS)
 	var captura: Array[Vector2i] = []
-	for c: Vector2i in Movimientos.pseudo(lleno, centro):
+	for c: Vector2i in jugadas.call(lleno):
 		if lleno.hay_pieza(c) and not c in mueve:
 			captura.append(c)
 	return [mueve, captura]

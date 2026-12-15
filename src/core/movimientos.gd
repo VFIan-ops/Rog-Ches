@@ -115,8 +115,8 @@ static func _pseudo_base(t: TableroEstado, desde: Vector2i) -> Array[Vector2i]:
 	if p == null:
 		return []
 	var b: String = p.bando
-	if p.tipo in ROSA_GIRA and junto_a_rosa(t, desde):
-		return _girada(t, desde, p)
+	if esta_girada(t, desde):
+		return pseudo_girada(t, desde, p)
 	match p.tipo:
 		"peon":
 			return _peon(t, desde, b)
@@ -213,7 +213,7 @@ static func ataca(t: TableroEstado, desde: Vector2i, objetivo: Vector2i) -> bool
 			return false
 		if not p.es_rey() and t.activo(p.bando, "regla_flexible") and maxi(absi(d.x), absi(d.y)) == 1:
 			return true
-	var girada: bool = p.tipo in ROSA_GIRA and junto_a_rosa(t, desde)
+	var girada: bool = esta_girada(t, desde)
 	match p.tipo:
 		"peon":
 			if girada:
@@ -266,6 +266,12 @@ static func presa_de(t: TableroEstado, g: Vector2i) -> Vector2i:
 			return Vector2i(-1, -1)
 		m += paso
 	return c
+
+
+# La pieza de 'c' tiene al lado una rosa que le cambia el movimiento.
+static func esta_girada(t: TableroEstado, c: Vector2i) -> bool:
+	var p: Pieza = t.pieza_en(c)
+	return p != null and p.tipo in ROSA_GIRA and junto_a_rosa(t, c)
 
 
 static func junto_a_rosa(t: TableroEstado, c: Vector2i) -> bool:
@@ -557,7 +563,7 @@ static func _arconte(t: TableroEstado, desde: Vector2i, bando: String) -> Array[
 
 
 # Junto a una rosa: lo recto en diagonal y al reves.
-static func _girada(t: TableroEstado, desde: Vector2i, p: Pieza) -> Array[Vector2i]:
+static func pseudo_girada(t: TableroEstado, desde: Vector2i, p: Pieza) -> Array[Vector2i]:
 	var b: String = p.bando
 	var f: Vector2i = Bando.adelante(b)
 	match p.tipo:

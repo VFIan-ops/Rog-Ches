@@ -12,7 +12,8 @@ extends Node2D
 #  detras. Cada pieza cabe en su casilla: apoya cerca del borde de abajo y,
 #  si es de las altas (el rey, los reyes de clase...), se encoge lo justo
 #  para no asomar por arriba (_encajar). Debajo de las piezas van el hielo
-#  de las congeladas (HieloVista) y las cadenas del grillete (CadenasVista);
+#  de las congeladas (HieloVista), el aura de la rosa de los vientos
+#  (RosaVista) y las cadenas del grillete (CadenasVista);
 #  encima, otra capa ("Marcas") con escudos, contadores y los objetivos de
 #  las acciones de habilidad, los hilos del marionetista (HilosVista) y las
 #  placas de estado (EstadosVista).
@@ -79,6 +80,7 @@ var capa_fx: Node2D   # efectos visuales, encima de todo
 var estados: EstadosVista   # las placas de estado de cada pieza
 var hielo: HieloVista       # la losa y el hielo de las congeladas, debajo
 var gambits: GambitsVista   # lo que hacen los gambits en el suelo, debajo
+var rosa: RosaVista         # el aura de la rosa de los vientos y lo que gira
 var cadenas: CadenasVista   # las del grillete, por detras de las piezas
 var hilos: HilosVista       # los del marionetista y sus carretes, encima
 var golpes: GolpesVista     # los que matan sin moverse: tajos y flechas
@@ -112,6 +114,10 @@ func _ready() -> void:
 	gambits.name = "Gambits"
 	gambits.vista = self
 	add_child(gambits)
+	rosa = RosaVista.new()
+	rosa.name = "Rosa"
+	rosa.vista = self
+	add_child(rosa)
 	cadenas = CadenasVista.new()
 	cadenas.name = "Cadenas"
 	cadenas.vista = self
@@ -155,6 +161,7 @@ func montar(c: Combate) -> void:
 	_bruma.clear()
 	estados.reiniciar()
 	hielo.reiniciar()
+	rosa.reiniciar()
 	cadenas.reiniciar()
 	hilos.montar(c)
 	golpes.montar(c)

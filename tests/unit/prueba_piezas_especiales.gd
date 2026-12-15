@@ -171,6 +171,32 @@ func prueba_rosa_gira_a_las_vecinas() -> String:
 	return "bien" if Movimientos.ataca(t, Vector2i(6, 2), Vector2i(7, 1)) == false else "la torre lejos de la rosa se ha girado"
 
 
+func prueba_la_ficha_ensena_la_pieza_girada() -> String:
+	var recta: Array = FichaCombate.patron("torre")
+	var girada: Array = FichaCombate.patron("torre", null, true)
+	if not Vector2i(3, 0) in recta[0] or Vector2i(3, 0) in girada[0] or not Vector2i(0, 0) in girada[0]:
+		return "la ficha de una torre girada no va en diagonal"
+	var peon: Array = FichaCombate.patron("peon", null, true)
+	return "bien" if peon[1] == [Vector2i(3, 2)] else "el peon girado no come de frente en la ficha"
+
+
+func prueba_el_tablero_marca_lo_que_gira_la_rosa() -> String:
+	var c := Combate.new(_tablero())
+	var t: TableroEstado = c.tablero
+	var torre: Pieza = t.colocar(Vector2i(4, 4), "torre", B)
+	t.colocar(Vector2i(4, 5), "caballo", N)
+	var vista := TableroVista.new()
+	(Engine.get_main_loop() as SceneTree).root.add_child(vista)
+	vista.montar(c)
+	vista.rosa._process(0.1)
+	var antes: int = vista.rosa.giradas().size()
+	t.colocar(Vector2i(3, 4), "rosa_de_los_vientos", N)
+	vista.rosa._process(0.1)
+	var giradas: Array = vista.rosa.giradas()
+	vista.free()
+	return "bien" if antes == 0 and giradas == [torre] else "marca %d antes y %d con la rosa (solo gira la torre)" % [antes, giradas.size()]
+
+
 func prueba_caballos_evolucionados() -> String:
 	var t := _tablero()
 	t.colocar(Vector2i(3, 4), "caballo_torre", B)

@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_4lry8")
 id = "stargazer"
-precio = 80
+precio = 35
 probabilidades = {
 "comun": 35.0,
 "epica": 9.0,

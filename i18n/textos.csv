@@ -538,7 +538,7 @@ Dura un turno más.,Lasts one extra turn.
 "Durante 3 turnos, tus peones pueden avanzar 2 casillas.","For 3 turns, your pawns can advance 2 squares."
 "Durante 3 turnos, tus piezas avanzan 1 casilla más hacia delante.","For 3 turns, your pieces advance 1 extra square forward."
 "Durante 4 turnos, la tienda cuesta la mitad.",The shop costs half as much for 4 turns.
-"Durante 4 turnos, quien capture a tu Rosa de los Vientos muere.","For 4 turns, any piece that captures your Wind Rose dies."
+"Durante 4 turnos, quien capture a tu Rosa de los Vientos muere.","For 4 turns, any piece that captures your Compass Rose dies."
 "Durante 4 turnos, quien capture a tu Rosa de los Vientos o a una de tus arañas muere.","For 4 turns, whoever captures your Compass Rose or one of your spiders dies."
 "Durante 4 turnos, tu emperador congela lo que tenga a 2 casillas.","For 4 turns, your emperor freezes targets within 2 squares."
 "Durante 5 turnos, cada vez que tu bruja captura, revives una pieza tuya.","For 5 turns, revive one of your pieces each time your witch captures."
@@ -914,6 +914,7 @@ Ganas de 7 a 14 de oro.,Gain 7 to 14 gold.
 Ganas el doble.,You gain double.
 Ganas un movimiento de infantería. Tus comunes recién desplegadas pueden moverse.,Gain an infantry move. Your newly deployed commons can move this turn.
 "Gelu: cada 3 turnos congela 4 casillas al azar, nunca sobre tus piezas","Gelu: every 3 turns, freezes 4 random squares, never on your pieces"
+Girada por la rosa,Turned by the rose
 Girando...,Spinning...
 Girar la máquina,Spin the reels
 Glaciar,Glacier
@@ -1051,6 +1052,7 @@ Juega 3 cartas,Play 3 cards
 "Juego de iniciativa: busca jaques y horquillas (atacar dos piezas a la vez) y avanza rápido. Si tiene varios movimientos, guarda el jaque para el último.","Initiative play: looks for checks and forks (attacking two pieces at once) and advances quickly. With several moves, it saves the check for the last one."
 "Juego de sacrificio: cuando ataca no le importa perder piezas, y repone las bajas con piezas baratas.","Sacrificial play: when it attacks it doesn't mind losing pieces, and replaces its losses with cheap ones."
 Jugaras con el desde el proximo combate,You will play with it from the next battle
+"Junto a una rosa de los vientos, lo recto pasa a diagonal y lo diagonal a recto.","Next to a compass rose, straight moves become diagonal and diagonal ones become straight."
 LA BRUJA INVOCA UN PEÓN,THE WITCH SUMMONS A PAWN
 LA COLECCIÓN,THE COLLECTION
 LA MANADA MUERDE,THE PACK BITES

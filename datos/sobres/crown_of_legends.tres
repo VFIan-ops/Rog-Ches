@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_7fa4x")
 id = "crown_of_legends"
-precio = 10
+precio = 120
 probabilidades = {
 "comun": 10.0,
 "epica": 50.0,

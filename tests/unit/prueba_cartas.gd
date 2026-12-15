@@ -56,6 +56,15 @@ func prueba_los_sobres_solo_traen_cartas_que_funcionan() -> String:
 	return "bien"
 
 
+# Cuanto mejor lo que garantiza, mas caro.
+func prueba_precio_de_los_sobres() -> String:
+	var precios: Dictionary = {"starter_pack": 10, "stargazer": 35, "gold_pack": 40, "blessed_ascencion": 70, "crown_of_legends": 120}
+	for id: String in precios:
+		if Catalogo.sobre(id).precio != int(precios[id]):
+			return "el sobre %s cuesta %d y no %d" % [id, Catalogo.sobre(id).precio, precios[id]]
+	return "bien"
+
+
 func prueba_garantia_del_sobre() -> String:
 	var dado := RandomNumberGenerator.new()
 	dado.seed = 5

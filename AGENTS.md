@@ -90,8 +90,8 @@ Cómo se mueven las piezas especiales:
 - **arconte**: reina y una L que no salta (necesita uno de sus dos caminos
   libre).
 - **rosa de los vientos**: 2 en las 8. Las piezas de `Movimientos.ROSA_GIRA`
-  que tiene al lado (de cualquier bando) se giran: lo recto pasa a diagonal
-  y al revés.
+  que tiene al lado (de cualquier bando) se giran (`esta_girada`): lo recto
+  pasa a diagonal y al revés. El tablero lo marca (`RosaVista`).
 - **bruja** y **marionetista** como el rey; **emperador** como el alfil;
   **torre bastión** como la torre; los caballos evolucionados con la L (el
   caballo alfil y el caballo torre suman la diagonal o la recta; el caballo
@@ -222,6 +222,8 @@ Cartas (`Cartas`):
   mueven ese turno.
 - Inventario de cartas: 6 huecos en `Economia.cartas`; se venden por rareza
   (5, 10, 20 o 50).
+- Precio de los sobres: 10 el inicial, 35 Stargazer, 40 los temáticos, 70
+  Blessed Ascension y 120 Crown of Legends.
 - Sobres: 2 huecos en `Tienda.sobres`, con su propio dado (`rng_sobres`) para
   que no cambien las piezas de una semilla. `Tienda.abrir()` respeta la
   garantía, el tema y las etiquetas del sobre. Lo que no cabe en el
@@ -367,6 +369,7 @@ desde el menú, aunque haya un combate de la run a medias).
 | `gambits_vista.gd` | `GambitsVista` (dentro de `TableroVista`, debajo de las piezas): escucha `Combate.gambit_salta` y lanza el efecto de cada gambit. Dibuja también lo que se queda: las casillas vetadas (las de Sacro, sello de oro con esquinas de luz; las de Tabula, la boca entornada con aspas moradas), la corona pequeña del rey con Rex Moritur y, si ha caído, dos trazos de oro a los pies de las piezas que siguen |
 | `fx_gambit.gd`, `fx_nevada.gd`, `fx_boca.gd`, `fx_tandem.gd` | Los efectos de los gambits: `FxGambit` (tiras de 8 fotogramas sobre una casilla, con su +N si da oro: rayo de Fulgur, casco de Mercenarius, espectro de Vidua, corona rota de Rex Moritur; dos en la misma casilla van uno detrás de otro), la nieve de Gelu antes de helar (`HieloVista.esperar` retrasa el hielo), la boca que se traga la pieza o la devuelve (`TableroVista.abrir_boca`) y los aros de Tandem Conatus |
 | `pixeles.gd` | `Pixeles`: dibujo píxel a píxel en una rejilla (sellos de filas de letras, rectas, esquinas) para cadenas e hilos, y `fotograma()`, uno de una tira de dibujos |
+| `rosa_vista.gd` | `RosaVista` (dentro de `TableroVista`): alrededor de cada rosa de los vientos, su aura turquesa con un aspa en cada casilla libre, debajo de las piezas; encima de las que giran (`Movimientos.esta_girada`, de los dos bandos), una chapa que cambia de cruz a aspa, y dos flechas que dan la vuelta cuando empiezan o dejan de girar. `FichaCombate` enseña los movimientos ya girados |
 | `cadenas_vista.gd` | `CadenasVista` (dentro de `TableroVista`): las cadenas del grillete en píxeles de hierro, por detrás de las piezas, con argolla en los pies de la presa; al encadenar la cadena sale a tirones y saltan chispas, y con el grillete elegido cuelga una cadena floja hacia cada pieza que puede encadenar, con esquinas de hierro (`TableroVista.objetivos`) |
 | `estados_vista.gd` | `EstadosVista` (dentro de `TableroVista`): en la esquina de abajo a la derecha de cada pieza, una placa por estado con su icono y sus turnos (veneno, sangrado, hielo, maldición, bomba), apiladas; la placa salta al bajar el número y en el último turno del veneno o del sangrado sale una calavera roja. El veneno tiñe la pieza de verde con un charco y burbujas, el sangrado de rojo con gotas que caen, el hielo echa destellos, y al ganar un estado salpica |
 | `bandeja_cartas.gd` | `BandejaCartas`: a la derecha del tablero, bajo los gambits del rival, las cartas de un sobre que no te cabían (`Economia.bandeja`), apiladas en pequeño y en abanico con el ratón; un clic guarda una si hay sitio y VENDER las vende todas. Solo se ve con alguna dentro |
