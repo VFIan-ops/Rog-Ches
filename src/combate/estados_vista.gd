@@ -138,9 +138,7 @@ func _salpicar(centro: Vector2, id: String) -> void:
 				_gotas.append([centro + Vector2(0, -8), Vector2.from_angle(ang) * randf_range(40, 90) + Vector2(0, 30), 0.6, randf_range(2.0, 3.5), true])
 			Fx.anillo(vista.capa_fx, centro, C_SANGRE, 30.0, 3.0, 0.45)
 		"veneno":
-			for i: int in 8:
-				_gotas.append([centro + Vector2(randf_range(-12, 12), 14), Vector2(randf_range(-10, 10), randf_range(-50, -30)), 0.7, randf_range(2.0, 3.0), false])
-			Fx.anillo(vista.capa_fx, centro, C_VENENO, 30.0, 3.0, 0.45)
+			FxVeneno.crear(vista.capa_fx, centro)
 		"hielo":
 			pass   # la escarcha de la casilla ya lo dice (HieloVista)
 		_:

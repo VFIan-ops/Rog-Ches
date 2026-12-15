@@ -69,6 +69,7 @@ var combate: Combate
 var seleccion: Vector2i = SIN_CASILLA
 var _jugadas: Array[Vector2i] = []
 var _ultima: Array[Vector2i] = []
+var _fotograma_jugada: int = -1   # cuando se movio: el resbalon llega en el mismo
 ## Hueco del inventario que se va a desplegar (-1 = ninguno).
 var despliegue: int = -1
 var _casillas_despliegue: Array[Vector2i] = []
@@ -81,6 +82,7 @@ var hielo: HieloVista       # la losa y el hielo de las congeladas, debajo
 var cadenas: CadenasVista   # las del grillete, por detras de las piezas
 var hilos: HilosVista       # los del marionetista y sus carretes, encima
 var golpes: GolpesVista     # los que matan sin moverse: tajos y flechas
+var jaque: JaqueVista       # el marco y la placa del rey en jaque
 var _tarde: Dictionary = {}  # casilla -> segundos que tarda en caer la que coman ahi
 var _barajadas: Array[Vector2i] = []   # las que Turbatio quita y pone ahora mismo
 var _acciones: Dictionary = {}           # casilla -> accion de la pieza elegida
@@ -122,6 +124,11 @@ func _ready() -> void:
 	golpes.name = "Golpes"
 	golpes.vista = self
 	add_child(golpes)
+	jaque = JaqueVista.new()
+	jaque.name = "Jaque"
+	jaque.z_index = 1
+	jaque.vista = self
+	add_child(jaque)
 	hilos = HilosVista.new()
 	hilos.name = "Hilos"
 	hilos.z_index = 1
@@ -757,6 +764,13 @@ func _al_mover(desde: Vector2i, hasta: Vector2i) -> void:
 	if s != null:
 		_sprites[hasta] = s
 		var t: TableroEstado = combate.tablero
+		var seguida: bool = _ultima.size() == 2 and _ultima[1] == desde and _fotograma_jugada == Engine.get_process_frames()
+		if seguida and t.terreno.get(desde, "") == "hielo":
+			# acaba de llegar al hielo y resbala: derrapa cuando llega
+			FxResbalon.crear(hielo, s, _pos_pieza(desde), _pos_pieza(hasta), DURACION_JUGADA)
+			_ultima = [desde, hasta]
+			queue_redraw()
+			return
 		var tw := s.create_tween()
 		if t.cruce != SIN_CASILLA:
 			# en linea por un portal: entra, sale por el gemelo y sigue
@@ -771,6 +785,7 @@ func _al_mover(desde: Vector2i, hasta: Vector2i) -> void:
 			_hasta(tw, s, hasta, DURACION_JUGADA)
 		Fx.rebote(s, DURACION_JUGADA)
 	_ultima = [desde, hasta]
+	_fotograma_jugada = Engine.get_process_frames()
 	queue_redraw()
 
 
