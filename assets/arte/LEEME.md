@@ -36,4 +36,4 @@ rápido.
 | `run/` | las pantallas de la run (ver `ArteRun`): los fondos `fondo_vitrina` (camino y tienda de medallas), `fondo_premio` (recompensa y resumen) y `fondo_salon` (equipo inicial), el `mapa` del camino, la `ficha_rival`, el `soporte` de cada premio, el `expositor` de cada oferta, la `maquina` (y `_tirada`, con la palanca abajo), la `caja_cerrada` y `_abierta` de las cartas, el `cofre` (tira de 8 fotogramas de 96×96) y los iconos `calavera` (amenaza) y `estrella` (favorita) |
 | `rareza/` | la casilla de cada rareza (ver `CasillaRareza`): `fondo_<rareza>` (54×60, lo de detrás) y `marco_<rareza>` (64×70, el marco de metal, hueco por dentro) |
 | `sobres/` | un dibujo por sobre, con el id del sobre de nombre, a 500 de alto: se abren en grande (a 260) y en la vitrina se ven a 58, algo estrechados. Van con mipmaps y comprimidos con pérdida (`compress/mode=1`, calidad 0,9), que pesan una décima parte |
-| `tablero/` | las casillas |
+| `tablero/` | las casillas, las marcas de movimiento y captura, la losa de `hielo` de una casilla congelada (64×64) y su `deshielo` (tira de 8 fotogramas de 64×64) |

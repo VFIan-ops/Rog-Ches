@@ -11,9 +11,10 @@ extends Node2D
 #  y_sort para que, al cruzarse en una animacion, la de delante tape a la de
 #  detras. Cada pieza cabe en su casilla: apoya cerca del borde de abajo y,
 #  si es de las altas (el rey, los reyes de clase...), se encoge lo justo
-#  para no asomar por arriba (_encajar). Encima de las piezas va otra capa
-#  ("Marcas") con los estados (veneno, hielo, cadenas, contadores) y los
-#  objetivos de las acciones de habilidad.
+#  para no asomar por arriba (_encajar). Debajo de las piezas van el hielo
+#  de las congeladas (HieloVista) y las cadenas del grillete (CadenasVista);
+#  encima, otra capa ("Marcas") con escudos, contadores y los objetivos de
+#  las acciones de habilidad, y las placas de estado (EstadosVista).
 # =========================================================
 
 signal pieza_seleccionada(casilla: Vector2i)
@@ -49,8 +50,6 @@ const COLOR_RECOMPENSA := Color(0.95, 0.55, 0.15)
 const COLOR_INMUNE := Color(0.95, 0.95, 0.7, 0.8)
 const COLOR_VETADA := Color(0.9, 0.85, 0.55, 0.7)
 const COLOR_BOMBA := Color(0.96, 0.64, 0.39)
-const COLOR_HIELO := Color(0.6, 0.85, 1.0)
-const COLOR_CADENA := Color(0.82, 0.82, 0.88)
 const COLOR_HILOS := Color(0.75, 0.45, 1.0)
 const COLOR_EJECUTAR := Color(1.0, 0.25, 0.22)
 const COLOR_PROTEGIDA := Color(1.0, 0.72, 0.28)   # fuego fatuo
@@ -78,6 +77,8 @@ var _capa_piezas: Node2D
 var _capa_marcas: Node2D
 var capa_fx: Node2D   # efectos visuales, encima de todo
 var estados: EstadosVista   # las placas de estado de cada pieza
+var hielo: HieloVista       # la losa y el hielo de las congeladas, debajo
+var cadenas: CadenasVista   # las del grillete, por detras de las piezas
 var _acciones: Dictionary = {}           # casilla -> accion de la pieza elegida
 var _marioneta: Vector2i = SIN_CASILLA   # pieza rival elegida con los hilos
 # Modo carta: la carta del hueco 'carta' espera a que toques una
@@ -94,6 +95,14 @@ var _firma: int = 0
 
 
 func _ready() -> void:
+	hielo = HieloVista.new()
+	hielo.name = "Hielo"
+	hielo.vista = self
+	add_child(hielo)
+	cadenas = CadenasVista.new()
+	cadenas.name = "Cadenas"
+	cadenas.vista = self
+	add_child(cadenas)
 	_capa_piezas = Node2D.new()
 	_capa_piezas.name = "Piezas"
 	_capa_piezas.y_sort_enabled = true
@@ -117,6 +126,8 @@ func _ready() -> void:
 func montar(c: Combate) -> void:
 	combate = c
 	estados.reiniciar()
+	hielo.reiniciar()
+	cadenas.reiniciar()
 	seleccion = SIN_CASILLA
 	_jugadas.clear()
 	_ultima.clear()
@@ -187,6 +198,15 @@ func _mirar_niebla() -> void:
 
 func origen(c: Vector2i) -> Vector2:
 	return Vector2(c) * LADO
+
+
+# Las casillas a las que la pieza elegida puede hacer 'accion' (encadenar...).
+func objetivos(accion: String) -> Array[Vector2i]:
+	var out: Array[Vector2i] = []
+	for c: Vector2i in _acciones:
+		if _acciones[c] == accion:
+			out.append(c)
+	return out
 
 
 func sprite_en(c: Vector2i) -> Sprite2D:
@@ -468,12 +488,6 @@ func _dibujar_marcas() -> void:
 		return
 	var t: TableroEstado = combate.tablero
 	var lienzo: Node2D = _capa_marcas
-	# cadenas del grillete
-	for b: String in [Bando.BLANCAS, Bando.NEGRAS]:
-		for g: Vector2i in t.casillas_de(b):
-			var presa: Vector2i = Movimientos.presa_de(t, g)
-			if presa != SIN_CASILLA and not oculta(g) and not oculta(presa):
-				lienzo.draw_dashed_line(_centro_de(g), _centro_de(presa), COLOR_CADENA, 3.0, 6.0)
 	for b: String in [Bando.BLANCAS, Bando.NEGRAS]:
 		var manada: int = Movimientos.manada(t, b)
 		for c: Vector2i in t.casillas_de(b):
@@ -483,9 +497,6 @@ func _dibujar_marcas() -> void:
 			var r := Rect2(origen(c), Vector2(LADO, LADO))
 			if p.tipo == "lobo":
 				_zarpazos(lienzo, origen(c) + Vector2(5, LADO - 4), manada)
-			if p.congelada > 0:
-				lienzo.draw_rect(r, Color(COLOR_HIELO, 0.28))
-				lienzo.draw_rect(r.grow(-2), COLOR_HIELO, false, 2.0)
 			if p.protegida:
 				lienzo.draw_rect(r.grow(-3), COLOR_PROTEGIDA, false, 3.0)
 				_escudo(lienzo, origen(c) + Vector2(LADO - 12, 12))
@@ -519,8 +530,6 @@ func _dibujar_marcas() -> void:
 			Habilidades.EJECUTAR, Reyes.GOLPE:
 				lienzo.draw_line(centro + Vector2(-14, -14), centro + Vector2(14, 14), COLOR_EJECUTAR, 4.0)
 				lienzo.draw_line(centro + Vector2(14, -14), centro + Vector2(-14, 14), COLOR_EJECUTAR, 4.0)
-			Habilidades.ENCADENAR:
-				lienzo.draw_arc(centro, 24.0, 0.0, TAU, 32, COLOR_CADENA, 3.0)
 			Habilidades.HILOS:
 				lienzo.draw_arc(centro, 26.0, 0.0, TAU, 32, COLOR_HILOS, 3.0)
 			Reyes.DISPARO:

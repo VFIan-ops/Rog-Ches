@@ -13,7 +13,8 @@ extends Node2D
 #  y del sangrado sale una calavera roja: muere al pasar la ronda.
 #  Ademas, el veneno tine la pieza de verde y le pone un charco con
 #  burbujas; el sangrado la tine de rojo y le caen gotas; el hielo echa
-#  destellos. Al ganar un estado salpica (gotas, burbujas o escarcha).
+#  destellos (la losa y la pieza helada, HieloVista). Al ganar un estado
+#  salpica.
 #  Lo que tapa la niebla no se ensena.
 # =========================================================
 
@@ -141,7 +142,7 @@ func _salpicar(centro: Vector2, id: String) -> void:
 				_gotas.append([centro + Vector2(randf_range(-12, 12), 14), Vector2(randf_range(-10, 10), randf_range(-50, -30)), 0.7, randf_range(2.0, 3.0), false])
 			Fx.anillo(vista.capa_fx, centro, C_VENENO, 30.0, 3.0, 0.45)
 		"hielo":
-			Fx.estallido(vista.capa_fx, centro, ESTILO["hielo"], 10, 70.0)
+			pass   # la escarcha de la casilla ya lo dice (HieloVista)
 		_:
 			Fx.anillo(vista.capa_fx, centro, ESTILO[id], 28.0, 3.0, 0.4)
 

@@ -94,8 +94,8 @@ func _ready() -> void:
 		esquina.add_theme_constant_override("margin_" + lado, 16)
 	add_child(esquina)
 	var cred := Ui.boton("CRÉDITOS", creditos, "Creditos")
-	cred.custom_minimum_size = Vector2(140, 36)
-	cred.add_theme_font_size_override("font_size", 16)
+	Ui.piedra(cred, 16)
+	cred.custom_minimum_size = Vector2(150, 40)
 	esquina.add_child(cred)
 	_bloqueo = Control.new()
 	_bloqueo.name = "Bloqueo"
