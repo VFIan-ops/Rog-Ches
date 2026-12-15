@@ -29,6 +29,7 @@ const ESQUIRLAS := 10
 var vista: TableroVista
 var _t: float = 0.0
 var _losas: Dictionary = {}    # Pieza -> Sprite2D (la losa de su casilla)
+var _nevando: Dictionary = {}  # casilla -> segundos que faltan para que se hiele
 
 
 func reiniciar() -> void:
@@ -36,18 +37,32 @@ func reiniciar() -> void:
 	for s: Variant in _losas.values():
 		(s as Node).queue_free()
 	_losas.clear()
+	_nevando.clear()
+
+
+# La pieza de 'c' no se vera helada hasta dentro de 'segundos' (FxNevada).
+func esperar(c: Vector2i, segundos: float) -> void:
+	_nevando[c] = segundos
+
+
+func nevando(c: Vector2i) -> bool:
+	return _nevando.has(c)
 
 
 func _process(delta: float) -> void:
 	if vista == null or vista.combate == null:
 		return
 	_t += delta
+	for c: Vector2i in _nevando.keys():
+		_nevando[c] -= delta
+		if _nevando[c] <= 0.0:
+			_nevando.erase(c)
 	var t: TableroEstado = vista.combate.tablero
 	var heladas: Dictionary = {}
 	for b: String in [Bando.BLANCAS, Bando.NEGRAS]:
 		for c: Vector2i in t.casillas_de(b):
 			var p: Pieza = t.pieza_en(c)
-			if p.congelada <= 0:
+			if p.congelada <= 0 or (nevando(c) and not _losas.has(p)):
 				continue
 			heladas[p] = true
 			# solo se anima la que se hiela ahora; un sprite rehecho sale helado

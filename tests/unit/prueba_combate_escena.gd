@@ -404,6 +404,23 @@ func prueba_las_placas_de_estado() -> String:
 	return "bien" if lista == [["sangrado", 2], ["hielo", 1], ["bomba", 3]] else "placas %s" % [lista]
 
 
+# La boca de Tabula se queda el sprite de la que se come.
+func prueba_la_boca_de_tabula_se_traga_la_pieza() -> String:
+	var esc: Node = _montar()
+	var c: Combate = esc.get("combate")
+	var vista: TableroVista = esc.get("tablero")
+	var casilla := Vector2i(0, 3)
+	c.tablero.colocar(casilla, "torre", Bando.NEGRAS)
+	var sprite: Sprite2D = vista.sprite_en(casilla)
+	c.gambit_salta.emit("tabula_come", Bando.BLANCAS, [casilla] as Array[Vector2i])
+	c.tablero.capturar(casilla)
+	var boca: Node = vista.gambits.get_node_or_null("Boca")
+	var suya: bool = boca != null and boca.is_ancestor_of(sprite)
+	var queda: bool = vista.sprite_en(casilla) != null
+	esc.free()
+	return "bien" if suya and not queda else "boca %s, sprite suyo %s, queda %s" % [boca != null, suya, queda]
+
+
 # Los efectos de cartas de cada bando, en la barra: los que acaban antes
 # primero, con el simbolo de su clase.
 func prueba_los_efectos_salen_en_la_barra() -> String:

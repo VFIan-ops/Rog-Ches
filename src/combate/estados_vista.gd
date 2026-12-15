@@ -80,6 +80,8 @@ func _process(delta: float) -> void:
 		for c: Vector2i in t.casillas_de(b):
 			var p: Pieza = t.pieza_en(c)
 			var lista: Array = de(p)
+			if vista.hielo.nevando(c):
+				lista = lista.filter(func(e: Array) -> bool: return e[0] != "hielo")
 			if lista.is_empty() or vista.oculta(c):
 				continue
 			var estados: Dictionary = {}
@@ -178,6 +180,8 @@ func _draw() -> void:
 		var esquina: Vector2 = vista.origen(c2) + Vector2(TableroVista.LADO - 2.0, TableroVista.LADO - 2.0)
 		var i: int = 0
 		for e: Array in de(p):
+			if not (_antes[p] as Dictionary).has(e[0]):
+				continue
 			_placa(String(e[0]), int(e[1]), esquina - Vector2(0, i * (ALTO + 2.0)), float((_pop.get(p, {}) as Dictionary).get(e[0], 0.0)))
 			i += 1
 

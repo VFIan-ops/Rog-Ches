@@ -132,7 +132,10 @@ Habilidades (`Habilidades`, llamadas desde `Combate`):
   no disparan `tras_jugada()`.
 - Señales de `Combate` para la vista: `cambiada`, `estado_cambiado`,
   `accion_por_hacer` (antes de hacerla, para animarla), `accion_hecha`,
-  `barajando` (Turbatio, antes de quitar y poner) y `aviso`. La IA también usa las acciones
+  `barajando` (Turbatio, antes de quitar y poner), `gambit_salta` (efecto,
+  bando y casillas de Gelu, Fulgur, Mercenarius, Vidua, Sacro, Tandem, Rex
+  Moritur y Tabula Possesum, que dice qué hace: `tabula_come`,
+  `tabula_veta` o `tabula_revive`) y `aviso`. La IA también usa las acciones
   (`IARival.hacer()`).
 
 Reyes (`Reyes`; qué hace cada uno, en la cabecera de `reyes.gd`):
@@ -361,7 +364,9 @@ desde el menú, aunque haya un combate de la run a medias).
 | `fx_tajo.gd`, `fx_flecha.gd`, `fx_cura.gd`, `fx_teletransporte.gd` | Efectos sueltos del tablero: el tajo de un golpe (guerrero, verdugo, asesino), la flecha en tres tiempos, la luz de curar (`FxCartas`) y el anillo que se traga o rehace una pieza (`assets/arte/tablero/teletransporte`, 4×4 fotogramas a 3x) |
 | `jaque_vista.gd` | `JaqueVista` (dentro de `TableroVista`): mientras un rey está en jaque, marco rojo con esquinas de oro en su casilla y una placa que late (JAQUE en el tuyo, JAQUE RIVAL en el suyo), donde quepa tapando menos piezas |
 | `fx_resbalon.gd`, `fx_veneno.gd` | El derrape en el hielo (la pieza que resbala hace vaivén, deja rayas de escarcha y salta escarcha al arrancar y al frenar; lo lanza `TableroVista._al_mover` en el segundo movimiento del mismo fotograma) y la gota que envenena (cae, se hace charco con vetas y burbujas; `EstadosVista`) |
-| `pixeles.gd` | `Pixeles`: dibujo píxel a píxel en una rejilla (sellos de filas de letras, rectas, esquinas) para cadenas e hilos |
+| `gambits_vista.gd` | `GambitsVista` (dentro de `TableroVista`, debajo de las piezas): escucha `Combate.gambit_salta` y lanza el efecto de cada gambit. Dibuja también lo que se queda: las casillas vetadas (las de Sacro, sello de oro con esquinas de luz; las de Tabula, la boca entornada con aspas moradas), la corona pequeña del rey con Rex Moritur y, si ha caído, dos trazos de oro a los pies de las piezas que siguen |
+| `fx_gambit.gd`, `fx_nevada.gd`, `fx_boca.gd`, `fx_tandem.gd` | Los efectos de los gambits: `FxGambit` (tiras de 8 fotogramas sobre una casilla, con su +N si da oro: rayo de Fulgur, casco de Mercenarius, espectro de Vidua, corona rota de Rex Moritur; dos en la misma casilla van uno detrás de otro), la nieve de Gelu antes de helar (`HieloVista.esperar` retrasa el hielo), la boca que se traga la pieza o la devuelve (`TableroVista.abrir_boca`) y los aros de Tandem Conatus |
+| `pixeles.gd` | `Pixeles`: dibujo píxel a píxel en una rejilla (sellos de filas de letras, rectas, esquinas) para cadenas e hilos, y `fotograma()`, uno de una tira de dibujos |
 | `cadenas_vista.gd` | `CadenasVista` (dentro de `TableroVista`): las cadenas del grillete en píxeles de hierro, por detrás de las piezas, con argolla en los pies de la presa; al encadenar la cadena sale a tirones y saltan chispas, y con el grillete elegido cuelga una cadena floja hacia cada pieza que puede encadenar, con esquinas de hierro (`TableroVista.objetivos`) |
 | `estados_vista.gd` | `EstadosVista` (dentro de `TableroVista`): en la esquina de abajo a la derecha de cada pieza, una placa por estado con su icono y sus turnos (veneno, sangrado, hielo, maldición, bomba), apiladas; la placa salta al bajar el número y en el último turno del veneno o del sangrado sale una calavera roja. El veneno tiñe la pieza de verde con un charco y burbujas, el sangrado de rojo con gotas que caen, el hielo echa destellos, y al ganar un estado salpica |
 | `bandeja_cartas.gd` | `BandejaCartas`: a la derecha del tablero, bajo los gambits del rival, las cartas de un sobre que no te cabían (`Economia.bandeja`), apiladas en pequeño y en abanico con el ratón; un clic guarda una si hay sitio y VENDER las vende todas. Solo se ve con alguna dentro |

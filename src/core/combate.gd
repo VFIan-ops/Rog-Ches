@@ -36,6 +36,10 @@ signal carta_usada(bando: String, id: String)
 signal carta_por_usar(bando: String, id: String, objetivos: Array[Vector2i])
 signal sobre_abierto(bando: String, sobre: String, cartas: Array[String])
 signal barajando(casillas: Array[Vector2i])            # Turbatio, justo antes: se van y vuelven en otro sitio
+# Un gambit hace algo en el tablero, para animarlo. 'efecto' es su id; Tabula
+# Possesum dice ademas que hace: tabula_come, tabula_veta o tabula_revive
+# (las de comer y revivir, antes de que pase).
+signal gambit_salta(efecto: String, bando: String, casillas: Array[Vector2i])
 signal meteorito(casilla: Vector2i)                    # Meteor (gambit): la casilla se rompe
 # Terreno
 signal erupcion(casillas: Array[Vector2i])              # el volcan: arde lo que hay encima
@@ -121,7 +125,7 @@ func _al_perder_pieza(casilla: Vector2i, p: Pieza) -> void:
 	if p.es_objeto():
 		return   # un totem roto no es una baja
 	Reyes.al_perder(self, p)
-	Gambits.al_perder(self, p)
+	Gambits.al_perder(self, casilla, p)
 	if not p.es_rey():
 		(cementerio[p.bando] as Array).append(p.tipo)
 	Cartas.al_perder(self, casilla, p)

@@ -97,7 +97,9 @@ static func al_empezar_turno(c: Combate, bando: String) -> void:
 				_turbatio(c, rival)
 			"gelu":
 				var n: int = 0
-				for q: Vector2i in _casillas_al_azar(c, bando, GELU_CASILLAS):
+				var frias: Array[Vector2i] = _casillas_al_azar(c, bando, GELU_CASILLAS)
+				c.gambit_salta.emit(id, bando, frias)
+				for q: Vector2i in frias:
 					var v: Pieza = t.pieza_en(q)
 					if v != null and not v.inmune:
 						v.congelada = maxi(v.congelada, 1)
@@ -129,6 +131,7 @@ static func al_empezar_turno(c: Combate, bando: String) -> void:
 			c.aviso.emit(Reyes.tr_fmt("ALEA: CRUZ, -%d DE ORO", ALEA_PIERDE), bando)
 	if t.tiene_gambit(bando, "tandem_conatus") and t.casillas_de(bando).size() <= TANDEM_LIMITE:
 		c.turno.dar_extras(1)
+		c.gambit_salta.emit("tandem_conatus", bando, t.casillas_de(bando))
 		c.aviso.emit("TANDEM CONATUS: +1 MOVIMIENTO", bando)
 	if t.tiene_gambit(bando, "vindicta") and c.vindicta[bando]:
 		c.vindicta[bando] = false
@@ -152,11 +155,13 @@ static func tras_captura(c: Combate, quien: String, hasta: Vector2i, p: Pieza, c
 	var rival: String = Bando.contrario(quien)
 	if t.tiene_gambit(quien, "mercenarius"):
 		c.economia.ganar(quien, MERCENARIUS_ORO)
+		c.gambit_salta.emit("mercenarius", quien, [hasta] as Array[Vector2i])
 		c.aviso.emit(Reyes.tr_fmt("MERCENARIUS: +%d DE ORO", MERCENARIUS_ORO), quien)
 	if t.tiene_gambit(quien, "sacro"):
 		var lista: Array = t.vetadas.get(rival, [])
 		lista.append(hasta)
 		t.vetadas[rival] = lista
+		c.gambit_salta.emit("sacro", quien, [hasta] as Array[Vector2i])
 	if t.tiene_gambit(quien, "sanguis"):
 		for d: Vector2i in Movimientos.OCHO:
 			var v: Pieza = t.pieza_en(hasta + d)
@@ -168,6 +173,8 @@ static func tras_captura(c: Combate, quien: String, hasta: Vector2i, p: Pieza, c
 		if c.azar.randi_range(1, prob) == 1:
 			c.fulgur[quien] = int(c.fulgur[quien]) + 1
 			c.turno.dar_extras(1)
+			if t.pieza_en(hasta) == p:
+				c.gambit_salta.emit("fulgur", quien, [hasta] as Array[Vector2i])
 			c.aviso.emit("FULGUR: +1 MOVIMIENTO", quien)
 	var sigue: bool = t.pieza_en(hasta) == p and not p.es_rey()
 	# Exitum (de la que cae): 1/3 explota la captora y las suyas de al lado
@@ -185,17 +192,19 @@ static func tras_captura(c: Combate, quien: String, hasta: Vector2i, p: Pieza, c
 
 
 # Cuando muere una pieza de p.bando (Combate la escucha en el tablero).
-static func al_perder(c: Combate, p: Pieza) -> void:
+static func al_perder(c: Combate, casilla: Vector2i, p: Pieza) -> void:
 	var t: TableroEstado = c.tablero
 	var b: String = p.bando
-	if t.tiene_gambit(b, "vidua"):
-		c.economia.ganar(b, VIDUA_ORO)
-		c.aviso.emit(Reyes.tr_fmt("VIDUA: +%d DE ORO", VIDUA_ORO), b)
-	if t.tiene_gambit(b, "vindicta"):
-		c.vindicta[b] = true
 	if p.es_rey() and t.tiene_gambit(b, "rex_moritur"):
 		# cae el rey: todo sube un nivel y el proximo turno mueves uno mas
 		c.rey_caido_pendiente[b] = true
+		c.gambit_salta.emit("rex_moritur", b, [casilla] as Array[Vector2i])
+	if t.tiene_gambit(b, "vidua"):
+		c.economia.ganar(b, VIDUA_ORO)
+		c.gambit_salta.emit("vidua", b, [casilla] as Array[Vector2i])
+		c.aviso.emit(Reyes.tr_fmt("VIDUA: +%d DE ORO", VIDUA_ORO), b)
+	if t.tiene_gambit(b, "vindicta"):
+		c.vindicta[b] = true
 
 
 # Rex Moritur, despues de la jugada (las piezas ya estan quietas).
@@ -270,7 +279,9 @@ static func _tabula(c: Combate, bando: String) -> void:
 				var vs: Array[Vector2i] = Cartas._no_reyes(t, rival)
 				if vs.is_empty():
 					continue
-				t.capturar(vs[c.azar.randi_range(0, vs.size() - 1)])
+				var presa: Vector2i = vs[c.azar.randi_range(0, vs.size() - 1)]
+				c.gambit_salta.emit("tabula_come", bando, [presa] as Array[Vector2i])
+				t.capturar(presa)
 				c.aviso.emit("TABULA: EL TABLERO DEVORA UNA PIEZA", bando)
 				return
 			"veta":
@@ -281,16 +292,22 @@ static func _tabula(c: Combate, bando: String) -> void:
 							libres.append(Vector2i(x, y))
 				if libres.is_empty():
 					continue
-				var lista: Array = t.vetadas.get(rival, [])
+				var cerradas: Array[Vector2i] = []
 				for i: int in mini(TABULA_VETADAS, libres.size()):
-					lista.append(libres.pop_at(c.azar.randi_range(0, libres.size() - 1)))
-				t.vetadas[rival] = lista
+					cerradas.append(libres.pop_at(c.azar.randi_range(0, libres.size() - 1)))
+				t.vetadas[rival] = (t.vetadas.get(rival, []) as Array) + cerradas
+				c.gambit_salta.emit("tabula_veta", bando, cerradas)
 				c.aviso.emit("TABULA: EL TABLERO CIERRA CASILLAS", bando)
 				return
 			"revive":
 				var caidos: Array = c.cementerio[bando]
-				if caidos.is_empty() or Economia.casillas_despliegue(t, bando, "caballo").is_empty():
+				if caidos.is_empty():
 					continue
-				Cartas._aparecer(c, bando, [caidos.pop_back()])
+				var sitios: Array[Vector2i] = Economia.casillas_despliegue(t, bando, String(caidos.back()))
+				if sitios.is_empty():
+					continue
+				var sitio_vuelve: Vector2i = sitios[c.azar.randi_range(0, sitios.size() - 1)]
+				c.gambit_salta.emit("tabula_revive", bando, [sitio_vuelve] as Array[Vector2i])
+				t.colocar(sitio_vuelve, String(caidos.pop_back()), bando).recien_desplegada = true
 				c.aviso.emit("TABULA: EL TABLERO TE DEVUELVE UNA PIEZA", bando)
 				return

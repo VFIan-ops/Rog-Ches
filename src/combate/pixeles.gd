@@ -33,6 +33,12 @@ static func pixel(lienzo: CanvasItem, punto: Vector2, px: float, color: Color) -
 	lienzo.draw_rect(Rect2((punto / px).round() * px, Vector2.ONE * px), color)
 
 
+# El fotograma 'i' de una tira de dibujos cuadrados con 'columnas' por fila.
+static func fotograma(lienzo: CanvasItem, tira: Texture2D, i: int, columnas: int, donde: Rect2, color := Color.WHITE) -> void:
+	var lado: float = tira.get_width() / float(columnas)
+	lienzo.draw_texture_rect_region(tira, donde, Rect2(Vector2(i % columnas, i / columnas) * lado, Vector2.ONE * lado), color)
+
+
 # Los pixeles de la recta de p a q (Bresenham), en celdas de la rejilla.
 static func recta(p: Vector2, q: Vector2, px: float) -> Array[Vector2i]:
 	var a := Vector2i((p / px).round())

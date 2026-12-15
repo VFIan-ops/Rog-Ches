@@ -234,6 +234,43 @@ func prueba_tabula_possesum_hace_algo() -> String:
 	return "bien" if come or revive or veta else "no hace nada"
 
 
+# Lo que se dibuja en el tablero: cada gambit dice que hace y en que casillas.
+func prueba_los_gambits_avisan_a_la_vista() -> String:
+	var t := _tablero()
+	t.colocar(Vector2i(0, 6), "torre", B)
+	t.colocar(Vector2i(0, 3), "alfil", N)
+	var c := _combate(t, ["mercenarius", "sacro"], ["vidua"])
+	var vistos: Array = []
+	c.gambit_salta.connect(func(efecto: String, bando: String, casillas: Array[Vector2i]) -> void: vistos.append([efecto, bando, casillas]))
+	c.jugar(Vector2i(0, 6), Vector2i(0, 3))
+	var sitio: Array[Vector2i] = [Vector2i(0, 3)]
+	var esperados: Array = [["vidua", N, sitio], ["mercenarius", B, sitio], ["sacro", B, sitio]]
+	return "bien" if vistos == esperados else "avisan %s" % [vistos]
+
+
+# La devuelta sale donde se puede desplegar esa pieza, y solo una vez.
+func prueba_tabula_devuelve_la_caida() -> String:
+	var t := _tablero()
+	for x: int in 8:
+		for y: int in range(1, 7):
+			t.bloquear(Vector2i(x, y))
+	var c := _combate(t, ["tabula_possesum"])
+	c.cementerio[B] = ["torre"]
+	var sitios: Array[Vector2i] = []
+	c.gambit_salta.connect(func(efecto: String, _b: String, casillas: Array[Vector2i]) -> void:
+		if efecto == "tabula_revive":
+			sitios.append_array(casillas))
+	for i: int in 30:
+		if sitios.is_empty():
+			_vuelta(c)
+	if sitios.size() != 1:
+		return "devuelve %d" % sitios.size()
+	var p: Pieza = t.pieza_en(sitios[0])
+	if p == null or p.tipo != "torre" or p.bando != B:
+		return "no esta en su casilla"
+	return "bien" if (c.cementerio[B] as Array).is_empty() else "sigue en el cementerio"
+
+
 func prueba_rex_moritur() -> String:
 	var t := _tablero()
 	t.colocar(Vector2i(0, 6), "baby_alfil", B)

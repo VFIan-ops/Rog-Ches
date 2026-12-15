@@ -1,0 +1,212 @@
+class_name GambitsVista
+extends Node2D
+
+# =========================================================
+#  LO QUE HACEN LOS GAMBITS EN EL TABLERO (dentro de TableroVista, debajo
+#  de las piezas). Escucha Combate.gambit_salta y lanza cada efecto:
+#  FxGambit, FxNevada, FxBoca y FxTandem. Y dibuja lo que se queda:
+#    - las casillas vetadas: las de Sacro con un sello de oro que respira y
+#      esquinas de luz; las de Tabula, con la boca entreabierta y aspas
+#      moradas. Se van con su animacion al acabar el turno vetado.
+#    - Rex Moritur: una corona pequena en la esquina de ese rey; cuando cae,
+#      dos trazos de oro a los pies de cada pieza que sigue en pie.
+# =========================================================
+
+const SELLO := preload("res://assets/arte/tablero/gambit_sello.png")
+const CORONA := preload("res://assets/arte/tablero/gambit_corona.png")
+const ORO := Color("f4bd44")
+const ORO_FILO := Color("67400e")
+const MARFIL := Color("fff0ab")
+const VIOLETA := Color("d84bda")
+const VIOLETA_FILO := Color("3a123f")
+const VIOLETA_LUZ := Color("ffb9fb")
+const ENTRA_SELLO := 0.6
+const SE_VA := 0.42
+const PULSO_REX := 0.7      # el destello del ejercito al caer su rey
+
+var vista: TableroVista
+var _t: float = 0.0
+var _vetadas: Dictionary = {}    # casilla -> {tabula, edad, salida (-1 mientras siga)}
+var _de_tabula: Dictionary = {}  # casillas que ha cerrado Tabula (las demas, Sacro)
+var _sin_rey: Dictionary = {}    # bando -> segundos desde que cayo su rey
+var _frente: Node2D              # la corona, por encima de las piezas
+
+
+func _ready() -> void:
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	_frente = Node2D.new()
+	_frente.name = "Frente"
+	_frente.z_index = 1
+	_frente.draw.connect(_pintar_coronas)
+	add_child(_frente)
+
+
+func montar(c: Combate) -> void:
+	_vetadas.clear()
+	_de_tabula.clear()
+	_sin_rey.clear()
+	for n: Node in get_children():
+		if n != _frente:
+			n.queue_free()
+	c.gambit_salta.connect(_al_saltar)
+
+
+func _al_saltar(efecto: String, bando: String, casillas: Array[Vector2i]) -> void:
+	if efecto == "tandem_conatus":
+		FxTandem.crear(vista, bando)
+		return
+	for c: Vector2i in casillas:
+		if efecto == "tabula_veta":
+			_de_tabula[c] = true
+			_vetadas.erase(c)
+			continue
+		if efecto == "sacro":
+			_de_tabula.erase(c)
+			_vetadas.erase(c)
+			continue
+		if efecto == "rex_moritur":
+			_sin_rey[bando] = 0.0
+		elif efecto.begins_with("tabula"):
+			vista.abrir_boca(c)
+		if vista.oculta(c):
+			continue
+		var centro: Vector2 = _centro(c)
+		match efecto:
+			"gelu":
+				FxNevada.crear(vista.capa_fx, Rect2(vista.origen(c), Vector2.ONE * TableroVista.LADO))
+				vista.hielo.esperar(c, FxNevada.NIEVA)
+			"fulgur":
+				FxGambit.crear(vista.capa_fx, "rayo", centro, 0, TableroVista.DURACION_JUGADA)
+			"mercenarius":
+				FxGambit.crear(vista.capa_fx, "casco", centro, Gambits.MERCENARIUS_ORO, TableroVista.DURACION_JUGADA)
+			"vidua":
+				FxGambit.crear(vista.capa_fx, "espectro", centro, Gambits.VIDUA_ORO, TableroVista.DURACION_JUGADA)
+			"rex_moritur":
+				FxGambit.crear(vista.capa_fx, "corona", centro, 0, TableroVista.DURACION_JUGADA)
+
+
+func _centro(c: Vector2i) -> Vector2:
+	return vista.origen(c) + Vector2.ONE * TableroVista.LADO * 0.5
+
+
+func _process(delta: float) -> void:
+	if vista == null or vista.combate == null:
+		return
+	_t += delta
+	var t: TableroEstado = vista.combate.tablero
+	var ahora: Dictionary = {}
+	for b: String in t.vetadas:
+		for c: Vector2i in (t.vetadas[b] as Array):
+			ahora[c] = true
+			if not _vetadas.has(c) or float(_vetadas[c].salida) >= 0.0:
+				_vetadas[c] = {"tabula": _de_tabula.has(c), "edad": 0.0, "salida": -1.0}
+	for c: Vector2i in _vetadas.keys():
+		var v: Dictionary = _vetadas[c]
+		v.edad += delta
+		if not ahora.has(c):
+			v.salida = maxf(v.salida, 0.0) + delta
+			if v.salida >= SE_VA:
+				_vetadas.erase(c)
+				_de_tabula.erase(c)
+	for b: String in _sin_rey:
+		_sin_rey[b] += delta
+	queue_redraw()
+	_frente.queue_redraw()
+
+
+func _draw() -> void:
+	if vista == null or vista.combate == null:
+		return
+	for c: Vector2i in _vetadas:
+		var v: Dictionary = _vetadas[c]
+		var queda: float = 1.0 if v.salida < 0.0 else clampf(1.0 - v.salida / SE_VA, 0.0, 1.0)
+		if v.tabula:
+			_cerrada(_centro(c), v.edad, queda)
+		else:
+			_consagrada(_centro(c), v.edad, queda, v.salida >= 0.0)
+	for b: String in [Bando.BLANCAS, Bando.NEGRAS]:
+		_ejercito(b)
+
+
+# ------------------------------------------------------------ Sacro
+
+func _consagrada(centro: Vector2, edad: float, queda: float, se_va: bool) -> void:
+	var lado: float = TableroVista.LADO
+	var f: float = clampf(edad / ENTRA_SELLO, 0.0, 1.0)
+	var brillo: float = 0.23 + 0.035 * sin(edad * TAU / 1.6)
+	if f < 1.0:
+		brillo = sin(f * PI) * 0.64 + f * 0.23
+	var tam: float = lado * lerpf(0.35, 0.90, 1.0 - pow(1.0 - f, 3.0))
+	draw_texture_rect(SELLO, Rect2(centro - Vector2.ONE * tam * 0.5, Vector2.ONE * tam), false, Color(1, 1, 1, brillo * queda))
+	var luz: float = minf(f * 4.0, 1.0) * (0.88 + 0.10 * sin(edad * TAU / 1.6)) * queda
+	for x: int in [-1, 1]:
+		for y: int in [-1, 1]:
+			var punta: Vector2 = centro + Vector2(x, y) * (lado * 0.5 - 5.0)
+			for trazo: Array in [[ORO_FILO, 4.0], [ORO, 2.0], [MARFIL, 1.0]]:
+				draw_line(punta, punta - Vector2(x * 7.0, 0), Color(trazo[0] as Color, luz), trazo[1])
+				draw_line(punta, punta - Vector2(0, y * 7.0), Color(trazo[0] as Color, luz), trazo[1])
+	if se_va:
+		_destellos(centro, lerpf(0.28, 0.44, 1.0 - queda), queda)
+	elif f < 1.0:
+		var halo: float = sin(f * PI) * 0.7
+		draw_arc(centro, lado * lerpf(0.09, 0.42, 1.0 - pow(1.0 - f, 2.0)), 0.0, TAU, 32, Color(ORO, halo), 1.0)
+		_destellos(centro, lerpf(0.12, 0.40, f), halo)
+
+
+func _destellos(centro: Vector2, radio: float, alfa: float) -> void:
+	for i: int in 12:
+		Pixeles.pixel(self, centro + Vector2.from_angle(i * TAU / 12.0 + 0.15) * radio * TableroVista.LADO,
+			2.0 if i % 3 == 0 else 1.0, Color(MARFIL, alfa))
+
+
+# ------------------------------------------------------------ Tabula
+
+func _cerrada(centro: Vector2, edad: float, queda: float) -> void:
+	var lado: float = TableroVista.LADO
+	var paso: int = mini(4, int(edad / 0.11))   # se abre, y se queda entornada
+	Pixeles.fotograma(self, FxBoca.BOCA, [0, 1, 2, 1, 0][paso], 4, Rect2(centro - Vector2.ONE * lado * 0.5, Vector2.ONE * lado),
+		Color(1, 1, 1, (0.62 if paso == 4 else 1.0) * queda))
+	var luz: float = minf(edad / 0.18, 1.0) * (0.80 + sin(edad * TAU / 1.8) * 0.12) * queda
+	for x: int in [-1, 1]:
+		for y: int in [-1, 1]:
+			var p: Vector2 = centro + Vector2(x, y) * (lado * 0.5 - 6.0)
+			for trazo: Array in [[VIOLETA_FILO, 4.0], [VIOLETA, 2.0]]:
+				draw_line(p - Vector2(3, 3), p + Vector2(3, 3), Color(trazo[0] as Color, luz), trazo[1])
+				draw_line(p - Vector2(3, -3), p + Vector2(3, -3), Color(trazo[0] as Color, luz), trazo[1])
+			draw_rect(Rect2(p - Vector2.ONE, Vector2(2, 2)), Color(VIOLETA_LUZ, luz))
+
+
+# ------------------------------------------------------------ Rex Moritur
+
+func _ejercito(b: String) -> void:
+	var t: TableroEstado = vista.combate.tablero
+	if not t.tiene_gambit(b, "rex_moritur") or t.rey_de(b) != TableroVista.SIN_CASILLA:
+		return
+	var lado: float = TableroVista.LADO
+	var edad: float = float(_sin_rey.get(b, PULSO_REX))
+	var pulso: float = sin(edad / PULSO_REX * PI) if edad < PULSO_REX else 0.0
+	var luz: float = 0.52 + 0.10 * sin(_t * 2.5) + pulso * 0.28
+	for c: Vector2i in t.casillas_de(b):
+		if vista.oculta(c):
+			continue
+		var centro: Vector2 = _centro(c)
+		for x: int in [-1, 1]:
+			var marca := Rect2((centro + Vector2(x * 0.16 - 0.065, 0.42) * lado).round(), Vector2(lado * 0.13, 2.0).round())
+			draw_rect(marca.grow(1), Color("342311"))
+			draw_rect(marca, Color(ORO, luz))
+		if pulso > 0.0:
+			var medio: float = lado * (0.33 + 0.06 * pulso)
+			draw_rect(Rect2(centro - Vector2.ONE * medio, Vector2.ONE * medio * 2.0), Color(ORO, pulso * 0.75), false, 1.0)
+
+
+func _pintar_coronas() -> void:
+	if vista == null or vista.combate == null:
+		return
+	var t: TableroEstado = vista.combate.tablero
+	for b: String in [Bando.BLANCAS, Bando.NEGRAS]:
+		var rey: Vector2i = t.rey_de(b)
+		if not t.tiene_gambit(b, "rex_moritur") or rey == TableroVista.SIN_CASILLA or vista.oculta(rey):
+			continue
+		var tam: float = TableroVista.LADO * 0.40
+		var donde: Vector2 = _centro(rey) + Vector2(0.29, -0.28) * TableroVista.LADO
+		Pixeles.fotograma(_frente, CORONA, 0, 4, Rect2(donde - Vector2.ONE * tam * 0.5, Vector2.ONE * tam), Color(1, 1, 1, 0.86))

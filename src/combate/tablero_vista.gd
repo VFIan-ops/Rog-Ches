@@ -48,7 +48,6 @@ const COLOR_SANGRE := Color(0.85, 0.15, 0.15)
 const COLOR_ORO := Color(0.98, 0.8, 0.25)
 const COLOR_RECOMPENSA := Color(0.95, 0.55, 0.15)
 const COLOR_INMUNE := Color(0.95, 0.95, 0.7, 0.8)
-const COLOR_VETADA := Color(0.9, 0.85, 0.55, 0.7)
 const COLOR_BOMBA := Color(0.96, 0.64, 0.39)
 const COLOR_EJECUTAR := Color(1.0, 0.25, 0.22)
 const COLOR_PROTEGIDA := Color("9cc6f2")         # la cupula de escudo
@@ -79,12 +78,14 @@ var _capa_marcas: Node2D
 var capa_fx: Node2D   # efectos visuales, encima de todo
 var estados: EstadosVista   # las placas de estado de cada pieza
 var hielo: HieloVista       # la losa y el hielo de las congeladas, debajo
+var gambits: GambitsVista   # lo que hacen los gambits en el suelo, debajo
 var cadenas: CadenasVista   # las del grillete, por detras de las piezas
 var hilos: HilosVista       # los del marionetista y sus carretes, encima
 var golpes: GolpesVista     # los que matan sin moverse: tajos y flechas
 var jaque: JaqueVista       # el marco y la placa del rey en jaque
 var _tarde: Dictionary = {}  # casilla -> segundos que tarda en caer la que coman ahi
 var _barajadas: Array[Vector2i] = []   # las que Turbatio quita y pone ahora mismo
+var _bocas: Array[Vector2i] = []       # donde Tabula se traga o devuelve una pieza ahora mismo
 var _acciones: Dictionary = {}           # casilla -> accion de la pieza elegida
 var _marioneta: Vector2i = SIN_CASILLA   # pieza rival elegida con los hilos
 # Modo carta: la carta del hueco 'carta' espera a que toques una
@@ -107,6 +108,10 @@ func _ready() -> void:
 	hielo.name = "Hielo"
 	hielo.vista = self
 	add_child(hielo)
+	gambits = GambitsVista.new()
+	gambits.name = "Gambits"
+	gambits.vista = self
+	add_child(gambits)
 	cadenas = CadenasVista.new()
 	cadenas.name = "Cadenas"
 	cadenas.vista = self
@@ -153,6 +158,7 @@ func montar(c: Combate) -> void:
 	cadenas.reiniciar()
 	hilos.montar(c)
 	golpes.montar(c)
+	gambits.montar(c)
 	_tarde.clear()
 	seleccion = SIN_CASILLA
 	_jugadas.clear()
@@ -519,12 +525,6 @@ func _draw() -> void:
 				_pintar_bruma(r, c, tiempo, paso)
 			if combate.tormenta.activa and Tormenta.anillo_de(t, c) == combate.tormenta.siguiente_anillo:
 				draw_rect(r, Color(COLOR_AVISO, latido))
-	# Sacro / Tabula Possesum: casillas que ese bando no puede pisar
-	for b: String in t.vetadas:
-		for c: Vector2i in (t.vetadas[b] as Array):
-			var o: Vector2 = origen(c)
-			draw_line(o + Vector2(14, 14), o + Vector2(LADO - 14, LADO - 14), COLOR_VETADA, 4.0)
-			draw_line(o + Vector2(LADO - 14, 14), o + Vector2(14, LADO - 14), COLOR_VETADA, 4.0)
 	for c: Vector2i in _ultima:
 		if not oculta(c):
 			draw_rect(Rect2(origen(c), Vector2(LADO, LADO)), COLOR_ULTIMA)
@@ -739,6 +739,12 @@ func _al_capturar(c: Vector2i, p: Pieza) -> void:
 	if comida == null:
 		return
 	_sprites.erase(c)
+	if c in _bocas:
+		if oculta(c):
+			comida.queue_free()
+		else:
+			FxBoca.crear(gambits, _centro_de(c), comida)
+		return
 	var tw_c := comida.create_tween()
 	if espera > 0.0:
 		tw_c.tween_interval(espera)
@@ -815,6 +821,13 @@ func _al_barajar(casillas: Array[Vector2i]) -> void:
 	set_deferred("_barajadas", [] as Array[Vector2i])
 
 
+# Tabula Possesum va a comerse o a devolver la pieza de 'c' (lo dicen
+# _al_capturar y _al_poner).
+func abrir_boca(c: Vector2i) -> void:
+	_bocas = [c]
+	set_deferred("_bocas", [] as Array[Vector2i])
+
+
 func _al_retirar(c: Vector2i, _p: Pieza) -> void:
 	var s: Sprite2D = _sprites.get(c, null) as Sprite2D
 	if s == null:
@@ -845,6 +858,19 @@ func _al_poner(c: Vector2i, p: Pieza) -> void:
 		var llega := s.create_tween()
 		llega.tween_interval(FxTeletransporte.SALIDA)
 		llega.tween_property(s, "modulate:a", 1.0, FxTeletransporte.LLEGADA)
+		return
+	if c in _bocas:
+		# brota de la boca: crece y sube hasta su sitio
+		if not oculta(c):
+			FxBoca.crear(gambits, _centro_de(c))
+		var escala: Vector2 = s.scale
+		s.scale = escala * 0.25
+		s.position.y -= LADO * 0.25
+		var brota := s.create_tween()
+		brota.tween_interval(FxBoca.DURACION * 0.3)
+		brota.tween_property(s, "modulate:a", 1.0, 0.1)
+		brota.parallel().tween_property(s, "scale", escala, 0.42).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		brota.parallel().tween_property(s, "position", _pos_pieza(c), 0.42).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 		return
 	s.position.y -= 12
 	var tw := s.create_tween().set_parallel()
