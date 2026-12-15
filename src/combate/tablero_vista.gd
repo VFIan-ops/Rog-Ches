@@ -29,6 +29,7 @@ const TECHO := 2.0                  # lo que queda, como poco, sobre la pieza ma
 const ALFA_MARCA := 0.9             # marcas de las jugadas: casi opacas...
 const ALFA_MARCA_TERRENO := 0.6     # ...salvo donde hay terreno, que se tiene que ver
 const DURACION_JUGADA := 0.18
+const PASO_PORTAL := 0.12           # lo que tarda en hundirse en un portal y en brotar del otro
 const SIN_CASILLA := Vector2i(-1, -1)
 
 const TEX_CLARA := preload("res://assets/arte/tablero/casilla_clara.png")
@@ -624,11 +625,38 @@ func _al_mover(desde: Vector2i, hasta: Vector2i) -> void:
 	_sprites.erase(desde)
 	if s != null:
 		_sprites[hasta] = s
+		var t: TableroEstado = combate.tablero
 		var tw := s.create_tween()
-		tw.tween_property(s, "position", _pos_pieza(hasta), DURACION_JUGADA).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		if t.cruce != SIN_CASILLA:
+			# en linea por un portal: entra, sale por el gemelo y sigue
+			_hasta(tw, s, t.cruce, DURACION_JUGADA * 0.6)
+			_por_portal(tw, s, t.cruce, t.portales[t.cruce])
+			_hasta(tw, s, hasta, DURACION_JUGADA * 0.6)
+		elif t.portales.get(desde, SIN_CASILLA) == hasta:
+			# acaba en un portal: cuando llega, pasa al gemelo
+			tw.tween_interval(DURACION_JUGADA)
+			_por_portal(tw, s, desde, hasta)
+		else:
+			_hasta(tw, s, hasta, DURACION_JUGADA)
 		Fx.rebote(s, DURACION_JUGADA)
 	_ultima = [desde, hasta]
 	queue_redraw()
+
+
+func _hasta(tw: Tween, s: Sprite2D, c: Vector2i, segundos: float) -> void:
+	tw.tween_property(s, "position", _pos_pieza(c), segundos).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+
+
+# La pieza se hunde en el portal 'entra' y brota del 'sale', cada uno con
+# una onda del color de su pareja.
+func _por_portal(tw: Tween, s: Sprite2D, entra: Vector2i, sale: Vector2i) -> void:
+	var color: Color = ArteCampo.PORTALES[int(_parejas.get(entra, 0)) % ArteCampo.PORTALES.size()]
+	tw.tween_callback(func() -> void: Fx.anillo(capa_fx, _centro_de(entra), color, 34.0, 4.0, 0.35))
+	tw.tween_property(s, "modulate:a", 0.0, PASO_PORTAL)
+	tw.tween_callback(func() -> void:
+		s.position = _pos_pieza(sale)
+		Fx.anillo(capa_fx, _centro_de(sale), color, 34.0, 4.0, 0.35))
+	tw.tween_property(s, "modulate:a", 1.0, PASO_PORTAL)
 
 
 func _al_retirar(c: Vector2i, _p: Pieza) -> void:

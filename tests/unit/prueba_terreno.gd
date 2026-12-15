@@ -315,6 +315,41 @@ func prueba_la_linea_sigue_por_el_portal() -> String:
 	return "bien" if not Vector2i(3, 5) in j else "la torre pasa de largo el portal"
 
 
+# Con una rival en el gemelo se la come alli; con una propia, la linea acaba
+# en el portal (no pasa de largo).
+func prueba_el_gemelo_ocupado_corta_la_linea() -> String:
+	var t: TableroEstado = Montajes.inicio()
+	t.colocar(Vector2i(0, 5), "torre", B)
+	t.terreno[Vector2i(2, 5)] = "portal"
+	t.terreno[Vector2i(5, 3)] = "portal"
+	t.portales[Vector2i(2, 5)] = Vector2i(5, 3)
+	t.portales[Vector2i(5, 3)] = Vector2i(2, 5)
+	t.colocar(Vector2i(5, 3), "caballo", N)
+	var j: Array[Vector2i] = Movimientos.pseudo(t, Vector2i(0, 5))
+	if not Vector2i(5, 3) in j or Vector2i(6, 3) in j or Vector2i(3, 5) in j:
+		return "con una rival en el gemelo la torre va a %s" % [j]
+	t.quitar(Vector2i(5, 3))
+	t.colocar(Vector2i(5, 3), "caballo", B)
+	j = Movimientos.pseudo(t, Vector2i(0, 5))
+	return "bien" if Vector2i(2, 5) in j and not Vector2i(3, 5) in j and not Vector2i(5, 3) in j else "con una propia en el gemelo la torre va a %s" % [j]
+
+
+# La vista sabe por que portal entra una jugada en linea (y que las demas
+# no cruzan ninguno).
+func prueba_se_sabe_que_portal_cruza_la_jugada() -> String:
+	var t: TableroEstado = Montajes.inicio()
+	t.colocar(Vector2i(0, 5), "torre", B)
+	t.terreno[Vector2i(2, 5)] = "portal"
+	t.terreno[Vector2i(5, 2)] = "portal"
+	t.portales[Vector2i(2, 5)] = Vector2i(5, 2)
+	t.portales[Vector2i(5, 2)] = Vector2i(2, 5)
+	if Movimientos.portal_cruzado(t, Vector2i(0, 5), Vector2i(7, 2)) != Vector2i(2, 5):
+		return "no ve que la torre entra por (2, 5)"
+	if Movimientos.portal_cruzado(t, Vector2i(0, 5), Vector2i(2, 5)) != Vector2i(-1, -1):
+		return "acabar en el portal no es cruzarlo"
+	return "bien" if Movimientos.portal_cruzado(t, Vector2i(0, 5), Vector2i(0, 4)) == Vector2i(-1, -1) else "ve un portal en una jugada recta"
+
+
 func prueba_el_volcan_avisa_y_arde() -> String:
 	var c: Combate = _combate({})
 	var t: TableroEstado = c.tablero

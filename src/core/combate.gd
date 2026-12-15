@@ -305,7 +305,9 @@ func jugar(desde: Vector2i, hasta: Vector2i) -> bool:
 		aviso.emit("MAL DE OJO: FALLA", quien)
 		_despues_de_jugar(quien)
 		return true
+	tablero.cruce = Movimientos.portal_cruzado(tablero, desde, hasta)
 	var capturada: Pieza = Movimientos.aplicar(tablero, desde, hasta)
+	tablero.cruce = Vector2i(-1, -1)
 	jugada_hecha.emit(desde, hasta, capturada)
 	if p.tipo == "peon" and Movimientos.corona_en(tablero, quien, hasta):
 		p.tipo = String(corona_a[quien])

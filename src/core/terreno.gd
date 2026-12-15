@@ -18,7 +18,9 @@ extends RefCounted
 #                 jugada (el caballo, en diagonal) hasta salir o chocar
 #   - santuario:  acabar en un portal lleva a su gemelo si esta libre (una
 #                 vez, sin encadenar); las lineas que cruzan un portal
-#                 siguen desde su gemelo (Movimientos._deslizar)
+#                 siguen desde su gemelo (Movimientos._deslizar); con una
+#                 rival en el gemelo se la comen alli, con una propia
+#                 acaban en el portal
 #   - niebla:     en lo tapado, cada bando solo ve alrededor de sus piezas,
 #                 lo que las amenaza y lo que puede comer (visibles). La IA
 #                 juega con lo que ve (vista)
@@ -319,10 +321,11 @@ static func tras_jugada(c: Combate, desde: Vector2i, hasta: Vector2i, p: Pieza) 
 		return
 	var llega: Vector2i = donde_acaba(t, desde, hasta)
 	if llega != hasta:
-		t.mover(hasta, llega)
-		if Movimientos.en_jaque(t, p.bando):
-			t.mover(llega, hasta)   # dejaria a su rey en jaque: se queda
-		else:
+		var prueba: TableroEstado = t.copiar()
+		prueba.mover(hasta, llega)
+		# si dejaria a su rey en jaque, se queda
+		if not Movimientos.en_jaque(prueba, p.bando):
+			t.mover(hasta, llega)
 			c.aviso.emit("EL HIELO HACE RESBALAR" if t.terreno.get(hasta, "") == "hielo" else "EL PORTAL TE LLEVA AL OTRO LADO", p.bando)
 			hasta = llega
 			if p.tipo == "peon" and Movimientos.corona_en(t, p.bando, hasta):

@@ -52,6 +52,9 @@ var huecos: Dictionary = {}
 # que pueden arder y las que arden al empezar la ronda que viene. Niebla:
 # las casillas tapadas.
 var portales: Dictionary = {}
+# El portal que cruza la jugada que se esta haciendo (Combate.jugar), para
+# que la vista la dibuje entrando por el y saliendo por su gemelo.
+var cruce: Vector2i = Vector2i(-1, -1)
 var zona_volcan: Array = []
 var calientes: Array[Vector2i] = []
 var niebla: Dictionary = {}

@@ -389,14 +389,16 @@ static func _saltos(t: TableroEstado, desde: Vector2i, bando: String, saltos: Ar
 	return out
 
 
-# En linea. Santuario: un portal vacio con su gemelo libre lleva al otro
-# lado y la linea sigue desde el gemelo (cada portal, una vez por linea).
+# En linea. Santuario: cruzar un portal vacio saca por su gemelo y la
+# linea sigue desde alli en la misma direccion (un portal por linea; entrar
+# en el ya es ese paso). Con una rival en el gemelo, se la puede comer alli;
+# con una propia, o si no se puede pisar, la linea acaba en el portal.
 static func _deslizar(t: TableroEstado, desde: Vector2i, bando: String, dirs: Array[Vector2i], max_pasos: int = 99) -> Array[Vector2i]:
 	var out: Array[Vector2i] = []
 	for d: Vector2i in dirs:
 		var c: Vector2i = desde + d
 		var pasos: int = 0
-		var cruzados: Dictionary = {}
+		var cruzado: bool = false
 		while pasos < max_pasos and t.transitable(c):
 			var p: Pieza = t.pieza_en(c)
 			if p == null:
@@ -406,15 +408,47 @@ static func _deslizar(t: TableroEstado, desde: Vector2i, bando: String, dirs: Ar
 				if p.bando != bando and not c in out:
 					out.append(c)
 				break
-			if t.portales.has(c) and not cruzados.has(c):
+			if not cruzado and t.portales.has(c):
+				cruzado = true
 				var g: Vector2i = t.portales[c]
-				if t.transitable(g) and not t.hay_pieza(g):
-					cruzados[c] = true
-					cruzados[g] = true
-					c = g
+				if not t.transitable(g):
+					break
+				var o: Pieza = t.pieza_en(g)
+				if o != null:
+					if o.bando != bando and not g in out:
+						out.append(g)
+					break
+				c = g
 			c += d
 			pasos += 1
 	return out
+
+
+# El portal por el que entra la jugada de 'desde' a 'hasta' si solo se
+# llega cruzandolo (para dibujarla: entra, sale por el gemelo y sigue), o
+# (-1, -1). Antes de hacerla.
+static func portal_cruzado(t: TableroEstado, desde: Vector2i, hasta: Vector2i) -> Vector2i:
+	var ninguno := Vector2i(-1, -1)
+	if t.portales.is_empty() or t.pieza_en(desde) == null:
+		return ninguno
+	var sin_portales: TableroEstado = t.copiar()
+	sin_portales.portales = {}
+	if hasta in pseudo(sin_portales, desde):
+		return ninguno
+	for d: Vector2i in OCHO:
+		var c: Vector2i = desde + d
+		while t.transitable(c) and not t.hay_pieza(c) and not t.portales.has(c):
+			c += d
+		if not t.portales.has(c) or t.hay_pieza(c):
+			continue
+		var g: Vector2i = t.portales[c]
+		while t.transitable(g):
+			if g == hasta:
+				return c
+			if t.hay_pieza(g):
+				break
+			g += d
+	return ninguno
 
 
 static func _unir(a: Array[Vector2i], b: Array[Vector2i]) -> Array[Vector2i]:
