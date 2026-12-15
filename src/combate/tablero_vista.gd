@@ -91,6 +91,8 @@ var _encima: Vector2i = SIN_CASILLA
 # jugador (se rehace cuando cambian las piezas: _firma).
 var _parejas: Dictionary = {}
 var _visibles: Dictionary = {}
+var _bruma: Dictionary = {}    # casilla -> opacidad de su niebla (entra y sale suave)
+var _reloj_bruma: int = 0
 var _firma: int = 0
 
 
@@ -125,6 +127,7 @@ func _ready() -> void:
 
 func montar(c: Combate) -> void:
 	combate = c
+	_bruma.clear()
 	estados.reiniciar()
 	hielo.reiniciar()
 	cadenas.reiniciar()
@@ -419,6 +422,38 @@ func _process(_delta: float) -> void:
 		_capa_marcas.queue_redraw()   # los estados siguen a las piezas que se mueven
 
 
+# La niebla de una casilla: tapada, casi opaca; con niebla pero a la vista
+# (una pieza tuya cerca), translucida; sin niebla, nada. Pasa de una a otra
+# en BRUMA_ENTRA segundos.
+const BRUMA_ENTRA := 0.3
+const BRUMA_VISTA := 0.3
+
+
+func _pintar_bruma(r: Rect2, c: Vector2i, tiempo: float, paso: float) -> void:
+	var grupo: int = _grupo_bruma(c)
+	var meta: float = [0.0, BRUMA_VISTA, 1.0][grupo]
+	var alfa: float = move_toward(float(_bruma.get(c, 0.0)), meta, paso / BRUMA_ENTRA)
+	_bruma[c] = alfa
+	if alfa <= 0.0:
+		return
+	var orillas: int = 0
+	var lados: Array[Vector2i] = [Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT]
+	for i: int in 4:
+		if _grupo_bruma(c + lados[i]) != grupo:
+			orillas |= 1 << i
+	ArteCampo.niebla(self, r, c, orillas, alfa, tiempo)
+
+
+# 0 sin niebla (o fuera), 1 con niebla a la vista, 2 tapada.
+func _grupo_bruma(c: Vector2i) -> int:
+	var t: TableroEstado = combate.tablero
+	if not t.dentro(c) or t.esta_bloqueada(c):
+		return 0
+	if not _visibles.has(c):
+		return 2
+	return 1 if t.niebla.has(c) else 0
+
+
 # Portales, volcan y niebla se mueven: hay que repintar seguido.
 func _terreno_vivo() -> bool:
 	var t: TableroEstado = combate.tablero
@@ -433,8 +468,11 @@ func _draw() -> void:
 	var tiempo: float = Time.get_ticks_msec() / 1000.0
 	var campo: Dictionary = ArteCampo.casillas(t)
 	var con_niebla: bool = not t.niebla.is_empty()
+	var paso: float = 0.0
 	if con_niebla:
 		_mirar_niebla()
+		paso = clampf((Time.get_ticks_msec() - _reloj_bruma) / 1000.0, 0.0, 0.1)
+		_reloj_bruma = Time.get_ticks_msec()
 	for y: int in t.alto:
 		for x: int in t.ancho:
 			var c := Vector2i(x, y)
@@ -449,10 +487,8 @@ func _draw() -> void:
 				ArteCampo.pintar(self, r, campo[c], c, ArteCampo.orillas(campo, c), int(_parejas.get(c, 0)), tiempo)
 			elif Terreno.en_volcan(t, c):
 				ArteCampo.zona(self, r)
-			if con_niebla and not _visibles.has(c):
-				ArteCampo.niebla(self, r, c, tiempo)
-			elif t.niebla.has(c):
-				draw_rect(r, Color(ArteCampo.NIEBLA, 0.22))   # tapada, pero la ves
+			if con_niebla:
+				_pintar_bruma(r, c, tiempo, paso)
 			if combate.tormenta.activa and Tormenta.anillo_de(t, c) == combate.tormenta.siguiente_anillo:
 				draw_rect(r, Color(COLOR_AVISO, latido))
 	# Sacro / Tabula Possesum: casillas que ese bando no puede pisar

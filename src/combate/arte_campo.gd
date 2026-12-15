@@ -32,7 +32,20 @@ const COLORES := {
 const ORILLAS: Array[Vector2i] = [Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT]
 const PORTALES: Array[Color] = [Color("c49af9"), Color("7bddc2")]
 const ZONA_VOLCAN := Color(0.85, 0.3, 0.12, 0.16)
-const NIEBLA := Color("6f6a80")
+const NIEBLA := Color("383c56")
+# La niebla: una loseta por cada combinacion de lados que dan a lo que se ve
+# (N 1, E 2, S 4, O 8), que alli se deshilacha. Ver niebla().
+const LOSETAS_NIEBLA: Array[Texture2D] = [
+	preload("res://assets/arte/tablero/niebla_0.png"), preload("res://assets/arte/tablero/niebla_1.png"),
+	preload("res://assets/arte/tablero/niebla_2.png"), preload("res://assets/arte/tablero/niebla_3.png"),
+	preload("res://assets/arte/tablero/niebla_4.png"), preload("res://assets/arte/tablero/niebla_5.png"),
+	preload("res://assets/arte/tablero/niebla_6.png"), preload("res://assets/arte/tablero/niebla_7.png"),
+	preload("res://assets/arte/tablero/niebla_8.png"), preload("res://assets/arte/tablero/niebla_9.png"),
+	preload("res://assets/arte/tablero/niebla_10.png"), preload("res://assets/arte/tablero/niebla_11.png"),
+	preload("res://assets/arte/tablero/niebla_12.png"), preload("res://assets/arte/tablero/niebla_13.png"),
+	preload("res://assets/arte/tablero/niebla_14.png"), preload("res://assets/arte/tablero/niebla_15.png"),
+]
+const JIRON := Color("5a6182")
 
 
 # Que se pinta en cada casilla: el terreno del tablero, los puentes y lo
@@ -110,17 +123,28 @@ static func zona(lienzo: CanvasItem, r: Rect2) -> void:
 	lienzo.draw_rect(r, ZONA_VOLCAN)
 
 
-# Una casilla tapada por la niebla: casi opaca, con jirones mas claros.
-static func niebla(lienzo: CanvasItem, r: Rect2, c: Vector2i, tiempo: float = 0.0) -> void:
+# Una casilla con niebla: su loseta segun los lados que dan a lo que se ve
+# ('orillas', mascara N 1, E 2, S 4, O 8) y, por encima, jirones mas claros
+# que la cruzan despacio y se cortan en el borde de la casilla. 'alfa' la
+# hace entrar y salir suave.
+static func niebla(lienzo: CanvasItem, r: Rect2, c: Vector2i, orillas: int, alfa: float, tiempo: float = 0.0) -> void:
+	lienzo.draw_texture_rect(LOSETAS_NIEBLA[orillas & 15], r, false, Color(1, 1, 1, alfa))
 	lienzo.draw_set_transform(r.position, 0.0, r.size / TAM)
-	lienzo.draw_rect(Rect2(0, 0, TAM, TAM), Color(NIEBLA, 0.93))
 	var fase: int = posmod(c.x * 17 + c.y * 11, 23)
 	for i: int in 3:
-		var x: float = fposmod(fase * 3.0 + i * 11.0 + tiempo * 3.0, 30.0) - 6.0
-		var y: float = 6.0 + i * 9.0 + posmod(fase + i, 3)
-		lienzo.draw_rect(Rect2(x, y, 14, 2), Color(NIEBLA.lightened(0.35), 0.5))
-		lienzo.draw_rect(Rect2(x + 4, y + 2, 8, 1), Color(NIEBLA.lightened(0.2), 0.4))
+		var y: float = 5.0 + i * 9.0 + posmod(fase + i, 3)
+		var x: float = fposmod(fase * 3.0 + i * 11.0 + tiempo * (2.0 + i * 0.7), 46.0) - 14.0
+		_jiron(lienzo, x, y, 14.0, 2.0, Color(JIRON, 0.45 * alfa))
+		_jiron(lienzo, x + 4.0, y + 2.0, 8.0, 1.0, Color(JIRON.darkened(0.15), 0.35 * alfa))
 	lienzo.draw_set_transform(Vector2.ZERO)
+
+
+# Una tira horizontal recortada a la casilla (0..TAM).
+static func _jiron(lienzo: CanvasItem, x: float, y: float, ancho: float, alto: float, color: Color) -> void:
+	var a: float = maxf(x, 1.0)
+	var b: float = minf(x + ancho, TAM - 1.0)
+	if b > a:
+		lienzo.draw_rect(Rect2(a, y, b - a, alto), color)
 
 
 static func _grano(lienzo: CanvasItem, base: Color, fase: int) -> void:
