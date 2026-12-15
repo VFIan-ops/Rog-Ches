@@ -1,10 +1,10 @@
 class_name PanelCartas
 extends HBoxContainer
 
-# Las cartas del jugador, en el cajon del inventario: seis casillas con la
-# ilustracion de cada carta en el marco de su rareza (el nombre lo dice la
-# ficha al pasar el raton). Pulsar una la ensena en grande (CartaGrande),
-# que es donde se usa o se vende. Cada hueco lleva dibujada su tecla.
+# Las cartas del jugador, en el cajon del inventario: seis ranuras con la
+# ilustracion de cada carta (el nombre y la rareza los dice la ficha al
+# pasar el raton). Pulsar una la ensena en grande (CartaGrande), que es
+# donde se usa o se vende. Cada ranura lleva dibujada su tecla.
 
 signal elegida(indice: int)
 signal encima(id: String)   # para la ficha; "" = nada
@@ -16,12 +16,11 @@ var huecos: Array[Button] = []
 
 func _init() -> void:
 	name = "Cartas"
-	add_theme_constant_override("separation", 6)
 
 
 func _ready() -> void:
 	for i: int in Economia.HUECOS_CARTAS:
-		var b := CasillaRareza.boton("Carta%d" % i)
+		var b := RanuraInventario.boton("Carta%d" % i)
 		b.pressed.connect(func() -> void: elegida.emit(i))
 		b.mouse_entered.connect(func() -> void:
 			if combate != null and i < combate.economia.cartas[bando].size():
@@ -46,11 +45,10 @@ func refrescar() -> void:
 	var lista: Array = combate.economia.cartas[bando]
 	for i: int in huecos.size():
 		var b: Button = huecos[i]
-		var casilla: CasillaRareza = b.get_node("Casilla")
+		var ranura: RanuraInventario = b.get_node("Ranura")
 		if i < lista.size():
-			var id: String = lista[i]
-			casilla.poner(Catalogo.carta(id).rareza, Arte.carta(id), "lamina")
+			ranura.poner(Arte.carta(String(lista[i])), "lamina")
 			b.disabled = false
 		else:
-			casilla.poner("", null)
+			ranura.poner(null)
 			b.disabled = true

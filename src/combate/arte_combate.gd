@@ -3,9 +3,12 @@ extends RefCounted
 
 # =========================================================
 #  EL ARTE DE LA PANTALLA DE COMBATE y las piezas que se montan con el:
-#  la placa de madera (ficha, cajon del inventario), la placa oscura con
-#  doble filo dorado (barra, PASAR TURNO, pestana) y la moneda con su cifra.
+#  la placa de madera (las guias), la placa oscura con doble filo dorado
+#  (barra, ficha, inventario, PASAR TURNO), los rotulos con contorno y el
+#  precio con su moneda.
 # =========================================================
+
+const FUENTE := preload("res://assets/fuentes/rogchess_jersey.ttf")
 
 const MESA := preload("res://assets/arte/combate/mesa.webp")
 const MADERA := preload("res://assets/arte/combate/madera.png")
@@ -21,7 +24,10 @@ const CREMA := Color("fbeabf")
 const SOMBRA := Color("1b1008")
 const VERDE := Color("8fd98f")
 const GRIS := Color("a08f78")
+const ORO := Color("ffd166")
 const BRILLO := Color(1.16, 1.16, 1.08)
+
+static var _espaciada: FontVariation
 
 
 # La placa oscura con doble filo dorado. Su filo mide 8 px arriba y abajo:
@@ -58,8 +64,8 @@ static func boton_placa(b: Button, alto: float) -> void:
 	b.add_theme_color_override("font_disabled_color", GRIS)
 
 
-# Madera con el marco dorado fino: la ficha, el cajon del inventario y las
-# guias. Lo de dentro sigue al tamano de la placa si luego cambia.
+# Madera con el marco dorado fino: las guias, el tutorial y el resumen de la
+# run. Lo de dentro sigue al tamano de la placa si luego cambia.
 static func placa_madera(caja: Vector2) -> Control:
 	var placa_m := Control.new()
 	placa_m.name = "Madera"
@@ -84,7 +90,31 @@ static func placa_madera(caja: Vector2) -> Control:
 	return placa_m
 
 
-# Texto crema con sombra, como el de la barra.
+# La letra con un pixel mas entre letras: la de los textos de informacion
+# (la barra, la ficha), que a tamano pequeno no se peguen.
+static func espaciada() -> FontVariation:
+	if _espaciada == null:
+		_espaciada = FontVariation.new()
+		_espaciada.base_font = FUENTE
+		_espaciada.spacing_glyph = 1
+	return _espaciada
+
+
+# Texto con contorno oscuro, el de la mesa de combate. Los titulos y los
+# botones van en mayusculas; los textos de informacion, como se escriben y
+# con la letra espaciada.
+static func rotulo(t: String, tam: int, color: Color = CREMA, contorno: int = 3, espaciado: bool = false) -> Label:
+	var l := Ui.texto(t, tam, color)
+	l.add_theme_color_override("font_outline_color", SOMBRA)
+	l.add_theme_constant_override("outline_size", contorno)
+	if espaciado:
+		l.add_theme_font_override("font", espaciada())
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return l
+
+
+# Texto crema con sombra (las guias, las pantallas de la run y las pestanas
+# del inventario).
 static func texto(t: String, tam: int, color: Color = CREMA) -> Label:
 	var l := Ui.texto(t, tam, color)
 	l.add_theme_color_override("font_shadow_color", SOMBRA)
@@ -94,21 +124,24 @@ static func texto(t: String, tam: int, color: Color = CREMA) -> Label:
 	return l
 
 
-# La moneda y la cifra, en fila: los precios y el oro.
-static func precio(tam_moneda: int = 10, tam_letra: int = 14) -> HBoxContainer:
+# Un precio de la tienda: la moneda pequena y la cifra, en fila y centradas.
+# La cifra baja un pixel para quedar a la altura de la moneda.
+static func precio() -> HBoxContainer:
 	var fila := HBoxContainer.new()
 	fila.name = "Precio"
 	fila.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	fila.add_theme_constant_override("separation", 3)
+	fila.add_theme_constant_override("separation", 2)
 	fila.alignment = BoxContainer.ALIGNMENT_CENTER
 	var m := TextureRect.new()
-	m.texture = MONEDA if tam_moneda > 10 else MONEDA_CHICA
-	m.custom_minimum_size = Vector2(tam_moneda, tam_moneda)
-	m.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	m.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	m.texture = MONEDA_CHICA
+	m.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
 	m.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	fila.add_child(m)
-	var l := texto("", tam_letra, Ui.ORO)
+	var l := rotulo("", 8)
 	l.name = "Cifra"
+	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	var baja := StyleBoxEmpty.new()
+	baja.content_margin_top = 2
+	l.add_theme_stylebox_override("normal", baja)
 	fila.add_child(l)
 	return fila

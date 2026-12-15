@@ -20,6 +20,7 @@ const BORDE := Rect2(21, 24, 21, 24)   # izquierda, arriba, derecha, abajo
 const MARGEN_NUMEROS := 17.0
 const MARGEN_LETRAS := 18.0
 const MARGEN := 3.0
+const VACIO := 4.0   # lo transparente a cada lado del dibujo
 const LETRAS := "ABCDEFGHIJKLMNOP"
 const COLOR_TEXTO := Color("fbeabf")
 const COLOR_SOMBRA := Color("1b1008")
@@ -44,6 +45,12 @@ func poner(rect: Rect2, p_columnas: int, p_filas: int) -> void:
 	position = rect.position - Vector2(izq, arriba)
 	size = rect.size + Vector2(izq + MARGEN + BORDE.size.x, arriba + MARGEN + BORDE.size.y)
 	queue_redraw()
+
+
+# Las x de los lados del marco que se ven: ahi acaban los surcos de los
+# gambits.
+func lados() -> Vector2:
+	return Vector2(position.x + VACIO, position.x + size.x - VACIO)
 
 
 func _draw() -> void:

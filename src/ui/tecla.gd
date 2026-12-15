@@ -19,10 +19,10 @@ extends Control
 
 enum { LIBRE, DENTRO, ESQUINA, IZQUIERDA }
 
-const ALTO := 15.0
+const ALTO := 13.0
 const SOMBRA := 2.0
-const LETRA := 12
-const ANCHO_ESPACIO := 34.0
+const LETRA := 8
+const ANCHO_ESPACIO := 30.0
 const MARGEN := 8.0
 const HUECO_TEXTO := 4.0   # entre el texto del boton y la tecla (DENTRO)
 const ESTADOS: Array[String] = ["normal", "hover", "pressed", "hover_pressed", "disabled", "focus"]
@@ -118,11 +118,21 @@ func _fuente() -> Font:
 	return get_theme_default_font()
 
 
+# Con las esquinas un poco redondeadas y sin suavizar, como el pixel art.
+static func _caja(fondo: Color, borde: Color) -> StyleBoxFlat:
+	var c := StyleBoxFlat.new()
+	c.bg_color = fondo
+	c.border_color = borde
+	c.set_border_width_all(1 if borde.a > 0.0 else 0)
+	c.set_corner_radius_all(2)
+	c.anti_aliasing = false
+	return c
+
+
 func _draw() -> void:
 	var ancho: float = size.x
-	draw_rect(Rect2(0, SOMBRA, ancho, ALTO), COLOR_SOMBRA)
-	draw_rect(Rect2(0, 0, ancho, ALTO), CARA)
-	draw_rect(Rect2(0.5, 0.5, ancho - 1.0, ALTO - 1.0), BORDE, false, 1.0)
+	draw_style_box(_caja(COLOR_SOMBRA, Color.TRANSPARENT), Rect2(0, SOMBRA, ancho, ALTO))
+	draw_style_box(_caja(CARA, BORDE), Rect2(0, 0, ancho, ALTO))
 	if es_espacio():
 		# una raya con dos patitas hacia arriba
 		var y: float = ALTO - 4.0

@@ -61,10 +61,11 @@ func prueba_fin_de_turno_y_hud() -> String:
 	hud.fin_turno_pulsado.emit()
 	var quien: String = (hud.get_node("%Quien") as Label).text
 	var bando: String = c.turno.bando
+	var esperado: String = TranslationServer.translate("NEGRAS · %d") % c.turno.numero
 	esc.free()
 	if bando != Bando.NEGRAS:
 		return "el boton no ha pasado el turno"
-	return "bien" if quien == "TURNO DE LAS NEGRAS" else "el panel dice '%s'" % quien
+	return "bien" if quien == esperado else "la pastilla dice '%s'" % quien
 
 
 func prueba_la_tormenta_retira_sprites() -> String:
@@ -288,8 +289,8 @@ func prueba_comprar_sobre_desde_la_tienda() -> String:
 	var fila: Node = esc.get_node("HUD/Tienda").find_child("Sobres", true, false)
 	(fila.get_child(0) as Button).pressed.emit()
 	var n: int = c.economia.cartas[Bando.BLANCAS].size()
-	var casilla: CasillaRareza = (esc.get("cartas") as PanelCartas).huecos[0].get_node("Casilla")
-	var dibujo: bool = casilla.textura != null and casilla.rareza != ""
+	var ranura: RanuraInventario = (esc.get("cartas") as PanelCartas).huecos[0].get_node("Ranura")
+	var dibujo: bool = ranura.textura != null and ranura.modo == "lamina"
 	esc.free()
 	return "bien" if n >= 2 and dibujo else "cartas %d, el primer hueco sin dibujo" % n
 
@@ -340,7 +341,7 @@ func prueba_la_ficha_explica_lo_de_debajo_del_raton() -> String:
 	(esc.get("gambits")[Bando.NEGRAS] as GambitsMesa).encima.emit("", false)
 	var vacia: String = nombre.text
 	esc.free()
-	if torre != TranslationServer.translate(Catalogo.pieza("torre").nombre).to_upper():
+	if torre != TranslationServer.translate(Catalogo.pieza("torre").nombre):
 		return "sobre la torre la ficha dice '%s'" % torre
 	if sobre != PanelTienda.nombre_sobre("starter_pack"):
 		return "sobre el sobre la ficha dice '%s'" % sobre
@@ -364,7 +365,7 @@ func prueba_los_huecos_de_gambits_eligen_en_la_partida_libre() -> String:
 	mesa.elegido.emit(0, id)
 	var c: Combate = esc.get("combate")
 	var lleva: Texture2D = (mesa.get_node("Hueco1/Moneda") as TextureRect).texture
-	var ok: bool = mesa.elegible and lleva == Arte.gambit(id) and lleva != null and c != null
+	var ok: bool = mesa.elegible and lleva == Arte.gambit_hueco(id) and lleva != null and c != null
 	esc.free()
 	CombateEscena.gambits_jugador = antes
 	return "bien" if ok else "el hueco no lleva la moneda del gambit elegido"

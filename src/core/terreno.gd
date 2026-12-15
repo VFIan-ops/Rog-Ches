@@ -80,9 +80,10 @@ const _COLUMNAS := {
 }
 
 
-# El nombre ya traducido, en mayusculas.
-static func nombre(id: String) -> String:
-	return TranslationServer.translate(String(NOMBRES.get(id, NOMBRES[LLANURA]))).to_upper()
+# El nombre ya traducido, en mayusculas (o como se escribe, en la ficha).
+static func nombre(id: String, en_mayusculas: bool = true) -> String:
+	var n: String = TranslationServer.translate(String(NOMBRES.get(id, NOMBRES[LLANURA])))
+	return n.to_upper() if en_mayusculas else n
 
 
 static func texto(id: String) -> String:

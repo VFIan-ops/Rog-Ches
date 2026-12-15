@@ -4,9 +4,11 @@ extends Control
 # =========================================================
 #  LA TIENDA DEL JUGADOR, en una vitrina: las tres piezas de pie sobre un
 #  cojin del color de su rareza en la balda de arriba, los sobres en la de
-#  abajo, cada precio en el canto de su balda y el cristal por encima de
-#  todo. La rareza tambien la dice un resplandor detras de cada cosa. Arriba,
-#  el titulo y el boton de cambiar el genero con su precio.
+#  abajo (los raros, con un resplandor de su rareza detras), cada precio en
+#  el canto de su balda y el cristal por encima de todo. Cada cosa echa su
+#  silueta en el fondo, como con luz de arriba a la izquierda, y una sombra
+#  de contacto bajo su base. Arriba, el titulo y el boton de cambiar el
+#  genero con su precio.
 #
 #  Compra en tiempo real, en tu turno, sin salir del combate (lo que separa
 #  RogChess de un ajedrez normal). Los botones son zonas sin dibujo: Hueco0
@@ -31,27 +33,38 @@ const REROLL: Array[Texture2D] = [
 ]
 const LUZ := {Rareza.RARA: Color("4a8fd8"), Rareza.EPICA: Color("b166e0"), Rareza.LEGENDARIA: Color("f0b93a")}
 
-# Nombre corto, rareza (la del marco y la luz) y dibujo de cada sobre.
+# Nombre corto, rareza (la del resplandor) y dibujo de cada sobre.
 const SOBRES := {
-	"starter_pack": ["INICIAL", Rareza.COMUN], "stargazer": ["ESTRELLAS", Rareza.RARA],
-	"blessed_ascencion": ["BENDITO", Rareza.EPICA], "crown_of_legends": ["CORONA", Rareza.LEGENDARIA],
-	"chaos_pack": ["CAOS", Rareza.RARA], "curse_pack": ["MALDICIÓN", Rareza.RARA],
-	"defense_pack": ["DEFENSA", Rareza.RARA], "gatcha_pack": ["SUERTE", Rareza.RARA],
-	"gold_pack": ["ORO", Rareza.RARA], "mutation_pack": ["MUTACIÓN", Rareza.RARA],
-	"platoon_pack": ["PELOTÓN", Rareza.RARA], "rush_pack": ["PRISA", Rareza.RARA],
+	"starter_pack": ["Inicial", Rareza.COMUN], "stargazer": ["Estrellas", Rareza.RARA],
+	"blessed_ascencion": ["Bendito", Rareza.EPICA], "crown_of_legends": ["Corona", Rareza.LEGENDARIA],
+	"chaos_pack": ["Caos", Rareza.RARA], "curse_pack": ["Maldición", Rareza.RARA],
+	"defense_pack": ["Defensa", Rareza.RARA], "gatcha_pack": ["Suerte", Rareza.RARA],
+	"gold_pack": ["Oro", Rareza.RARA], "mutation_pack": ["Mutación", Rareza.RARA],
+	"platoon_pack": ["Pelotón", Rareza.RARA], "rush_pack": ["Prisa", Rareza.RARA],
 }
 
 # Medidas dentro de la vitrina (326x258).
+const BOLSA_EN := Vector2(22, 16)
+const TITULO := Rect2(44, 11, 74, 30)
+const REROLL_EN := Rect2(247, 11, 30, 30)
+const PRECIO_REROLL_X := 282.0                 # el precio, pegado a la derecha del boton
 const PIEZAS_X: Array[float] = [69.0, 163.0, 257.0]
 const SOBRES_X: Array[float] = [92.5, 233.5]
 const COLUMNA_PIEZA := Rect2(-44, 49, 88, 98)   # x relativa a su centro
 const COLUMNA_SOBRE := Rect2(-52, 148, 104, 96)
-const COJIN := Rect2(17, 52, 54, 29)            # dentro de la columna de la pieza
-const PIEZA := Rect2(19, 2, 50, 64)
-const SOBRE_ALTO := 58.0
-const SOBRE_ABAJO := 78.0
-const CANTO_PIEZAS := 84.0                     # donde va el precio, dentro de su columna
-const CANTO_SOBRES := 81.0
+# Dentro de cada columna: el cojin, donde apoya la base de la pieza, donde
+# apoya el sobre y el centro del canto de cada balda (el del precio).
+const COJIN := Rect2(17, 52, 54, 29)
+const ASIENTO := Vector2(44, 63.5)
+const ESCALA_PIEZA := 0.37
+const SOBRE_ABAJO := Vector2(52, 78)
+const CANTO_PIEZAS := 90.4
+const CANTO_SOBRES := 88.8
+# La silueta en el fondo, desplazada como con luz de arriba a la izquierda.
+const SILUETA_DESPLAZA := Vector2(3.5, 1.0)
+const SILUETA := Color(0.06, 0.0, 0.02, 0.42)
+const CONTACTO := Color(0, 0, 0, 0.55)
+const APAGADO := Color(0.72, 0.7, 0.7)
 
 var combate: Combate
 var bando: String = Bando.BLANCAS
@@ -59,7 +72,8 @@ var _huecos: Array[Button] = []
 var _sobres: Array[Button] = []
 var _reroll: Button
 var _precio_reroll: HBoxContainer
-var _luz: GradientTexture2D
+var _blanda: GradientTexture2D   # la sombra de contacto
+var _luz: GradientTexture2D      # el resplandor de los sobres raros
 
 
 func _init() -> void:
@@ -69,40 +83,44 @@ func _init() -> void:
 
 
 func _ready() -> void:
-	_luz = _textura_luz()
+	_blanda = _degradado([0.0, 1.0], [1.0, 0.0])
+	_luz = _degradado([0.0, 0.45, 1.0], [1.0, 0.55, 0.0])
 	var fondo := TextureRect.new()
 	fondo.texture = VITRINA
 	fondo.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(fondo)
 	var bolsa := TextureRect.new()
 	bolsa.texture = BOLSA
-	bolsa.position = Vector2(12, 3)
+	bolsa.position = BOLSA_EN
 	bolsa.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(bolsa)
-	var titulo := ArteCombate.texto("TIENDA", 20)
-	titulo.position = Vector2(36, 0)
-	add_child(titulo)
+	var titulo := ArteCombate.rotulo("TIENDA", 15)
+	titulo.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_poner_en(titulo, self, TITULO)
 	_reroll = Button.new()
 	_reroll.name = "Reroll"
 	_reroll.icon = REROLL[0]
 	_reroll.flat = true
 	_reroll.focus_mode = Control.FOCUS_NONE
-	_reroll.position = Vector2(size.x - 78, -2)
-	_reroll.size = Vector2(28, 28)
+	for estado: String in ["normal", "hover", "pressed", "hover_pressed", "disabled", "focus"]:
+		_reroll.add_theme_stylebox_override(estado, StyleBoxEmpty.new())
+	_reroll.add_theme_color_override("icon_hover_color", ArteCombate.BRILLO)
+	_reroll.add_theme_color_override("icon_hover_pressed_color", ArteCombate.BRILLO)
+	_reroll.add_theme_color_override("icon_pressed_color", ArteCombate.BRILLO)
+	_reroll.position = REROLL_EN.position
+	_reroll.size = REROLL_EN.size
 	_reroll.pressed.connect(_cambiar)
 	_reroll.mouse_entered.connect(_sonar_encima)
 	add_child(_reroll)
 	_unico(_reroll)
 	Tecla.en(_reroll, "cambiar_tienda", Tecla.IZQUIERDA)
-	_precio_reroll = ArteCombate.precio(10, 14)
-	_precio_reroll.position = Vector2(size.x - 48, 4)
-	_precio_reroll.size = Vector2(40, 18)
-	add_child(_precio_reroll)
+	_precio_reroll = ArteCombate.precio()
+	_precio_reroll.alignment = BoxContainer.ALIGNMENT_BEGIN
+	_poner_en(_precio_reroll, self, Rect2(PRECIO_REROLL_X, REROLL_EN.get_center().y - 9.0, 40, 18))
 	for i: int in PIEZAS_X.size():
 		var b := _columna("Hueco%d" % i, COLUMNA_PIEZA, PIEZAS_X[i])
-		b.add_child(_capa("Luz", Rect2(COJIN.get_center() - Vector2(40, 52), Vector2(80, 80)), _luz))
 		b.add_child(_capa("Cojin", COJIN, null))
-		b.add_child(_capa("Pieza", PIEZA, null))
+		_capas_de_pie(b, "Pieza")
 		_precio_en(b, CANTO_PIEZAS)
 		b.pressed.connect(_comprar.bind(i))
 		b.mouse_entered.connect(func() -> void: _encima_pieza(i))
@@ -113,9 +131,8 @@ func _ready() -> void:
 	add_child(sobres)
 	for i: int in mini(SOBRES_X.size(), Tienda.HUECOS_SOBRE):
 		var b := _columna("Sobre%d" % i, COLUMNA_SOBRE, SOBRES_X[i], sobres)
-		var alto: float = SOBRE_ALTO
-		b.add_child(_capa("Luz", Rect2(Vector2(COLUMNA_SOBRE.size.x / 2.0 - 40, SOBRE_ABAJO - alto / 2.0 - 40), Vector2(80, 80)), _luz))
-		b.add_child(_capa("Sobre", Rect2(COLUMNA_SOBRE.size.x / 2.0 - 25, SOBRE_ABAJO - alto, 50, alto), null))
+		b.add_child(_capa("Luz", Rect2(), _luz))
+		_capas_de_pie(b, "Sobre")
 		_precio_en(b, CANTO_SOBRES)
 		b.pressed.connect(_comprar_sobre.bind(i))
 		b.mouse_entered.connect(func() -> void: _encima_sobre(i))
@@ -150,16 +167,35 @@ func _capa(nombre: String, r: Rect2, tex: Texture2D) -> TextureRect:
 	t.position = r.position
 	t.size = r.size
 	t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	t.stretch_mode = TextureRect.STRETCH_SCALE
 	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return t
 
 
+# La silueta en el fondo, la sombra de contacto y el dibujo, por ese orden
+# (las sombras, sobre el cojin y bajo la pieza). Los coloca _de_pie.
+func _capas_de_pie(b: Button, nombre: String) -> void:
+	var silueta := _capa("Silueta", Rect2(), null)
+	silueta.modulate = SILUETA
+	b.add_child(silueta)
+	var contacto := _capa("Contacto", Rect2(), _blanda)
+	contacto.modulate = CONTACTO
+	b.add_child(contacto)
+	var dibujo := _capa(nombre, Rect2(), null)
+	dibujo.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR   # las piezas, reducidas
+	b.add_child(dibujo)
+
+
 func _precio_en(b: Button, y: float) -> void:
-	var p := ArteCombate.precio(10, 14)
-	p.position = Vector2(0, y - 9)
-	p.size = Vector2(b.size.x, 18)
-	b.add_child(p)
+	_poner_en(ArteCombate.precio(), b, Rect2(0, y - 9.0, b.size.x, 18))
+
+
+# El tamano, una vez dentro: fuera del arbol un texto se mide con la letra
+# por defecto, mas alta, y su caja se quedaria con esa altura.
+func _poner_en(n: Control, padre: Control, r: Rect2) -> void:
+	padre.add_child(n)
+	n.position = r.position
+	n.size = r.size
 
 
 # Los botones se buscan desde la escena con %Hueco0, %Reroll...
@@ -169,9 +205,15 @@ func _unico(n: Node) -> void:
 		n.unique_name_in_owner = true
 
 
-func _textura_luz() -> GradientTexture2D:
+# Un circulo difuminado blanco (se tine al dibujar): de dentro afuera, el
+# alfa de cada corte.
+func _degradado(cortes: Array[float], alfas: Array[float]) -> GradientTexture2D:
 	var g := Gradient.new()
-	g.colors = PackedColorArray([Color(1, 1, 1, 0.55), Color(1, 1, 1, 0.0)])
+	g.offsets = PackedFloat32Array(cortes)
+	var colores := PackedColorArray()
+	for a: float in alfas:
+		colores.append(Color(1, 1, 1, a))
+	g.colors = colores
 	var t := GradientTexture2D.new()
 	t.gradient = g
 	t.fill = GradientTexture2D.FILL_RADIAL
@@ -195,37 +237,64 @@ func refrescar() -> void:
 	if combate == null:
 		return
 	var mi_turno: bool = combate.turno.bando == bando and not combate.acabado
-	var apagado := Color(0.72, 0.7, 0.7)
 	for i: int in _huecos.size():
 		var b: Button = _huecos[i]
 		var id: String = combate.tienda.huecos[i]
 		var def: PiezaDef = Catalogo.pieza(id) if id != "" else null
-		var r: String = def.rareza if def != null else Rareza.COMUN
-		(b.get_node("Cojin") as TextureRect).texture = COJINES[r]
-		(b.get_node("Pieza") as TextureRect).texture = TableroVista.textura_de(Pieza.new(id, bando)) if def != null else null
-		_poner_luz(b, r, def != null)
+		(b.get_node("Cojin") as TextureRect).texture = COJINES[def.rareza if def != null else Rareza.COMUN]
+		_de_pie(b, "Pieza", TableroVista.textura_de(Pieza.new(id, bando)) if def != null else null, ASIENTO, ESCALA_PIEZA)
 		_poner_precio(b, def.precio if def != null else -1)
 		b.disabled = def == null or not mi_turno
-		b.modulate = Color.WHITE if mi_turno else apagado
+		b.modulate = Color.WHITE if mi_turno else APAGADO
 	for i: int in _sobres.size():
 		var s: Button = _sobres[i]
 		var sid: String = combate.tienda.sobres[i]
 		var info: Array = SOBRES.get(sid, [sid, Rareza.COMUN])
-		(s.get_node("Sobre") as TextureRect).texture = PanelTienda.textura_sobre(sid) if sid != "" else null
-		_poner_luz(s, String(info[1]), sid != "")
+		var tex: Texture2D = PanelTienda.textura_sobre(sid) if sid != "" else null
+		_de_pie(s, "Sobre", tex, SOBRE_ABAJO, 1.0)
+		_poner_luz(s, String(info[1]), tex)
 		_poner_precio(s, combate.tienda.precio_sobre(i) if sid != "" else -1)
-		s.tooltip_text = tr("SOBRE") + " " + tr(String(info[0])) if sid != "" else ""
+		s.tooltip_text = PanelTienda.nombre_sobre(sid) if sid != "" else ""
 		s.disabled = sid == "" or not mi_turno
-		s.modulate = Color.WHITE if mi_turno else apagado
+		s.modulate = Color.WHITE if mi_turno else APAGADO
 	(_precio_reroll.get_node("Cifra") as Label).text = str(combate.tienda.precio_reroll())
 	_reroll.disabled = not mi_turno
-	_reroll.modulate = Color.WHITE if mi_turno else apagado
+	_reroll.modulate = Color.WHITE if mi_turno else APAGADO
 
 
-func _poner_luz(b: Button, r: String, hay: bool) -> void:
+# Pone el dibujo de una cosa de la vitrina de pie en base (el centro de
+# abajo de lo que se ve de el, en su columna) a escala k, con su silueta y su
+# sombra de contacto.
+func _de_pie(b: Button, nombre: String, tex: Texture2D, base: Vector2, k: float) -> void:
+	var dibujo: TextureRect = b.get_node(nombre)
+	var silueta: TextureRect = b.get_node("Silueta")
+	var contacto: TextureRect = b.get_node("Contacto")
+	dibujo.texture = tex
+	silueta.texture = tex
+	contacto.visible = tex != null
+	if tex == null:
+		return
+	var visto: Rect2 = TableroVista.parte_visible(tex)
+	dibujo.size = tex.get_size() * k
+	dibujo.position = base - Vector2(visto.get_center().x, visto.end.y) * k
+	silueta.size = dibujo.size
+	silueta.position = dibujo.position + SILUETA_DESPLAZA
+	var ancho: float = visto.size.x * k * 1.05
+	contacto.size = Vector2(ancho, ancho * 0.24)
+	contacto.position = base - contacto.size / 2.0
+
+
+# El resplandor de un sobre raro: vez y media su lado, detras de su centro.
+func _poner_luz(b: Button, r: String, tex: Texture2D) -> void:
 	var luz: TextureRect = b.get_node("Luz")
-	luz.visible = hay and LUZ.has(r)
-	luz.modulate = LUZ.get(r, Color.WHITE)
+	luz.visible = tex != null and LUZ.has(r)
+	if not luz.visible:
+		return
+	var dibujo: TextureRect = b.get_node("Sobre")
+	var lado: float = maxf(dibujo.size.x, dibujo.size.y) * 1.5
+	luz.size = Vector2(lado, lado)
+	luz.position = dibujo.position + dibujo.size / 2.0 - luz.size / 2.0
+	luz.modulate = Color(LUZ[r] as Color, 0.75)
 
 
 func _poner_precio(b: Button, precio: int) -> void:
@@ -240,7 +309,7 @@ static func textura_sobre(id: String) -> Texture2D:
 
 
 static func nombre_sobre(id: String) -> String:
-	return "%s %s" % [TranslationServer.translate("SOBRE"), TranslationServer.translate(String(SOBRES.get(id, [id])[0]))]
+	return TranslationServer.translate("Sobre %s") % TranslationServer.translate(String(SOBRES.get(id, [id])[0]))
 
 
 func _sonar_encima() -> void:

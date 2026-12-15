@@ -1,6 +1,5 @@
 keys,en
 %d CAEN DEL TABLERO,%d FALL OFF THE BOARD
-%d CARTAS,%d CARDS
 %d MEDALLA,%d MEDAL
 %d MEDALLAS,%d MEDALS
 %d PIEZAS,%d PIECES
@@ -78,7 +77,6 @@ ALFIL,BISHOP
 ALFIL APRENDIZ ACTIVADO,APPRENTICE BISHOP ACTIVATED
 "ALFIL APRENDIZ: mientras dura, se desliza en diagonal sin límite.","APPRENTICE BISHOP: while it lasts, slides diagonally without limit."
 ALQUIMIA: UNA PIEZA EVOLUCIONA,ALCHEMY: A PIECE EVOLVES
-ANULADO POR EL VIDENTE,CANCELLED BY THE SEER
 APARECE UNA PIEZA,A PIECE APPEARS
 APARECEN %d PIEZAS,%d PIECES APPEAR
 "AQUÍ ESTÁ TODO LO DEL JUEGO: REYES, PIEZAS, CARTAS Y GAMBITS.","EVERYTHING IN THE GAME IS HERE: KINGS, PIECES, CARDS AND GAMBITS."
@@ -139,6 +137,7 @@ Anillo,Ring
 Anillo de fuego,Ring of fire
 "Antes de empezar, VER COLECCION te deja cambiar tu rey, tus favoritas, tu mazo y tus gambits.","Before starting, VIEW COLLECTION lets you change your king, your favorites, your deck and your gambits."
 Anula un gambit del rival y el primer reroll de cada turno es gratis.,"Cancels a rival gambit, and the first reroll each turn is free."
+Anulado por el Vidente,Cancelled by the Seer
 Aparece una pieza legendaria gratis en la tienda.,A free legendary piece appears in the shop.
 Aparecen 2 asesinos junto a tu rey.,2 assassins appear beside your king.
 Aparecen 2 peones chinos junto a tu rey.,2 Chinese pawns appear beside your king.
@@ -208,7 +207,7 @@ Avanza en masa con peones y piezas baratas.,Advances en masse with pawns and che
 Azar,Chance
 BABY ALFIL,BABY BISHOP
 BANDEJA,TRAY
-BENDITO,BLESSED
+BLANCAS · %d,WHITE · %d
 BLOQUEADO,LOCKED
 BOMBA: EXPLOTA EN %d TURNOS,BOMB: EXPLODES IN %d TURNS
 BORRAR,ERASE
@@ -223,6 +222,7 @@ Baby Alfil+,Baby Bishop+
 Banco central,Central bank
 Bandas,Bands
 Bastiones,Bastions
+Bendito,Blessed
 "Bienvenido a ROG.
 ¿Quieres jugar el tutorial?","Welcome to ROG.
 Do you want to play the tutorial?"
@@ -251,8 +251,6 @@ CAMBIAR ENTRE PIEZAS Y CARTAS,SWITCH BETWEEN PIECES AND CARDS
 CAMBIAR UNA MISION (PAGANDO),CHANGE A MISSION (FOR GOLD)
 CAMPO ENCANTADO,ENCHANTED FIELD
 CANCELAR,CANCEL
-CAOS,CHAOS
-CAPTURA,CAPTURES
 CARA: GANAS 2 MOVIMIENTOS EXTRA,HEADS: YOU GAIN 2 EXTRA MOVES
 CARA: MUEVES 2 VECES MÁS,HEADS: 2 MORE MOVES
 CARGA,CHARGE
@@ -320,7 +318,6 @@ CONTAGIO: %d PIEZAS,CONTAGION: %d PIECES
 CONTINUAR,CONTINUE
 CONTINUAR RUN,CONTINUE RUN
 CONTROLES,CONTROLS
-CORONA,CROWN
 CORTAR UN SOBRE (UN CLIC LO CORTA POR ARRIBA),CUT A PACK OPEN (A CLICK CUTS ALONG THE TOP)
 CRUZ: SE ACABA TU TURNO,TAILS: YOUR TURN ENDS
 CRUZ: TU TURNO TERMINA,TAILS: YOUR TURN ENDS
@@ -367,6 +364,7 @@ as others... The enemy has their own too."
 Campo,Field
 Campo Encantado,Enchanted Field
 Candidum: +1 oro por pieza en casilla blanca,Candidum: +1 gold per piece on a white square
+Caos,Chaos
 Capillas,Chapels
 Captura 2 piezas en un mismo turno,Capture 2 pieces in a single turn
 Captura 5 piezas enemigas,Capture 5 enemy pieces
@@ -379,6 +377,7 @@ Carroñero,Scavenger
 Carroñero: 8 de oro por baja rival por veneno o sangrado,Scavenger: 8 gold per enemy lost to poison or bleeding
 Carta,Card
 Cartas,Cards
+Cartas %s,Cards %s
 Cartas favoritas,Favourite cards
 Cartas jugadas,Cards played
 Cazarrecompensas,Bounty Hunter
@@ -475,14 +474,12 @@ DADOS: +10 ORO,DICE: +10 GOLD
 DADOS: +2 MOVIMIENTOS,DICE: +2 MOVES
 DADOS: -5 ORO,DICE: -5 GOLD
 DADOS: FIN DE TURNO,DICE: TURN OVER
-DEFENSA,DEFENSE
 DERROTA,DEFEAT
 DESACTIVADA,OFF
 DESACTIVADO,OFF
 DESBLOQUEAR,UNLOCK
 DESERTOR,DESERTER
 DESPLIEGA EL SEGUNDO ASESINO,DEPLOY THE SECOND ASSASSIN
-DESPLIEGUES: %d/%d,DEPLOYS: %d/%d
 DIFÍCIL,HARD
 DOMINIO IMPERIAL,IMPERIAL DOMAIN
 DUELO: PIERDES,DUEL: YOU LOSE
@@ -495,6 +492,7 @@ Tus FAVORITAS salen MAS a menudo en la tienda de las partidas. Puedes tener una 
 
 Your FAVORITES show up MORE often in the match shop. You can have one per rarity."
 Dar mi opinión,Give feedback
+Defensa,Defense
 "Defensa cerrada: mantiene sus piezas defendidas y pegadas a su rey, y casi nunca cruza a tu mitad. Para ganarle tendrás que romper su muralla.","Closed defence: keeps its pieces protected and close to its king, and almost never crosses into your half. To beat it you'll have to break its wall."
 Delta,Delta
 Desbloquear %s,Unlock %s
@@ -667,12 +665,9 @@ ESTA PIEZA ESTÁ CONGELADA,THIS PIECE IS FROZEN
 ESTA PIEZA ESTÁ ENCADENADA,THIS PIECE IS CHAINED
 ESTA PIEZA NO PUEDE MOVERSE EL MISMO TURNO EN QUE SE DESPLIEGA,THIS PIECE CANNOT MOVE ON THE TURN IT IS DEPLOYED
 ESTO NO SE PUEDE DESHACER,THIS CANNOT BE UNDONE
-ESTRELLAS,STARGAZER
 EVOLUCION,EVOLUTION
 EVOLUCIÓN,EVOLUTION
 EXITUM: ¡EXPLOTA!,EXITUM: IT EXPLODES!
-EXTRA,EXTRA
-EXTRA DE CABALLO,KNIGHT EXTRA
 Economia,Economy
 Efecto de tablero,Board effect
 Ejecución,Execution
@@ -840,6 +835,7 @@ and GAMBITS that change the rules.
 
 Your goal is still to CHECKMATE the enemy king."
 Estrecho,Narrow
+Estrellas,Stargazer
 Evoluciona una pieza,Evolve a piece
 Evolución,Evolution
 Exitum: 1/3 de explotar al perder una pieza y llevarse a la captora,Exitum: 1/3 to explode when you lose a piece and take the captor with it
@@ -990,7 +986,6 @@ Hilos Tensos,Taut Strings
 Hypnosis: las piezas muestran una apariencia falsa,Hypnosis: pieces show a False appearance
 IDIOMA,LANGUAGE
 "IMPULSO: MUEVES OTRA VEZ, SIN CAPTURAR","IMPULSE: MOVE AGAIN, WITHOUT CAPTURING"
-INFANTERÍA,INFANTRY
 INFANTERÍA: MUEVE UNA PIEZA COMÚN O PASA TURNO,INFANTRY: MOVE A COMMON PIECE OR END YOUR TURN
 INFILTRACION DEL ALFIL ACTIVADA,BISHOP INFILTRATION ACTIVATED
 "INFLACION FORZADA:
@@ -1001,12 +996,10 @@ TU TIENDA COSTARA EL DOBLE","FORCED INFLATION:
 YOUR SHOP WILL COST DOUBLE"
 INFORMACION FALSA: SENUELO CREADO,FALSE INFORMATION: DECOY CREATED
 INFORMAR DE UN FALLO,REPORT A BUG
-INICIAL,STARTER
 INSTABILIS: LA CAPTORA CAE,INSTABILIS: THE CAPTURER FALLS
 INTERCAMBIO FORZADO,FORCED SWAP
 INTERES: +%d DE ORO,INTEREST: +%d GOLD
 INTERÉS: +%d DE ORO,INTEREST: +%d GOLD
-INVENTARIO,INVENTORY
 INVENTARIO DE GAMBITS LLENO,GAMBIT INVENTORY FULL
 INVENTARIO DE PIEZAS LLENO,PIECE INVENTORY FULL
 INVENTARIO LLENO,INVENTORY FULL
@@ -1019,6 +1012,7 @@ Impulso Táctico,Tactical Boost
 Infantería: un movimiento gratis por turno para cualquier pieza común.,Infantry: one free move per turn for any common piece.
 Infantería: un movimiento gratis por turno para cualquier pieza común. Mueve la que desplegaste.,Infantry: one free move per turn for any common piece. Move the piece you deployed.
 Infiltración del Alfil,Bishop Infiltration
+Inicial,Starter
 Instabilis: las piezas rivales tienen 1/3 de morir al capturar,Instabilis: rival pieces have a 1/3 chance of dying when they capture
 Instantáneo,Instant
 "Instinto de caza: se mueve y captura 1 casilla en cualquier dirección. Con 3 lobos, al moverse hará sangrar a los enemigos de alrededor.","Hunting instinct: moves and captures 1 square in any direction. With 3 wolves, moving makes adjacent enemies bleed."
@@ -1089,7 +1083,6 @@ LLEGAN %d MERCENARIOS,%d MERCENARIES ARRIVE
 LO QUE COMPRES ENTRA EN TODAS TUS RUNS.,WHATEVER YOU BUY GOES INTO ALL YOUR RUNS.
 LO QUE COMPRES ES TUYO PARA SIEMPRE: VA EN EL EQUIPO DE TODAS TUS RUNS,WHAT YOU BUY IS YOURS FOREVER: IT JOINS THE TEAM OF EVERY RUN
 LO QUE GANES SOLO DURA ESTA RUN.,WHAT YOU WIN ONLY LASTS THIS RUN.
-LO QUE PUEDE TOCARTE EN CADA CARTA.,WHAT EACH CARD CAN TURN OUT TO BE.
 LOBO ALFA,ALPHA WOLF
 LOS MERCENARIOS SE VAN,THE MERCENARIES LEAVE
 LOS PREMIOS,REWARDS
@@ -1172,6 +1165,7 @@ Llevas 3 gambits en vez de 2.,You carry 3 gambits instead of 2.
 Abre la de CARTAS.","Whatever you buy goes to the INVENTORY. It has two tabs: PIECES and CARDS.
 
 Open CARDS."
+Lo que puede tocarte en cada carta.,What each card can turn out to be.
 "Lo ultimo: un JAQUE MATE. El rey rival esta arrinconado y tu torre de la fila 2 le corta la salida.
 
 Sube la otra torre a la fila de arriba.","One last thing: a CHECKMATE. The rival king is cornered and your rook on row 2 cuts off its escape.
@@ -1202,7 +1196,6 @@ MAL DE OJO LANZADO,EVIL EYE CAST
 MAL DE OJO: FALLA,EVIL EYE: THE MOVE FAILS
 MAL DE OJO: MOVIMIENTO FALLIDO,EVIL EYE: MOVE FAILED
 MALDICION ROTA,CURSE BROKEN
-MALDICIÓN,CURSE
 MARCAR COMO FAVORITA,MARK AS FAVOURITE
 MARCHA FORZADA,FORCED MARCH
 MAREA ROJA,RED TIDE
@@ -1253,15 +1246,14 @@ YOU WIN"
 HAS PERDIDO","SUDDEN DEATH
 YOU LOSE"
 MUERTE SÚBITA,SUDDEN DEATH
-MUEVE,MOVES
 MUEVE LA MARIONETA,MOVE THE PUPPET
 MULTIJUGADOR,MULTIPLAYER
 MURO EFIMERO,EPHEMERAL WALL
 MUSICA,MUSIC
-MUTACIÓN,MUTATION
 Mal de Ojo,Evil Eye
 "Maldice una pieza rival durante 3 turnos: 1 de cada 3 veces, falla al moverse.",Curse an enemy piece for 3 turns. It has a 1 in 3 chance to fail to move.
 "Maldice una pieza rival durante 6 turnos: 1 de cada 3 veces, falla al moverse.","Curse an enemy piece for 6 turns: 1 time in 3, it fails to move."
+Maldición,Curse
 "Manada alfa: 1 casilla en cualquier dirección o salto de 2 en diagonal. Al moverse, los enemigos de alrededor sangran y mueren en 3 turnos.","Alpha pack: 1 square in any direction or a 2-square diagonal jump. When it moves, adjacent enemies bleed and die in 3 turns."
 Mapa,Map
 "Marca una rival al azar, salvo el rey. Si la capturas, ganas su precio de tienda.",Mark a random enemy except the king. Capture it to earn its shop price.
@@ -1301,8 +1293,10 @@ Murallas,Walls
 Muro de asedio (bloquea el tablero),Siege wall (blocks the board)
 Muro efimero (bloquea el tablero),Ephemeral wall (blocks the board)
 Muros en pie cortan el paso.,Standing walls block the way.
+Mutación,Mutation
 MÚSICA,MUSIC
 NECESITAS %d: %s,YOU NEED %d: %s
+NEGRAS · %d,BLACK · %d
 NIGROMANCIA,NECROMANCY
 NIGROMANCIA - ELIGE UNA PIEZA A REVIVIR,NECROMANCY - CHOOSE A PIECE TO REVIVE
 NIGROMANCIA ACTIVADA,NECROMANCY ACTIVATED
@@ -1399,7 +1393,6 @@ OJO DEL VIDENTE,EYE OF THE SEER
 EL RIVAL TE MUEVE UNA PIEZA","EYE OF THE SEER:
 THE RIVAL MOVES ONE OF YOUR PIECES"
 OPCIONES,OPTIONS
-ORO,GOLD
 ORO: %d,GOLD: %d
 "ORO: %d AL EMPEZAR, %d POR TURNO","GOLD: %d AT START, %d PER TURN"
 OTRA PARTIDA,PLAY AGAIN
@@ -1432,7 +1425,6 @@ PANTALLA COMPLETA,FULLSCREEN
 "PARA CAPTURAR, MUEVE A LA CASILLA DE UNA PIEZA RIVAL. CÓMETE EL CABALLO NEGRO CON TU TORRE.","TO CAPTURE, MOVE ONTO A RIVAL PIECE'S SQUARE. TAKE THE BLACK KNIGHT WITH YOUR ROOK."
 PARTIDA GUARDADA,GAME SAVED
 PARTIDA LIBRE,FREE PLAY
-PASA EL RATÓN POR UNA PIEZA O UN GAMBIT PARA VER QUÉ HACE.,HOVER OVER A PIECE OR A GAMBIT TO SEE WHAT IT DOES.
 PASAR TURNO,END TURN
 PAUSA,PAUSED
 PEAJE: +%d DE ORO,TOLL: +%d GOLD
@@ -1442,7 +1434,6 @@ PEAJE: NO TIENES ORO QUE PAGAR,TOLL: YOU HAVE NO GOLD TO PAY
 PEGASO,PEGASUS
 PEGASO: +1 MOVIMIENTO EXTRA,PEGASUS: +1 EXTRA MOVE
 PELOTON DESPLEGADO,SQUAD DEPLOYED
-PELOTÓN,PLATOON
 PEON RAPIDO ACTIVADO,FAST PAWN ACTIVATED
 PERMANENTE: viene en todas tus runs,PERMANENT: comes in every run
 PEÓN CORONADO,PAWN PROMOTED
@@ -1489,7 +1480,6 @@ PRIORIDAD ALTERADA,ALTERED PRIORITY
 "PRIORIDAD ALTERADA:
 SOLO PUEDES MOVER TU ÚLTIMA PIEZA","ALTERED PRIORITY:
 YOU CAN ONLY MOVE YOUR LAST PIECE"
-PRISA,RUSH
 PROGRESO BORRADO,PROGRESS ERASED
 PROMOCION A REINA,PROMOTION TO QUEEN
 PROMOCION EXCLUSIVA,EXCLUSIVE PROMOTION
@@ -1530,12 +1520,14 @@ And RIGHT-CLICK a mission to SWAP it for 5 GOLD."
 Pasa el raton por una pieza o un gambit para ver que hace.,Hover over a piece or a gambit to see what it does.
 Pasa el raton por una pieza para ver que hace.,Hover over a piece to see what it does.
 Pasa el ratón por las misiones. Cumple los objetivos para ganar oro.,Hover over the missions icon. Complete the objectives to earn gold.
+Pasa el ratón por una pieza o un gambit para ver qué hace.,Hover over a piece or a gambit to see what it does.
 Pasa el turno para mover tu pieza nueva.,End the turn so your new piece can move.
 Pasadizos,Passages
 Pasiva,Passive
 "Pega una bomba a una pieza de tu zona de despliegue. Mueren ella y las adyacentes, salvo reyes.",Attach a bomb to a piece in your deployment area. It destroys that piece and adjacent pieces except kings.
 Pegaso,Pegasus
 Pegaso+,Pegasus+
+Pelotón,Platoon
 Pelotón Peón,Pawn Platoon
 Permanente,Permanent
 Permanente.,Permanent.
@@ -1547,6 +1539,7 @@ Pieza,Piece
 Pieza Clave,Key Piece
 Pieza rival maldita (Mal de Ojo),Rival piece cursed (Evil Eye)
 Piezas,Pieces
+Piezas %s,Pieces %s
 Piezas capturadas,Pieces captured
 Piezas de oro: +%d oro/turno,Golden pieces: +%d gold/turn
 Piezas favoritas,Favourite pieces
@@ -1570,6 +1563,7 @@ Potenciador,Boost
 Pozas,Pools
 Prefiere capturar y amenazar tus piezas caras antes que cualquier otra cosa. No dejes tu mejor pieza sin defensa.,Prefers capturing and threatening your expensive pieces over anything else. Don't leave your best piece undefended.
 Prioridad Alterada,Altered Priority
+Prisa,Rush
 Promociona un peon,Promote a pawn
 Promoción Exclusiva,Exclusive Promotion
 Proteccion,Protection
@@ -1647,7 +1641,6 @@ RIVAL NORMAL,NORMAL RIVAL
 RIVAL: ,RIVAL: 
 RIVAL: %s,RIVAL: %s
 RIVAL: +1 MOVIMIENTO,RIVAL: +1 MOVE
-RONDA %d,ROUND %d
 ROSAS CON ESPINAS,ROSES WITH THORNS
 ROSAS CON ESPINAS ACTIVADA,THORNED ROSES ACTIVATED
 ROSAS CON ESPINAS: ¡SE PINCHA!,ROSES WITH THORNS: IT GETS PRICKED!
@@ -1726,6 +1719,7 @@ Rey de la Fortaleza: cada turno protege una pieza tuya al azar,Fortress King: ea
 Rey de la Horda,Horde King
 Rey de la Horda rival: despliega el doble de piezas,Rival Horde King: deploys twice as many pieces
 Rey de la Horda: despliegas 3 piezas por turno,Horde King: you deploy 3 pieces per turn
+Rey de nivel %d,Level %d king
 Rey del Baluarte,Bulwark King
 Rey del Baluarte rival: la torre que mueve queda protegida un turno,Rival Bulwark King: the rook they move stays protected for a turn
 Rey del Baluarte: la torre que mueves queda protegida un turno,Bulwark King: the rook you move stays protected for a turn
@@ -1808,7 +1802,6 @@ YOU WIN"
 "SIN PIEZAS
 HAS PERDIDO","NO PIECES LEFT
 YOU LOSE"
-SOBRE,PACK
 SOBRE · %d CARTAS,PACK · %d CARDS
 SOBRE:,PACK:
 "SOBRES Y CARTAS
@@ -1824,7 +1817,6 @@ SOLO LOS CABALLOS PUEDEN USAR LOS MOVIMIENTOS EXTRA,ONLY KNIGHTS CAN USE THE EXT
 SOLTAR LA PIEZA SELECCIONADA (EN EL TABLERO),DROP THE SELECTED PIECE (ON THE BOARD)
 SONIDOS,SOUNDS
 SU REY,ITS KING
-SUERTE,LUCK
 "SUPER TURNO DEL RIVAL:
 3 MOVIMIENTOS","RIVAL SUPER TURN:
 3 MOVES"
@@ -1922,6 +1914,7 @@ Sin gambits activos,No active gambits
 Sin reglas de terreno.,No terrain rules.
 Sin reglas especiales.,No special rules.
 Sinergia %s: mejora %s.,%s synergy: improves %s.
+Sobre %s,%s pack
 Sobre básico. Predominan las cartas comunes. Mayor probabilidad de cartas de asesino y peón chino.,Basic pack. Mostly common cards. Assassin and chinese pawn cards are more likely.
 "Sobre temático. La primera carta pertenece a su tema: cartas contra el rival, caballo y pegaso. Las cartas del tema tienen mayor probabilidad de aparecer.","Themed pack. The first card belongs to its theme: cards against the rival, knight and pegasus. Theme cards are more likely to appear."
 "Sobre temático. La primera carta pertenece a su tema: economía, arconte y reina. Las cartas del tema tienen mayor probabilidad de aparecer.","Themed pack. The first card belongs to its theme: economy, archon and queen. Theme cards are more likely to appear."
@@ -1935,6 +1928,7 @@ Sobrevive 10 turnos,Survive 10 turns
 Solo puedes mover tu última pieza,You can only move your last piece
 Su parte de alfil atraviesa piezas.,Its bishop part passes through pieces.
 Sueltas,Scattered squares
+Suerte,Luck
 Súper Turno,Super Turn
 TABLAS,DRAW
 "TABLAS: ni ganas ni pierdes.
@@ -1986,14 +1980,10 @@ TU INVENTARIO ESTA LLENO,YOUR INVENTORY IS FULL
 "TU PRÓXIMO TURNO, LA TIENDA MÁS BARATA","NEXT TURN, A CHEAPER SHOP"
 TU REY,YOUR KING
 TU TIENDA,YOUR SHOP
-TU TURNO,YOUR TURN
 TU TURNO · %d,YOUR TURN · %d
 TURBATIO: EL RIVAL SE DESORDENA,TURBATIO: THE RIVAL IS SHUFFLED
 TURNO,TURN
 TURNO ANULADO,TURN CANCELLED
-TURNO DE LAS BLANCAS,WHITE'S TURN
-TURNO DE LAS NEGRAS,BLACK'S TURN
-TURNO DEL RIVAL,RIVAL'S TURN
 TURNO RIVAL · %d,RIVAL TURN · %d
 TUS ALFILES ATRAVIESAN PIEZAS,YOUR BISHOPS PASS THROUGH PIECES
 TUS EFECTOS,YOUR EFFECTS
@@ -2015,6 +2005,7 @@ Te prestan 25 de oro. En 2 turnos devuelves 25.,Borrow 25 gold. Repay 25 in 2 tu
 Te prestan 25 de oro. En 2 turnos devuelves 30.,Borrow 25 gold. Repay 30 in 2 turns.
 Telaraña,Web
 Templo sagrado,Sacred Temple
+Terreno,Terrain
 Tesoro Real,Royal Treasure
 Tienda,Shop
 Tienes %d,You have %d
@@ -2212,22 +2203,22 @@ avaricia,greed
 basica,basic
 caballeria,cavalry
 caballos +%d,knights +%d
+captura,captures
 cartas,cards
 casilla congelada %s (%d %s),frozen square %s (%d %s)
 disponible,available
-el rival esta jugando,the rival is playing
+el rival está jugando,the rival is playing
 enjambre,swarm
 fortaleza,fortress
 gambits,gambits
 gastada,used
 horda,horde
-infanteria +1,infantry +1
-infanteria +2,infantry +2
-infanteria usada,infantry used
+infantería +1,infantry +1
+infantería usada,infantry used
 monarquia,monarchy
 mov %d,moves %d
 mueve,moves
-mueve una comun o pasa,move a common piece or end the turn
+mueve una común o pasa,move a common piece or end the turn
 nigromancia,necromancy
 piezas,pieces
 turno,turn

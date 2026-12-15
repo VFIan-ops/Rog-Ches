@@ -20,18 +20,20 @@ const TABLERO := Rect2(165, 89, 480, 480)
 const TIENDA := Rect2(814, 54, 326, 258)
 const FICHA := Rect2(818, 318, 322, 266)
 const PASAR := Rect2(940, 596, 200, 36)
-const PESTANA := Rect2(150, 601, 500, 32)
-const CAJON_ALTO := 124.0
+# La pestana del inventario y, abierto, su cajon: sale de ella hacia arriba
+# y la tapa.
+const PESTANA := Rect2(150, 600, 500, 34)
+const CAJON_ALTO := 116.0
 const INFO := Rect2(8, 54, 116, 116)
 # Abajo a la izquierda, el terreno y el tablero (partida libre).
 const CAMPO := Rect2(8, 482, 116, 110)
-# Centro de cada columna de gambits y de cada hueco: con dos huecos van en
-# los dos de abajo; con tres (el Soberano), en los tres.
-const GAMBITS_X := {"blancas": 66.0, "negras": 741.0}
-const GAMBITS_Y: Array[float] = [196.0, 316.0, 436.0]
-# Hasta donde llega el surco de cada columna (de la mesa al marco, del marco
-# a la tienda).
-const SURCOS_X := {"blancas": Vector2(10, 132), "negras": Vector2(664, 818)}
+# Centro de cada columna de gambits y del hueco de cada ranura, en el centro
+# de un tablon de la mesa: con dos huecos van en los dos de abajo; con tres
+# (el Soberano), en los tres.
+const GAMBITS_X := {"blancas": 70.0, "negras": 739.0}
+const GAMBITS_Y: Array[float] = [180.0, 300.0, 424.0]
+# Donde nace el surco de tus gambits: el borde de dentro de la mesa.
+const SURCO_DESDE_X := 10.0
 
 
 # Donde van las casillas de un tablero de ancho x alto.

@@ -463,6 +463,8 @@ func nueva_partida(montaje: TableroEstado = null) -> void:
 	tablero.position = casillas.position
 	tablero.remove_meta("pos_base")   # el temblor vuelve aqui, no al sitio del tablero anterior
 	marco.poner(casillas, combate.tablero.ancho, combate.tablero.alto)
+	for g: GambitsMesa in gambits.values():
+		g.lados_marco = marco.lados()
 	ficha.vacia()
 	_conectar_sonidos()
 	Sonido.musica("jefe" if es_jefe() else "combate")

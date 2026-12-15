@@ -2,20 +2,32 @@ class_name PanelInventario
 extends Control
 
 # =========================================================
-#  EL INVENTARIO, bajo el tablero: una pestana plegada (INVENTARIO, cuantas
-#  piezas y cartas llevas, y su tecla) que al pulsarla, o con la tecla
-#  (AtajosCombate), abre hacia arriba el cajon, encima del borde de abajo
-#  del tablero.
+#  EL INVENTARIO, bajo el tablero: una pestana plegada (la flecha,
+#  "Inventario", cuantas piezas y cartas llevas y su tecla) que al pulsarla,
+#  o con la tecla (AtajosCombate), se abre en el cajon: sale de ella hacia
+#  arriba, del mismo ancho, y tapa el borde de abajo del tablero.
 #
-#  El cajon tiene dos pestanas: PIEZAS (los seis huecos; pulsar uno lo elige
-#  para desplegar, el tablero marca donde puede ir y deja venderlo; volver a
-#  pulsarlo lo suelta) y CARTAS (PanelCartas). Al elegir algo se pliega,
-#  para que se vea el tablero. Cada hueco lleva dibujada su tecla (1..6).
+#  En la cabecera del cajon, la flecha y el titulo (pulsarlos lo pliega),
+#  VENDER y las pestanas Piezas y Cartas; debajo, seis ranuras en fila. En
+#  Piezas, pulsar una la elige para desplegar (el tablero marca donde puede
+#  ir y VENDER la vende; volver a pulsarla la suelta); Cartas es
+#  PanelCartas. Al elegir algo se pliega, para que se vea el tablero. Cada
+#  ranura lleva dibujada su tecla (1..6).
 # =========================================================
 
 signal elegido(indice: int)   # -1 = nada
 signal aviso(texto: String)
 signal encima(tipo: String, id: String)   # para la ficha; "" = nada
+
+const PESTANA := preload("res://assets/arte/combate/pestana.png")
+const CABECERA_Y := 10.0          # bajo el filo dorado de la placa
+const CABECERA_ALTO := 28.0
+const PESTANAS_X: Array[float] = [205.0, 100.0]   # centros de Piezas y Cartas, desde la derecha
+const VENDER := Rect2(118, 11, 122, 26)
+const HUECO_RANURAS := 8.0
+const APAGADA := Color(0.45, 0.45, 0.45)   # la pestana que no se ve
+const ENCIMA := Color(0.7, 0.7, 0.7)       # esa misma, con el raton encima
+const ELEGIDA := Color(1.0, 0.9, 0.5)
 
 var combate: Combate
 var bando: String = Bando.BLANCAS
@@ -25,10 +37,11 @@ var pestana: String = "piezas"
 var cartas: PanelCartas
 var _huecos: Array[Button] = []
 var _vender: Button
-var _despliegues: Label
-var _cajon: Control
+var _lengueta: Button
+var _cajon: Panel
 var _fila_piezas: HBoxContainer
 var _pestanas: Dictionary = {}   # "piezas" / "cartas" -> Button
+var _encima_de: String = ""      # la pestana con el raton encima
 var _cuenta_piezas: Label
 var _cuenta_cartas: Label
 
@@ -41,53 +54,76 @@ func _init() -> void:
 
 
 func _ready() -> void:
-	_montar_cajon()
 	_montar_lengueta()
+	_montar_cajon()
 	ver("piezas")
 	cerrar()
 
 
+func _montar_lengueta() -> void:
+	_lengueta = Button.new()
+	_lengueta.name = "Lengueta"
+	_lengueta.focus_mode = Control.FOCUS_NONE
+	_lengueta.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	ArteCombate.boton_placa(_lengueta, size.y)
+	_lengueta.pressed.connect(alternar)
+	_lengueta.mouse_entered.connect(Sonido.efecto.bind("encima", "", 0.35))
+	_poner_en(_lengueta, self, Rect2(Vector2.ZERO, size))
+	_lengueta.add_child(PanelInventario._flecha(true, Vector2(16, size.y / 2.0)))
+	_poner_en(_rotulo("Inventario"), _lengueta, Rect2(30, 0, 120, size.y))
+	_cuenta_piezas = _cuenta(ArteCombate.ICONO_PIEZA, size.x - PESTANAS_X[0] - 18.0)
+	_cuenta_cartas = _cuenta(ArteCombate.ICONO_CARTA, size.x - PESTANAS_X[1] - 18.0)
+	var tecla := Tecla.new("inventario")
+	_lengueta.add_child(tecla)
+	tecla.position = Vector2(size.x - 18.0 - tecla.size.x, roundf((size.y - tecla.size.y) / 2.0))
+
+
+# Un icono y, a su lado, cuantos llevas.
+func _cuenta(icono: Texture2D, x: float) -> Label:
+	var t := TextureRect.new()
+	t.texture = icono
+	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_poner_en(t, _lengueta, Rect2(Vector2(x, roundf((size.y - icono.get_height()) / 2.0)), icono.get_size()))
+	var l := _rotulo("")
+	_poner_en(l, _lengueta, Rect2(x + icono.get_width() + 5.0, 0, 40, size.y))
+	return l
+
+
 func _montar_cajon() -> void:
-	_cajon = Control.new()
+	_cajon = Panel.new()
 	_cajon.name = "Cajon"
-	_cajon.position = Vector2(0, -Disposicion.CAJON_ALTO)
-	_cajon.size = Vector2(size.x, Disposicion.CAJON_ALTO)
 	_cajon.mouse_filter = Control.MOUSE_FILTER_STOP
-	add_child(_cajon)
-	_cajon.add_child(ArteCombate.placa_madera(_cajon.size))
-	var cabecera := HBoxContainer.new()
-	cabecera.position = Vector2(12, 10)
-	cabecera.size = Vector2(size.x - 24, 26)
-	cabecera.add_theme_constant_override("separation", 6)
-	_cajon.add_child(cabecera)
-	for p: String in ["piezas", "cartas"]:
-		var b := Ui.boton(p.to_upper(), ver.bind(p), "Pestana_" + p)
-		b.toggle_mode = true
-		b.custom_minimum_size = Vector2(90, 24)
-		b.add_theme_font_size_override("font_size", 14)
-		Ui.marco_dorado(b)
-		cabecera.add_child(b)
-		_pestanas[p] = b
-	cabecera.add_child(Ui.hueco_ancho())
-	_despliegues = ArteCombate.texto("", 14)
-	_despliegues.name = "Despliegues"
-	_despliegues.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	cabecera.add_child(_despliegues)
+	_cajon.add_theme_stylebox_override("panel", ArteCombate.placa(Disposicion.CAJON_ALTO))
+	_poner_en(_cajon, self, Rect2(0, size.y - Disposicion.CAJON_ALTO, size.x, Disposicion.CAJON_ALTO))
+	var medio: float = CABECERA_Y + CABECERA_ALTO / 2.0
+	_cajon.add_child(PanelInventario._flecha(false, Vector2(16, medio)))
+	_poner_en(_rotulo("Inventario"), _cajon, Rect2(30, CABECERA_Y, 140, CABECERA_ALTO))
+	var plegar := Control.new()
+	plegar.name = "Plegar"
+	plegar.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	plegar.gui_input.connect(_plegar_con_clic)
+	_poner_en(plegar, _cajon, Rect2(0, 0, VENDER.position.x - 4.0, CABECERA_Y + CABECERA_ALTO))
 	_vender = Button.new()
 	_vender.name = "Vender"
 	_vender.focus_mode = Control.FOCUS_NONE
-	_vender.custom_minimum_size = Vector2(118, 24)
-	_vender.add_theme_font_size_override("font_size", 14)
+	PanelInventario._con_pestana(_vender)
 	_vender.pressed.connect(_vender_elegida)
-	cabecera.add_child(_vender)
+	_poner_en(_vender, _cajon, VENDER)
 	Tecla.en(_vender, "vender", Tecla.DENTRO)
+	var iconos: Array[Texture2D] = [ArteCombate.ICONO_PIEZA, ArteCombate.ICONO_CARTA]
+	for i: int in 2:
+		var p: String = ["piezas", "cartas"][i]
+		var b := _pestana(p, ["Piezas", "Cartas"][i], iconos[i])
+		var centro := Vector2(size.x - PESTANAS_X[i], medio)
+		_poner_en(b, _cajon, Rect2((centro - PESTANA.get_size() / 2.0).round(), PESTANA.get_size()))
+		b.get_node("Fila").size = PESTANA.get_size()
+	var arriba: float = CABECERA_Y + CABECERA_ALTO + 3.0
 	_fila_piezas = HBoxContainer.new()
 	_fila_piezas.name = "Piezas"
-	_fila_piezas.position = Vector2(_x_casillas(), 44)
-	_fila_piezas.add_theme_constant_override("separation", 6)
-	_cajon.add_child(_fila_piezas)
+	_fila_piezas.add_theme_constant_override("separation", int(HUECO_RANURAS))
+	_poner_en(_fila_piezas, _cajon, Rect2(_x_ranuras(), arriba, 0, 0))
 	for i: int in Economia.HUECOS:
-		var b := CasillaRareza.boton("Inv%d" % i)
+		var b := RanuraInventario.boton("Inv%d" % i)
 		b.pressed.connect(_pulsar.bind(i))
 		b.mouse_entered.connect(func() -> void:
 			if combate != null and i < combate.economia.items(bando).size():
@@ -97,57 +133,118 @@ func _montar_cajon() -> void:
 		Tecla.en(b, "hueco_%d" % (i + 1), Tecla.ESQUINA)
 		_huecos.append(b)
 	cartas = PanelCartas.new()
-	cartas.position = Vector2(_x_casillas(), 44)
+	cartas.add_theme_constant_override("separation", int(HUECO_RANURAS))
 	cartas.encima.connect(func(id: String) -> void: encima.emit("carta" if id != "" else "", id))
-	_cajon.add_child(cartas)
+	_poner_en(cartas, _cajon, Rect2(_x_ranuras(), arriba, 0, 0))
 	# los de la escena los buscan con %Inv0, %Vender
-	for n: Node in _huecos + [_vender, _despliegues]:
+	for n: Node in _huecos + [_vender]:
 		if owner != null:
 			n.owner = owner
 			n.unique_name_in_owner = true
 
 
-# Las seis casillas, centradas en el cajon.
-func _x_casillas() -> float:
-	var ancho: float = Economia.HUECOS * CasillaRareza.TAM.x + (Economia.HUECOS - 1) * 6.0
-	return roundf((size.x - ancho) / 2.0)
-
-
-func _montar_lengueta() -> void:
+# Una pestana de la cabecera: la placa pequena con su icono y su nombre.
+func _pestana(p: String, texto: String, icono: Texture2D) -> Button:
 	var b := Button.new()
-	b.name = "Lengueta"
+	b.name = "Pestana_" + p
 	b.focus_mode = Control.FOCUS_NONE
-	b.size = size
-	ArteCombate.boton_placa(b, size.y)
-	b.pressed.connect(alternar)
-	b.mouse_entered.connect(Sonido.efecto.bind("encima", "", 0.35))
-	add_child(b)
+	b.toggle_mode = true
+	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	for estado: String in ["normal", "hover", "pressed", "hover_pressed", "disabled", "focus"]:
+		b.add_theme_stylebox_override(estado, StyleBoxEmpty.new())
+	b.pressed.connect(ver.bind(p))
+	b.mouse_entered.connect(func() -> void:
+		_encima_de = p
+		_pintar_pestanas())
+	b.mouse_exited.connect(func() -> void:
+		_encima_de = ""
+		_pintar_pestanas())
+	var placa := TextureRect.new()
+	placa.texture = PESTANA
+	placa.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	b.add_child(placa)
+	# el icono y el nombre, centrados juntos (tambien si cambia el idioma)
 	var fila := HBoxContainer.new()
-	fila.position = Vector2(18, 0)
-	fila.size = Vector2(size.x - 36, size.y)
-	fila.add_theme_constant_override("separation", 8)
+	fila.name = "Fila"
+	fila.alignment = BoxContainer.ALIGNMENT_CENTER
+	fila.add_theme_constant_override("separation", 3)
 	fila.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	b.add_child(fila)
-	fila.add_child(ArteCombate.texto("INVENTARIO", 18))
-	fila.add_child(Ui.hueco_ancho())
-	_cuenta_piezas = _cuenta(fila, ArteCombate.ICONO_PIEZA)
-	_cuenta_cartas = _cuenta(fila, ArteCombate.ICONO_CARTA)
-	var tecla := Tecla.new("inventario")
-	tecla.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	fila.add_child(tecla)
-
-
-func _cuenta(fila: HBoxContainer, icono: Texture2D) -> Label:
 	var t := TextureRect.new()
 	t.texture = icono
 	t.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+	t.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	fila.add_child(t)
-	var l := ArteCombate.texto("", 16)
-	l.custom_minimum_size = Vector2(36, 0)
+	var l := ArteCombate.texto(texto, 12)
 	l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	fila.add_child(l)
+	_pestanas[p] = b
+	return b
+
+
+# La placa pequena de las pestanas como fondo de un boton: se estira a lo
+# ancho y se aclara al pasar el raton.
+static func _con_pestana(b: Button) -> void:
+	for estado: String in ["normal", "hover", "pressed", "hover_pressed", "disabled"]:
+		var s := StyleBoxTexture.new()
+		s.texture = PESTANA
+		s.texture_margin_left = 13
+		s.texture_margin_right = 13
+		if estado.begins_with("hover") or estado == "pressed":
+			s.modulate_color = ArteCombate.BRILLO
+		elif estado == "disabled":
+			s.modulate_color = Color(0.7, 0.66, 0.62)
+		b.add_theme_stylebox_override(estado, s)
+	b.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+	b.add_theme_font_size_override("font_size", 12)
+	b.add_theme_color_override("font_color", ArteCombate.CREMA)
+	b.add_theme_color_override("font_hover_color", ArteCombate.ORO)
+	b.add_theme_color_override("font_pressed_color", ArteCombate.ORO)
+	b.add_theme_color_override("font_disabled_color", ArteCombate.GRIS)
+	b.add_theme_color_override("font_outline_color", ArteCombate.SOMBRA)
+	b.add_theme_constant_override("outline_size", 2)
+
+
+# Flecha crema con borde oscuro: hacia arriba (abrir) o hacia abajo (plegar).
+static func _flecha(arriba: bool, centro: Vector2) -> Polygon2D:
+	var s: float = 1.0 if arriba else -1.0
+	var borde := Polygon2D.new()
+	borde.polygon = PackedVector2Array([Vector2(-8, 5 * s), Vector2(8, 5 * s), Vector2(0, -6 * s)])
+	borde.color = ArteCombate.SOMBRA
+	borde.position = centro
+	var cara := Polygon2D.new()
+	cara.polygon = PackedVector2Array([Vector2(-5.5, 3.5 * s), Vector2(5.5, 3.5 * s), Vector2(0, -4 * s)])
+	cara.color = ArteCombate.CREMA
+	borde.add_child(cara)
+	return borde
+
+
+func _rotulo(texto: String) -> Label:
+	var l := ArteCombate.rotulo(texto, 14)
+	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	return l
+
+
+# El tamano, una vez dentro: fuera del arbol un texto se mide con la letra
+# por defecto, mas alta.
+func _poner_en(n: Control, padre: Node, r: Rect2) -> void:
+	padre.add_child(n)
+	n.position = r.position
+	if r.size != Vector2.ZERO:
+		n.size = r.size
+
+
+# Las seis ranuras, centradas en el cajon.
+func _x_ranuras() -> float:
+	var ancho: float = Economia.HUECOS * RanuraInventario.TAM.x + (Economia.HUECOS - 1) * HUECO_RANURAS
+	return roundf((size.x - ancho) / 2.0)
+
+
+func _plegar_con_clic(e: InputEvent) -> void:
+	var clic := e as InputEventMouseButton
+	if clic != null and clic.pressed and clic.button_index == MOUSE_BUTTON_LEFT:
+		cerrar()
 
 
 func alternar() -> void:
@@ -160,21 +257,29 @@ func alternar() -> void:
 func abrir() -> void:
 	abierto = true
 	_cajon.show()
+	_lengueta.hide()
 
 
 func cerrar() -> void:
 	abierto = false
 	_cajon.hide()
+	_lengueta.show()
 
 
 func ver(p: String) -> void:
 	pestana = p
 	_fila_piezas.visible = p == "piezas"
 	_vender.visible = p == "piezas"
-	_despliegues.visible = p == "piezas"
 	cartas.visible = p == "cartas"
+	_pintar_pestanas()
+
+
+# La pestana que se ve, encendida; la otra, apagada (algo menos con el raton).
+func _pintar_pestanas() -> void:
 	for k: String in _pestanas:
-		(_pestanas[k] as Button).set_pressed_no_signal(k == p)
+		var b: Button = _pestanas[k]
+		b.set_pressed_no_signal(k == pestana)
+		b.modulate = Color.WHITE if k == pestana else (ENCIMA if k == _encima_de else APAGADA)
 
 
 func montar(c: Combate) -> void:
@@ -202,24 +307,22 @@ func refrescar() -> void:
 	var mi_turno: bool = combate.turno.bando == bando and not combate.acabado
 	for i: int in _huecos.size():
 		var b: Button = _huecos[i]
-		var casilla: CasillaRareza = b.get_node("Casilla")
+		var ranura: RanuraInventario = b.get_node("Ranura")
 		if i < inv.size():
-			var tipo: String = inv[i]
-			casilla.poner(Catalogo.pieza(tipo).rareza, TableroVista.textura_de(Pieza.new(tipo, bando)))
+			ranura.poner(TableroVista.textura_de(Pieza.new(String(inv[i]), bando)))
 			b.disabled = not mi_turno
 		else:
-			casilla.poner("", null)
+			ranura.poner(null)
 			b.disabled = true
-		b.modulate = Color(1.0, 0.9, 0.5) if i == seleccion else Color.WHITE
+		b.modulate = ELEGIDA if i == seleccion else Color.WHITE
 	if seleccion >= 0 and seleccion < inv.size():
 		_vender.text = tr("VENDER (+%d)") % Economia.precio_venta(String(inv[seleccion]))
 		_vender.disabled = not mi_turno
 	else:
 		_vender.text = tr("VENDER")
 		_vender.disabled = true
-	_despliegues.text = tr("DESPLIEGUES: %d/%d") % [combate.economia.despliegues[bando], combate.economia.limite_despliegues[bando]]
-	_cuenta_piezas.text = "%d/%d" % [inv.size(), Economia.HUECOS]
-	_cuenta_cartas.text = "%d/%d" % [(combate.economia.cartas[bando] as Array).size(), Economia.HUECOS_CARTAS]
+	_cuenta_piezas.text = str(inv.size())
+	_cuenta_cartas.text = str((combate.economia.cartas[bando] as Array).size())
 
 
 func _pulsar(i: int) -> void:
@@ -239,7 +342,7 @@ func _vender_elegida() -> void:
 		vender(seleccion)
 
 
-# Vende la pieza del hueco i, en tu turno.
+# Vende la pieza de la ranura i, en tu turno.
 func vender(i: int) -> bool:
 	if combate == null or combate.acabado or combate.turno.bando != bando:
 		return false
@@ -258,6 +361,6 @@ func boton_pestana(p: String) -> Button:
 	return _pestanas.get(p) as Button
 
 
-# Los seis huecos de una pestana: los de las piezas o los de las cartas.
+# Las seis ranuras de una pestana: las de las piezas o las de las cartas.
 func huecos_de(p: String) -> Array[Button]:
 	return _huecos if p == "piezas" else cartas.huecos

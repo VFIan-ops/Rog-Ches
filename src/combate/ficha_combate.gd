@@ -5,12 +5,13 @@ extends Control
 #  LA FICHA: lo que hace aquello por lo que pasa el raton (una pieza del
 #  tablero, de la tienda o del inventario, un sobre, una carta o un gambit).
 #
-#  Madera con marco dorado. Arriba, el dibujo en un hueco, el nombre y la
-#  rareza en su color; una raya dorada; y debajo, en las piezas, la rejilla
-#  de movimientos (donde se mueve y donde captura, desde el centro de un
-#  tablero vacio de 7x7) a la izquierda y la descripcion a la derecha. En un
-#  sobre, la rejilla son las probabilidades de cada rareza; en las cartas y
-#  los gambits, el texto va a todo el ancho.
+#  La placa oscura con doble filo dorado. Arriba, el dibujo en un hueco y,
+#  centrados, el nombre y la rareza en su color; una raya dorada; y debajo,
+#  en las piezas, la rejilla de movimientos (donde se mueve y donde captura,
+#  desde el centro de un tablero vacio de 7x7) a la izquierda y la
+#  descripcion a la derecha. En un sobre, la rejilla son las probabilidades
+#  de cada rareza; en los reyes, las cartas y los gambits, el texto va a todo
+#  el ancho. Los textos van como se escriben, no en mayusculas.
 # =========================================================
 
 const HUNDIDO := Color("1e0f07")
@@ -19,12 +20,22 @@ const MUEVE := Color("5bb84a")
 const CAPTURA := Color("d2433a")
 const LADO_REJILLA := 7
 
+const ICONO := Rect2(12, 12, 34, 34)
+const ICONO_LADO := 28.0
+const NOMBRE := Rect2(54, 11, 256, 20)
+const RAREZA := Rect2(54, 32, 256, 13)
+const RAYA_Y := 53.0
+const REJILLA := Rect2(12, 62, 118, 118)
+const LEYENDA_Y := 186.0
+const TEXTO := Rect2(140, 62, 170, 194)
+const TEXTO_ANCHO := Rect2(12, 62, 298, 194)
+
 var _icono: TextureRect
 var _nombre: Label
 var _rareza: Label
 var _texto: Label
 var _rejilla: Rejilla
-var _leyenda: HBoxContainer
+var _leyenda: Control
 
 
 func _init() -> void:
@@ -35,75 +46,81 @@ func _init() -> void:
 
 
 func _ready() -> void:
-	add_child(ArteCombate.placa_madera(size))
-	add_child(_hueco(Rect2(12, 12, 34, 34)))
+	var placa := Panel.new()
+	placa.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	placa.add_theme_stylebox_override("panel", ArteCombate.placa(size.y))
+	_poner_en(placa, Rect2(Vector2.ZERO, size))
+	var hueco := Panel.new()
+	hueco.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hueco.add_theme_stylebox_override("panel", FichaCombate.caja_hundida())
+	_poner_en(hueco, ICONO)
 	_icono = TextureRect.new()
-	_icono.position = Vector2(15, 15)
-	_icono.size = Vector2(28, 28)
 	_icono.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_icono.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	_icono.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	_icono.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(_icono)
-	_nombre = ArteCombate.texto("", 18)
+	_poner_en(_icono, Rect2(ICONO.get_center() - Vector2.ONE * ICONO_LADO / 2.0, Vector2.ONE * ICONO_LADO))
+	_nombre = ArteCombate.rotulo("", 16, ArteCombate.CREMA, 2)
 	_nombre.name = "Nombre"
-	_nombre.position = Vector2(54, 8)
-	_nombre.size = Vector2(256, 22)
-	_nombre.clip_text = true
-	add_child(_nombre)
-	_rareza = ArteCombate.texto("", 13)
+	_nombre.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_poner_en(_nombre, NOMBRE)
+	_rareza = ArteCombate.rotulo("", 9, ArteCombate.CREMA, 0, true)
 	_rareza.name = "Rareza"
-	_rareza.position = Vector2(54, 30)
-	_rareza.size = Vector2(256, 16)
-	add_child(_rareza)
+	_rareza.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_poner_en(_rareza, RAREZA)
 	var raya := ColorRect.new()
-	raya.color = HUNDIDO_FILO
-	raya.position = Vector2(12, 53)
-	raya.size = Vector2(size.x - 24, 1)
+	raya.color = Color(ArteCombate.ORO, 0.7)
 	raya.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(raya)
+	_poner_en(raya, Rect2(12, RAYA_Y, size.x - 24, 1))
 	_rejilla = Rejilla.new()
-	_rejilla.position = Vector2(12, 62)
-	_rejilla.size = Vector2(118, 118)
-	add_child(_rejilla)
-	_leyenda = HBoxContainer.new()
-	_leyenda.position = Vector2(12, 184)
-	_leyenda.add_theme_constant_override("separation", 4)
+	_poner_en(_rejilla, REJILLA)
+	_leyenda = Control.new()
 	_leyenda.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(_leyenda)
-	for par: Array in [[MUEVE, "MUEVE"], [CAPTURA, "CAPTURA"]]:
+	_poner_en(_leyenda, Rect2(REJILLA.position.x, LEYENDA_Y, REJILLA.size.x, 14))
+	var x: float = 2.0
+	for par: Array in [[MUEVE, "mueve"], [CAPTURA, "captura"]]:
 		var cuadro := ColorRect.new()
 		cuadro.color = par[0]
-		cuadro.custom_minimum_size = Vector2(8, 8)
-		cuadro.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		cuadro.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		cuadro.position = Vector2(x, 7)
+		cuadro.size = Vector2(6, 6)
 		_leyenda.add_child(cuadro)
-		_leyenda.add_child(ArteCombate.texto(String(par[1]), 12, ArteCombate.GRIS))
-	_texto = ArteCombate.texto("", 14)
+		var l := ArteCombate.rotulo(String(par[1]), 8, ArteCombate.GRIS, 0)
+		_leyenda.add_child(l)
+		l.position = Vector2(x + 9, 0)
+		x += 9.0 + ArteCombate.FUENTE.get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 8).x + 12.0
+	_texto = ArteCombate.rotulo("", 10, ArteCombate.CREMA, 0, true)
 	_texto.name = "Descripcion"
 	_texto.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_texto.add_theme_constant_override("line_spacing", -5)
+	_texto.add_theme_constant_override("line_spacing", 3)
 	_texto.clip_text = true
-	add_child(_texto)
+	_poner_en(_texto, TEXTO)
 	vacia()
 
 
-func _hueco(r: Rect2) -> Panel:
-	var p := Panel.new()
-	p.position = r.position
-	p.size = r.size
-	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
+# El tamano, una vez dentro: fuera del arbol un texto se mide con la letra
+# por defecto, mas alta.
+func _poner_en(n: Control, r: Rect2) -> void:
+	add_child(n)
+	n.position = r.position
+	n.size = r.size
+
+
+# Fondo oscuro con un filo fino dorado apagado: el hueco del dibujo y el de
+# la rejilla.
+static func caja_hundida() -> StyleBoxFlat:
 	var s := StyleBoxFlat.new()
 	s.bg_color = HUNDIDO
 	s.border_color = HUNDIDO_FILO
 	s.set_border_width_all(1)
-	p.add_theme_stylebox_override("panel", s)
-	return p
+	s.set_corner_radius_all(2)
+	return s
 
 
 # Sin nada encima: como usarla.
 func vacia() -> void:
-	_poner(null, tr("FICHA"), "", Color.WHITE, "PASA EL RATÓN POR UNA PIEZA O UN GAMBIT PARA VER QUÉ HACE.", true)
 	_rejilla.piezas([], [])
+	_poner(null, tr("FICHA"), "", Color.WHITE, "Pasa el ratón por una pieza o un gambit para ver qué hace.", true)
 
 
 func pieza(tipo: String, bando: String = Bando.BLANCAS, id_rey: String = "") -> void:
@@ -111,8 +128,7 @@ func pieza(tipo: String, bando: String = Bando.BLANCAS, id_rey: String = "") -> 
 	var tex: Texture2D = TableroVista.textura_de(p, id_rey)
 	if p.es_rey() and id_rey != "":
 		var r: ReyDef = Catalogo.rey(id_rey)
-		_rejilla.piezas([], [])
-		_poner(tex, tr(r.nombre).to_upper(), tr("REY DE NIVEL %d") % r.nivel, Ui.ORO,
+		_poner(tex, tr(r.nombre), tr("Rey de nivel %d") % r.nivel, ArteCombate.ORO,
 			"%s\n\n%s" % [tr(r.movimiento_txt), tr(r.pasiva_txt)], false)
 		return
 	var def: PiezaDef = Catalogo.pieza(tipo)
@@ -121,14 +137,13 @@ func pieza(tipo: String, bando: String = Bando.BLANCAS, id_rey: String = "") -> 
 		return
 	var patron: Array = FichaCombate.patron(tipo)
 	_rejilla.piezas(patron[0], patron[1])
-	_poner(tex, tr(def.nombre).to_upper(), tr(Rareza.NOMBRE[def.rareza]).to_upper(), Rareza.COLOR[def.rareza],
-		tr(def.descripcion), true)
+	_poner(tex, tr(def.nombre), tr(Rareza.NOMBRE[def.rareza]), Rareza.COLOR[def.rareza], tr(def.descripcion), true)
 
 
 func sobre(id: String, nombre: String, rareza: String, tex: Texture2D) -> void:
 	var def: SobreDef = Catalogo.sobre(id)
 	_rejilla.barras(def.probabilidades)
-	_poner(tex, nombre, tr("%d CARTAS") % def.num_cartas, Rareza.COLOR[rareza], tr("LO QUE PUEDE TOCARTE EN CADA CARTA."), true)
+	_poner(tex, nombre, tr("%d cartas") % def.num_cartas, Rareza.COLOR[rareza], tr("Lo que puede tocarte en cada carta."), true)
 
 
 func carta(id: String) -> void:
@@ -136,32 +151,44 @@ func carta(id: String) -> void:
 	var texto: String = tr(def.texto)
 	if def.duracion != "":
 		texto += "\n\n" + def.duracion_texto()
-	_poner(Arte.carta(id), tr(def.nombre).to_upper(), tr(Rareza.NOMBRE[def.rareza]).to_upper(), Rareza.COLOR[def.rareza], texto, false)
+	_poner(Arte.carta(id), tr(def.nombre), tr(Rareza.NOMBRE[def.rareza]), Rareza.COLOR[def.rareza], texto, false)
 
 
 func gambit(id: String, anulado: bool = false) -> void:
 	var def: GambitDef = Catalogo.gambit(id)
 	var texto: String = tr(def.descripcion)
 	if anulado:
-		texto += "\n\n" + tr("ANULADO POR EL VIDENTE")
-	_poner(Arte.gambit(id), tr(def.nombre).to_upper(), tr("GAMBIT"), Ui.ORO, texto, false)
+		texto += "\n\n" + tr("Anulado por el Vidente")
+	_poner(Arte.gambit(id), tr(def.nombre), tr("Gambit"), ArteCombate.ORO, texto, false)
 
 
 # Una casilla con terreno: el campo y su regla.
 func terreno(id: String) -> void:
-	_poner(null, Terreno.nombre(id), tr("TERRENO"), Ui.ORO, Terreno.texto(id), false)
+	_poner(null, Terreno.nombre(id, false), tr("Terreno"), ArteCombate.ORO, Terreno.texto(id), false)
 
 
 func _poner(tex: Texture2D, nombre: String, rareza: String, color: Color, texto: String, con_rejilla: bool) -> void:
-	_icono.texture = tex
+	_icono.texture = _visible(tex)
 	_nombre.text = nombre
 	_rareza.text = rareza
 	_rareza.add_theme_color_override("font_color", color)
-	_texto.text = tr(texto).to_upper()
+	_texto.text = tr(texto)
 	_rejilla.visible = con_rejilla
 	_leyenda.visible = con_rejilla and _rejilla.modo == "piezas"
-	_texto.position = Vector2(140, 62) if con_rejilla else Vector2(12, 62)
-	_texto.size = Vector2(170, 194) if con_rejilla else Vector2(298, 194)
+	var caja: Rect2 = TEXTO if con_rejilla else TEXTO_ANCHO
+	_texto.position = caja.position
+	_texto.size = caja.size
+
+
+# Lo que se ve de un dibujo, sin su margen transparente, para que llene el
+# hueco: las piezas traen mucho margen y saldrian diminutas.
+func _visible(tex: Texture2D) -> Texture2D:
+	if tex == null:
+		return null
+	var recorte := AtlasTexture.new()
+	recorte.atlas = tex
+	recorte.region = TableroVista.parte_visible(tex)
+	return recorte
 
 
 # Donde se mueve y donde captura una pieza desde el centro de un tablero de
@@ -188,6 +215,17 @@ static func patron(tipo: String) -> Array:
 # La caja hundida de la ficha: la rejilla de movimientos o, en un sobre, una
 # barra por rareza.
 class Rejilla extends Control:
+	const CLARA := Color("e6c992")
+	const OSCURA := Color("c9a56f")
+	const JUNTAS := Color("2e2115")   # lo que asoma entre casillas, y el marco
+	const MARCO := 7.0
+	const CASILLA := 14.0
+	const PASO := 15.0                # la casilla y su junta
+	const CENTRO := Color("efe9ff")
+	const LADO_CENTRO := 0.6          # la marca de la pieza, en fraccion de casilla
+	const SOBRE_MUEVE := Color(0.30, 0.72, 0.26, 0.72)
+	const SOBRE_CAPTURA := Color(0.82, 0.22, 0.20, 0.80)
+
 	var modo: String = "piezas"
 	var _mueve: Array[Vector2i] = []
 	var _captura: Array[Vector2i] = []
@@ -208,37 +246,40 @@ class Rejilla extends Control:
 		queue_redraw()
 
 	func _draw() -> void:
-		draw_rect(Rect2(Vector2.ZERO, size), FichaCombate.HUNDIDO)
-		draw_rect(Rect2(Vector2.ZERO, size), FichaCombate.HUNDIDO_FILO, false, 1.0)
 		if modo == "barras":
+			draw_style_box(FichaCombate.caja_hundida(), Rect2(Vector2.ZERO, size))
 			_dibujar_barras()
 			return
+		draw_rect(Rect2(Vector2.ZERO, size), JUNTAS)
 		var n: int = FichaCombate.LADO_REJILLA
-		var lado: float = 14.0
-		var o: Vector2 = ((size - Vector2(n, n) * lado) / 2.0).round()
+		var centro := Vector2i(n / 2, n / 2)
 		for x: int in n:
 			for y: int in n:
 				var c := Vector2i(x, y)
-				var col: Color = Color("e8c98e") if (x + y) % 2 == 0 else Color("a87a48")
+				var r := Rect2(Vector2(MARCO, MARCO) + Vector2(x, y) * PASO, Vector2(CASILLA, CASILLA))
+				draw_rect(r, JUNTAS if c == centro else (CLARA if (x + y) % 2 == 0 else OSCURA))
 				if c in _captura:
-					col = FichaCombate.CAPTURA
+					draw_rect(r, SOBRE_CAPTURA)
 				elif c in _mueve:
-					col = FichaCombate.MUEVE
-				draw_rect(Rect2(o + Vector2(x, y) * lado, Vector2(lado - 1, lado - 1)), col)
-		var centro: Vector2 = o + Vector2(n / 2, n / 2) * lado
-		draw_rect(Rect2(centro + Vector2(3, 3), Vector2(lado - 7, lado - 7)), Color.WHITE)
+					draw_rect(r, SOBRE_MUEVE)
+				if c == centro:
+					var lado: float = roundf(CASILLA * LADO_CENTRO)
+					draw_rect(Rect2(r.position + Vector2.ONE * roundf((CASILLA - lado) / 2.0), Vector2(lado, lado)), CENTRO)
 
+	# Una fila por rareza: su nombre y su parte, y debajo la barra.
 	func _dibujar_barras() -> void:
-		var fuente: Font = get_theme_default_font()
+		var fuente: Font = ArteCombate.FUENTE
 		var total: float = 0.0
 		for r: String in Rareza.ORDEN:
 			total += maxf(float(_barras.get(r, 0.0)), 0.0)
-		var y: float = 10.0
-		for r: String in Rareza.ORDEN:
+		var ancho: float = size.x - 16.0
+		var base: float = fuente.get_ascent(8)
+		for i: int in Rareza.ORDEN.size():
+			var r: String = Rareza.ORDEN[i]
 			# son pesos: se pasan a la parte de cada rareza
 			var p: float = maxf(float(_barras.get(r, 0.0)), 0.0) / maxf(total, 0.001)
-			draw_string(fuente, Vector2(8, y + 11), tr(Rareza.NOMBRE[r]).to_upper(), HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Rareza.COLOR[r])
-			draw_string(fuente, Vector2(8, y + 11), "%d%%" % roundi(p * 100.0), HORIZONTAL_ALIGNMENT_RIGHT, 102, 12, ArteCombate.CREMA)
-			draw_rect(Rect2(8, y + 15, 102, 6), Color(0, 0, 0, 0.4))
-			draw_rect(Rect2(8, y + 15, 102 * clampf(p, 0.0, 1.0), 6), Rareza.COLOR[r])
-			y += 26.0
+			var y: float = 8.0 + i * 27.0
+			draw_string(fuente, Vector2(8, y + base), tr(Rareza.NOMBRE[r]), HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Rareza.COLOR[r])
+			draw_string(fuente, Vector2(8, y + base), "%d%%" % roundi(p * 100.0), HORIZONTAL_ALIGNMENT_RIGHT, ancho, 8, ArteCombate.CREMA)
+			draw_rect(Rect2(8, y + 13, ancho, 5), Color(1, 1, 1, 0.08))
+			draw_rect(Rect2(8, y + 13, maxf(1.0, ancho * clampf(p, 0.0, 1.0)), 5), Rareza.COLOR[r])
