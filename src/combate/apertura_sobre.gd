@@ -18,7 +18,8 @@ extends Control
 
 signal cerrada
 
-const ALTO_SOBRE := 260.0
+const ALTO_SOBRE := 440.0          # casi toda la pantalla: es el momento del sobre
+const SEPARA := 110.0              # lo que se aparta cada mitad
 const ESCALA_CARTA := CaraCarta.ESCALA_ARTE   # las cartas, como la carta en grande
 const HUECO_CARTAS := 28.0
 const CORTE_MINIMO := 24.0         # una raya mas corta es un clic
@@ -30,7 +31,7 @@ const CRECE_AURA := 0.45
 const SALE_CARTA := 0.35
 const ENTRE_CARTAS := 0.22
 const GUARDA := 0.4
-const AURA := {Rareza.RARA: 240.0, Rareza.EPICA: 320.0, Rareza.LEGENDARIA: 420.0}
+const AURA := {Rareza.RARA: 400.0, Rareza.EPICA: 520.0, Rareza.LEGENDARIA: 640.0}
 const CORTE := """
 shader_type canvas_item;
 uniform vec2 a;
@@ -240,7 +241,7 @@ func cortar(a: Vector2, b: Vector2) -> void:
 		m.set_shader_parameter("lado", lado)
 		mitad.material = m
 		var tw := mitad.create_tween().set_parallel()
-		tw.tween_property(mitad, "position", _base.position + normal * lado * 70.0 + d * lado * 12.0, PARTE).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		tw.tween_property(mitad, "position", _base.position + normal * lado * SEPARA + d * lado * 12.0, PARTE).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 		tw.tween_property(mitad, "rotation", lado * 0.2, PARTE)
 		tw.tween_property(mitad, "modulate:a", 0.0, PARTE).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 		tw.chain().tween_callback(mitad.queue_free)
@@ -268,11 +269,14 @@ func _aura(centro: Vector2) -> void:
 	g.colors = PackedColorArray([Color(color, 0.9), Color(color, 0.35), Color(color, 0.0)])
 	var tex := GradientTexture2D.new()
 	tex.gradient = g
+	tex.width = 256
+	tex.height = 256
 	tex.fill = GradientTexture2D.FILL_RADIAL
 	tex.fill_from = Vector2(0.5, 0.5)
 	tex.fill_to = Vector2(1.0, 0.5)
 	var aura := TextureRect.new()
 	aura.texture = tex
+	aura.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	aura.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	aura.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(aura)
