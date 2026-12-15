@@ -80,7 +80,7 @@ static func placa_madera(caja: Vector2) -> Control:
 	placa_m.clip_contents = true
 	var tela := TextureRect.new()
 	tela.texture = MADERA
-	tela.stretch_mode = TextureRect.STRETCH_TILE
+	tela.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED   # repetida se veria la junta
 	tela.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	tela.set_anchors_preset(Control.PRESET_FULL_RECT)
 	tela.mouse_filter = Control.MOUSE_FILTER_IGNORE

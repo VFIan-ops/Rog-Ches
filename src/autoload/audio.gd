@@ -122,8 +122,8 @@ func _exit_tree() -> void:
 # ------------------------------------------------------------ musica
 
 func musica(nombre: String) -> void:
-	if nombre == _pista:
-		return
+	if nombre == _pista or (_jingle.playing and nombre == _luego):
+		return   # ya suena, o entra al acabar la cortinilla
 	_pista = nombre
 	_luego = ""
 	_ultimo_trozo = ""

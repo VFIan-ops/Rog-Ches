@@ -32,6 +32,9 @@ signal accion_por_hacer(desde: Vector2i, objetivo: Vector2i, tipo: String)   # a
 # Lo que ha hecho una habilidad y no tiene senal propia: congela, envenena,
 # empuja_fuera. Lo cuentan las Misiones.
 signal suceso(bando: String, que: String, cuantas: int)
+# La clase del rey hace lo suyo (salta su pasiva, o dispara) en esa casilla;
+# Reyes.SIN_CASILLA si no es en ninguna.
+signal rey_actua(bando: String, casilla: Vector2i)
 signal aviso(texto: String, bando: String)              # para el HUD ("" = los dos)
 # Cartas
 signal carta_usada(bando: String, id: String)
@@ -336,7 +339,7 @@ func jugar(desde: Vector2i, hasta: Vector2i) -> bool:
 		p.tipo = String(corona_a[quien])
 		coronada.emit(hasta, p)
 	Habilidades.tras_jugada(self, desde, hasta, p, capturada)
-	Reyes.tras_jugada(self, hasta, p, capturada)
+	Reyes.tras_jugada(self, desde, hasta, p, capturada)
 	Reyes.resolver_pendientes(self)
 	Terreno.tras_jugada(self, desde, hasta, p)
 	cadena = Vector2i(-1, -1)
@@ -395,6 +398,7 @@ func desplegar(indice: int, casilla: Vector2i) -> bool:
 	if not economia.desplegar(tablero, bando, indice, casilla):
 		return false
 	desplegada.emit(casilla, tablero.pieza_en(casilla))
+	Reyes.tras_desplegar(self, bando, casilla)
 	_revisar_fin(Bando.contrario(bando))
 	return true
 

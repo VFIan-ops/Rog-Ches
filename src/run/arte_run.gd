@@ -31,7 +31,6 @@ const PANO_VITRINA := Rect2(45, 138, 1063, 372)
 const PANO_PREMIO := Rect2(50, 162, 1052, 304)
 const PIE_VITRINA := 576.0      # centro vertical de la banda de abajo
 const PIE_PREMIO := 545.0
-const ROJO_JEFE := Color(1, 0.45, 0.4)
 
 
 # Una pantalla vacia con su fondo, para colgarle lo demas.

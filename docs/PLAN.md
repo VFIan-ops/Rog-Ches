@@ -67,14 +67,14 @@
     - ✅ **10i**: eventos de la tienda: Caído en combate y Desertor (una pieza
       caída vuelve a mitad de precio) y el mercado negro (un trueque de
       piezas tuyas por una mejor).
-    - **10j**: los jefes con su puesta en escena: la presentación antes de
+    - ✅ **10j**: los jefes con su puesta en escena: la presentación antes de
       pelear (su ejército, la pasiva primero), su ficha en el camino y el
-      escenario de cada uno (fondo, colores de la mesa y atrezo animado).
+      escenario de cada uno (fondo, colores de la mesa y atrezo animado). Y
+      los medidores de la pasiva de tu rey (sed de sangre, herradura...).
     - **10k**: los efectos visuales propios de cartas, gambits y estados
       (cadenas, cura, flecha, Fulgur, Gelu, hilos, manada, Rex Moritur,
       Sacro, Tabula, Vidua, teletransporte, resbalón, veneno...).
-    - **10l**: lo que queda por revisar: la herradura del Rey Caballero,
-      guardar un combate a medias y lo que traía el tutorial (práctica en
+    - **10l**: lo que queda por revisar: guardar un combate a medias y lo que traía el tutorial (práctica en
       6x6, primer gambit, jefe del tutorial).
     - ✅ **10m**: las misiones del combate (tres a la vez, con oro de premio y
       otra cuando se cumple una; tecla M) y los dos iconos de efectos de la

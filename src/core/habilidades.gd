@@ -132,6 +132,8 @@ static func _veneno_de_arana(c: Combate, desde: Vector2i, hasta: Vector2i, p: Pi
 					c.estado_cambiado.emit()
 					c.aviso.emit("¡ENVENENADA!", rival)
 					c.suceso.emit(rival, "envenena", 1)
+					if t.pieza_en(a).es_rey():
+						c.rey_actua.emit(rival, casilla)
 				return
 
 

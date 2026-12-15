@@ -8,9 +8,10 @@ extends Control
 #
 #    - VistaInicio: sin run, eliges rey y empiezas; al empezar, TU EQUIPO
 #      INICIAL (la maquina sortea tus piezas y la caja trae tus cartas).
-#    - VistaCamino: ELIGE TU CAMINO, los rivales sobre el mapa (o el jefe
-#      solo) y el combate a medias si cerraste en uno. Elegido el rival se
-#      va a la Coleccion a preparar el combate y de ahi al combate.
+#    - VistaCamino: ELIGE TU CAMINO, los rivales sobre el mapa y el combate
+#      a medias si cerraste en uno. Elegido el rival se va a la Coleccion a
+#      preparar el combate y de ahi al combate.
+#    - VistaJefe: cuando toca, el jefe se presenta en su sala.
 #    - VistaPremio: la RECOMPENSA tras ganar.
 #    - VistaTienda: la TIENDA DE MEDALLAS (entre runs y tras un jefe).
 #    - VistaResumen: la run acabada, con su resumen.
@@ -31,6 +32,8 @@ const COFRE := {"comun": "COFRE COMÚN", "rara": "COFRE RARO", "epica": "COFRE �
 static var rey_elegido: String = "estandar"
 # El menu principal la abre directamente en la tienda de medallas.
 static var abrir_en_tienda: bool = false
+# El ultimo jefe que se ha presentado: la entrada y su cortinilla, una vez.
+static var _presentado: String = ""
 
 var viendo_tienda: bool = false
 var viendo_sorteo: bool = false      # la run acaba de empezar: TU EQUIPO INICIAL
@@ -64,7 +67,6 @@ func refrescar() -> void:
 		remove_child(vista)
 		vista.queue_free()
 	var run: EstadoRun = EstadoRun.actual
-	Sonido.musica(musica_de(run, viendo_tienda))
 	var guia: String = "encrucijada"
 	if viendo_tienda:
 		vista = VistaTienda.new(self)
@@ -78,10 +80,19 @@ func refrescar() -> void:
 	elif not run.premio.is_empty():
 		vista = VistaPremio.new(self, run)
 		guia = "premio"
+	elif run.toca_jefe() and run.rival.is_empty():
+		vista = VistaJefe.new(self, run)
+		guia = ""
 	else:
 		vista = VistaCamino.new(self, run)
 	vista.name = "Vista"
 	add_child(vista)
+	if vista is VistaJefe and _presentado != run.jefe:
+		_presentado = run.jefe
+		(vista as VistaJefe).entrar()
+		Sonido.cortinilla("jefe", musica_de(run, false))
+	else:
+		Sonido.musica(musica_de(run, viendo_tienda))
 	Guia.mostrar(self, guia)
 
 
@@ -107,6 +118,7 @@ func elegir_rey(id: String) -> void:
 
 func empezar_run() -> void:
 	EstadoRun.actual = EstadoRun.nueva(rey_elegido)
+	_presentado = ""
 	viendo_sorteo = true
 	refrescar()
 
@@ -137,6 +149,13 @@ func volver_al_combate() -> void:
 	Coleccion.preparando = true
 	Coleccion.pestana = "pieza"
 	Ui.ir_a(self, COLECCION)
+
+
+# Su boton, en el pie del camino y en el del jefe.
+func boton_abandonar(padre: Control, centro: Vector2) -> void:
+	var b := ArteRun.boton(padre, "¿SEGURO? PULSA OTRA VEZ" if confirmando_abandono else "ABANDONAR RUN", abandonar, "Abandonar", centro, 270)
+	if confirmando_abandono:
+		b.add_theme_color_override("font_color", Color(1, 0.5, 0.45))
 
 
 # Dos pulsaciones: la primera solo pregunta.

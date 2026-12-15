@@ -26,6 +26,10 @@ extends Node2D
 #  va a la run y el boton lleva de vuelta a la Encrucijada (o repite, con
 #  tablas). Fuera de la run es la partida libre de siempre.
 #
+#  CONTRA UN JEFE: la pantalla coge los colores de su sala y su objeto esta en
+#  la mesa (AmbienteJefe). Y con un rey cuya pasiva cuenta algo, su medidor
+#  va en su columna de gambits (MedidorPasiva).
+#
 #  PAUSA: Esc o el engranaje de la barra paran la partida (SEGUIR,
 #  OPCIONES, SALIR AL MENU).
 #  TECLADO: los atajos (pasar turno, cambiar la tienda, el inventario...)
@@ -77,6 +81,8 @@ var elige_rival: OptionButton
 var elige_terreno: OptionButton
 var elige_tablero: OptionButton
 var gambits: Dictionary = {}   # bando -> GambitsMesa
+var medidores: Array[MedidorPasiva] = []
+var ambiente: AmbienteJefe = null       # solo contra un jefe
 var cartas: PanelCartas
 var carta_grande: CartaGrande
 var marco: MarcoTablero
@@ -128,6 +134,10 @@ func _ready() -> void:
 		for b: String in gambits:
 			(gambits[b] as GambitsMesa).elegible = true
 	_montar_cartas()
+	if es_jefe() and EscenariosJefes.tiene(String(run.rival["rey"])):
+		ambiente = AmbienteJefe.new(String(run.rival["rey"]), self)
+		add_child(ambiente)
+		move_child(ambiente, marco.get_index())
 	add_child(AtajosCombate.new(self))
 	nueva_partida()
 
@@ -392,9 +402,10 @@ func elegir_rey(bando: String, id: String) -> void:
 func _montar_info_run() -> void:
 	var r: Dictionary = run.rival
 	var linea1: String = (tr("JEFE: %s") if r["es_jefe"] else tr("RIVAL: %s")) % tr(String(r["nombre"])).to_upper()
-	var linea2: String = tr("COMBATE %d DE %d") % [mini(run.combates + 1, run.combates_por_jefe()), run.combates_por_jefe()] if not r["es_jefe"] else tr("COMBATE CONTRA EL JEFE")
+	var linea2: String = "" if r["es_jefe"] else tr("COMBATE %d DE %d") % [mini(run.combates + 1, run.combates_por_jefe()), run.combates_por_jefe()] + "\n"
 	var linea3: String = Terreno.nombre(String(r.get("terreno", Terreno.LLANURA)))
-	info_run = ArteCombate.texto(linea1 + "\n" + linea2 + "\n" + linea3, 14, Ui.ORO)
+	# pequeno: debajo puede ir el medidor de tu rey
+	info_run = ArteCombate.texto(linea1 + "\n" + linea2 + linea3, 12, Ui.ORO)
 	info_run.name = "InfoRun"
 	info_run.add_theme_constant_override("line_spacing", -4)
 	info_run.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART   # antes que el tamano: si no, no encoge
@@ -511,6 +522,9 @@ func nueva_partida(montaje: TableroEstado = null) -> void:
 	marco.poner(casillas, combate.tablero.ancho, combate.tablero.alto)
 	for g: GambitsMesa in gambits.values():
 		g.lados_marco = marco.lados()
+	_montar_medidores({Bando.BLANCAS: rb, Bando.NEGRAS: rn})
+	if ambiente != null:
+		ambiente.escuchar(combate)
 	ficha.vacia()
 	_conectar_sonidos()
 	Sonido.musica("jefe" if es_jefe() else "combate")
@@ -526,6 +540,22 @@ func nueva_partida(montaje: TableroEstado = null) -> void:
 			lineas.append(tr("EL VIDENTE ANULA %s") % Catalogo.gambit(g).nombre.to_upper())
 	if not lineas.is_empty():
 		hud.mensaje("\n".join(lineas), 2.5)
+
+
+# El de cada rey que cuenta algo. El del rival, solo si no lleva su objeto
+# en ese sitio de la mesa.
+func _montar_medidores(reyes: Dictionary) -> void:
+	for m: MedidorPasiva in medidores:
+		m.queue_free()
+	medidores.clear()
+	for b: String in reyes:
+		if b == Bando.NEGRAS and ambiente != null and ambiente.atrezo != null:
+			continue
+		var m := MedidorPasiva.crear(String(reyes[b]), b)
+		if m != null:
+			_poner_bajo_los_carteles(m)
+			m.montar(combate)
+			medidores.append(m)
 
 
 func es_jefe() -> bool:
@@ -550,7 +580,16 @@ func _conectar_sonidos() -> void:
 		Sonido.efecto("carta", "" if r == Rareza.COMUN else r))
 	combate.tormenta.anillo_caido.connect(func(_a: int, _cs: Array[Vector2i]) -> void: Sonido.efecto("tormenta"))
 	combate.meteorito.connect(func(_c: Vector2i) -> void: Sonido.efecto("meteorito"))
+	combate.rey_actua.connect(_sonar_rey)
 	combate.erupcion.connect(func(_cs: Array[Vector2i]) -> void: Sonido.efecto("meteorito"))
+
+
+func _sonar_rey(bando: String, _c: Vector2i) -> void:
+	match combate.tablero.pasiva(bando):
+		"carga":
+			Sonido.efecto("galope")
+		"sed_de_sangre":
+			Sonido.efecto("latigazo", "", 0.85)
 
 
 func _al_elegir_inventario(indice: int) -> void:
@@ -572,7 +611,7 @@ func _fin_turno() -> void:
 func _al_jugar(_desde: Vector2i, hasta: Vector2i, comida: Pieza) -> void:
 	Sonido.efecto("capturar" if comida != null else "mover")
 	if comida != null:
-		hud.desde_oro = _centro_casilla(hasta)   # lo que se gane al comer sale de ahi
+		hud.desde_oro = centro_casilla(hasta)   # lo que se gane al comer sale de ahi
 	if combate.acabado:
 		return
 	var p: Pieza = combate.tablero.pieza_en(hasta)
@@ -588,7 +627,7 @@ func _al_jugar(_desde: Vector2i, hasta: Vector2i, comida: Pieza) -> void:
 
 
 # El centro de una casilla en la pantalla.
-func _centro_casilla(c: Vector2i) -> Vector2:
+func centro_casilla(c: Vector2i) -> Vector2:
 	return tablero.to_global(tablero.origen(c) + Vector2.ONE * TableroVista.LADO / 2.0)
 
 

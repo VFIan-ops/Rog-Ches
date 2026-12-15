@@ -56,6 +56,8 @@ const SED_CAPTURAS := 3
 const NIGROMANTE_BAJAS := 2
 const DESPLIEGUES_HORDA := 3
 
+const SIN_CASILLA := Vector2i(-1, -1)
+
 const GOLPE := "golpe"       # rey guerrero
 const DISPARO := "disparo"   # rey arquero
 
@@ -95,6 +97,7 @@ static func antes_del_ingreso(c: Combate, bando: String) -> void:
 	if n > 0:
 		c.economia.ganar(bando, n)
 		c.aviso.emit(tr_fmt("INTERÉS: +%d DE ORO", n), bando)
+		c.rey_actua.emit(bando, SIN_CASILLA)
 
 
 # Al empezar el turno de 'bando', con c.turnos_propios ya contado.
@@ -121,9 +124,10 @@ static func al_empezar_turno(c: Combate, bando: String) -> void:
 				if k > 0:
 					c.turno.extras_caballo += k
 					c.aviso.emit(tr_fmt("CARGA: +%d MOVIMIENTOS DE CABALLO", k), bando)
+					c.rey_actua.emit(bando, SIN_CASILLA)
 		"evolucion_gratis":
-			if n % EVOLUCION_CADA == 0:
-				evolucionar_menor(c, bando)
+			if n % EVOLUCION_CADA == 0 and evolucionar_menor(c, bando):
+				c.rey_actua.emit(bando, SIN_CASILLA)
 	if cambio:
 		c.estado_cambiado.emit()
 
@@ -157,9 +161,11 @@ static func _proteger_al_azar(c: Combate, bando: String) -> bool:
 		c.fortaleza_anterior[bando] = null
 		return false
 	cands.sort()   # el orden del diccionario no debe cambiar el sorteo
-	var elegida: Pieza = t.pieza_en(cands[c.azar.randi_range(0, cands.size() - 1)])
+	var donde: Vector2i = cands[c.azar.randi_range(0, cands.size() - 1)]
+	var elegida: Pieza = t.pieza_en(donde)
 	elegida.protegida = true
 	c.fortaleza_anterior[bando] = elegida
+	c.rey_actua.emit(bando, donde)
 	return true
 
 
@@ -197,7 +203,7 @@ static func evolucionar_menor(c: Combate, bando: String) -> bool:
 # ------------------------------------------------------------ al jugar
 
 # Despues de Habilidades.tras_jugada, con la jugada ya hecha.
-static func tras_jugada(c: Combate, hasta: Vector2i, p: Pieza, capturada: Pieza) -> void:
+static func tras_jugada(c: Combate, desde: Vector2i, hasta: Vector2i, p: Pieza, capturada: Pieza) -> void:
 	var t: TableroEstado = c.tablero
 	var b: String = p.bando
 	if t.pieza_en(hasta) == p:
@@ -206,16 +212,33 @@ static func tras_jugada(c: Combate, hasta: Vector2i, p: Pieza, capturada: Pieza)
 				Habilidades.empujar_alrededor(c, hasta, b)
 			if t.pasiva(b) == "helada_real" and Habilidades.congelar_alrededor(c, hasta, b) > 0:
 				c.aviso.emit("HELADA REAL", b)
+				c.rey_actua.emit(b, hasta)
 		if t.pasiva(b) == "torres_guardia" and (p.tipo in TORRES or (p.tipo == "caballo_torre" and t.mejorada(b, "caballo_torre"))):
 			p.protegida = true
 			c.estado_cambiado.emit()
 			c.aviso.emit("TORRE DE GUARDIA", b)
+			c.rey_actua.emit(b, hasta)
+		if t.pasiva(b) == "alfiles_fantasma" and p.tipo == "alfil" and _ha_atravesado(t, desde, hasta):
+			c.rey_actua.emit(b, hasta)
 	if capturada == null:
 		return
 	if p.es_rey() and t.movimiento_rey(b) == "pegaso":
 		c.turno.dar_extras(1)
 		c.aviso.emit("EL JINETE: +1 MOVIMIENTO EXTRA", b)
 	contar_captura(c, b)
+
+
+# ¿Hay alguna pieza entre esas dos casillas de una misma diagonal?
+static func _ha_atravesado(t: TableroEstado, desde: Vector2i, hasta: Vector2i) -> bool:
+	var paso: Vector2i = (hasta - desde).sign()
+	if absi(hasta.x - desde.x) != absi(hasta.y - desde.y) or paso == Vector2i.ZERO:
+		return false
+	var c: Vector2i = desde + paso
+	while c != hasta:
+		if t.pieza_en(c) != null:
+			return true
+		c += paso
+	return false
 
 
 # Verdugo: cada 3 capturas, +1 movimiento.
@@ -226,6 +249,7 @@ static func contar_captura(c: Combate, bando: String) -> void:
 	if int(c.capturas_rey[bando]) % SED_CAPTURAS == 0:
 		c.turno.dar_extras(1)
 		c.aviso.emit("SED DE SANGRE: +1 MOVIMIENTO", bando)
+		c.rey_actua.emit(bando, SIN_CASILLA)
 
 
 # Nigromante: se apunta cada baja; la segunda vuelve como peon. El peon no
@@ -249,8 +273,10 @@ static func resolver_pendientes(c: Combate) -> void:
 		if libres.is_empty():
 			continue
 		libres.sort()
-		c.tablero.colocar(libres[c.azar.randi_range(0, libres.size() - 1)], "peon", b)
+		var donde: Vector2i = libres[c.azar.randi_range(0, libres.size() - 1)]
+		c.tablero.colocar(donde, "peon", b)
 		c.aviso.emit("VUELVE DE ENTRE LOS MUERTOS", b)
+		c.rey_actua.emit(b, donde)
 
 
 # Jinete: el caballo que se despliega sale evolucionado. Se cambia en el
@@ -263,6 +289,13 @@ static func antes_de_desplegar(c: Combate, bando: String, indice: int) -> void:
 		return
 	inv[indice] = CABALLOS_EVOLUCIONADOS[c.azar.randi_range(0, CABALLOS_EVOLUCIONADOS.size() - 1)]
 	c.aviso.emit("EL JINETE: CABALLO EVOLUCIONADO", bando)
+	c.rey_actua.emit(bando, SIN_CASILLA)
+
+
+# Horda: cada tropa que sale.
+static func tras_desplegar(c: Combate, bando: String, casilla: Vector2i) -> void:
+	if c.tablero.pasiva(bando) == "tres_despliegues":
+		c.rey_actua.emit(bando, casilla)
 
 
 # ------------------------------------------------------------ el ataque del rey
@@ -296,6 +329,8 @@ static func atacar(c: Combate, desde: Vector2i, objetivo: Vector2i) -> void:
 	c.ultimo_ataque_rey[rey.bando] = int(c.turnos_propios[rey.bando])
 	c.tablero.capturar(objetivo)
 	c.aviso.emit("¡GOLPE DEL VERDUGO!" if c.tablero.movimiento_rey(rey.bando) == "guerrero" else "¡DISPARO DEL VIDENTE!", rey.bando)
+	if c.tablero.movimiento_rey(rey.bando) == "arquero":
+		c.rey_actua.emit(rey.bando, objetivo)
 	contar_captura(c, rey.bando)
 
 

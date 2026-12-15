@@ -65,6 +65,10 @@ const FUENTE := preload("res://assets/fuentes/rogchess_jersey.ttf")
 ## Quien puede tocar piezas con el raton. Vacio = nadie (turno de la IA).
 var bandos_humanos: Array[String] = [Bando.BLANCAS]
 
+# Las casillas; contra un jefe, con los colores de su sala (AmbienteJefe).
+var tex_clara: Texture2D = TEX_CLARA
+var tex_oscura: Texture2D = TEX_OSCURA
+
 var combate: Combate
 var seleccion: Vector2i = SIN_CASILLA
 var _jugadas: Array[Vector2i] = []
@@ -524,7 +528,7 @@ func _draw() -> void:
 			if t.esta_bloqueada(c):
 				draw_rect(r, COLOR_BLOQUEADA)
 				continue
-			draw_texture_rect(TEX_CLARA if (x + y) % 2 == 0 else TEX_OSCURA, r, false)
+			draw_texture_rect(tex_clara if (x + y) % 2 == 0 else tex_oscura, r, false)
 			if campo.has(c):
 				ArteCampo.pintar(self, r, campo[c], c, ArteCampo.orillas(campo, c), int(_parejas.get(c, 0)), tiempo)
 			elif Terreno.en_volcan(t, c):

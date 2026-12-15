@@ -34,6 +34,7 @@ rápido.
 | `sinergias/` | el símbolo de la sinergia de cada rey, con su id (32×32) |
 | `cartas/` | la ilustración de cada carta, con el id de la carta de nombre: 194×166 (la ventana de la cara) y 215×335 las legendarias (a sangre). WebP con pérdida; el marco y los textos los dibuja `CaraCarta` |
 | `gambits/` | la moneda de cada gambit, con el id del gambit de nombre (45×56), y en `hueco/` su emblema para el hueco de la mesa (a 3x: 108 de alto, se ve a 36) |
+| `jefes/` | lo de cada jefe, con el id de su rey: `escenarios/` (su sala, 1672×941, WebP con pérdida, detrás de su presentación), `objetos/` (lo que lleva en la mesa, 256×256 con mipmaps, se ve a 105; el del `avaro` es una lámina de 512×512 con el cuerpo del cofre, la tapa, el interior y la moneda) y `cantoneras/` (las esquinas del marco del tablero, 132×132, se ven a 44) |
 | `piezas/` | las piezas (72×120) y los reyes de clase (`reyes/`) |
 | `run/` | las pantallas de la run (ver `ArteRun`): los fondos `fondo_vitrina` (camino y tienda de medallas), `fondo_premio` (recompensa y resumen) y `fondo_salon` (equipo inicial), el `mapa` del camino, la `ficha_rival`, el `soporte` de cada premio, el `expositor` de cada oferta, la `maquina` (y `_tirada`, con la palanca abajo), la `caja_cerrada` y `_abierta` de las cartas, el `cofre` (tira de 8 fotogramas de 96×96) y los iconos `calavera` (amenaza) y `estrella` (favorita) |
 | `rareza/` | la casilla de cada rareza (ver `CasillaRareza`): `fondo_<rareza>` (54×60, lo de detrás) y `marco_<rareza>` (64×70, el marco de metal, hueco por dentro) |

@@ -311,7 +311,6 @@ COLOCA EL SEGUNDO PEON CHINO,PLACE THE SECOND CHINESE PAWN
 COLUMNA MARCADA,COLUMN MARKED
 COMBATE %d DE %d,FIGHT %d OF %d
 COMBATE %d DE %d ANTES DEL JEFE,FIGHT %d OF %d BEFORE THE BOSS
-COMBATE CONTRA EL JEFE,BOSS FIGHT
 "COMBATE CONTRA UN JEFE
 
 El jefe lleva su propio rey, con su movimiento y una habilidad especial. Pasa el raton por encima para ver su ficha.
@@ -385,10 +384,12 @@ casillas, cubren el tablero de niebla, hacen que tus
 piezas parezcan otras... El rival tambien tiene los suyos.","They change the rules: gold per capture, frozen
 squares, fog over the board, your pieces disguised
 as others... The enemy has their own too."
+Campamento de la Horda,Horde Encampment
 Campo,Field
 Campo Encantado,Enchanted Field
 Candidum: +1 oro por pieza en casilla blanca,Candidum: +1 gold per piece on a white square
 Caos,Chaos
+Capilla del Heresiarca,Heretic's Chapel
 Capillas,Chapels
 Captura 2 piezas en un mismo turno,Capture 2 pieces in a single turn
 Captura 5 piezas enemigas,Capture 5 enemy pieces
@@ -410,6 +411,7 @@ Centro y bordes,Centre and edges
 Charcos,Puddles
 Cinco piezas para tu tienda y 20 cartas para preparar tu mazo.,Five pieces for your shop and 20 cards to build your deck.
 Cinco piezas para tu tienda y 20 cartas para tus sobres.,Five pieces for your shop and 20 cards for your packs.
+Ciudadela del Baluarte,Bulwark Citadel
 Ciénaga central,Central marsh
 Clase inicial,Starting class
 Claustro,Cloister
@@ -469,6 +471,7 @@ Continuar,Continue
 Controla las 4 casillas centrales,Control the 4 central squares
 Coro,Choir
 Corona,Crown
+Cripta de los Caídos,Crypt of the Fallen
 Cruce de orillas,Bank crossing
 Cruz,Cross
 Cruzados,Crossed
@@ -488,6 +491,7 @@ Cura,Heal
 "Cura a tus piezas y protégelas de veneno, hielo y maldición durante 3 turnos.","Heal your pieces and protect them from poison, ice and curses for 3 turns."
 Cura+,Heal+
 Cura++,Heal++
+Cámara del Tesoro,Treasure Chamber
 DADO: +%d DE ORO,DIE: +%d GOLD
 DADO: +1 MOVIMIENTO,DIE: +1 MOVE
 DADO: +2 MOVIMIENTOS,DIE: +2 MOVES
@@ -1161,6 +1165,7 @@ La tienda te cuesta un 40 % menos.,Your shop costs 40% less.
 La víctima puede ser un escalón más rara.,The victim can be one rarity higher.
 La Última Legión,The Last Legion
 Laberinto,Maze
+Laboratorio del Alquimista,Alchemist's Laboratory
 Laderas,Slopes
 Lago central,Central lake
 Lago helado,Frozen Lake
@@ -1430,6 +1435,7 @@ Nadie puede capturar.,Nobody can capture.
 Nadie puede mover. El combate no decide nada.,Nobody can move. This battle settles nothing.
 Nebula: el rival solo ve alrededor de sus piezas y lo que las amenaza,Nebula: the rival only sees around their pieces and whatever threatens them
 Negocio,Business
+Nido del Enjambre,Swarm Nest
 Niebla,Fog
 Niebla cerrada,Thick fog
 Niebla de guerra: solo ves alrededor de tus piezas y lo que las amenaza; el resto queda oculto.,Fog of war: you only see around your own pieces and whatever threatens them; the rest stays hidden.
@@ -1460,6 +1466,7 @@ OPCIONES,OPTIONS
 ORO: %d,GOLD: %d
 OTRA PARTIDA,PLAY AGAIN
 Obras,Building
+Observatorio del Vidente,Seer's Observatory
 Obtienes 1 de oro por cada pieza que termine el turno en una casilla blanca.,You get 1 gold for every piece that ends the turn on a white square.
 Obtienes 1 de oro por cada pieza que termine el turno en una casilla negra.,You get 1 gold for every piece that ends the turn on a black square.
 Obtienes 15 monedas por cada pieza perdida.,You get 15 coins for every piece you lose.
@@ -1553,6 +1560,7 @@ PUERTA DE ASEDIO,SIEGE GATE
 PULSA UNA TECLA PARA ASIGNARLA. ESC CANCELA.,PRESS A KEY TO ASSIGN IT. ESC CANCELS.
 PULSO TELÚRICO,TELLURIC PULSE
 Pacto Oscuro,Dark Pact
+Palacio de la Escarcha,Palace of Frost
 Pantano maldito,Cursed Swamp
 "Para USAR una carta: abre la pestaña CARTAS del inventario,
 haz clic en la carta que quieras y pulsa el boton USAR.","To PLAY a card: open the CARDS tab in your inventory,
@@ -1587,6 +1595,8 @@ Pasa el ratón por una pieza o un gambit para ver qué hace.,Hover over a piece 
 Pasa el turno para mover tu pieza nueva.,End the turn so your new piece can move.
 Pasadizos,Passages
 Pasiva,Passive
+Paso del Jinete,Rider's Pass
+Patio de la Caballería,Cavalry Courtyard
 "Pega una bomba a una pieza de tu zona de despliegue. Mueren ella y las adyacentes, salvo reyes.",Attach a bomb to a piece in your deployment area. It destroys that piece and adjacent pieces except kings.
 Pegaso,Pegasus
 Pegaso+,Pegasus+
@@ -1640,6 +1650,7 @@ Puedes repetir el resultado una vez.,You can reroll the result once.
 Puedes repetir la moneda una vez por turno.,You can reflip the coin once per turn.
 Puente central,Central bridge
 Puentes en los bordes,Bridges at the edges
+Puerta de la Fortaleza,Fortress Gate
 Puertas del centro,Central gates
 Pulsa REROLL (o {reroll}) para renovar la tienda. Cuesta oro y el precio sube si repites en el mismo turno.,"Press REROLL (or {reroll}) to refresh the shop. It costs gold, and the price goes up if you reroll again in the same turn."
 Pulsa REROLL para renovar la tienda.,Press REROLL to refresh the shop.
@@ -1897,6 +1908,7 @@ Sacrifica una pieza tuya para eliminar una rival de igual o menor rareza.,Sacrif
 "Sacrifica una pieza tuya para eliminar una rival de su rareza, una más o menor.",Sacrifice one of your pieces to remove an enemy piece up to one rarity higher.
 Sacrificio Estratégico,Strategic Sacrifice
 "Sacro: donde capturas, el rival no puede pisar el turno siguiente","Sacro: where you capture, the rival cannot step next turn"
+Sala del Patíbulo,Gallows Hall
 Salta en L o se desliza en diagonal.,Jumps in an L or slides diagonally.
 Salta en L o se desliza en línea recta.,Jumps in an L or slides in a straight line.
 Salta en L o vuela 2 casillas en línea recta.,Jumps in an L or flies 2 squares in a straight line.
@@ -1909,6 +1921,7 @@ Salta en L y se desliza en línea recta.,Jumps in an L and slides in a straight 
 Salta en forma de L.,Jumps in an L shape.
 Saltar tutorial,Skip tutorial
 "Salto en L, como el caballo.","An L-shaped jump, like the knight."
+Salón del Trono,Throne Room
 Sangría,Bloodletting
 Sanguis: tus capturas hacen sangrar a rivales adyacentes,Sanguis: your captures make adjacent enemies bleed
 Santuario arcano,Arcane Sanctuary
@@ -2422,7 +2435,6 @@ Pick the ones you want and then equip them in the COLLECTION (up to 2 per match)
 Tu rey esta amenazado. Este turno tienes que sacarlo del jaque: moverlo, tapar la amenaza o comerte la pieza que lo amenaza.","YOU'RE IN CHECK!
 
 Your king is threatened. This turn you must get it out of check: move it, block the threat or capture the threatening piece."
-¡TOCA EL JEFE!,BOSS TIME!
 ¡TUTORIAL COMPLETADO!,TUTORIAL COMPLETE!
 ¿Cambiarla por otra?,Swap it for another?
 ¿PRIMERA VEZ? EMPIEZA POR EL TUTORIAL,FIRST TIME? START WITH THE TUTORIAL

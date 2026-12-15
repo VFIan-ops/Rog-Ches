@@ -28,6 +28,11 @@ Pixabay. Ninguna obliga a acreditar, pero se apuntan igual.
 | tormenta_8 | Heavy Boulder Thud | DRAGON-STUDIO | Pixabay | https://pixabay.com/sound-effects/film-special-effects-heavy-boulder-thud-515257/ |
 | pestana | Button Press | DRAGON-STUDIO | Pixabay | https://pixabay.com/sound-effects/household-button-press-382713/ |
 | volver | Close Door | DRAGON-STUDIO | Pixabay | https://pixabay.com/sound-effects/household-close-door-382723/ |
+| cerrojo | MetalImpactAgainstRock03 | falcospizaetus | CC0 | https://freesound.org/people/falcospizaetus/packs/27632/ |
+| desplegar_mapa | mezcla de shakingpapers01 (falcospizaetus) y flipCard (Splashdust) | falcospizaetus y Splashdust | CC0 | https://freesound.org/people/falcospizaetus/ y https://freesound.org/people/Splashdust/ |
+| susurro | Ghost Whisper | DRAGON-STUDIO | Pixabay | https://pixabay.com/sound-effects/film-special-effects-ghost-whisper-351569/ |
+
+Sonidos propios del juego: `tambor_horda`, `galope` y `latigazo`.
 
 ## Música
 
@@ -47,4 +52,4 @@ hueco.
 Música propia del juego: el tema de combate (`combate_1` a `_3`), su versión
 de tormenta, más aguda y rápida (`tormenta_1` a `_3`), y la del jefe, más grave
 (`jefe_1` a `_4`); `victoria`; y las cortinillas de victoria, de victoria
-contra el jefe y de derrota.
+contra el jefe, de derrota y la de la presentación del jefe.

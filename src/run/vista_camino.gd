@@ -4,9 +4,9 @@ extends Control
 # =========================================================
 #  ELIGE TU CAMINO: los rivales que se ofrecen, sobre el mapa.
 #
-#  Arriba el titulo, el jefe que espera y cuanto falta, y tus medallas. En
-#  el mapa, una ficha por rival (3, o el jefe solo cuando le toca), unidas
-#  por un camino a tu rey, abajo. Cada ficha: su rey (a su izquierda el mapa
+#  Arriba el titulo, el jefe que espera y cuanto falta (al pulsarlo, su
+#  FichaJefe), y tus medallas. En el mapa, una ficha por rival, unidas por
+#  un camino a tu rey, abajo. Cuando toca el jefe sale VistaJefe. Cada ficha: su rey (a su izquierda el mapa
 #  de su campo y a su derecha la medida del tablero), nombre, amenaza (en
 #  calaveras), como juega, su terreno, sus piezas favoritas, sus gambits y
 #  el premio.
@@ -55,8 +55,6 @@ func _ready() -> void:
 func _paso() -> String:
 	if _jefe_vencido() != "":
 		return _jefe_vencido()
-	if run.toca_jefe():
-		return tr("¡TOCA EL JEFE!")
 	return tr("COMBATE %d DE %d ANTES DEL JEFE") % [run.combates + 1, run.combates_por_jefe()]
 
 
@@ -68,7 +66,15 @@ func _cartel_jefe() -> void:
 	var c := ArteRun.cartel(self, "%s %s\n%s" % [tr("JEFE %d:") % run.nivel_jefe, tr(jefe.nombre).to_upper(), linea], Rect2(560, 36, 380, 58), 17, Ui.ORO)
 	c.name = "Jefe"
 	c.tooltip_text = tr(jefe.pasiva_txt)
-	c.mouse_filter = Control.MOUSE_FILTER_PASS
+	c.mouse_filter = Control.MOUSE_FILTER_STOP
+	c.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	c.mouse_entered.connect(func() -> void:
+		c.modulate = Ui.BRILLO
+		Sonido.efecto("encima", "", 0.35))
+	c.mouse_exited.connect(func() -> void: c.modulate = Color.WHITE)
+	c.gui_input.connect(func(ev: InputEvent) -> void:
+		if ev is InputEventMouseButton and (ev as InputEventMouseButton).pressed:
+			FichaJefe.abrir(self, run.jefe))
 
 
 func _montar_fichas() -> void:
@@ -97,13 +103,10 @@ func _montar_fichas() -> void:
 	rey.tooltip_text = tr(Catalogo.rey(run.rey).nombre).to_upper()
 	rey.mouse_filter = Control.MOUSE_FILTER_PASS
 	camino.hasta = BASE + Vector2(0, -10)
-	if ops.size() == 1:
-		elegir(0)
 
 
 # La ficha de un rival: es un boton entero.
 func _ficha(r: Dictionary, i: int) -> Button:
-	var jefe: bool = bool(r["es_jefe"])
 	var b := Button.new()
 	b.name = "Ficha%d" % i
 	b.custom_minimum_size = FICHA
@@ -126,8 +129,8 @@ func _ficha(r: Dictionary, i: int) -> Button:
 	ArteRun.rotulo(b, Forma.texto(Forma.CUADRADO, lado) if forma == "octogono" else Forma.texto(forma, lado), Rect2(140, 20, 48, 48), 15, Ui.CREMA)
 	var terreno: String = String(r.get("terreno", Terreno.LLANURA))
 	b.tooltip_text = "%s · %s\n%s" % [Terreno.nombre(terreno), Forma.texto(forma, lado, true), tr(Terreno.texto(terreno))]
-	ArteRun.rotulo(b, tr(String(r["nombre"])).to_upper(), Rect2(16, 74, 188, 30), 19, ArteRun.ROJO_JEFE if jefe else Ui.ORO, true)
-	_calaveras(b, int(r["amenaza"]), jefe)
+	ArteRun.rotulo(b, tr(String(r["nombre"])).to_upper(), Rect2(16, 74, 188, 30), 19, Ui.ORO, true)
+	_calaveras(b, int(r["amenaza"]))
 	ArteRun.rotulo(b, tr("JUEGA EN %s") % tr(NOMBRE_DIFICULTAD[int(r["dificultad"])]), Rect2(16, 124, 188, 16), 13, Ui.CREMA)
 	ArteRun.rotulo(b, Terreno.nombre(terreno), Rect2(16, 140, 188, 16), 12, VERDE_CAMPO).name = "Terreno"
 	var favoritas: Array[Control] = []
@@ -148,13 +151,11 @@ func _ficha(r: Dictionary, i: int) -> Button:
 	return b
 
 
-func _calaveras(padre: Control, n: int, jefe: bool) -> void:
+func _calaveras(padre: Control, n: int) -> void:
 	var x0: float = 110 - n * 12
 	for k: int in n:
 		var c := ArteRun.imagen(padre, ArteRun.CALAVERA, Rect2(x0 + k * 24, 104, 18, 18))
 		c.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		if jefe:
-			c.modulate = ArteRun.ROJO_JEFE
 
 
 # Una fila centrada de dibujos pequenos (favoritas o gambits).
@@ -200,11 +201,9 @@ func _jefe_vencido() -> String:
 func _pie() -> void:
 	var y: float = ArteRun.PIE_VITRINA
 	ArteRun.boton(self, "MENÚ", enc.ir_al_menu, "Menu", Vector2(150, y), 150)
-	var aband := ArteRun.boton(self, "¿SEGURO? PULSA OTRA VEZ" if enc.confirmando_abandono else "ABANDONAR RUN", enc.abandonar, "Abandonar", Vector2(372, y), 270)
-	if enc.confirmando_abandono:
-		aband.add_theme_color_override("font_color", Color(1, 0.5, 0.45))
+	enc.boton_abandonar(self, Vector2(372, y))
 	if run.rival.is_empty():
-		_confirmar = ArteRun.boton(self, "LUCHAR CONTRA EL JEFE" if run.toca_jefe() else "CONFIRMAR", func() -> void: enc.luchar(elegido), "Luchar", Vector2(700, y), 260)
+		_confirmar = ArteRun.boton(self, "CONFIRMAR", func() -> void: enc.luchar(elegido), "Luchar", Vector2(700, y), 260)
 		_confirmar.disabled = elegido < 0
 	# la tienda de medallas se abre al vencer a un jefe
 	if not run.ultimo.is_empty() and String(run.ultimo["jefe"]) != "":

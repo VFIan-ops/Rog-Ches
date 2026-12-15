@@ -14,7 +14,7 @@ const SECCIONES := [
 	["FUENTE", "RogChess Jersey, basada en Jersey 10", "The Soft Type Project Authors - SIL Open Font License 1.1"],
 	["MÚSICA", "DeusLower (Pixabay)", "rubyzephyr (Pixabay)"],
 	["SONIDOS", "el_boss, NearTheAtmoshphere, afleetingspeck, falcospizaetus,",
-		"Leszek_Szary, steaq, StavSounds (freesound.org, CC0)",
+		"Leszek_Szary, steaq, StavSounds, Splashdust (freesound.org, CC0)",
 		"DRAGON-STUDIO, Soumages, GregorQuendel (Pixabay)"],
 	["MOTOR", "Godot Engine - godotengine.org/license"],
 ]

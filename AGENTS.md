@@ -19,6 +19,7 @@ pregunta antes de inventarla.
 | `src/data/` | tipos de recurso (`PiezaDef`, `CartaDef`, `GambitDef`, `ReyDef`...) |
 | `datos/` | los `.tres` con los datos del juego. Balancear = editar aquí, no código |
 | `src/combate/`, `src/run/`, `src/menus/` | escenas y su lógica de vista |
+| `src/jefes/` | la puesta en escena de los jefes: su sala, su objeto en la mesa, su presentación y su ficha |
 | `src/fx/` | efectos visuales: `Fx` (estático) con `estallido`, `anillo`, `destello`, `temblor` y `rebote` (`parar_rebote` lo corta); nodos que se borran solos |
 | `src/ui/` | componentes reutilizables y el Theme |
 | `src/audio/` | `Sonido` (estático): por donde se piden los sonidos |
@@ -269,13 +270,28 @@ En `src/run/`, sin nodos salvo la pantalla:
 | `rivales.gd` | `Rivales`: las 10 plantillas de rival (`PLANTILLAS`: piezas favoritas fijas y con probabilidad, y el peso de cada gambit). `rodar(id, amenaza, nivel, rng)` da una tirada concreta: la amenaza (1-3) es lo que promete la ficha, y el nivel de fuerza (1-5, `NIVELES_FUERZA`) fija la dificultad de la IA, la rareza máxima de su tienda y los gambits. `rodar_jefe(rey, nivel_jefe, rng)`: 4 favoritas (alguna legendaria) y 2 gambits fuertes (3 con el Soberano) |
 | `estado_run.gd` | `EstadoRun`: rey, jefe, `nivel_jefe` (1-4), combates desde el último jefe (3 antes del primero, 2 antes de los demás) y victorias. `opciones()` da 3 rivales, o el jefe solo, y se tiran una vez por paso; `elegir(i)`; `ganar()` (vencer al jefe desbloquea su rey y sube de escalón; tras el de nivel 4, run completada); `perder()` acaba la run, no hay vidas. `amenaza_minima()` y `fuerza()` hacen que los primeros combates sean más suaves |
 | `progreso.gd` | `Progreso` (estático, sin nodos, como `Catalogo`): lo que dura entre runs. `medallas`, `reyes_desbloqueados`, `comprados` (piezas, cartas y gambits) y las `ofertas` de la tienda de medallas: 5 de lo que aún no tienes, con `PESOS` por tipo y precios `PRECIO_*` (un rey, 10 + 2 por nivel); `cambiar_ofertas()` cuesta 1 medalla. También `tutorial_hecho` y `guias_vistas`. `comprar(i, run)`: un rey se desbloquea; lo demás va a `comprados` y a la run en curso. `EstadoRun.nueva()` mete lo comprado en el equipo. `reiniciar()` es para las pruebas. Guardado: `guardar()`, `cargar()` y `borrar()` sobre `ruta` (`user://progreso.save`, con `store_var` y `VERSION`; un fichero roto o de otra versión se ignora), con la run dentro (`EstadoRun.a_dict()` y `desde_dict()`, estado del dado incluido) |
-| `encrucijada.gd` | `Encrucijada`, la pantalla de la run: decide qué vista toca y hace lo que piden sus botones (`empezar_run`, `continuar`, `luchar`, `coger`, `comprar`, `abandonar` con dos pulsaciones, `nueva_run`...). En `refrescar()` guarda y cambia la vista (nodo `Vista`): tienda de medallas (`viendo_tienda`), sin run la elección de rey, run acabada el resumen, run recién empezada el equipo inicial (`viendo_sorteo`), premio por cobrar la recompensa y si no el camino. `luchar(i)` y VOLVER AL COMBATE llevan a la Colección preparando (`Coleccion.preparando`), y de ahí al combate. Se monta por código |
+| `encrucijada.gd` | `Encrucijada`, la pantalla de la run: decide qué vista toca y hace lo que piden sus botones (`empezar_run`, `continuar`, `luchar`, `coger`, `comprar`, `abandonar` con dos pulsaciones, `nueva_run`...). En `refrescar()` guarda y cambia la vista (nodo `Vista`): tienda de medallas (`viendo_tienda`), sin run la elección de rey, run acabada el resumen, run recién empezada el equipo inicial (`viendo_sorteo`), premio por cobrar la recompensa, cuando toca el jefe su presentación (`VistaJefe`) y si no el camino. `luchar(i)` y VOLVER AL COMBATE llevan a la Colección preparando (`Coleccion.preparando`), y de ahí al combate. Se monta por código |
 | `arte_run.gd` | `ArteRun` (estático): el arte de `assets/arte/run/` y lo común de las vistas: `pantalla(fondo)`, `titulo` (con su línea de debajo, `Subtitulo`), `medallas` (placa arriba a la derecha), `imagen`/`icono`, `rotulo`, `boton`, `cartel` (placa oscura con texto), `dibujo(tipo, id, lado)` (pieza o carta en su `CasillaRareza`, gambit con su moneda, rey) y `ficha(tipo, id)` (nombre, rareza y texto). `PANO_VITRINA` y `PANO_PREMIO` son el paño de cada fondo |
 | `vista_inicio.gd` | `VistaInicio`, sobre el salón: sin run, NUEVA RUN con tus reyes (`Rey_<id>`), su pasiva, EMPEZAR RUN, TIENDA DE MEDALLAS y MENÚ. Con la run recién empezada, TU EQUIPO INICIAL: la máquina (`Maquina`) gira sus 5 rodillos (`Rodillo0`..`4`) y para en las piezas sorteadas (`EstadoRun.sorteo_piezas()`); SIGUIENTE abre la caja con las 20 cartas del mazo por rareza (`sorteo_mazo()`) y EMPEZAR LA RUN (`Continuar`) va al camino |
-| `vista_camino.gd` | `VistaCamino`, ELIGE TU CAMINO: el jefe que espera (placa `Jefe`), las fichas de los rivales sobre el mapa (`Rivales`, `Ficha0`..: rey con el mapa de su campo (`MiniCampo`) y la medida del tablero, nombre, amenaza en calaveras, dificultad, terreno (`Terreno`, su regla al pasar el ratón), favoritas, gambits y premio) unidas a tu rey por un camino de puntos. Se pulsa una ficha (`elegir(i)`) y CONFIRMAR (`Luchar`). Con un combate a medias sale VOLVER AL COMBATE en vez de las fichas. Justo después de vencer a un jefe, la línea de debajo del título dice qué te ha dado y abajo sale la TIENDA DE MEDALLAS |
+| `vista_camino.gd` | `VistaCamino`, ELIGE TU CAMINO: el jefe que espera (placa `Jefe`), las fichas de los rivales sobre el mapa (`Rivales`, `Ficha0`..: rey con el mapa de su campo (`MiniCampo`) y la medida del tablero, nombre, amenaza en calaveras, dificultad, terreno (`Terreno`, su regla al pasar el ratón), favoritas, gambits y premio) unidas a tu rey por un camino de puntos. Se pulsa una ficha (`elegir(i)`) y CONFIRMAR (`Luchar`). Con un combate a medias sale VOLVER AL COMBATE en vez de las fichas. Pulsar la placa `Jefe` abre su `FichaJefe`. Justo después de vencer a un jefe, la línea de debajo del título dice qué te ha dado y abajo sale la TIENDA DE MEDALLAS |
 | `vista_premio.gd` | `VistaPremio`, la RECOMPENSA: cada objeto en su soporte (`Premio`, `Objeto0`..), que se marcan en un draft (`elegidos`); el cofre se abre antes de enseñar lo que trae; las medallas ganadas y COGER |
 | `vista_tienda.gd` | `VistaTienda`, la TIENDA DE MEDALLAS: 5 ofertas en su expositor (`Ofertas`, `Oferta0`..), cada una con su precio por botón (`Comprar`, COMPRADO si ya es tuya), VOLVER y CAMBIAR |
 | `vista_resumen.gd` | `VistaResumen`: la run acabada, tu rey (caído si perdiste) y el `Resumen` (rey, combates ganados, jefes vencidos, medallas ganadas); NUEVA RUN y MENÚ |
+
+En `src/jefes/`, lo que hace distinto a cada jefe a la vista (las reglas están
+en `Reyes`):
+
+| Fichero | Qué hace |
+|---|---|
+| `escenarios_jefes.gd` | `EscenariosJefes` (estático): la sala de cada rey (`TEMAS`: nombre y colores `luz`, `madera`, `metal`, `clara`, `oscura` y `tela`), sus dibujos (`sala`, `objeto`, `cantonera`), el color de cada nivel de amenaza y `casilla()`, que tiñe la textura de las casillas. El estándar no tiene: nunca es jefe |
+| `ambiente_jefe.gd` | `AmbienteJefe`: en el combate contra un jefe, viste la mesa, el marco, las casillas, las placas y la vitrina con `shaders/acabado_jefe.gdshader`, pone los tapetes tras los gambits y las cantoneras, y junto a los gambits del rival su objeto. `escuchar(combate)` en cada partida nueva |
+| `atrezo/` | el objeto de cada jefe, que hereda de `AtrezoJefe` y se anima con `saltar(casilla)` cuando el core emite `Combate.rey_actua(bando, casilla)` de las negras. El Verdugo y el Caballero no llevan: en su sitio va su `MedidorPasiva` |
+| `vista_jefe.gd` | `VistaJefe`: la presentación antes de pelear, en su sala: el rey, su pasiva lo primero, su movimiento, sus piezas favoritas, sus gambits y la recompensa; LUCHAR CONTRA EL JEFE (`Luchar`). La primera vez que se ve cada uno, `entrar()` y la cortinilla `jefe` |
+| `ficha_jefe.gd` | `FichaJefe.abrir(padre, id)`: la ventana que sale al pulsar su cartel en el camino |
+| `panel_jefe.gd` | `PanelJefe`: las piezas de esas dos pantallas (madera con filete y gemas de color, textos que se encogen, retrato y tablero de movimientos) |
+
+- Para que una pasiva nueva mueva algo en la pantalla, emite `rey_actua` en
+  `Reyes` (la casilla, o `Reyes.SIN_CASILLA` si no tiene una).
 
 - Todo el azar de la run va con un `RandomNumberGenerator` que se pasa: con
   la misma semilla sale la misma tirada (lo necesitan las pruebas y lo
@@ -382,6 +398,7 @@ desde el menú, aunque haya un combate de la run a medias).
 | `anuncio_carta.gd` | `AnuncioCarta`: cuando el rival usa una carta, su cara en grande sobre el tablero oscurecido con "EL RIVAL USA UNA CARTA"; el rival espera a que se vea antes de que haga su efecto |
 | `hud_combate.gd` | `HudCombate`: la barra de arriba (engranaje de pausa; la pastilla del turno, marfil o pizarra con su ficha: "TU TURNO · 3"; lo que queda por mover, "mov 1 · infantería +1", con la cuenta de la pasiva de tu rey; "Piezas 1/2" y "Cartas 0/2" del turno; los efectos, `EfectosBarra`; el oro), PASAR TURNO, mensajes y cartel final. Cuando ganas oro, unas monedas (hasta 12) vuelan en arco desde donde sale (`desde_oro`: la casilla de la captura, la carta vendida; si no, el centro del tablero) hasta el contador, que sube al llegar y late. Si solo queda la infantería, la pastilla y el aviso laten. Los nodos están en la escena, el script los viste y los rellena |
 | `efectos_barra.gd` | `EfectosBarra`: en la barra, junto al oro, dos medallones (TUS EFECTOS, marfil; EFECTOS DEL RIVAL, pizarra) con cuántas cosas tiene activas cada bando, apagados si no hay ninguna. Al pasar el ratón sale una placa de madera con cada una: el símbolo de su clase, de qué es, cuánto le queda y lo que hace. La lista la da `EfectosActivos` |
+| `medidor_pasiva.gd`, `medidor_herradura.gd` | `MedidorPasiva`: en la columna de gambits, el depósito que se llena hacia la pasiva de su rey (`Reyes.medidor`; solo los de `REYES`: Verdugo, Alquimista, Nigromante y Caballero, este con su herradura). Al saltar se enciende, se vacía y, si da movimientos, manda un hilo (o huellas) hasta la barra |
 | `panel_misiones.gd` | `PanelMisiones`: el icono de las misiones en la barra y su cuadro, que se abre al pasar el ratón, se queda hasta que se mira otra cosa (`soltar`) y se fija con un clic o con M (`fijar`). Cada placa con lo que pide, lo que paga y su barra; un clic pregunta si se cambia. La cumplida se ve en verde 1,2 s y deja su sitio a otra |
 | `apertura_sobre.gd` | `AperturaSobre`: tu sobre se abre en grande. Vuela de la vitrina al centro y espera el corte: arrastras por encima (la raya, del color de la mejor carta que trae) o un clic, Espacio o Intro cortan por arriba. Se parte en dos por ahí (dos copias con un shader que tira cada mitad), un aura de la mejor rareza crece y estalla (no con solo comunes), y las cartas salen una a una a la mesa (`MesaCartas`). `ensenar()` saca, sin sobre, las de la bandeja. La escena los abre de uno en uno (`_por_abrir`) |
 | `mesa_cartas.gd` | `MesaCartas`: las cartas en grande y en fila; la que tiene el ratón encima se adelanta y enseña debajo USAR (A), GUARDAR (D) y VENDER (S). Un clic fuera, GUARDAR TODAS, Espacio o Intro las recogen: al inventario y, las que no caben, a la bandeja. Usar una recoge las demás y deja a la escena pedir la casilla; si se cancela, vuelve a su sitio |
@@ -471,7 +488,8 @@ combate, Esc no hace nada (el rival ya está elegido).
   rareza, sobre, tormenta y meteorito), `PanelTienda` (comprar por rareza,
   sobre y cambiar), vender (monedas), avisos (error), `Ui.boton` (todo botón,
   según `Ui.sonido_de_boton`: VOLVER y MENÚ a puerta, las pestañas a tick),
-  la Encrucijada (premio y desbloquear), jefe vencido y `Guia`.
+  la Encrucijada (premio y desbloquear), jefe vencido, `Guia`, los objetos de
+  los jefes y la pasiva del rey (galope y latigazo).
 - Volumen: `Ajustes.volumen_efectos` y `volumen_musica` (de 0 a 1, en
   `ajustes.cfg`); en Opciones, los deslizadores MÚSICA y EFECTOS.
 - Música: `Sonido.musica("menu")`, una pista por pantalla (menu, encrucijada,
@@ -579,7 +597,6 @@ la build y las favoritas), 10e (opciones, pausa, guías y créditos con el
 mismo arte), 10f (tamaños y formas de tablero y los terrenos sencillos) y
 10g (volcán, hielo, santuario y niebla) y 10h (los atajos de teclado del
 combate) hechas, 10i (los eventos de la tienda y el Mercado Negro), 10m (las
-misiones) y 10n (las cartas en la mesa).
-Siguiente: 10j-10l (los jefes, los efectos propios y lo que queda por
-revisar).
+misiones), 10n (las cartas en la mesa) y 10j (los jefes con su sala).
+Siguiente: 10k y 10l (los efectos propios y lo que queda por revisar).
 El plan por fases está en `docs/PLAN.md`.
