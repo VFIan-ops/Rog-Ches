@@ -60,7 +60,7 @@ static func retrato(padre: Control, id: String, bando: String, donde: Vector2, c
 
 
 # El resumen de la run: una banda por dato (nodo Resumen).
-static func cuadro(padre: Control, run: EstadoRun) -> void:
+static func cuadro(padre: Control, partida: EstadoRun) -> void:
 	var t := ArteRun.rotulo(padre, TranslationServer.translate("RESUMEN DE LA RUN"), Rect2(CUADRO.position, Vector2(CUADRO.size.x, 34)), 22, Ui.ORO)
 	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	var lista := Control.new()
@@ -68,7 +68,7 @@ static func cuadro(padre: Control, run: EstadoRun) -> void:
 	lista.position = CUADRO.position + Vector2(0, CABECERA)
 	lista.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	padre.add_child(lista)
-	var datos: Array = filas(run)
+	var datos: Array = filas(partida)
 	var alto: float = minf(ALTO_FILA, floorf((CUADRO.size.y - CABECERA) / datos.size()))
 	for i: int in datos.size():
 		var caja := Rect2(0, i * alto, CUADRO.size.x, alto)
@@ -85,23 +85,23 @@ static func cuadro(padre: Control, run: EstadoRun) -> void:
 
 
 # [que, cuanto], ya traducido. Las primeras salen siempre.
-static func filas(run: EstadoRun) -> Array:
+static func filas(partida: EstadoRun) -> Array:
 	var jefes: Array[String] = []
-	for j: String in run.jefes_vencidos:
+	for j: String in partida.jefes_vencidos:
 		jefes.append(TranslationServer.translate(Catalogo.rey(j).nombre).to_upper())
 	var out: Array = [
-		["REY", TranslationServer.translate(Catalogo.rey(run.rey).nombre).to_upper()],
-		["COMBATES GANADOS", str(run.victorias)],
+		["REY", TranslationServer.translate(Catalogo.rey(partida.rey).nombre).to_upper()],
+		["COMBATES GANADOS", str(partida.victorias)],
 		["JEFES VENCIDOS", ", ".join(jefes) if not jefes.is_empty() else "0"],
 	]
-	if run.final == "derrota" and run.ultimo_rival != "":
-		out.append(["RIVAL ALCANZADO", TranslationServer.translate(run.ultimo_rival).to_upper()])
-	out.append(["MEDALLAS GANADAS", str(run.medallas)])
+	if partida.final == "derrota" and partida.ultimo_rival != "":
+		out.append(["RIVAL ALCANZADO", TranslationServer.translate(partida.ultimo_rival).to_upper()])
+	out.append(["MEDALLAS GANADAS", str(partida.medallas)])
 	for c: Array in CUENTAS:
-		if int(run.cuentas.get(c[0], 0)) > 0:
-			out.append([c[1], str(int(run.cuentas[c[0]]))])
-	if run.tablas > 0:
-		out.append(["TABLAS PAGADAS", str(run.tablas)])
+		if int(partida.cuentas.get(c[0], 0)) > 0:
+			out.append([c[1], str(int(partida.cuentas[c[0]]))])
+	if partida.tablas > 0:
+		out.append(["TABLAS PAGADAS", str(partida.tablas)])
 	for f: Array in out:
 		f[0] = String(TranslationServer.translate(f[0]))
 	return out

@@ -39,6 +39,8 @@ const PESOS := {"pieza": 30.0, "carta": 40.0, "gambit": 30.0, "rey": 12.0}
 static var medallas: int = 0
 static var reyes_desbloqueados: Array[String] = ["estandar"]
 static var comprados: Dictionary = {"pieza": [], "carta": [], "gambit": []}
+# Premios de carta ya cobrados que se pueden consultar aunque acabe su run.
+static var cartas_descubiertas: Array[String] = []
 # Ofertas de la tienda: [{tipo, id, precio, comprado}]. Duran hasta comprarlas
 # o cambiarlas.
 static var ofertas: Array = []
@@ -58,6 +60,7 @@ static func reiniciar() -> void:
 	medallas = 0
 	reyes_desbloqueados.assign(["estandar"])
 	comprados = {"pieza": [], "carta": [], "gambit": []}
+	cartas_descubiertas.clear()
 	ofertas = []
 	tutorial_hecho = false
 	tutorial_etapa = ""
@@ -89,6 +92,11 @@ static func tiene(tipo: String, id: String) -> bool:
 	if tipo == "rey":
 		return id in reyes_desbloqueados
 	return id in (comprados.get(tipo, []) as Array)
+
+
+static func descubrir_carta(id: String) -> void:
+	if id in Cartas.IMPLEMENTADAS and not tiene("carta", id) and not id in cartas_descubiertas:
+		cartas_descubiertas.append(id)
 
 
 static func precio(tipo: String, id: String) -> int:
@@ -200,6 +208,7 @@ static func a_dict() -> Dictionary:
 		"medallas": medallas,
 		"reyes": Array(reyes_desbloqueados),
 		"comprados": comprados.duplicate(true),
+		"cartas_descubiertas": Array(cartas_descubiertas),
 		"ofertas": ofertas.duplicate(true),
 		"tutorial": tutorial_hecho,
 		"tutorial_etapa": tutorial_etapa,
@@ -220,6 +229,7 @@ static func desde_dict(d: Dictionary) -> bool:
 	var c: Dictionary = d.get("comprados", {})
 	for tipo: String in comprados:
 		(comprados[tipo] as Array).assign(c.get(tipo, []))
+	cartas_descubiertas.assign(d.get("cartas_descubiertas", []))
 	ofertas = (d.get("ofertas", []) as Array).duplicate(true)
 	tutorial_hecho = bool(d.get("tutorial", false))
 	tutorial_etapa = String(d.get("tutorial_etapa", ""))
@@ -227,6 +237,10 @@ static func desde_dict(d: Dictionary) -> bool:
 	guias_vistas.assign(d.get("guias", []))
 	var run: Dictionary = d.get("run", {})
 	EstadoRun.actual = EstadoRun.desde_dict(run) if not run.is_empty() else null
+	if not d.has("cartas_descubiertas") and EstadoRun.actual != null:
+		var actual: EstadoRun = EstadoRun.actual
+		for id: String in actual.mazo.slice(actual.sorteo_mazo().size()):
+			descubrir_carta(id)
 	return true
 
 

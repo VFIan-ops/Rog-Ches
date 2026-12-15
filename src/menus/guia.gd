@@ -55,16 +55,16 @@ static var activas: bool = true
 const GRUPO := "guias"
 
 
-static func vista(id: String) -> bool:
-	return id in Progreso.guias_vistas
+static func vista(id_guia: String) -> bool:
+	return id_guia in Progreso.guias_vistas
 
 
-static func mostrar(padre: Node, id: String) -> Guia:
-	if not activas or vista(id) or not GUIAS.has(id):
+static func mostrar(padre: Node, id_guia: String) -> Guia:
+	if not activas or vista(id_guia) or not GUIAS.has(id_guia):
 		return null
-	Progreso.guias_vistas.append(id)
+	Progreso.guias_vistas.append(id_guia)
 	Progreso.guardar()
-	var g := Guia.new(id)
+	var g := Guia.new(id_guia)
 	padre.add_child(g)
 	Sonido.efecto("guia")
 	return g

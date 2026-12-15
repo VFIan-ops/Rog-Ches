@@ -109,8 +109,8 @@ func _colocar(animar: bool) -> void:
 			_caras[i].position = sitio
 
 
-func _abanico(abrir: bool) -> void:
-	_abierta = abrir
+func _abanico(abierto: bool) -> void:
+	_abierta = abierto
 	_colocar(true)
 
 

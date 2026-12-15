@@ -29,7 +29,7 @@ static func anillo_de(t: TableroEstado, c: Vector2i) -> int:
 
 
 static func ultimo_anillo(t: TableroEstado) -> int:
-	return (mini(t.ancho, t.alto) - 1) / 2
+	return floori((mini(t.ancho, t.alto) - 1) / 2.0)
 
 
 static func casillas_del_anillo(t: TableroEstado, anillo: int) -> Array[Vector2i]:

@@ -119,7 +119,7 @@ func _losa(c: Vector2i, animar: bool) -> Sprite2D:
 func _derretir(losa: Sprite2D) -> void:
 	losa.material = null
 	losa.texture = DESHIELO
-	losa.hframes = DESHIELO.get_width() / DESHIELO.get_height()
+	losa.hframes = floori(float(DESHIELO.get_width()) / DESHIELO.get_height())
 	losa.frame = 0
 	var tw := losa.create_tween()
 	tw.tween_property(losa, "frame", losa.hframes - 1, FOTOGRAMA_DESHIELO * (losa.hframes - 1))

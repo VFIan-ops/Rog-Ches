@@ -47,6 +47,7 @@ static var rareza_cartas: String = Rareza.COMUN
 static var preparando: bool = false
 
 var seleccion: String = ""
+var _carta_fijada: bool = false
 var _tapete: Control      # lo que cambia con la pestana, menos las casillas
 var _rejilla: Control
 var _ficha: FichaColeccion
@@ -158,6 +159,8 @@ func empezar_combate() -> void:
 # Un clic en una casilla: preparando, hace favorita la pieza o equipa el
 # gambit (y otro clic lo quita). Lo bloqueado solo suena.
 func pulsar(id: String) -> void:
+	if pestana == "carta":
+		_carta_fijada = not _carta_fijada or seleccion != id
 	mostrar(id)
 	if estado(pestana, id) == "bloqueado":
 		Sonido.efecto("error")
@@ -216,6 +219,7 @@ func _contar(aviso: String = "") -> void:
 
 func elegir_pestana(p: String) -> void:
 	pestana = p
+	_carta_fijada = false
 	_encender_botones()
 	_vaciar(_tapete)
 	_vaciar(_rejilla)
@@ -237,7 +241,7 @@ func elegir_pestana(p: String) -> void:
 		_tapete.add_child(cuenta)
 		var por_fila: int = SITIO[p][2]
 		for i: int in ids.size():
-			_poner_celda(ids[i], Vector2(i % por_fila, i / por_fila))
+			_poner_celda(ids[i], Vector2(i % por_fila, floori(float(i) / por_fila)))
 	_contar()
 	mostrar((_rejilla.get_child(0) as CeldaColeccion).id if _rejilla.get_child_count() > 0 else "")
 
@@ -276,12 +280,23 @@ func _poner_celda(id: String, hueco: Vector2) -> void:
 			celda.marcar("Corona", ArteColeccion.CORONA)
 		elif pestana == "pieza" and id in run.favoritas:
 			celda.marcar("Estrella", ArteRun.ESTRELLA)
+		elif pestana == "carta":
+			if id in run.mazo:
+				celda.marcar("Visto", ArteColeccion.MARCADO)
+			var rey: ReyDef = Catalogo.rey(run.rey)
+			if Catalogo.carta(id).mejora_con(rey):
+				celda.marcar("Sinergia", Arte.sinergia(rey.id))
 		elif pestana == "gambit" and id in run.equipados:
 			celda.marcar("Visto", ArteColeccion.MARCADO)
-	celda.mouse_entered.connect(mostrar.bind(id))
+	celda.mouse_entered.connect(_al_pasarse.bind(id))
 	celda.mouse_entered.connect(Sonido.efecto.bind("encima", "", 0.35))
 	celda.pressed.connect(pulsar.bind(id))
 	_rejilla.add_child(celda)
+
+
+func _al_pasarse(id: String) -> void:
+	if not _carta_fijada and seleccion != id:
+		mostrar(id)
 
 
 func mostrar(id: String) -> void:
@@ -365,6 +380,8 @@ static func estado(tipo: String, id: String) -> String:
 		var lista: Array = {"pieza": run.piezas, "carta": run.mazo, "gambit": run.gambits}.get(tipo, [])
 		if id in lista:
 			return "run"
+	if tipo == "carta" and id in Progreso.cartas_descubiertas:
+		return "descubierta"
 	return "bloqueado"
 
 
@@ -394,7 +411,9 @@ static func nota(tipo: String, id: String) -> String:
 		"tuyo":
 			return TranslationServer.translate("Es tuyo" if tipo == "rey" else "Permanente: va en todas tus runs")
 		"run":
-			return TranslationServer.translate("En tu run actual")
+			return TranslationServer.translate("En el mazo actual" if tipo == "carta" else "En tu run actual")
+		"descubierta":
+			return TranslationServer.translate("Descubierta · Fuera del mazo actual")
 		"especial":
 			return TranslationServer.translate("No sale en la tienda: lo dan las cartas y el Mercado Negro")
 	var precio: String = Encrucijada.txt_medallas(Progreso.precio(tipo, id), false).to_lower()

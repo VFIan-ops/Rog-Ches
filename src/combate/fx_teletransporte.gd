@@ -30,7 +30,7 @@ static func fotogramas() -> SpriteFrames:
 		if i < 15:
 			var recorte := AtlasTexture.new()
 			recorte.atlas = ATLAS
-			recorte.region = Rect2(Vector2(i % 4, i / 4) * lado, lado)
+			recorte.region = Rect2(Vector2(i % 4, floori(i / 4.0)) * lado, lado)
 			recorte.filter_clip = true
 			tex = recorte
 		_fotogramas.add_frame("salida" if i < 8 else "llegada", tex)

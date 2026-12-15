@@ -151,7 +151,6 @@ func prueba_sanguis_y_vulnus() -> String:
 
 func prueba_instabilis_y_exitum() -> String:
 	var cae_instabilis: int = 0
-	var explota: int = 0
 	for semilla: int in 12:
 		var t := _tablero()
 		t.colocar(Vector2i(0, 6), "torre", B)

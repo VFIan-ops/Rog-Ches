@@ -33,16 +33,53 @@ func poner(tipo: String, id: String) -> void:
 		"pieza":
 			_pieza(Catalogo.pieza(id))
 		"carta":
-			var cara := CaraCarta.new(ESCALA_CARTA)
-			cara.name = "Cara"
-			cara.poner(id, EstadoRun.actual.rey if EstadoRun.actual != null and EstadoRun.actual.activa else "")
-			cara.position = Vector2(roundf(NOMBRE.get_center().x - cara.size.x / 2.0), 107)
-			add_child(cara)
+			_carta(Catalogo.carta(id))
 		"gambit":
 			_gambit(Catalogo.gambit(id))
 	var tuyo: bool = Coleccion.estado(tipo, id) != "bloqueado"
 	var l := _texto(Coleccion.nota(tipo, id), ESTADO, 11, ArteColeccion.ORO if tuyo else ArteColeccion.AVISO, true)
 	l.name = "Estado"
+
+
+func _carta(def: CartaDef) -> void:
+	var run: EstadoRun = EstadoRun.actual
+	var rey_run: String = run.rey if run != null and run.activa else ""
+	var reyes: Array[ReyDef] = []
+	for id_rey: String in Catalogo.todos("reyes"):
+		var rey: ReyDef = Catalogo.rey(id_rey)
+		if def.mejora_con(rey):
+			reyes.append(rey)
+
+	var cara := CaraCarta.new(ESCALA_CARTA if reyes.is_empty() else 0.50)
+	cara.name = "Cara"
+	cara.poner(def.id, rey_run)
+	cara.position = Vector2(roundf(NOMBRE.get_center().x - cara.size.x / 2.0), 107)
+	add_child(cara)
+	if reyes.is_empty():
+		return
+
+	var selector := OptionButton.new()
+	selector.name = "Sinergias"
+	selector.position = Vector2(786, 407)
+	selector.size = Vector2(294, 32)
+	selector.add_theme_font_size_override("font_size", 12)
+	selector.fit_to_longest_item = false
+	selector.add_item(tr("Carta base · Ver sinergias"))
+	selector.set_item_metadata(0, "")
+	for rey: ReyDef in reyes:
+		var texto: String = tr("Activa · %s" if rey.id == rey_run else "Vista previa · %s") % tr(rey.nombre)
+		var icono: Texture2D = Arte.sinergia(rey.id)
+		if icono == null:
+			selector.add_item(texto)
+		else:
+			selector.add_icon_item(icono, texto)
+		var indice: int = selector.item_count - 1
+		selector.set_item_metadata(indice, rey.id)
+		if rey.id == rey_run:
+			selector.select(indice)
+	selector.item_selected.connect(func(indice: int) -> void:
+		cara.poner(def.id, String(selector.get_item_metadata(indice))))
+	add_child(selector)
 
 
 func _rey(r: ReyDef) -> void:

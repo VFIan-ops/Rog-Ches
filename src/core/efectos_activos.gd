@@ -180,4 +180,4 @@ static func clase(def: CartaDef) -> String:
 
 
 static func _tr(t: String) -> String:
-	return TranslationServer.translate(t) if t != "" else ""
+	return String(TranslationServer.translate(t)) if t != "" else ""

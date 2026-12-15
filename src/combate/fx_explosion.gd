@@ -66,7 +66,7 @@ func _partir() -> void:
 	var origen: Vector2 = _pieza.region_rect.position if _pieza.region_enabled else Vector2.ZERO
 	var tamano_tex: Vector2 = (_pieza.region_rect.size if _pieza.region_enabled else _pieza.texture.get_size()) / REJILLA
 	for i: int in REJILLA * REJILLA:
-		var celda := Vector2(i % REJILLA, i / REJILLA)
+		var celda := Vector2(i % REJILLA, floori(float(i) / REJILLA))
 		var s := Sprite2D.new()
 		s.texture = _pieza.texture
 		s.region_enabled = true

@@ -31,7 +31,7 @@ static func campo(c: Dictionary) -> TableroEstado:
 	var t := TableroEstado.new(m.x, m.y)
 	for h: Vector2i in Forma.huecos(forma, lado):
 		t.huecos[h] = true
-	var col: int = (m.x - 1) / 2
+	var col: int = floori((m.x - 1) / 2.0)
 	t.colocar(Vector2i(col, m.y - 1), "rey", Bando.BLANCAS)
 	t.colocar(Vector2i(col, 0), "rey", Bando.NEGRAS)
 	Terreno.poner(t, String(c.get("terreno", Terreno.LLANURA)), int(c.get("variante", 0)))

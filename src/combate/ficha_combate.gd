@@ -150,8 +150,8 @@ func pieza(tipo: String, bando: String = Bando.BLANCAS, id_rey: String = "", gir
 	if def == null:
 		vacia()
 		return
-	var patron: Array = FichaCombate.patron(tipo, null, girada)
-	_rejilla.piezas(patron[0], patron[1])
+	var trayectorias: Array = FichaCombate.patron(tipo, null, girada)
+	_rejilla.piezas(trayectorias[0], trayectorias[1])
 	if girada:
 		_poner(tex, tr(def.nombre), tr("Girada por la rosa"), RosaVista.COLOR, "Junto a una rosa de los vientos, lo recto pasa a diagonal y lo diagonal a recto.", true)
 		return
@@ -228,7 +228,7 @@ static func recortar(tex: Texture2D) -> Texture2D:
 # Un rey se mueve segun su clase: se pasa su ReyDef. 'girada', como si
 # tuviera al lado una rosa de los vientos.
 static func patron(tipo: String, rey: ReyDef = null, girada: bool = false) -> Array:
-	var centro := Vector2i(LADO_REJILLA / 2, LADO_REJILLA / 2)
+	var centro := Vector2i.ONE * floori(LADO_REJILLA / 2.0)
 	var vacio := TableroEstado.new(LADO_REJILLA, LADO_REJILLA)
 	vacio.poner_rey(Bando.BLANCAS, rey)
 	vacio.colocar(centro, tipo, Bando.BLANCAS)
@@ -289,7 +289,7 @@ class Rejilla extends Control:
 			return
 		draw_rect(Rect2(Vector2.ZERO, size), JUNTAS)
 		var n: int = FichaCombate.LADO_REJILLA
-		var centro := Vector2i(n / 2, n / 2)
+		var centro := Vector2i.ONE * floori(n / 2.0)
 		for x: int in n:
 			for y: int in n:
 				var c := Vector2i(x, y)

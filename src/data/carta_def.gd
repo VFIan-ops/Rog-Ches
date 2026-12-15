@@ -20,8 +20,12 @@ var mejorada: bool = false
 
 ## La carta como la juega ese rey: si la mejora, con el texto y los turnos de
 ## la mejora; si no, ella misma.
+func mejora_con(rey: ReyDef) -> bool:
+	return rey != null and rey.sinergia_activa and rey.sinergia_cartas.has(id) and rey.sinergia_textos.has(id)
+
+
 func de_rey(rey: ReyDef) -> CartaDef:
-	if rey == null or not rey.sinergia_activa or not rey.sinergia_textos.has(id):
+	if not mejora_con(rey):
 		return self
 	var otra := duplicate() as CartaDef
 	var datos: Array = rey.sinergia_textos[id]

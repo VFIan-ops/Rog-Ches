@@ -280,7 +280,11 @@ func cobrar(indices: Array = []) -> bool:
 	else:
 		coger = items
 	for it: Dictionary in coger:
-		anadir(String(it["tipo"]), String(it["id"]))
+		var tipo: String = String(it["tipo"])
+		var id: String = String(it["id"])
+		anadir(tipo, id)
+		if tipo == "carta":
+			Progreso.descubrir_carta(id)
 	premio = {}
 	return true
 

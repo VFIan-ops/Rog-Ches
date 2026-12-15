@@ -41,6 +41,7 @@ var resumida: bool = false
 var id: String = ""
 var _def: CartaDef
 var _arte: Texture2D
+var _emblema: Texture2D
 
 
 func _init(p_escala: float = ESCALA_ARTE, p_resumida: bool = false) -> void:
@@ -58,6 +59,7 @@ func poner(p_id: String, rey: String = "") -> void:
 	id = p_id
 	_def = Catalogo.carta(p_id).de_rey(Catalogo.rey(rey))
 	_arte = Arte.carta(p_id)
+	_emblema = Arte.sinergia(rey) if _def.mejorada and not resumida else null
 	queue_redraw()
 
 
@@ -70,6 +72,11 @@ func _draw() -> void:
 		_dibujar_legendaria(borde)
 	else:
 		_dibujar_normal(borde)
+	if _emblema != null:
+		var caja := Rect2(309, 83, 34, 34)
+		if _def.rareza == Rareza.LEGENDARIA:
+			caja.position = Vector2(307, 108)
+		draw_texture_rect(_emblema, caja, false)
 	draw_set_transform(Vector2.ZERO)
 
 

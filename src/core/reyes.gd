@@ -84,7 +84,7 @@ const EVOLUCIONES := {
 
 
 static func interes(oro: int) -> int:
-	return clampi(oro / INTERES_CADA, 0, INTERES_TOPE)
+	return clampi(floori(float(oro) / INTERES_CADA), 0, INTERES_TOPE)
 
 
 # ------------------------------------------------------------ el turno
@@ -190,7 +190,7 @@ static func evolucionar_menor(c: Combate, bando: String) -> bool:
 	mejores.sort()
 	var donde: Vector2i = mejores[c.azar.randi_range(0, mejores.size() - 1)]
 	var pieza: Pieza = t.pieza_en(donde)
-	var destino = EVOLUCIONES[pieza.tipo]
+	var destino: Variant = EVOLUCIONES[pieza.tipo]
 	if destino is Array:
 		destino = (destino as Array)[c.azar.randi_range(0, (destino as Array).size() - 1)]
 	pieza.tipo = String(destino)

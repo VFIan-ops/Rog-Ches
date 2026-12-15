@@ -176,7 +176,7 @@ static func _es_legendaria(carta: String) -> bool:
 # Cuantas de las cuatro casillas del centro son tuyas.
 func _en_el_centro() -> int:
 	var n: int = 0
-	var esquina := Vector2i((_tablero.ancho - 1) / 2, (_tablero.alto - 1) / 2)
+	var esquina := Vector2i(floori((_tablero.ancho - 1) / 2.0), floori((_tablero.alto - 1) / 2.0))
 	for d: Vector2i in [Vector2i.ZERO, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.ONE]:
 		var p: Pieza = _tablero.pieza_en(esquina + d)
 		if p != null and p.bando == Bando.BLANCAS:

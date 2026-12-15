@@ -39,6 +39,7 @@ var _cuadro: TextureRect
 var _placas: Array[Control] = []
 var _pregunta: int = -1           # la placa que pregunta si se cambia
 var _tw: Tween
+var _reloj_renovar: Timer
 
 
 func _ready() -> void:
@@ -80,6 +81,11 @@ func _ready() -> void:
 		p.draw.connect(_pintar_placa.bind(i))
 		_cuadro.add_child(p)
 		_placas.append(p)
+	_reloj_renovar = Timer.new()
+	_reloj_renovar.one_shot = true
+	_reloj_renovar.wait_time = SE_VE
+	_reloj_renovar.timeout.connect(_renovar_cumplidas)
+	add_child(_reloj_renovar)
 
 
 func _draw() -> void:
@@ -94,6 +100,10 @@ func _gui_input(ev: InputEvent) -> void:
 
 
 func montar(m: Misiones) -> void:
+	_reloj_renovar.stop()
+	if misiones != null:
+		misiones.cambiadas.disconnect(refrescar)
+		misiones.cumplida.disconnect(_al_cumplir)
 	misiones = m
 	visible = m != null
 	fijo = false
@@ -264,10 +274,13 @@ func _entrar(i: int) -> void:
 
 
 func _al_cumplir(_i: int, oro: int) -> void:
-	var estas: Misiones = misiones
 	cumplida.emit(oro, get_global_rect().get_center())
-	await get_tree().create_timer(SE_VE).timeout
-	if estas != misiones:
+	if _reloj_renovar.is_stopped():
+		_reloj_renovar.start()
+
+
+func _renovar_cumplidas() -> void:
+	if misiones == null:
 		return
 	for i: int in _placas.size():
 		if misiones.hecha(i):

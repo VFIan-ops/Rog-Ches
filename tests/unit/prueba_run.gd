@@ -197,14 +197,14 @@ func prueba_tienda_no_pasa_de_su_rareza() -> String:
 func prueba_tienda_ofrece_mas_sus_favoritas() -> String:
 	var con := Tienda.new(5)
 	con.favoritas.assign(["reina"])
-	var sin := Tienda.new(5)
+	var sin_favoritas := Tienda.new(5)
 	var n_con: int = 0
 	var n_sin: int = 0
 	for k: int in 200:
 		con.tirar(15)
-		sin.tirar(15)
+		sin_favoritas.tirar(15)
 		n_con += con.huecos.count("reina")
-		n_sin += sin.huecos.count("reina")
+		n_sin += sin_favoritas.huecos.count("reina")
 	return "bien" if n_con > n_sin * 2 else "la reina sale %d veces con favorita y %d sin" % [n_con, n_sin]
 
 

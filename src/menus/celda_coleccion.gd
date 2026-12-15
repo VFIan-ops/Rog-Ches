@@ -134,6 +134,10 @@ func senalar(si: bool) -> void:
 func marcar(nombre: String, tex: Texture2D) -> void:
 	var lado: float = 22.0 if tipo == "pieza" else 28.0
 	var marca := ArteColeccion.icono(tex, Rect2(size.x - lado - 6, 6, lado, lado))
+	if tipo == "carta":
+		marca.size = Vector2(20, 20)
+		marca.position = Vector2(46, 7) if nombre == "Visto" else Vector2(7, 37)
+		marca.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	marca.name = nombre
 	add_child(marca)
 

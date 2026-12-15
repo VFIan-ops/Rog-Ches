@@ -37,7 +37,7 @@ func _preparar() -> void:
 
 
 func _parte(lamina: Image, cuadro: Vector2i) -> AtlasTexture:
-	var lado: int = lamina.get_width() / 2
+	var lado: int = floori(lamina.get_width() / 2.0)
 	var origen: Vector2i = cuadro * lado
 	var usado: Rect2i = lamina.get_region(Rect2i(origen, Vector2i.ONE * lado)).get_used_rect()
 	usado.position += origen

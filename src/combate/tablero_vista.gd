@@ -326,10 +326,10 @@ func pulsar(c: Vector2i) -> void:
 		return
 	if seleccion != SIN_CASILLA and c in _jugadas:
 		var desde: Vector2i = seleccion
-		var marioneta: Vector2i = _marioneta
+		var presa: Vector2i = _marioneta
 		_deseleccionar()
-		if marioneta != SIN_CASILLA:
-			combate.usar_hilos(desde, marioneta, c)
+		if presa != SIN_CASILLA:
+			combate.usar_hilos(desde, presa, c)
 		else:
 			combate.jugar(desde, c)
 		seguir_cadena()
@@ -718,10 +718,10 @@ static func parte_visible(tex: Texture2D) -> Rect2:
 
 # La escala de una pieza de ese tamano visible: la de siempre si cabe en la
 # casilla; si no, la justa para que quepa.
-static func escala_para(visible: Vector2) -> float:
+static func escala_para(tamano_visible: Vector2) -> float:
 	var alto: float = LADO - SUELO - TECHO
 	var ancho: float = LADO - 2.0 * TECHO
-	return minf(ESCALA_PIEZA, minf(alto / visible.y, ancho / visible.x))
+	return minf(ESCALA_PIEZA, minf(alto / tamano_visible.y, ancho / tamano_visible.x))
 
 
 # Escala el sprite para que quepa y lo apoya: su origen queda en la base de

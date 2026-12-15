@@ -217,14 +217,14 @@ func sobre_al_azar(ronda: int) -> String:
 	var reglas: ReglasTienda = Catalogo.tienda()
 	var t: float = clampf(float(ronda - 1) / float(maxi(ronda_final - 1, 1)), 0.0, 1.0)
 	var total: float = 0.0
-	var pesos: Dictionary = {}
+	var pesos_sobre: Dictionary = {}
 	for k: String in reglas.pesos_sobre_inicio:
-		pesos[k] = lerpf(float(reglas.pesos_sobre_inicio[k]), float(reglas.pesos_sobre_final.get(k, 0.0)), t)
-		total += float(pesos[k])
+		pesos_sobre[k] = lerpf(float(reglas.pesos_sobre_inicio[k]), float(reglas.pesos_sobre_final.get(k, 0.0)), t)
+		total += float(pesos_sobre[k])
 	var tiro: float = rng_sobres.randf() * total
 	var elegido: String = "starter_pack"
-	for k: String in pesos:
-		tiro -= float(pesos[k])
+	for k: String in pesos_sobre:
+		tiro -= float(pesos_sobre[k])
 		if tiro <= 0.0:
 			elegido = k
 			break
@@ -273,21 +273,21 @@ func _entregar(eco: Economia, bando: String, cartas: Array[String]) -> void:
 # Las cartas de un sobre: la primera con su garantia (rareza minima o una
 # de su tema), sin repetir dentro del sobre si se puede. Con 'mazo' (la
 # run) solo salen cartas de ahi; si de ahi no sale nada, cualquiera.
-static func abrir(id: String, dado: RandomNumberGenerator, mazo: Array[String] = []) -> Array[String]:
+static func abrir(id: String, dado: RandomNumberGenerator, mazo_permitido: Array[String] = []) -> Array[String]:
 	var s: SobreDef = Catalogo.sobre(id)
 	var out: Array[String] = []
 	if s == null:
 		return out
 	for i: int in s.num_cartas:
-		var carta: String = _sacar_carta(s, dado, s.garantia if i == 0 else "", s.tematico and i == 0, out, mazo)
-		if carta == "" and not mazo.is_empty():
+		var carta: String = _sacar_carta(s, dado, s.garantia if i == 0 else "", s.tematico and i == 0, out, mazo_permitido)
+		if carta == "" and not mazo_permitido.is_empty():
 			carta = _sacar_carta(s, dado, s.garantia if i == 0 else "", s.tematico and i == 0, out)
 		if carta != "":
 			out.append(carta)
 	return out
 
 
-static func _sacar_carta(s: SobreDef, dado: RandomNumberGenerator, minimo: String, de_su_tema: bool, ya: Array[String], mazo: Array[String] = []) -> String:
+static func _sacar_carta(s: SobreDef, dado: RandomNumberGenerator, minimo: String, de_su_tema: bool, ya: Array[String], mazo_permitido: Array[String] = []) -> String:
 	var por_rareza: Dictionary = {}
 	var total: float = 0.0
 	for r: String in Rareza.ORDEN:
@@ -298,7 +298,7 @@ static func _sacar_carta(s: SobreDef, dado: RandomNumberGenerator, minimo: Strin
 			continue
 		var lista: Array = []
 		for cd: CartaDef in Catalogo.de_rareza("cartas", r):
-			if not cd.id in Cartas.IMPLEMENTADAS or (not mazo.is_empty() and not cd.id in mazo):
+			if not cd.id in Cartas.IMPLEMENTADAS or (not mazo_permitido.is_empty() and not cd.id in mazo_permitido):
 				continue
 			if de_su_tema and not _es_de_su_tema(s, cd):
 				continue
@@ -308,7 +308,7 @@ static func _sacar_carta(s: SobreDef, dado: RandomNumberGenerator, minimo: Strin
 		por_rareza[r] = lista
 		total += maxf(peso, 1.0)
 	if por_rareza.is_empty():
-		return _sacar_carta(s, dado, "", false, ya, mazo) if (minimo != "" or de_su_tema) else ""
+		return _sacar_carta(s, dado, "", false, ya, mazo_permitido) if (minimo != "" or de_su_tema) else ""
 	var tiro: float = dado.randf() * total
 	var rareza: String = por_rareza.keys().back()
 	for r: String in por_rareza:
@@ -318,17 +318,17 @@ static func _sacar_carta(s: SobreDef, dado: RandomNumberGenerator, minimo: Strin
 			break
 	# dentro de la rareza, las de las etiquetas del sobre pesan mas
 	var cartas: Array = por_rareza[rareza]
-	var pesos: Array[float] = []
+	var pesos_etiqueta: Array[float] = []
 	var suma: float = 0.0
 	for cd: CartaDef in cartas:
 		var w: float = 0.05 if cd.id in ya else 1.0
 		for e: String in cd.etiquetas:
 			w *= float(s.pesos_etiqueta.get(e, 1.0))
-		pesos.append(w)
+		pesos_etiqueta.append(w)
 		suma += w
 	var tiro2: float = dado.randf() * suma
 	for k: int in cartas.size():
-		tiro2 -= pesos[k]
+		tiro2 -= pesos_etiqueta[k]
 		if tiro2 <= 0.0:
 			return (cartas[k] as CartaDef).id
 	return (cartas.back() as CartaDef).id

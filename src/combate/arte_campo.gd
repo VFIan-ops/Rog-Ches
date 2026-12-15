@@ -76,7 +76,7 @@ static func parejas(t: TableroEstado) -> Dictionary:
 	var out: Dictionary = {}
 	for c: Vector2i in t.portales:
 		if not out.has(c):
-			var n: int = out.size() / 2
+			var n: int = floori(out.size() / 2.0)
 			out[c] = n
 			out[t.portales[c]] = n
 	return out
@@ -127,8 +127,8 @@ static func zona(lienzo: CanvasItem, r: Rect2) -> void:
 # ('orillas', mascara N 1, E 2, S 4, O 8) y, por encima, jirones mas claros
 # que la cruzan despacio y se cortan en el borde de la casilla. 'alfa' la
 # hace entrar y salir suave.
-static func niebla(lienzo: CanvasItem, r: Rect2, c: Vector2i, orillas: int, alfa: float, tiempo: float = 0.0) -> void:
-	lienzo.draw_texture_rect(LOSETAS_NIEBLA[orillas & 15], r, false, Color(1, 1, 1, alfa))
+static func niebla(lienzo: CanvasItem, r: Rect2, c: Vector2i, bordes: int, alfa: float, tiempo: float = 0.0) -> void:
+	lienzo.draw_texture_rect(LOSETAS_NIEBLA[bordes & 15], r, false, Color(1, 1, 1, alfa))
 	lienzo.draw_set_transform(r.position, 0.0, r.size / TAM)
 	var fase: int = posmod(c.x * 17 + c.y * 11, 23)
 	for i: int in 3:

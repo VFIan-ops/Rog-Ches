@@ -247,7 +247,7 @@ static func _lleno(id: String, variante: int) -> bool:
 static func _columna(x: int, ancho: int) -> int:
 	var t: Array = _COLUMNAS.get(ancho, [])
 	if t.is_empty():
-		var j: int = x - 4 + ancho / 2
+		var j: int = x - 4 + floori(ancho / 2.0)
 		return j if j >= 0 and j < ancho else -1
 	return int(t[x])
 

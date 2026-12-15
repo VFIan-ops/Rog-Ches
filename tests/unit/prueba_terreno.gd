@@ -95,7 +95,7 @@ func prueba_el_sorteo_siempre_vale() -> String:
 func prueba_los_reyes_en_el_centro_del_fondo() -> String:
 	for f: Dictionary in _formas():
 		var t: TableroEstado = Montajes.campo(f)
-		var col: int = (t.ancho - 1) / 2
+		var col: int = floori((t.ancho - 1) / 2.0)
 		if t.rey_de(B) != Vector2i(col, t.alto - 1) or t.rey_de(N) != Vector2i(col, 0):
 			return "en %s los reyes van en %s y %s" % [f, t.rey_de(B), t.rey_de(N)]
 	return "bien"
@@ -115,7 +115,7 @@ func prueba_todas_las_colocaciones_sirven() -> String:
 	for id: String in TerrenoMapas.MAPAS:
 		for f: Dictionary in _formas():
 			var sirven: Array[int] = Terreno.variantes_para(id, f["forma"], f["lado"])
-			if sirven.size() < Terreno.variantes(id) / 2:
+			if sirven.size() < floori(Terreno.variantes(id) / 2.0):
 				return "en %s %s solo sirven %d colocaciones" % [id, f, sirven.size()]
 			for v: int in sirven:
 				var campo: Dictionary = f.merged({"terreno": id, "variante": v})

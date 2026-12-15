@@ -300,7 +300,8 @@ func prueba_comprar_sobre_desde_la_tienda() -> String:
 func prueba_el_sobre_se_abre_en_grande() -> String:
 	var esc: Node = _montar()
 	var c: Combate = esc.get("combate")
-	c.economia.oro[Bando.BLANCAS] = 100
+	c.tienda.sobres[0] = "starter_pack"
+	c.economia.oro[Bando.BLANCAS] = c.tienda.precio_sobre(0)
 	var fila: Node = esc.get_node("HUD/Tienda").find_child("Sobres", true, false)
 	(fila.get_child(0) as Button).pressed.emit()
 	var ap: AperturaSobre = esc.get("apertura")

@@ -29,6 +29,19 @@ func prueba_salen_tres_distintas() -> String:
 	return "bien"
 
 
+func prueba_cerrar_panel_no_retiene_misiones_pendientes() -> String:
+	var c: Combate = _combate(["primera_captura", "cazador", "presa_mayor"])
+	var panel := PanelMisiones.new()
+	var arbol: SceneTree = Engine.get_main_loop() as SceneTree
+	arbol.root.add_child(panel)
+	panel.montar(c.misiones)
+	var misiones: WeakRef = weakref(c.misiones)
+	c.misiones.cumplida.emit(0, 5)
+	panel.free()
+	c = null
+	return "bien" if misiones.get_ref() == null else "la renovacion pendiente retiene las misiones"
+
+
 func prueba_capturar_cuenta_y_paga_una_vez() -> String:
 	var c := _combate(["primera_captura", "cazador", "presa_mayor"])
 	c.tablero.colocar(Vector2i(3, 4), "torre", B)

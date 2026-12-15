@@ -24,16 +24,19 @@ signal turno_cambiado(numero: int, bando: String)
 signal ahogado(bando: String)
 signal terminado(ganador: String, motivo: String)
 signal desplegada(casilla: Vector2i, pieza: Pieza)
-# Habilidades
+# Habilidades. Las senales anotadas las emiten los modulos de reglas.
+@warning_ignore("unused_signal")
 signal cambiada(casilla: Vector2i, pieza: Pieza)       # aprendiz que asciende
 signal estado_cambiado                                  # veneno, hielo, cadenas, hilos
 signal accion_hecha(desde: Vector2i, objetivo: Vector2i, tipo: String)
 signal accion_por_hacer(desde: Vector2i, objetivo: Vector2i, tipo: String)   # aun sin hacer: para animarla
 # Lo que ha hecho una habilidad y no tiene senal propia: congela, envenena,
 # empuja_fuera. Lo cuentan las Misiones.
+@warning_ignore("unused_signal")
 signal suceso(bando: String, que: String, cuantas: int)
 # La clase del rey hace lo suyo (salta su pasiva, o dispara) en esa casilla;
 # Reyes.SIN_CASILLA si no es en ninguna.
+@warning_ignore("unused_signal")
 signal rey_actua(bando: String, casilla: Vector2i)
 signal aviso(texto: String, bando: String)              # para el HUD ("" = los dos)
 # Cartas
@@ -41,13 +44,17 @@ signal carta_usada(bando: String, id: String)
 # Justo antes de que haga su efecto (la vista mira como estaba el tablero).
 signal carta_por_usar(bando: String, id: String, objetivos: Array[Vector2i])
 signal sobre_abierto(bando: String, sobre: String, cartas: Array[String])
+@warning_ignore("unused_signal")
 signal barajando(casillas: Array[Vector2i])            # Turbatio, justo antes: se van y vuelven en otro sitio
 # Un gambit hace algo en el tablero, para animarlo. 'efecto' es su id; Tabula
 # Possesum dice ademas que hace: tabula_come, tabula_veta o tabula_revive
 # (las de comer y revivir, antes de que pase).
+@warning_ignore("unused_signal")
 signal gambit_salta(efecto: String, bando: String, casillas: Array[Vector2i])
+@warning_ignore("unused_signal")
 signal meteorito(casilla: Vector2i)                    # Meteor (gambit): la casilla se rompe
 # Terreno
+@warning_ignore("unused_signal")
 signal erupcion(casillas: Array[Vector2i])              # el volcan: arde lo que hay encima
 
 const MOTIVO_MATE := "mate"

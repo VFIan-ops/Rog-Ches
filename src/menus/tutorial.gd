@@ -38,9 +38,9 @@ const TEXTOS := {
 
 
 # El tablero con el que empieza cada leccion (null: sigue la partida).
-static func montaje(leccion: String) -> TableroEstado:
+static func montaje(id_leccion: String) -> TableroEstado:
 	var t := TableroEstado.new(8, 8)
-	match leccion:
+	match id_leccion:
 		"rey":
 			return Montajes.inicio()
 		"infanteria":
@@ -62,9 +62,9 @@ static func montaje(leccion: String) -> TableroEstado:
 
 
 # ¿Se ha hecho lo que pide la leccion?
-static func cumplida(leccion: String, c: Combate) -> bool:
+static func cumplida(id_leccion: String, c: Combate) -> bool:
 	var t: TableroEstado = c.tablero
-	match leccion:
+	match id_leccion:
 		"rey":
 			return t.rey_de(Bando.BLANCAS) != Vector2i(3, 7)
 		"comprar":

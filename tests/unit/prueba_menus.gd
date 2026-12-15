@@ -178,6 +178,52 @@ func prueba_pantalla_de_coleccion() -> String:
 	return motivo
 
 
+func prueba_carta_cobrada_conserva_su_ficha_y_marca_el_mazo() -> String:
+	_limpiar()
+	var run := EstadoRun.nueva("avaro", 9)
+	EstadoRun.actual = run
+	var id: String = "moneda_antigua"
+	run.mazo.erase(id)
+	run.premio = {"modo": "draft", "elegir": 1, "items": [{"tipo": "carta", "id": id}]}
+	if not run.cobrar([0]):
+		_limpiar()
+		return "no se cobra el premio"
+	Progreso.desde_dict(bytes_to_var(var_to_bytes(Progreso.a_dict())))
+	Coleccion.pestana = "carta"
+	Coleccion.rareza_cartas = Catalogo.carta(id).rareza
+	var c: Coleccion = COLECCION.instantiate()
+	_arbol().root.add_child(c)
+	var celda: Node = c.get_node("Rejilla").get_node(id)
+	c.mostrar(id)
+	var ficha: Node = c.get_node("Ficha")
+	var selector: OptionButton = ficha.get_node_or_null("Sinergias")
+	var motivo: String = "bien"
+	if celda.has_node("Candado") or not celda.has_node("Visto") or not celda.has_node("Sinergia"):
+		motivo = "la carta cobrada no se marca en el mazo con su sinergia"
+	elif selector == null or selector.get_item_metadata(selector.selected) != "avaro":
+		motivo = "la ficha no selecciona la mejora activa del Avaro"
+	else:
+		var cara: CaraCarta = ficha.get_node("Cara")
+		if not (cara.get("_def") as CartaDef).mejorada:
+			motivo = "la ficha no muestra el efecto mejorado"
+		else:
+			selector.select(0)
+			selector.item_selected.emit(0)
+			if (cara.get("_def") as CartaDef).mejorada:
+				motivo = "no se puede comprobar el efecto base"
+	EstadoRun.actual = EstadoRun.nueva("estandar", 11)
+	EstadoRun.actual.mazo.erase(id)
+	c.elegir_pestana("carta")
+	celda = c.get_node("Rejilla").get_node(id)
+	if motivo == "bien" and (celda.has_node("Candado") or celda.has_node("Visto") or Coleccion.estado("carta", id) != "descubierta"):
+		motivo = "la carta de otra run debe verse sin marcarse en el mazo"
+	c.free()
+	Coleccion.pestana = "rey"
+	Coleccion.rareza_cartas = Rareza.COMUN
+	_limpiar()
+	return motivo
+
+
 # ---- preparar el combate (10d)
 
 func prueba_coleccion_prepara_el_combate() -> String:

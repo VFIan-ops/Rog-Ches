@@ -1126,7 +1126,7 @@ static func _cambiar(c: Combate, casilla: Vector2i, tipo: String) -> void:
 # Evoluciona la pieza de esa casilla (tabla Reyes.EVOLUCIONES).
 static func evolucionar(c: Combate, casilla: Vector2i) -> void:
 	var p: Pieza = c.tablero.pieza_en(casilla)
-	var destino = Reyes.EVOLUCIONES.get(p.tipo, "")
+	var destino: Variant = Reyes.EVOLUCIONES.get(p.tipo, "")
 	if destino is Array:
 		destino = (destino as Array)[c.azar.randi_range(0, (destino as Array).size() - 1)]
 	if String(destino) != "":
@@ -1211,7 +1211,7 @@ static func _fila_para_peones(t: TableroEstado, bando: String, largo: int) -> Ar
 		for casilla: Vector2i in seguidas:
 			if not t.transitable(casilla) or t.hay_pieza(casilla):
 				libre = false
-		var d: int = absi(x + largo / 2 - rey.x) if rey.x >= 0 else 0
+		var d: int = absi(x + floori(largo / 2.0) - rey.x) if rey.x >= 0 else 0
 		if libre and d < mejor_d:
 			mejor = seguidas
 			mejor_d = d

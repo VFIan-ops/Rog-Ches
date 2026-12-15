@@ -249,7 +249,8 @@ static func casillas_despliegue(t: TableroEstado, bando: String, tipo: String) -
 
 
 static func _en_su_mitad(t: TableroEstado, bando: String, c: Vector2i) -> bool:
-	return c.y >= t.alto / 2 if bando == Bando.BLANCAS else c.y < t.alto / 2
+	var mitad: int = floori(t.alto / 2.0)
+	return c.y >= mitad if bando == Bando.BLANCAS else c.y < mitad
 
 
 # Saca la pieza 'indice' del inventario y la pone en 'casilla'. No mira de
