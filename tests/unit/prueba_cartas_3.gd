@@ -354,3 +354,20 @@ func prueba_el_rival_usa_cartas_de_dos() -> String:
 		return "no la usa"
 	# su torre por la torre blanca (la que mas vale de las que puede)
 	return "bien" if not t.hay_pieza(Vector2i(3, 1)) and not t.hay_pieza(Vector2i(6, 5)) and t.hay_pieza(Vector2i(2, 5)) else "sacrifica mal"
+
+
+# La escena ensena la carta del rival antes de usarla: elegirla no la gasta.
+func prueba_el_rival_elige_carta_sin_gastarla() -> String:
+	var t := _tablero()
+	t.colocar(Vector2i(3, 1), "torre", N)
+	t.colocar(Vector2i(2, 5), "peon", B)
+	t.colocar(Vector2i(6, 5), "torre", B)
+	var c := _combate(t)
+	var ia := IARival.new(IARival.Dificultad.DIFICIL, 4)
+	ia.preparar(c)
+	c.terminar_turno()
+	c.economia.guardar_carta(N, "sacrificio_estrategico")
+	var e: Array = ia.elegir_carta(c)
+	if e.size() != 3 or (c.economia.cartas[N] as Array).size() != 1:
+		return "elige %s" % [e]
+	return "bien" if c.usar_carta(e[0], e[1], e[2]) and (c.economia.cartas[N] as Array).is_empty() else "no se usa"

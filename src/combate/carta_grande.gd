@@ -12,6 +12,7 @@ var indice: int = -1
 var cara: CaraCarta
 var _usar: Button
 var _vender: Button
+var _cerrar: Button
 
 
 func _ready() -> void:
@@ -28,12 +29,13 @@ func _ready() -> void:
 	col.add_child(fila)
 	_usar = _boton(fila, "USAR")
 	_vender = _boton(fila, "VENDER")
-	var cerrar: Button = _boton(fila, "CERRAR")
+	_cerrar = _boton(fila, "CERRAR")
 	_usar.pressed.connect(func() -> void: usar.emit(indice))
 	_vender.pressed.connect(func() -> void: vender.emit(indice))
-	cerrar.pressed.connect(cerrar_carta)
+	_cerrar.pressed.connect(cerrar_carta)
 	Tecla.en(_usar, "usar", Tecla.DENTRO)
 	Tecla.en(_vender, "vender", Tecla.DENTRO)
+	Tecla.en(_cerrar, "cerrar", Tecla.DENTRO)
 	size = col.get_combined_minimum_size()
 	hide()
 
@@ -73,6 +75,10 @@ func boton_usar() -> Button:
 
 func boton_vender() -> Button:
 	return _vender
+
+
+func boton_cerrar() -> Button:
+	return _cerrar
 
 
 func cerrar_carta() -> void:

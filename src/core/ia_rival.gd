@@ -115,12 +115,29 @@ func comprar_sobre(c: Combate) -> Array[String]:
 	return []
 
 
-# Usa las cartas que puede (hasta el tope del turno), menos las de azar o
-# de tienda, que no sabe aprovechar. Si pide objetivo, la pieza que mas
-# vale: la rival para danar, la propia para mejorar. Devuelve cuantas uso.
+# Usa las cartas que puede (hasta el tope del turno), una tras otra
+# (elegir_carta). Devuelve cuantas uso.
 func usar_cartas(c: Combate) -> int:
 	var usadas: int = 0
-	var i: int = 0
+	var desde: int = 0
+	while true:
+		var e: Array = elegir_carta(c, desde)
+		if e.is_empty():
+			break
+		if c.usar_carta(e[0], e[1], e[2]):
+			usadas += 1   # la carta sale de la lista: el indice no avanza
+			desde = e[0]
+		else:
+			desde = e[0] + 1
+	return usadas
+
+
+# La proxima carta que usaria, mirando desde el hueco 'desde': [hueco,
+# objetivo, objetivo2], o [] si ninguna. No usa las de azar o de tienda, que
+# no sabe aprovechar. Si pide objetivo, la pieza que mas vale: la rival para
+# danar, la propia para mejorar. La escena la ensena antes de usarla.
+func elegir_carta(c: Combate, desde: int = 0) -> Array:
+	var i: int = desde
 	while i < c.economia.cartas[bando].size():
 		if c.acabado or c.turno.bando != bando:
 			break
@@ -143,11 +160,8 @@ func usar_cartas(c: Combate) -> int:
 			if objetivo == Vector2i(-1, -1):
 				i += 1
 				continue
-		if c.usar_carta(i, objetivo, objetivo2):
-			usadas += 1   # la carta sale de la lista: el indice no avanza
-		else:
-			i += 1
-	return usadas
+		return [i, objetivo, objetivo2]
+	return []
 
 
 # Casilla para una carta: la pieza que mas vale (o la que menos, si

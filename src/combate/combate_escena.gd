@@ -88,6 +88,7 @@ var _esperas: Array[Timer] = []
 var _saliendo: bool = false
 var piezas_tienda: Array[String] = []   # tutorial: lo que ofrece tu tienda ([] = todo)
 var apertura: AperturaSobre = null      # el sobre que se esta abriendo
+var fx_cartas: FxCartas = null          # lo que se ve al usar una carta
 var _por_abrir: Array = []              # y los que esperan: [sobre, cartas, desde]
 
 @onready var tablero: TableroVista = $Tablero
@@ -108,6 +109,7 @@ func _ready() -> void:
 	inventario.aviso.connect(_avisar_error)
 	tienda.aviso.connect(_avisar_error)
 	tablero.pieza_seleccionada.connect(func(_c: Vector2i) -> void: Sonido.efecto("seleccionar"))
+	tablero.pieza_quieta.connect(func(_c: Vector2i, motivo: String) -> void: _avisar_error(motivo))
 	tablero.despliegue_cancelado.connect(func() -> void: inventario.soltar())
 	_conectar_ficha()
 	_montar_gambits()
@@ -315,6 +317,12 @@ func _refrescar_gambits(gb: Array, gn: Array) -> void:
 		var huecos: int = Gambits.huecos(combate.tablero, b)
 		var elegidos: Array = gb if b == Bando.BLANCAS else gn
 		(gambits[b] as GambitsMesa).poner(elegidos.slice(0, huecos), huecos, combate.gambits_anulados[b])
+	_contar_gambits()
+
+
+func _contar_gambits() -> void:
+	for g: GambitsMesa in gambits.values():
+		g.contar(combate)
 
 
 func _opcion_rey(col: VBoxContainer, titulo: String, actual: String) -> OptionButton:
@@ -434,6 +442,16 @@ func nueva_partida(montaje: TableroEstado = null) -> void:
 	tablero.bandos_humanos = humanos
 	hud.bandos_humanos = humanos
 	tablero.montar(combate)
+	# un sobre a medio abrir es de la partida de antes
+	_por_abrir.clear()
+	if apertura != null:
+		apertura.queue_free()
+		apertura = null
+	if fx_cartas == null:
+		fx_cartas = FxCartas.new()
+		fx_cartas.name = "FxCartas"
+		add_child(fx_cartas)
+	fx_cartas.montar(combate, tablero)
 	hud.montar(combate)
 	var t: TableroEstado = combate.tablero
 	hud.centro_tablero = tablero.to_global(Vector2(t.ancho, t.alto) * TableroVista.LADO / 2.0)
@@ -448,6 +466,7 @@ func nueva_partida(montaje: TableroEstado = null) -> void:
 			carta_grande.cerrar_carta())
 	combate.carta_usada.connect(func(_b: String, _id: String) -> void: hud.refrescar())
 	combate.turno_cambiado.connect(_al_cambiar_turno)
+	combate.turno_cambiado.connect(func(_n: int, _b: String) -> void: _contar_gambits())
 	combate.jugada_hecha.connect(_al_jugar)
 	combate.coronada.connect(func(_c: Vector2i, _p: Pieza) -> void: hud.mensaje("PEÓN CORONADO"))
 	combate.ahogado.connect(_al_ahogarse)
@@ -578,7 +597,7 @@ func _mover_rival() -> void:
 	ia.comprar_sobre(este)
 	if ia.desplegar(este) > 0 and not await _esperar(este):
 		return
-	if ia.usar_cartas(este) > 0 and not await _esperar(este):
+	if not await _cartas_rival(este):
 		return
 	while not este.acabado and not este.turno.bando in tablero.bandos_humanos:
 		if not await _esperar(este):
@@ -591,14 +610,45 @@ func _mover_rival() -> void:
 				este.terminar_turno()
 
 
-# Pausa para que se vea al rival. false si mientras tanto se acabo la
-# partida o se empezo otra.
-func _esperar(este: Combate) -> bool:
+# Las cartas del rival, de una en una: primero se ensena (AnuncioCarta) y,
+# cuando se ha visto, hace su efecto. false si se acabo la partida.
+func _cartas_rival(este: Combate) -> bool:
+	var desde: int = 0
+	while true:
+		var e: Array = ia.elegir_carta(este, desde)
+		if e.is_empty():
+			return true
+		var id: String = este.economia.cartas[ia.bando][e[0]]
+		anunciar_carta(id)
+		if not await _esperar(este, AnuncioCarta.espera() if pausa_rival > 0.0 else 0.0):
+			return false
+		if este.usar_carta(e[0], e[1], e[2]):
+			desde = e[0]
+			if not await _esperar(este):
+				return false
+		else:
+			desde = e[0] + 1
+	return true
+
+
+# La carta del rival en grande sobre el tablero.
+func anunciar_carta(id: String) -> void:
+	var a := AnuncioCarta.new()
+	a.name = "AnuncioCarta"
+	hud.add_child(a)
+	var lado: Vector2 = Vector2(combate.tablero.ancho, combate.tablero.alto) * TableroVista.LADO
+	var esquina: Vector2 = tablero.to_global(Vector2.ZERO)
+	a.ensenar(id, Rect2(esquina, tablero.to_global(lado) - esquina))
+
+
+# Pausa para que se vea al rival ('segundos', o pausa_rival). false si
+# mientras tanto se acabo la partida o se empezo otra.
+func _esperar(este: Combate, segundos: float = -1.0) -> bool:
 	# Un Timer hijo: como la escena, se para con la pausa (el rival tambien
 	# espera). Queda en _esperas hasta que acaba (ver _exit_tree).
 	var t := Timer.new()
 	t.one_shot = true
-	t.wait_time = maxf(pausa_rival, 0.001)
+	t.wait_time = maxf(pausa_rival if segundos < 0.0 else segundos, 0.001)
 	add_child(t)
 	_esperas.append(t)
 	t.start()

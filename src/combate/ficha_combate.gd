@@ -10,8 +10,9 @@ extends Control
 #  en las piezas y los reyes, la rejilla de movimientos (donde se mueve y
 #  donde captura, desde el centro de un tablero vacio de 7x7) a la izquierda
 #  y la descripcion a la derecha. En un sobre, la rejilla son las
-#  probabilidades de cada rareza; en las cartas y los gambits, el texto va a
-#  todo el ancho. Los textos van como se escriben, no en mayusculas.
+#  probabilidades de cada rareza; en un gambit, su ejemplo en marcha
+#  (DemoGambit); en las cartas, el texto va a todo el ancho. Los textos van
+#  como se escriben, no en mayusculas.
 # =========================================================
 
 const HUNDIDO := Color("1e0f07")
@@ -36,6 +37,7 @@ var _rareza: Label
 var _texto: Label
 var _rejilla: Rejilla
 var _leyenda: Control
+var _demo: DemoGambit
 
 
 func _init() -> void:
@@ -74,6 +76,10 @@ func _ready() -> void:
 	_poner_en(raya, Rect2(12, RAYA_Y, size.x - 24, 1))
 	_rejilla = Rejilla.new()
 	_poner_en(_rejilla, REJILLA)
+	_demo = DemoGambit.new()
+	_demo.name = "Ejemplo"
+	_demo.visible = false
+	_poner_en(_demo, Rect2(REJILLA.position, Vector2(118, 118)))
 	_leyenda = Control.new()
 	_leyenda.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_poner_en(_leyenda, Rect2(REJILLA.position.x, LEYENDA_Y, REJILLA.size.x, 14))
@@ -161,7 +167,14 @@ func gambit(id: String, anulado: bool = false) -> void:
 	var texto: String = tr(def.descripcion)
 	if anulado:
 		texto += "\n\n" + tr("Anulado por el Vidente")
+	var con_ejemplo: bool = DemoGambit.tiene(id) and not anulado
 	_poner(Arte.gambit(id), tr(def.nombre), tr("Gambit"), ArteCombate.ORO, texto, false)
+	if con_ejemplo:
+		_rejilla.visible = false
+		_texto.position = TEXTO.position
+		_texto.size = TEXTO.size
+		_demo.id = id
+		_demo.visible = true   # al verse empieza (DemoGambit)
 
 
 # Una casilla con terreno: el campo y su regla.
@@ -175,6 +188,7 @@ func _poner(tex: Texture2D, nombre: String, rareza: String, color: Color, texto:
 	_rareza.text = rareza
 	_rareza.add_theme_color_override("font_color", color)
 	_texto.text = tr(texto)
+	_demo.visible = false
 	_rejilla.visible = con_rejilla
 	_leyenda.visible = con_rejilla and _rejilla.modo == "piezas"
 	var caja: Rect2 = TEXTO if con_rejilla else TEXTO_ANCHO

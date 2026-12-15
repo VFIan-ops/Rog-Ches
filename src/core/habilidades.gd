@@ -298,6 +298,35 @@ static func puede_actuar(c: Combate, p: Pieza) -> bool:
 		and not Cartas.frenada(c, p)
 
 
+# Por que no puede hacer nada ahora la pieza p del bando que juega ("" =
+# si puede). Lo dice la escena al pulsarla; mismo orden que puede_actuar.
+static func por_que_quieta(c: Combate, p: Pieza) -> String:
+	if p == null or c.acabado or p.bando != c.turno.bando:
+		return ""
+	if p.congelada > 0:
+		return "ESTA PIEZA ESTÁ CONGELADA"
+	if encadenada(c.tablero, p):
+		return "ESTA PIEZA ESTÁ ENCADENADA"
+	if p.recien_desplegada:
+		return "ESTA PIEZA NO PUEDE MOVERSE EL MISMO TURNO EN QUE SE DESPLIEGA"
+	if not c.turno.puede_mover_tipo(p.tipo):
+		if Turno.es_comun(p.tipo):
+			return "YA HAS USADO LA INFANTERÍA ESTE TURNO"
+		if c.turno.infanteria_libre:
+			return "INFANTERÍA: MUEVE UNA PIEZA COMÚN O PASA TURNO"
+		return "NO TE QUEDAN MOVIMIENTOS: PASA TURNO"
+	if c.activo(p.bando, "asalto_coordinado") and p in c.movidas_turno:
+		return "YA MOVISTE ESA PIEZA, USA OTRA"
+	if Cartas.frenada(c, p):
+		return "PRIORIDAD ALTERADA:\nSOLO PUEDES MOVER TU ÚLTIMA PIEZA"
+	var donde: Vector2i = c.tablero.casilla_de(p)
+	if c.cadena == Vector2i(-1, -1) and c.jugadas(donde).is_empty() and acciones(c, donde).is_empty():
+		if Movimientos.en_jaque(c.tablero, p.bando):
+			return "ESTÁS EN JAQUE: ESA PIEZA NO LO PARA"
+		return "ESTA PIEZA NO TIENE A DÓNDE IR"
+	return ""
+
+
 # ------------------------------------------------------------ acciones
 
 # Casilla -> accion (EJECUTAR, ENCADENAR o HILOS) de la pieza de 'desde'.

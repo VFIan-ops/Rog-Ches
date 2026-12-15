@@ -11,7 +11,9 @@ extends Control
 #  Cada ranura lleva el emblema de su gambit llenando su hueco
 #  (Arte.gambit_hueco); el anulado por el Vidente va en gris. Con el raton
 #  encima se enciende: halo de su color, ranura y surco mas claros y el
-#  emblema algo mas grande. En la partida libre, pulsar un hueco abre la
+#  emblema algo mas grande. Los que saltan cada N turnos (Turbatio, Gelu...)
+#  llevan debajo una plaquita tallada con un reloj de arena y los turnos que
+#  les faltan (contar); el ultimo, en oro. En la partida libre, pulsar un hueco abre la
 #  lista para elegir (cambiarlo empieza otra partida); en la run y en el
 #  tutorial solo se mira.
 # =========================================================
@@ -28,6 +30,11 @@ const RANURA := {
 const SOMBRA := preload("res://assets/arte/combate/ranura_sombra.png")
 const HALO := preload("res://assets/arte/combate/ranura_halo.png")
 # De la sombra a la luz: el marfil de tus piezas y la pizarra de las del rival.
+# La plaquita de los turnos que faltan, bajo el hueco.
+const CONTADOR := Vector2(30, 13)
+const CONTADOR_BAJO := 33.0        # del centro del hueco al de la plaquita
+const ORO_CONTADOR := Color("ffcf4a")
+const FUENTE := preload("res://assets/fuentes/rogchess_jersey.ttf")
 const PALETA := {
 	"blancas": [Color("1f1c12"), Color("655130"), Color("a7864f"), Color("d4b474"), Color("f4d99e"), Color("ffefc1")],
 	"negras": [Color("0a0c0e"), Color("17191c"), Color("25272b"), Color("36393e"), Color("4e5258"), Color("6b6e73")],
@@ -66,6 +73,7 @@ var _anulados: Array = []
 var _halo: Control
 var _lista: PopupMenu
 var _hueco_lista: int = -1
+var _faltan: Array[int] = []    # por hueco: turnos para que salte (-1 = no cuenta)
 
 
 func _init(p_bando: String = Bando.BLANCAS) -> void:
@@ -144,6 +152,18 @@ func poner(ids: Array, huecos: int, anulados: Array) -> void:
 	_halo.queue_redraw()
 
 
+# Los turnos que faltan a los periodicos de este bando (Gambits.PERIODO).
+func contar(c: Combate) -> void:
+	var antes: Array[int] = _faltan.duplicate()
+	_faltan.clear()
+	for i: int in _huecos.size():
+		var id: String = _id(i)
+		var vale: bool = _huecos[i].visible and id != "" and not id in _anulados
+		_faltan.append(Gambits.turnos_para_disparo(c, bando, id) if vale else -1)
+	if _faltan != antes:
+		queue_redraw()
+
+
 # El hueco de la lista de gambits que corresponde al boton i.
 func hueco_de(i: int) -> int:
 	return i - (_huecos.size() - _visibles())
@@ -169,6 +189,26 @@ func _draw() -> void:
 		_cuna(esquina.x + tex.get_width(), y, -1.0, _brillo[i])
 		var luz: float = 1.0 + MAS_LUZ * _brillo[i]
 		draw_texture(tex, esquina, Color(luz, luz, luz))
+		if i < _faltan.size() and _faltan[i] > 0:
+			_contador(Vector2(Disposicion.GAMBITS_X[bando], y + CONTADOR_BAJO), _faltan[i])
+
+
+# La plaquita tallada: labio con luz abajo, canal oscuro, el reloj de arena
+# a la izquierda y la cifra a la derecha.
+func _contador(centro: Vector2, n: int) -> void:
+	var r := Rect2((centro - CONTADOR / 2.0).round(), CONTADOR)
+	draw_rect(r.grow(1.0), LABIO_ABAJO)
+	draw_rect(r, CANAL)
+	draw_rect(Rect2(r.position, Vector2(r.size.x, 2.0)), Color(0, 0, 0, 0.55))
+	var tinta: Color = ORO_CONTADOR if n <= 1 else _paleta[5]
+	var reloj := Vector2(r.position.x + 7.0, centro.y)
+	draw_colored_polygon(PackedVector2Array([reloj + Vector2(-3, -4), reloj + Vector2(3, -4), reloj]), tinta)
+	draw_colored_polygon(PackedVector2Array([reloj + Vector2(-3, 4), reloj + Vector2(3, 4), reloj]), tinta)
+	var txt: String = str(n)
+	var tam: int = 11
+	var ancho: float = FUENTE.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, tam).x
+	var x: float = r.position.x + 13.0 + (r.size.x - 13.0 - ancho) / 2.0
+	draw_string(FUENTE, Vector2(x, centro.y + FUENTE.get_ascent(tam) / 2.0 - 0.5), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, tam, tinta)
 
 
 func _dibujar_halo() -> void:

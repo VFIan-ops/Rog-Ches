@@ -320,6 +320,54 @@ func prueba_el_sobre_se_abre_en_grande() -> String:
 	return "bien" if guardando else "no las guarda"
 
 
+# Una pieza tuya que no puede hacer nada dice por que y no queda elegida.
+func prueba_la_pieza_congelada_dice_que_no() -> String:
+	var esc: Node = _montar()
+	var c: Combate = esc.get("combate")
+	var tab: TableroVista = esc.get_node("Tablero")
+	var q := Vector2i(3, 5)
+	c.tablero.colocar(q, "torre", Bando.BLANCAS)
+	var p: Pieza = c.tablero.pieza_en(q)
+	p.recien_desplegada = false
+	p.congelada = 2
+	var dicho: Array[String] = []
+	tab.pieza_quieta.connect(func(_c: Vector2i, motivo: String) -> void: dicho.append(motivo))
+	tab.pulsar(q)
+	var elegida: bool = tab.seleccion == q
+	p.congelada = 0
+	var libre: String = Habilidades.por_que_quieta(c, p)
+	esc.free()
+	if elegida or dicho != ["ESTA PIEZA ESTÁ CONGELADA"]:
+		return "elegida %s, dice %s" % [elegida, dicho]
+	return "bien" if libre == "" else "sin hielo dice '%s'" % libre
+
+
+# Turbatio lleva debajo los turnos que le faltan.
+func prueba_el_gambit_periodico_cuenta_los_turnos() -> String:
+	var esc: Node = _montar()
+	var c: Combate = esc.get("combate")
+	c.poner_gambits(Bando.BLANCAS, ["turbatio", "alea"])
+	(esc.get("gambits")[Bando.BLANCAS] as GambitsMesa).poner(["turbatio", "alea"], 2, [])
+	c.contador_gambits[Bando.BLANCAS] = {"turbatio": 3}
+	esc.call("_contar_gambits")
+	var faltan: Array = (esc.get("gambits")[Bando.BLANCAS] as GambitsMesa).get("_faltan")
+	esc.free()
+	return "bien" if 2 in faltan and faltan.count(2) == 1 else "faltan %s" % [faltan]
+
+
+# Al usar una carta, algo se ve en el tablero (aunque no cambie ninguna pieza).
+func prueba_usar_una_carta_se_ve() -> String:
+	var esc: Node = _montar()
+	var c: Combate = esc.get("combate")
+	var tab: TableroVista = esc.get_node("Tablero")
+	c.economia.guardar_carta(Bando.BLANCAS, "super_turno")
+	var antes: int = tab.capa_fx.get_child_count()
+	var usada: bool = c.usar_carta(0)
+	var despues: int = tab.capa_fx.get_child_count()
+	esc.free()
+	return "bien" if usada and despues > antes else "usada %s, efectos %d -> %d" % [usada, antes, despues]
+
+
 # Los efectos de cartas de cada bando, en la barra: los que acaban antes
 # primero, con el simbolo de su clase.
 func prueba_los_efectos_salen_en_la_barra() -> String:

@@ -31,6 +31,8 @@ signal accion_hecha(desde: Vector2i, objetivo: Vector2i, tipo: String)
 signal aviso(texto: String, bando: String)              # para el HUD ("" = los dos)
 # Cartas
 signal carta_usada(bando: String, id: String)
+# Justo antes de que haga su efecto (la vista mira como estaba el tablero).
+signal carta_por_usar(bando: String, id: String, objetivos: Array[Vector2i])
 signal sobre_abierto(bando: String, sobre: String, cartas: Array[String])
 signal meteorito(casilla: Vector2i)                    # Meteor (gambit): la casilla se rompe
 # Terreno
@@ -422,6 +424,11 @@ func usar_carta(indice: int, objetivo: Vector2i = Vector2i(-1, -1), objetivo2: V
 	acabar_turno_tras_carta = false
 	# se quita antes de hacer el efecto: Fortuna necesita su hueco
 	economia.quitar_carta(bando, indice)
+	var objetivos: Array[Vector2i] = []
+	for o: Vector2i in [objetivo, objetivo2]:
+		if o != Vector2i(-1, -1):
+			objetivos.append(o)
+	carta_por_usar.emit(bando, id, objetivos)
 	if not Cartas.usar(self, bando, id, objetivo, objetivo2):
 		economia.cartas[bando].insert(indice, id)
 		economia.cartas_cambiadas.emit(bando)

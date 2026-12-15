@@ -17,6 +17,7 @@ extends Node2D
 # =========================================================
 
 signal pieza_seleccionada(casilla: Vector2i)
+signal pieza_quieta(casilla: Vector2i, motivo: String)   # tuya, pero no puede hacer nada
 signal despliegue_cancelado   # clic fuera de las casillas marcadas
 signal carta_cancelada       # clic fuera de las piezas que pide la carta
 signal carta_pide_segundo    # Duelo, Intercambio...: ya tiene la primera casilla
@@ -57,6 +58,11 @@ const COLOR_EJECUTAR := Color(1.0, 0.25, 0.22)
 const COLOR_PROTEGIDA := Color(1.0, 0.72, 0.28)   # fuego fatuo
 const COLOR_DISPARO := Color(0.45, 0.8, 1.0)
 const COLOR_CARTA := Color(0.75, 0.55, 1.0)
+# La manada: los zarpazos de cada lobo, segun cuantos lobos tiene su bando
+# (1-2 crema, 3 rojo: hacen sangrar, 4 o mas oro: saltan en diagonal).
+const COLOR_ZARPAZO: Array[Color] = [Color("e9dfc8"), Color("e9dfc8"), Color("e9dfc8"), Color("e0444f"), Color("ffd166")]
+const ZARPAZO_APAGADO := Color(0.06, 0.05, 0.05, 0.55)
+const ZARPAZO_BORDE := Color(0.08, 0.05, 0.04, 0.95)
 const FUENTE := preload("res://assets/fuentes/rogchess_jersey.ttf")
 
 ## Quien puede tocar piezas con el raton. Vacio = nadie (turno de la IA).
@@ -272,6 +278,12 @@ func pulsar(c: Vector2i) -> void:
 		return
 	var p: Pieza = combate.tablero.pieza_en(c)
 	if p != null and p.bando == combate.turno.bando and c != seleccion:
+		var motivo: String = Habilidades.por_que_quieta(combate, p)
+		if motivo != "":
+			_deseleccionar()
+			negar(c)
+			pieza_quieta.emit(c, motivo)
+			return
 		_jugadas = combate.jugadas(c)
 		_acciones = combate.acciones(c)
 		_marioneta = SIN_CASILLA
@@ -280,6 +292,38 @@ func pulsar(c: Vector2i) -> void:
 		_repintar()
 		return
 	_deseleccionar()
+
+
+# "Esa no": la pieza de c dice que no con la cabeza, su casilla se enciende
+# en rojo y laten las tuyas que si pueden moverse.
+func negar(c: Vector2i) -> void:
+	Fx.destello(capa_fx, Rect2(origen(c), Vector2.ONE * LADO), Color(COLOR_SANGRE, 0.45), 0.4)
+	var s: Sprite2D = sprite_en(c)
+	if s != null:
+		var base: Vector2 = _pos_pieza(c)
+		var tw := s.create_tween()
+		for dx: float in [5.0, -5.0, 3.5, -3.5, 1.5]:
+			tw.tween_property(s, "position", base + Vector2(dx, 0), 0.045)
+		tw.tween_property(s, "position", base, 0.04)
+		s.modulate = Color(1.0, 0.55, 0.55)
+		s.create_tween().tween_property(s, "modulate", Color.WHITE, 0.4)
+	for q: Vector2i in combate.tablero.casillas_de(combate.turno.bando):
+		if q != c and (not combate.jugadas(q).is_empty() or not combate.acciones(q).is_empty()):
+			latir(q)
+
+
+# Un golpe de corazon: crece, se ilumina y vuelve a su tamano.
+func latir(c: Vector2i) -> void:
+	var s: Sprite2D = sprite_en(c)
+	if s == null or s.texture == null:
+		return
+	Fx.parar_rebote(s)
+	var e: Vector2 = Vector2.ONE * escala_para(parte_visible(s.texture).size)
+	var tw := s.create_tween()
+	tw.tween_property(s, "scale", e * 1.14, 0.12).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	tw.parallel().tween_property(s, "modulate", Color(1.35, 1.3, 1.1), 0.12)
+	tw.tween_property(s, "scale", e, 0.16).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+	tw.parallel().tween_property(s, "modulate", Color.WHITE, 0.16)
 
 
 # Tras una jugada del peon chino que puede seguir saltando, queda elegido.
@@ -426,11 +470,14 @@ func _dibujar_marcas() -> void:
 			if presa != SIN_CASILLA and not oculta(g) and not oculta(presa):
 				lienzo.draw_dashed_line(_centro_de(g), _centro_de(presa), COLOR_CADENA, 3.0, 6.0)
 	for b: String in [Bando.BLANCAS, Bando.NEGRAS]:
+		var manada: int = Movimientos.manada(t, b)
 		for c: Vector2i in t.casillas_de(b):
 			if oculta(c):
 				continue
 			var p: Pieza = t.pieza_en(c)
 			var r := Rect2(origen(c), Vector2(LADO, LADO))
+			if p.tipo == "lobo":
+				_zarpazos(lienzo, origen(c) + Vector2(5, LADO - 4), manada)
 			if p.congelada > 0:
 				lienzo.draw_rect(r, Color(COLOR_HIELO, 0.28))
 				lienzo.draw_rect(r.grow(-2), COLOR_HIELO, false, 2.0)
@@ -488,6 +535,18 @@ func _dibujar_marcas() -> void:
 				lienzo.draw_arc(centro, 20.0, 0.0, TAU, 32, COLOR_DISPARO, 3.0)
 				for d: Vector2 in [Vector2.UP, Vector2.DOWN, Vector2.LEFT, Vector2.RIGHT]:
 					lienzo.draw_line(centro + d * 12.0, centro + d * 28.0, COLOR_DISPARO, 3.0)
+
+
+# Los 4 zarpazos de la manada en la esquina de abajo a la izquierda de un
+# lobo: tantos encendidos como lobos tiene su bando.
+func _zarpazos(lienzo: Node2D, base: Vector2, lobos: int) -> void:
+	var nivel: int = clampi(lobos, 0, 4)
+	lienzo.draw_rect(Rect2(base + Vector2(-3, -13), Vector2(23, 16)), Color(0.08, 0.04, 0.05, 0.8))
+	for i: int in 4:
+		var a: Vector2 = base + Vector2(i * 5.0, 0)
+		var b: Vector2 = a + Vector2(3.0, -10.0)
+		lienzo.draw_line(a, b, ZARPAZO_BORDE, 4.0)
+		lienzo.draw_line(a, b, COLOR_ZARPAZO[nivel] if i < nivel else ZARPAZO_APAGADO, 2.2)
 
 
 # Escudito de la pieza protegida.

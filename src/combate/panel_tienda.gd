@@ -46,7 +46,7 @@ const SOBRES := {
 # Medidas dentro de la vitrina (326x258).
 const BOLSA_EN := Vector2(22, 16)
 const TITULO := Rect2(44, 11, 74, 30)
-const REROLL_EN := Rect2(247, 11, 30, 30)
+const REROLL_EN := Rect2(247, 8, 30, 30)       # centrado en la franja del titulo
 const PRECIO_REROLL_X := 282.0                 # el precio, pegado a la derecha del boton
 const PIEZAS_X: Array[float] = [69.0, 163.0, 257.0]
 const SOBRES_X: Array[float] = [92.5, 233.5]

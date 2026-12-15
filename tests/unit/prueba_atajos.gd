@@ -117,6 +117,18 @@ func prueba_s_vende_la_carta_abierta() -> String:
 	return _acabar(esc, "bien" if (eco.cartas[B] as Array).is_empty() and eco.oro[B] > antes else "S no ha vendido la carta")
 
 
+func prueba_d_cierra_la_carta_abierta() -> String:
+	var esc := _montar()
+	esc.combate.economia.guardar_carta(B, "peon_rapido")
+	esc.inventario.ver("cartas")
+	var at := _atajos(esc)
+	at.atender(KEY_1)
+	var abierta: bool = esc.carta_grande.visible
+	at.atender(KEY_D)
+	var ok: bool = abierta and not esc.carta_grande.visible and (esc.combate.economia.cartas[B] as Array).size() == 1
+	return _acabar(esc, "bien" if ok else "D no ha cerrado la carta (abierta: %s)" % abierta)
+
+
 func prueba_nada_con_una_guia_ni_al_acabar() -> String:
 	var esc := _montar()
 	var at := _atajos(esc)

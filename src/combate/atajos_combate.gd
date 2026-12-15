@@ -14,6 +14,7 @@ extends Node
 #     S         VENDER lo que tengas bajo el raton en el inventario abierto;
 #               si no, la carta en grande o la pieza elegida (aunque el
 #               cajon se haya plegado al elegirla)
+#     D         CERRAR la carta que esta en grande
 #
 #  Las teclas son las de Ajustes (se cambian en Opciones > CONTROLES) y se
 #  ven dibujadas en cada boton (Tecla): las pone cada panel al montarse.
@@ -62,6 +63,8 @@ func atender(codigo: Key, en_teclado: Key = KEY_NONE) -> bool:
 			return _pulsar(escena.carta_grande.boton_usar())
 		"vender":
 			return _vender()
+		"cerrar":
+			return _pulsar(escena.carta_grande.boton_cerrar())
 	return false
 
 
