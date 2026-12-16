@@ -104,6 +104,8 @@ func _ready() -> void:
 		esquina.add_theme_constant_override("margin_" + lado, 16)
 	add_child(esquina)
 	var cred := Ui.boton("CRÉDITOS", creditos, "Creditos")
+	# Esta placa persiste cuando se reconstruyen los demás botones.
+	cred.text = "CRÉDITOS"
 	Ui.piedra(cred, 16)
 	cred.custom_minimum_size = Vector2(150, 40)
 	esquina.add_child(cred)
@@ -122,11 +124,14 @@ func _ready() -> void:
 	refrescar()
 	if aj != null and not aj.idioma_elegido:
 		_portada.hide()
+		_medallas.hide()
+		esquina.hide()
 		_caballo.hide()
 		_rog.hide()
 		_chess.hide()
 		var selector := PanelIdiomas.new(true)
 		selector.elegido.connect(_primer_idioma)
+		selector.cerrado.connect(esquina.show)
 		add_child(selector)
 		return
 	_entrar_logo()
@@ -134,6 +139,7 @@ func _ready() -> void:
 
 func _primer_idioma(codigo: String) -> void:
 	Ajustes.poner_idioma(codigo)
+	_medallas.show()
 	_caballo.show()
 	_rog.show()
 	_portada.show()

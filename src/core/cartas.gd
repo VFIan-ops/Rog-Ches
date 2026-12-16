@@ -754,10 +754,10 @@ static func _usar_tanda_3(c: Combate, bando: String, id: String, objetivo: Vecto
 		# ---- reglas que duran (cuentan al empezar tu turno)
 		"ascenso_en_campana", "mejora_de_pegaso", "sentido_aracnido":
 			c.poner_efecto(bando, id, -1)
-			c.aviso.emit(Catalogo.carta(id).nombre.to_upper(), bando)
+			c.aviso.emit(TranslationServer.translate(Catalogo.carta(id).nombre).to_upper(), bando)
 		"fortificacion_real", "prioridad_alterada", "ultima_defensa":
 			c.poner_efecto(bando, id, turnos(c, bando, id))    # sin mejora, hasta que te vuelve el turno
-			c.aviso.emit(Catalogo.carta(id).nombre.to_upper(), bando)
+			c.aviso.emit(TranslationServer.translate(Catalogo.carta(id).nombre).to_upper(), bando)
 		"impulso_tactico":
 			c.turno.dar_extras(1)
 			c.poner_efecto(bando, id, 0)
@@ -767,7 +767,7 @@ static func _usar_tanda_3(c: Combate, bando: String, id: String, objetivo: Vecto
 			c.aviso.emit("POCIÓN DE VELOCIDAD", bando)
 		"rebote", "ultimo_aliento", "nigromancia":
 			c.poner_efecto(bando, id, turnos(c, bando, id) if TURNOS.has(id) else 3)
-			c.aviso.emit(Catalogo.carta(id).nombre.to_upper(), bando)
+			c.aviso.emit(TranslationServer.translate(Catalogo.carta(id).nombre).to_upper(), bando)
 		"rosas_con_espinas":
 			c.poner_efecto(bando, id, 4)
 			c.aviso.emit("ROSAS CON ESPINAS", bando)

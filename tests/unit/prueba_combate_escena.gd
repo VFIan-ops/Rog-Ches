@@ -19,6 +19,50 @@ func _montar_clasico() -> Node:
 	return esc
 
 
+func prueba_solo_espera_infanteria_si_puede_mover() -> String:
+	var esc := _montar_clasico()
+	var c: Combate = esc.get("combate")
+	var hud: HudCombate = esc.get("hud")
+	c.turno.normales = 0
+	for q: Vector2i in c.tablero.casillas_de(Bando.BLANCAS):
+		var pieza := c.tablero.pieza_en(q)
+		if Turno.es_comun(pieza.tipo):
+			pieza.recien_desplegada = true
+	var espera := c.queda_algo_util() or hud._espera_infanteria(c.turno, true)
+	c.tablero.pieza_en(Vector2i(1, 6)).recien_desplegada = false
+	var disponible := c.queda_algo_util() and hud._espera_infanteria(c.turno, true)
+	esc.free()
+	return "bien" if not espera and disponible else "el aviso no refleja la movilidad de las comunes"
+
+
+func prueba_verdugo_elige_entre_avanzar_y_golpear() -> String:
+	for hacha: bool in [true, false]:
+		var esc := _montar()
+		var t := TableroEstado.new()
+		var origen := Vector2i(3, 6)
+		var objetivo := Vector2i(4, 5)
+		t.colocar(origen, "rey", Bando.BLANCAS)
+		t.colocar(Vector2i(7, 0), "rey", Bando.NEGRAS)
+		t.colocar(objetivo, "torre", Bando.NEGRAS)
+		esc.call("nueva_partida", t)
+		t.poner_rey(Bando.BLANCAS, Catalogo.rey("verdugo"))
+		var tab: TableroVista = esc.get("tablero")
+		tab.pulsar(origen)
+		if hacha:
+			var clic := InputEventMouseButton.new()
+			clic.button_index = MOUSE_BUTTON_RIGHT
+			clic.pressed = true
+			clic.position = tab.get_global_transform_with_canvas() * tab._centro_de(objetivo)
+			tab._unhandled_input(clic)
+		else:
+			tab.pulsar(objetivo)
+		var correcto := t.rey_de(Bando.BLANCAS) == (origen if hacha else objetivo) and t.casillas_de(Bando.NEGRAS).size() == 1
+		esc.free()
+		if not correcto:
+			return "falló el hacha" if hacha else "falló la captura con movimiento"
+	return "bien"
+
+
 func prueba_salen_las_32_piezas() -> String:
 	var esc: Node = _montar_clasico()
 	var tab: TableroVista = esc.get_node("Tablero")

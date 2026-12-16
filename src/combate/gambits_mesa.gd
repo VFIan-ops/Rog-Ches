@@ -121,7 +121,7 @@ func _ready() -> void:
 	_lista.add_item("—")
 	_lista.set_item_metadata(0, "")
 	for id: String in Gambits.IMPLEMENTADOS:
-		_lista.add_item(Catalogo.gambit(id).nombre.to_upper())
+		_lista.add_item(TranslationServer.translate(Catalogo.gambit(id).nombre).to_upper())
 		_lista.set_item_metadata(_lista.item_count - 1, id)
 	_lista.index_pressed.connect(func(i: int) -> void:
 		elegido.emit(_hueco_lista, String(_lista.get_item_metadata(i))))

@@ -8,14 +8,14 @@ extends Node
 #                                              tajo cruza a la victima
 #     ejecutar (asesino)                       lo mismo, rapido y con doble
 #                                              corte
-#     disparo (caballo arquero, rey arquero)   tensa, retrocede y la flecha
-#                                              vuela en parabola hasta ella
+#     disparo   el caballo arquero tensa el arco y el Vidente carga su orbe
 #  La victima no cae hasta el contacto (TableroVista.retrasar_captura). Al
 #  comer moviendose, el guerrero, el verdugo y el asesino tambien dejan su
 #  tajo al llegar.
 # =========================================================
 
 const TENSAR := 0.14
+const Orbe := preload("res://src/combate/fx_orbe_vidente.gd")
 
 var vista: TableroVista
 
@@ -48,12 +48,24 @@ func _al_preparar(desde: Vector2i, objetivo: Vector2i, tipo: String) -> void:
 		return
 	match tipo:
 		Reyes.DISPARO:
+			if vista.combate.tablero.pieza_en(desde).es_rey():
+				var orbe := Orbe.new()
+				vista.capa_fx.add_child(orbe)
+				orbe.lanzar(_centro(desde), _centro(objetivo))
+				vista.retrasar_captura(objetivo, Orbe.CONTACTO)
+				return
 			var vuelo: float = clampf(_centro(desde).distance_to(_centro(objetivo)) / TableroVista.LADO * 0.095, 0.18, 0.28)
 			vista.retrasar_captura(objetivo, TENSAR + vuelo)
 			_disparar(s, desde, objetivo, vuelo)
 		Reyes.GOLPE, Habilidades.EJECUTAR:
 			var p: Pieza = vista.combate.tablero.pieza_en(desde)
 			var clase: int = FxTajo.Tipo.ASESINO if tipo == Habilidades.EJECUTAR else _tajo_de(p)
+			if clase == FxTajo.Tipo.VERDUGO:
+				var hacha := TableroVista.Hacha.new()
+				vista.capa_fx.add_child(hacha)
+				vista.retrasar_captura(objetivo, TableroVista.Hacha.CONTACTO)
+				hacha.lanzar(_centro(desde), _centro(objetivo))
+				return
 			if clase < 0:
 				clase = FxTajo.Tipo.GUERRERO
 			_embestir(s, desde, objetivo, clase)

@@ -2,7 +2,7 @@ class_name FxFlecha
 extends Node2D
 
 # =========================================================
-#  LA FLECHA del arquero (caballo arquero y rey arquero), en tres tiempos:
+#  LA FLECHA del caballo arquero, en tres tiempos:
 #     tensar(0..1)   el arco se tensa y la flecha retrocede
 #     volar(0..1)    sale en parabola baja, con estela de plumas
 #     impactar()     se clava y salta un destello con astillas (si acierta)

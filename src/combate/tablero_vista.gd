@@ -27,6 +27,7 @@ signal carta_pide_segundo    # Duelo, Intercambio...: ya tiene la primera casill
 signal encima(casilla: Vector2i)   # el raton pasa a otra casilla (SIN_CASILLA = fuera)
 
 const LADO := 60
+const Hacha := preload("res://src/combate/fx_hacha.gd")
 const ESCALA_PIEZA := 0.52          # tamano de las piezas, si caben en su casilla
 const SUELO := 4.0                  # de la base de la pieza al borde de abajo de la casilla
 const TECHO := 2.0                  # lo que queda, como poco, sobre la pieza mas alta
@@ -47,8 +48,7 @@ const COLOR_RECOMPENSA := Color(0.95, 0.55, 0.15)
 const COLOR_INMUNE := Color(0.95, 0.95, 0.7, 0.8)
 const COLOR_BOMBA := Color(0.96, 0.64, 0.39)
 const COLOR_EJECUTAR := Color(1.0, 0.25, 0.22)
-const COLOR_PROTEGIDA := Color("9cc6f2")         # la cupula de escudo
-const COLOR_PROTEGIDA_FILO := Color("17202c")
+const Fortaleza := preload("res://src/combate/fx_fortaleza.gd")
 const COLOR_DISPARO := Color(0.45, 0.8, 1.0)
 const COLOR_CARTA := Color(0.75, 0.55, 1.0)
 # La manada: los zarpazos de cada lobo, segun cuantos lobos tiene su bando
@@ -206,8 +206,9 @@ func montar(c: Combate) -> void:
 	t.pieza_retirada.connect(_al_retirar)
 	t.pieza_puesta.connect(_al_poner)
 	c.coronada.connect(_al_coronar)
-	c.cambiada.connect(_al_coronar)
+	c.cambiada.connect(_al_coronar.bind(false))
 	c.estado_cambiado.connect(_repintar)
+	c.rey_actua.connect(_al_proteger)
 	c.accion_hecha.connect(func(_d: Vector2i, _o: Vector2i, _t: String) -> void: _deseleccionar())
 	c.jugada_hecha.connect(_tras_jugada)
 	c.turno_cambiado.connect(func(_n: int, _b: String) -> void: cancelar_seleccion())
@@ -310,6 +311,17 @@ func objetivos_carta() -> Array[Vector2i]:
 	return _objetivos_carta
 
 
+func objetivo_hacha(c: Vector2i) -> bool:
+	return seleccion != SIN_CASILLA and _acciones.get(c, "") == Reyes.GOLPE \
+		and combate.tablero.pieza_en(seleccion) != null and combate.tablero.pieza_en(seleccion).es_rey()
+
+
+func usar_hacha(c: Vector2i) -> bool:
+	if not objetivo_hacha(c) or combate.acabado or combate.turno.bando not in bandos_humanos:
+		return false
+	return combate.hacer_accion(seleccion, c)
+
+
 # Lo que hace un clic en esa casilla. Publico para las pruebas.
 func pulsar(c: Vector2i) -> void:
 	if combate == null or combate.acabado:
@@ -353,6 +365,9 @@ func pulsar(c: Vector2i) -> void:
 		seguir_cadena()
 		return
 	if seleccion != SIN_CASILLA and _acciones.has(c) and _marioneta == SIN_CASILLA:
+		if objetivo_hacha(c):
+			negar(c)
+			return
 		if _acciones[c] == Habilidades.HILOS:
 			# primer clic: la marioneta; el segundo, a donde va
 			_marioneta = c
@@ -462,6 +477,10 @@ func _unhandled_input(e: InputEvent) -> void:
 	if b == null or not b.pressed:
 		return
 	if b.button_index == MOUSE_BUTTON_RIGHT:
+		var local := get_global_transform_with_canvas().affine_inverse() * b.position
+		if usar_hacha(casilla_en(local)):
+			get_viewport().set_input_as_handled()
+			return
 		_deseleccionar()
 		if despliegue >= 0:
 			preparar_despliegue(-1)
@@ -613,7 +632,7 @@ func _dibujar_marcas() -> void:
 			if p.tipo == "lobo":
 				_zarpazos(lienzo, origen(c) + Vector2(5, LADO - 4), manada)
 			if p.protegida:
-				_burbuja(lienzo, _centro_de(c))
+				Fortaleza.escudo(lienzo, _centro_de(c) + Fortaleza.SELLO, 1.0)
 			# marcas de las cartas: pieza de oro, recompensa, inmune
 			if p.de_oro:
 				lienzo.draw_circle(origen(c) + Vector2(10, 10), 6.0, COLOR_ORO)
@@ -637,6 +656,9 @@ func _dibujar_marcas() -> void:
 		var centro: Vector2 = _centro_de(c)
 		match _acciones[c]:
 			Habilidades.EJECUTAR, Reyes.GOLPE:
+				if objetivo_hacha(c):
+					Hacha.dibujar(lienzo, centro + Vector2(17, -16), 0.72, 0.9)
+					continue
 				lienzo.draw_line(centro + Vector2(-14, -14), centro + Vector2(14, 14), COLOR_EJECUTAR, 4.0)
 				lienzo.draw_line(centro + Vector2(14, -14), centro + Vector2(-14, 14), COLOR_EJECUTAR, 4.0)
 			Reyes.DISPARO:
@@ -657,26 +679,12 @@ func _zarpazos(lienzo: Node2D, base: Vector2, lobos: int) -> void:
 		lienzo.draw_line(a, b, COLOR_ZARPAZO[nivel] if i < nivel else ZARPAZO_APAGADO, 2.2)
 
 
-# Escudito de la pieza protegida.
-# Protegida (no se puede comer): una cupula de cristal azul que la envuelve,
-# con su brillo arriba a la izquierda y un escudo sobre el borde, arriba a
-# la derecha.
-func _burbuja(lienzo: Node2D, centro: Vector2) -> void:
-	var r: float = LADO * 0.43
-	var c: Vector2 = centro + Vector2(0, LADO * 0.04)
-	lienzo.draw_circle(c, r, Color(COLOR_PROTEGIDA, 0.16))
-	lienzo.draw_arc(c, r, 0.0, TAU, 40, Color(COLOR_PROTEGIDA_FILO, 0.5), 4.0)
-	lienzo.draw_arc(c, r, 0.0, TAU, 40, Color(COLOR_PROTEGIDA, 0.95), 2.0)
-	lienzo.draw_arc(c, r * 0.80, PI * 1.08, PI * 1.42, 10, Color(1, 1, 1, 0.55), 2.0)
-	var lado: float = LADO * 0.26
-	var e: Vector2 = c + Vector2(r * 0.72, -r * 0.72)
-	for capa: int in 2:
-		var k: float = 1.3 if capa == 0 else 1.0
-		lienzo.draw_colored_polygon(PackedVector2Array([
-			e + Vector2(-0.5, -0.55) * lado * k, e + Vector2(0.5, -0.55) * lado * k,
-			e + Vector2(0.5, 0.05) * lado * k, e + Vector2(0.0, 0.62) * lado * k,
-			e + Vector2(-0.5, 0.05) * lado * k]), COLOR_PROTEGIDA_FILO if capa == 0 else COLOR_PROTEGIDA)
-	lienzo.draw_rect(Rect2(e + Vector2(-1, -lado * 0.38), Vector2(2, lado * 0.75)), COLOR_PROTEGIDA_FILO)
+func _al_proteger(bando: String, casilla: Vector2i) -> void:
+	if combate.tablero.pasiva(bando) != "proteger_aleatoria" or oculta(casilla):
+		return
+	var sello := Fortaleza.new()
+	capa_fx.add_child(sello)
+	sello.formar(_centro_de(casilla))
 
 
 func _centro_de(c: Vector2i) -> Vector2:
@@ -1027,10 +1035,14 @@ func _al_poner(c: Vector2i, p: Pieza) -> void:
 	queue_redraw()
 
 
-func _al_coronar(c: Vector2i, p: Pieza) -> void:
-	Fx.anillo(capa_fx, _centro_de(c), COLOR_ORO, 48.0, 5.0, 0.6)
-	Fx.estallido(capa_fx, _centro_de(c), COLOR_ORO, 22, 170.0)
-	Fx.destello(capa_fx, Rect2(origen(c), Vector2(LADO, LADO)), Color(COLOR_ORO, 0.55))
+func _al_coronar(c: Vector2i, p: Pieza, coronacion: bool = true) -> void:
+	# Las cartas ya presentan sus cambios con su propio color y tiempo.
+	if coronacion and not oculta(c):
+		Fx.anillo(capa_fx, _centro_de(c), COLOR_ORO, 48.0, 5.0, 0.6)
+		Fx.estallido(capa_fx, _centro_de(c), COLOR_ORO, 22, 170.0)
+		Fx.destello(capa_fx, Rect2(origen(c), Vector2(LADO, LADO)), Color(COLOR_ORO, 0.55))
+	elif not oculta(c):
+		Fx.estallido(capa_fx, _centro_de(c), COLOR_ORO, 6, 65.0)
 	var s: Sprite2D = sprite_en(c)
 	if s != null:
 		s.texture = _textura_vista(p)

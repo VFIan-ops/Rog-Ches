@@ -233,6 +233,36 @@ func prueba_gelu_y_toxicum_no_tocan_lo_tuyo() -> String:
 	return "bien" if toxicas.size() == Gambits.TOXICUM_CASILLAS else "no se marcan las casillas vacías"
 
 
+func prueba_gelu_inmoviliza_durante_el_turno_rival() -> String:
+	var t := _tablero()
+	# Solo cuatro casillas elegibles, para no depender de una semilla.
+	var sitio := Vector2i(1, 1)
+	var torre := t.colocar(sitio, "torre", N)
+	var inmune := t.colocar(Vector2i(2, 1), "peon", N)
+	inmune.inmune = true
+	for y: int in 8:
+		for x: int in 8:
+			var q := Vector2i(x, y)
+			if not t.hay_pieza(q) and q not in [Vector2i(1, 2), Vector2i(2, 2)]:
+				t.bloquear(q)
+	var c := Combate.new(t)
+	c.poner_gambits(B, ["gelu"])
+	var vistas: Array[int] = []
+	c.gambit_salta.connect(func(id: String, _b: String, casillas: Array[Vector2i]) -> void:
+		if id == "gelu" and sitio in casillas:
+			vistas.append(torre.congelada))
+	for i: int in 3:
+		Gambits.al_empezar_turno(c, B)
+	if vistas != [1] or inmune.congelada != 0:
+		return "Gelu debe mostrar la congelación y respetar la inmunidad"
+	Habilidades.al_acabar_turno(c, B)
+	c.turno.bando = N
+	if Habilidades.puede_actuar(c, torre):
+		return "la torre helada puede actuar"
+	Habilidades.al_acabar_turno(c, N)
+	return "bien" if Habilidades.puede_actuar(c, torre) else "la torre sigue helada"
+
+
 func prueba_turbatio_baraja_al_rival() -> String:
 	var t := _tablero()
 	var antes: Array[String] = []

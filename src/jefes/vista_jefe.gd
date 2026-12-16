@@ -110,7 +110,7 @@ func _ejercito() -> void:
 	var gambits: Array[Control] = []
 	for g: String in jefe["gambits"]:
 		var def: GambitDef = Catalogo.gambit(g)
-		gambits.append(ArteRun.icono(Arte.gambit(g), Vector2(48, 60), "%s\n%s" % [def.nombre.to_upper(), tr(def.descripcion)]))
+		gambits.append(ArteRun.icono(Arte.gambit(g), Vector2(48, 60), "%s\n%s" % [TranslationServer.translate(def.nombre).to_upper(), tr(def.descripcion)]))
 	_bloque("Gambits", 320, gambits)
 	var suyo := ArteRun.icono(Encrucijada.textura_rey(rey.id, Bando.BLANCAS), Vector2(44, 64), tr("SU REY"))
 	var medallas := Ui.medallas(int((jefe["recompensa"] as Dictionary).get("medallas", 0)), 26)

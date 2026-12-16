@@ -16,11 +16,12 @@ signal sorteo_lanzado(duracion: float)
 #     se cura              chispas blancas
 #     desaparece           se deshace en chispas
 #  Las casillas que pide la carta se marcan al lanzarla. Si no cambia
-#  ninguna pieza (una carta de efecto: Super Turno, Buen Regateador...), una
-#  onda recorre el tablero desde el centro y laten las piezas de quien la
-#  usa. Lo escondido por la niebla no se ensena.
+#  ninguna pieza, el motivo se dibuja sobre el rey o las unidades que
+#  reciben la habilidad. Lo escondido por la niebla no se enseña.
 # =========================================================
 
+const Ascenso := preload("res://src/combate/fx_ascenso.gd")
+const Hechizo := preload("res://src/combate/fx_hechizo.gd")
 const COLOR_CLASE := {
 	"movimiento": Color("7cc4ff"), "economia": Color("ffd166"), "potenciador": Color("ff8a4c"),
 	"proteccion": Color("8fe08a"), "tablero": Color("c58bff"),
@@ -42,6 +43,7 @@ var vista: TableroVista
 var _antes: Dictionary = {}          # Pieza -> {casilla, tipo, estados...}
 var _objetivos: Array[Vector2i] = []
 var _sorteo: FxSorteoCarta
+var _oro_antes: int
 
 
 func montar(c: Combate, v: TableroVista) -> void:
@@ -64,13 +66,14 @@ func _al_sortear(bando: String, id: String, resultado: int, texto: String, casil
 	fx.position = centro
 	if combate.tablero.dentro(casilla) and not vista.oculta(casilla):
 		fx.position = _centro(casilla) - Vector2(0, 25)
-		fx.rotulo_en(Vector2(centro.x - fx.position.x, -39.0 if casilla.y > 0 else 37.0))
+		fx.rotulo_en(Vector2(centro.x - fx.position.x, -61.0 if casilla.y > 0 else 64.0))
 	_sorteo = fx
 	vista.capa_fx.add_child(fx, true)
 	sorteo_lanzado.emit(fx.tiempo_restante())
 
 
-func _al_ir_a_usar(_bando: String, _id: String, objetivos: Array[Vector2i]) -> void:
+func _al_ir_a_usar(bando: String, _id: String, objetivos: Array[Vector2i]) -> void:
+	_oro_antes = combate.economia.oro[bando]
 	_antes = _foto()
 	_objetivos = objetivos
 
@@ -97,11 +100,8 @@ func _al_usar(bando: String, id: String) -> void:
 	var color: Color = COLOR_CLASE[EfectosActivos.clase(def)]
 	var con_sorteo: bool = is_instance_valid(_sorteo) and _sorteo.carta == id
 	var revelar: float = _sorteo.tiempo_hasta_revelar() if con_sorteo else 0.0
-	for o: Vector2i in _objetivos:
-		if not vista.oculta(o):
-			Fx.destello(vista.capa_fx, Rect2(vista.origen(o), Vector2.ONE * TableroVista.LADO), Color(color, 0.5), 0.5)
-			Fx.anillo(vista.capa_fx, _centro(o), color, 44.0, 5.0, 0.55)
 	var despues: Dictionary = _foto()
+	var cambios: Dictionary[Vector2i, Vector2i] = {}
 	var paso: int = 0
 	for p: Pieza in despues:
 		var d: Dictionary = despues[p]
@@ -110,19 +110,29 @@ func _al_usar(bando: String, id: String) -> void:
 			continue
 		var hechos: Array[Callable] = _cambios(p, d, color)
 		if not hechos.is_empty():
+			cambios[c] = _antes[p]["casilla"] if _antes.has(p) else c
 			var demora: float = revelar + paso * CASCADA
 			if id == "refuerzos_inesperados" and not _antes.has(p):
 				_recibir_refuerzo(c, demora)
-			_luego(demora, hechos)
+			if con_sorteo or id in ["evolucion", "impulso_tactico"]:
+				_luego(demora, hechos)
 			paso += 1
 	for p: Pieza in _antes:
 		if not despues.has(p):
 			var c2: Vector2i = _antes[p]["casilla"]
 			if not vista.oculta(c2):
-				_luego(revelar + paso * CASCADA, [_deshacer.bind(c2, color)])
+				cambios[c2] = c2
+				if con_sorteo:
+					_luego(revelar + paso * CASCADA, [_deshacer.bind(c2, color)])
 				paso += 1
-	if paso == 0 and not con_sorteo:
-		_onda(bando, color)
+	if id == "impulso_tactico":
+		for q: Vector2i in combate.tablero.casillas_de(bando):
+			if not vista.oculta(q) and not combate.jugadas(q).is_empty():
+				var flechas := Ascenso.new()
+				vista.capa_fx.add_child(flechas)
+				flechas.iniciar(_centro(q), true, Bando.adelante(bando).y)
+	elif not con_sorteo and id != "evolucion":
+		_representar(bando, id, cambios)
 	_antes = {}
 	_objetivos = []
 
@@ -205,6 +215,9 @@ func _saltar(desde: Vector2i, hasta: Vector2i, color: Color) -> void:
 
 
 func _transformar(c: Vector2i) -> void:
+	var corona := Ascenso.new()
+	vista.capa_fx.add_child(corona)
+	corona.iniciar(_centro(c), false)
 	var oro: Color = ESTADOS["de_oro"]
 	Fx.anillo(vista.capa_fx, _centro(c), oro, 40.0, 5.0, 0.55)
 	Fx.estallido(vista.capa_fx, _centro(c), oro, 16, 140.0)
@@ -236,12 +249,57 @@ func _deshacer(c: Vector2i, color: Color) -> void:
 	Fx.destello(vista.capa_fx, Rect2(vista.origen(c), Vector2.ONE * TableroVista.LADO), Color(color, 0.5), 0.4)
 
 
-# Una carta de efecto: onda desde el centro del tablero y laten las piezas
-# de quien la usa.
-func _onda(bando: String, color: Color) -> void:
-	var lado: Vector2 = Vector2(combate.tablero.ancho, combate.tablero.alto) * TableroVista.LADO
-	Fx.anillo(vista.capa_fx, lado / 2.0, color, lado.length() / 2.0, 8.0, 0.8)
-	Fx.anillo(vista.capa_fx, lado / 2.0, Color(color, 0.6), lado.length() / 3.0, 4.0, 0.6)
-	for c: Vector2i in combate.tablero.casillas_de(bando):
-		if not vista.oculta(c):
-			vista.latir(c)
+# Los cambios reales tienen prioridad sobre la selección. Los efectos de
+# duración se anuncian al recibirlos, sin anticipar bajas ni premios futuros.
+func _representar(bando: String, id: String, cambios: Dictionary[Vector2i, Vector2i]) -> void:
+	var tablero := combate.tablero
+	var rival := Bando.contrario(bando)
+	var ficha: Array = Hechizo.Motivos.CARTAS[id]
+	var destino: String = ficha[2]
+	var sitios: Array[Vector2i] = []
+	match destino:
+		"cambio":
+			sitios.assign(cambios.keys())
+			if sitios.is_empty():
+				sitios.assign(_objetivos)
+		"propio":
+			sitios.append(tablero.rey_de(bando))
+		"rival":
+			sitios.append(tablero.rey_de(rival))
+		"ambos":
+			sitios.append(tablero.rey_de(bando))
+			sitios.append(tablero.rey_de(rival))
+		"ultima":
+			var ultima: Pieza = combate.ultima_movida.get(rival)
+			if ultima != null:
+				sitios.append(tablero.casilla_de(ultima))
+		"fila":
+			if not _objetivos.is_empty():
+				for x: int in tablero.ancho:
+					sitios.append(Vector2i(x, _objetivos[0].y))
+		_:
+			for q: Vector2i in tablero.casillas_de(bando):
+				var p := tablero.pieza_en(q)
+				if p.es_objeto():
+					continue
+				if destino == "aliados" or destino == p.tipo \
+						or (destino == "caballos" and Turno.es_caballo(p.tipo)) \
+						or (destino == "comun" and Turno.es_comun(p.tipo)):
+					sitios.append(q)
+	if sitios.is_empty():
+		sitios.append(tablero.rey_de(rival if id == "fallo_critico" else bando))
+	var diferencia: int = combate.economia.oro[bando] - _oro_antes
+	var paso := 0
+	for q: Vector2i in sitios:
+		if not tablero.dentro(q) or vista.oculta(q):
+			continue
+		var desde: Vector2i = cambios.get(q, q)
+		if id == "tiron_de_cadena" and not _objetivos.is_empty():
+			desde = _objetivos[0]
+		if vista.oculta(desde):
+			desde = q
+		var efecto := Hechizo.new()
+		vista.capa_fx.add_child(efecto)
+		efecto.iniciar(id, _centro(q), _centro(desde), Bando.adelante(bando).y,
+			diferencia if paso == 0 else 0, sitios.size() > 2, minf(paso * 0.045, 0.33))
+		paso += 1

@@ -188,7 +188,7 @@ func _texto_movimientos(t: Turno, humano: bool, mio: String) -> String:
 # Solo te queda el movimiento de infanteria: el turno espera a una comun.
 func _espera_infanteria(t: Turno, humano: bool) -> bool:
 	return humano and not combate.acabado and t.infanteria_libre \
-		and t.normales + t.extras + t.extras_caballo == 0
+		and t.normales + t.extras + t.extras_caballo == 0 and combate.puede_mover_infanteria()
 
 
 # "Piezas 1/2": la cuenta, en rojo si ya llega al limite.

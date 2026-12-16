@@ -127,7 +127,12 @@ func _ready() -> void:
 		inventario.soltar()
 		tablero.cancelar_seleccion()
 		carta_grande.cerrar_carta())
-	tablero.pieza_seleccionada.connect(func(_c: Vector2i) -> void: Sonido.efecto("seleccionar"))
+	tablero.pieza_seleccionada.connect(func(_c: Vector2i) -> void:
+		Sonido.efecto("seleccionar")
+		for objetivo: Vector2i in tablero.objetivos(Reyes.GOLPE):
+			if tablero.objetivo_hacha(objetivo):
+				hud.mensaje("Izquierdo: mover · Derecho: hacha", 2.4)
+				break)
 	tablero.pieza_quieta.connect(func(_c: Vector2i, motivo: String) -> void: _avisar_error(motivo))
 	tablero.despliegue_cancelado.connect(func() -> void: inventario.soltar())
 	_conectar_ficha()
@@ -379,7 +384,7 @@ func _opcion_rey(col: VBoxContainer, titulo: String, actual: String) -> OptionBu
 	var ids: Array = ids_de_reyes()
 	var nombres: Array = []
 	for id: String in ids:
-		nombres.append(Catalogo.rey(id).nombre.to_upper())
+		nombres.append(TranslationServer.translate(Catalogo.rey(id).nombre).to_upper())
 	var o: OptionButton = _desplegable(col, titulo, ids, nombres, actual)
 	for i: int in ids.size():
 		var def: ReyDef = Catalogo.rey(ids[i])
@@ -409,7 +414,23 @@ func _desplegable(col: VBoxContainer, titulo: String, ids: Array, nombres: Array
 		if ids[i] == actual:
 			o.select(i)
 	col.add_child(o)
+	o.item_selected.connect(_ajustar_nombre.bind(o))
+	o.resized.connect(func() -> void: _ajustar_nombre(o.selected, o))
+	_ajustar_nombre(o.selected, o)
 	return o
+
+
+# Los nombres compuestos pueden ocupar todo el ancho sin un espacio para cortar.
+func _ajustar_nombre(indice: int, boton: OptionButton) -> void:
+	if indice < 0 or boton.size.x <= 0:
+		return
+	var fuente := boton.get_theme_font("font")
+	var disponible := boton.size.x - 26.0
+	var puntos := 13
+	for palabra: String in boton.get_item_text(indice).split(" "):
+		while puntos > 9 and fuente.get_string_size(palabra, HORIZONTAL_ALIGNMENT_LEFT, -1, puntos).x > disponible:
+			puntos -= 1
+	boton.add_theme_font_size_override("font_size", puntos)
 
 
 # Elige un rey por su id (lo mismo que tocar el desplegable).
@@ -603,7 +624,7 @@ func _presentar() -> void:
 		# fuera de la run, lo que ha anulado el Vidente va en el mismo mensaje
 		for b: String in [Bando.BLANCAS, Bando.NEGRAS]:
 			for g: String in combate.gambits_anulados[b]:
-				lineas.append(tr("EL VIDENTE ANULA %s") % Catalogo.gambit(g).nombre.to_upper())
+				lineas.append(tr("EL VIDENTE ANULA %s") % TranslationServer.translate(Catalogo.gambit(g).nombre).to_upper())
 	if lineas.is_empty():
 		return
 	if gambits_activos == null:
@@ -699,9 +720,7 @@ func _conectar_sonidos() -> void:
 		Sonido.efecto("desplegar", def.rareza if def != null else Rareza.COMUN))
 	combate.coronada.connect(func(_c: Vector2i, _p: Pieza) -> void: Sonido.efecto("coronar"))
 	combate.carta_usada.connect(func(_b: String, id: String) -> void:
-		var def: CartaDef = Catalogo.carta(id)
-		var r: String = def.rareza if def != null else Rareza.COMUN
-		Sonido.efecto("carta", "" if r == Rareza.COMUN else r))
+		Sonido.efecto("hechizo", id))
 	combate.tormenta.anillo_caido.connect(func(_a: int, _cs: Array[Vector2i]) -> void: Sonido.efecto("tormenta"))
 	combate.rey_actua.connect(_sonar_rey)
 	combate.erupcion.connect(func(_cs: Array[Vector2i]) -> void: Sonido.efecto("meteorito"))

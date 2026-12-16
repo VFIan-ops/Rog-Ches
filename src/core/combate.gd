@@ -380,10 +380,23 @@ func _despues_de_jugar(quien: String) -> void:
 		terminar_turno()
 
 
+# El HUD y el cierre de turno deben respetar despliegue, bloqueo y cartas.
+func puede_mover_infanteria() -> bool:
+	if acabado or not turno.infanteria_libre:
+		return false
+	for c: Vector2i in tablero.casillas_de(turno.bando):
+		if Turno.es_comun(tablero.pieza_en(c).tipo) and not jugadas(c).is_empty():
+			return true
+	return false
+
+
 # Lo de Turno.queda_algo_util mas las acciones de habilidad (un grillete sin
 # presa no tiene jugadas, pero puede encadenar).
 func queda_algo_util() -> bool:
-	if activo(turno.bando, "asalto_coordinado"):
+	if turno.normales + turno.extras + turno.extras_caballo == 0:
+		if puede_mover_infanteria():
+			return true
+	elif activo(turno.bando, "asalto_coordinado"):
 		# Con Asalto la que ya movio no repite: hay que mirar pieza a pieza.
 		for c: Vector2i in tablero.casillas_de(turno.bando):
 			if not jugadas(c).is_empty():

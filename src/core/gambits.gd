@@ -67,7 +67,7 @@ static func al_empezar_partida(c: Combate) -> void:
 			continue
 		var g: String = suyos.pop_at(c.azar.randi_range(0, suyos.size() - 1))
 		(c.gambits_anulados[rival] as Array).append(g)
-		c.aviso.emit(TranslationServer.translate("EL VIDENTE ANULA %s") % Catalogo.gambit(g).nombre.to_upper(), b)
+		c.aviso.emit(TranslationServer.translate("EL VIDENTE ANULA %s") % TranslationServer.translate(Catalogo.gambit(g).nombre).to_upper(), b)
 
 
 # Turnos propios que faltan para que salte uno periodico (-1 si no lo es).
@@ -98,12 +98,13 @@ static func al_empezar_turno(c: Combate, bando: String) -> void:
 			"gelu":
 				var n: int = 0
 				var frias: Array[Vector2i] = _casillas_al_azar(c, bando, GELU_CASILLAS)
-				c.gambit_salta.emit(id, bando, frias)
 				for q: Vector2i in frias:
 					var v: Pieza = t.pieza_en(q)
 					if v != null and not v.inmune:
 						v.congelada = maxi(v.congelada, 1)
 						n += 1
+				# Al recibir la señal la vista ya puede distinguir las piezas del suelo.
+				c.gambit_salta.emit(id, bando, frias)
 				c.aviso.emit(Reyes.tr_fmt("GELU: %d CONGELADAS", n), bando)
 			"toxicum":
 				var envenenadas: int = 0
