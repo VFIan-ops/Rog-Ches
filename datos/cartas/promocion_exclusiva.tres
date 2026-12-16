@@ -10,3 +10,4 @@ rareza = "epica"
 duracion = "Permanente"
 texto = "Tus peones que lleguen al final se convierten en arcontes en vez de reinas."
 etiquetas = PackedStringArray("modificador", "peon")
+requiere_piezas = PackedStringArray("peon")

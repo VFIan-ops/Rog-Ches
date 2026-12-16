@@ -10,3 +10,4 @@ rareza = "rara"
 duracion = "Este turno"
 texto = "Este turno, tus alfiles atraviesan piezas."
 etiquetas = PackedStringArray("movimiento", "alfil")
+requiere_piezas = PackedStringArray("alfil")

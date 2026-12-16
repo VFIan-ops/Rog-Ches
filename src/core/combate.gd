@@ -3,8 +3,7 @@ extends RefCounted
 
 # =========================================================
 #  COMBATE: junta tablero, turno y tormenta y aplica las reglas de la partida.
-#  Es lo que la escena de combate (fase 4) y la IA (fase 5) usaran. No sabe
-#  nada de nodos: todo lo visible sale por senales.
+#  La escena y la IA comparten estas reglas. La vista escucha las senales.
 #
 #  Fin de partida:
 #  - Rey capturado o tragado por la tormenta: pierde ese bando. Los dos: tablas.
@@ -28,6 +27,7 @@ signal desplegada(casilla: Vector2i, pieza: Pieza)
 @warning_ignore("unused_signal")
 signal cambiada(casilla: Vector2i, pieza: Pieza)       # aprendiz que asciende
 signal estado_cambiado                                  # veneno, hielo, cadenas, hilos
+signal onda_helada(centro: Vector2i, casillas: Array[Vector2i])
 signal accion_hecha(desde: Vector2i, objetivo: Vector2i, tipo: String)
 signal accion_por_hacer(desde: Vector2i, objetivo: Vector2i, tipo: String)   # aun sin hacer: para animarla
 # Lo que ha hecho una habilidad y no tiene senal propia: congela, envenena,
@@ -138,7 +138,7 @@ func _init(p_tablero: TableroEstado, p_turno: Turno = null) -> void:
 	tablero = p_tablero
 	turno = p_turno if p_turno != null else Turno.new()
 	azar.randomize()
-	tablero.pieza_capturada.connect(_al_perder_pieza)   # metodo, no lambda: una lambda con self haria un ciclo
+	tablero.pieza_capturada.connect(_al_perder_pieza.unbind(2))   # un metodo evita un ciclo con self
 	for b: String in reyes:
 		if not tablero.mov_rey.has(b):
 			tablero.poner_rey(b, Catalogo.rey(reyes[b]))

@@ -2,9 +2,8 @@ class_name BotonColeccion
 extends Button
 
 # =========================================================
-#  LA COLECCION, A MANO EN CUALQUIER PANTALLA: un boton con su icono que la
-#  abre encima de lo que haya. Mientras, el juego queda en pausa; al
-#  cerrarla (la flecha o Esc) se sigue justo donde se estaba.
+#  El libro abre la Coleccion sobre la Encrucijada. Al cerrarla se
+#  restaura la pausa que habia y se vuelve a la misma pantalla.
 # =========================================================
 
 const COLECCION := "res://src/menus/coleccion.tscn"
@@ -12,24 +11,19 @@ const CAPA := 12
 
 var _capa: CanvasLayer = null
 var run: EstadoRun
+var edita_equipo: bool = false
 var _estaba_en_pausa: bool
 
 
-# 'margen': lo que se aparta el icono del borde. Con placa, la oscura de
-# doble filo; sin ella, el icono solo.
-func _init(caja: Rect2, margen: float, con_placa: bool = true) -> void:
+func _init(caja: Rect2, margen: float) -> void:
 	name = "AbrirColeccion"
 	focus_mode = Control.FOCUS_NONE
 	tooltip_text = "COLECCIÓN"
-	if con_placa:
-		ArteCombate.boton_placa(self, caja.size.y)
-	else:
-		for e: String in ["normal", "hover", "pressed", "hover_pressed", "disabled"]:
-			add_theme_stylebox_override(e, StyleBoxEmpty.new())
+	ArteCombate.boton_placa(self, caja.size.y)
 	position = caja.position
 	size = caja.size
 	var libro := ArteColeccion.icono(ArteColeccion.LIBRO, Rect2(Vector2.ZERO, caja.size).grow(-margen))
-	libro.name = "Libro"
+	libro.name = "Icono"
 	add_child(libro)
 	mouse_entered.connect(func() -> void:
 		modulate = Ui.BRILLO
@@ -45,6 +39,7 @@ func abrir() -> void:
 	var coleccion: Coleccion = (load(COLECCION) as PackedScene).instantiate()
 	coleccion.encima = true
 	coleccion.run = run
+	coleccion.edita_equipo = edita_equipo
 	coleccion.cerrada.connect(cerrar)
 	_capa = CanvasLayer.new()
 	_capa.name = "ColeccionEncima"

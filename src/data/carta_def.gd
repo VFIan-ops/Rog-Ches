@@ -13,6 +13,19 @@ extends Resource
 @export_multiline var texto: String = ""
 ## Temas de sobre (los tematicos pesan x3 las de su tema)
 @export var etiquetas: PackedStringArray = []
+## Una de estas piezas debe estar disponible en el equipo para que salga en una run.
+@export var requiere_piezas: PackedStringArray = []
+
+
+func encaja_en_equipo(piezas: Array[String], rey: String) -> bool:
+	if requiere_piezas.is_empty() or piezas.is_empty():
+		return true
+	if id == "rosas_con_espinas" and rey == "enjambre" and "arana" in piezas:
+		return true
+	for tipo: String in requiere_piezas:
+		if tipo in piezas:
+			return true
+	return false
 
 ## Es la version mejorada por un rey (de_rey); solo en memoria.
 var mejorada: bool = false

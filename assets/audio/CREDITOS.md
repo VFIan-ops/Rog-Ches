@@ -1,13 +1,19 @@
 # Créditos de sonido
 
-Los efectos están en `sfx/`, en OGG mono. Se llaman como lo que hacen: el
+Los efectos están en `sfx/`, en OGG o WAV. Se llaman como lo que hacen: el
 juego pide `Sonido.efecto("mover")`. `nombre_1`, `nombre_2`... = se elige uno
 al azar; `nombre_rara` = la variante de esa rareza.
 
-## Sonidos de terceros
+## Efectos de sonido de VFIAN
 
-Todos con licencia libre: CC0 (freesound.org) o la licencia de contenido de
-Pixabay. Ninguna obliga a acreditar, pero se apuntan igual.
+Los 25 archivos con el prefijo "vfian_" corresponden a los efectos de movimiento,
+jaque, compra, despliegue, cartas, guía, misión, moneda y dado. El índice de audio
+usa el nombre de la acción sin el prefijo.
+
+## Sonidos de terceros con fuente identificada
+
+La tabla recoge las referencias de Freesound y Pixabay. Las mezclas de
+gambits tienen su propio apartado.
 
 | Fichero(s) | Sonido original | Autor | Licencia | Enlace |
 |---|---|---|---|---|
@@ -31,8 +37,27 @@ Pixabay. Ninguna obliga a acreditar, pero se apuntan igual.
 | cerrojo | MetalImpactAgainstRock03 | falcospizaetus | CC0 | https://freesound.org/people/falcospizaetus/packs/27632/ |
 | desplegar_mapa | mezcla de shakingpapers01 (falcospizaetus) y flipCard (Splashdust) | falcospizaetus y Splashdust | CC0 | https://freesound.org/people/falcospizaetus/ y https://freesound.org/people/Splashdust/ |
 | susurro | Ghost Whisper | DRAGON-STUDIO | Pixabay | https://pixabay.com/sound-effects/film-special-effects-ghost-whisper-351569/ |
+| gambit_gelu | Winter Wind | DRAGON-STUDIO | Pixabay | https://pixabay.com/sound-effects/technology-winter-wind-402331/ |
+| gambit_instabilis_1, _2 | Glitch Effect 1 / TV Static | DRAGON-STUDIO | Pixabay | https://pixabay.com/sound-effects/film-special-effects-glitch-effect-1-397982/ |
+| gambit_exitum | pack «Game Sounds» | NearTheAtmoshphere | CC0 | https://freesound.org/people/NearTheAtmoshphere/packs/38106/ |
 
 Sonidos propios del juego: `tambor_horda`, `galope` y `latigazo`.
+
+### Mezclas de gambits
+
+Edición y mezcla de los siguientes efectos de RogChess por **VFIAN**.
+
+- gambit_alianza.wav
+- gambit_bloqueo.wav
+- gambit_consagracion.wav
+- gambit_corona.wav
+- gambit_descarga.wav
+- gambit_devorar.wav
+- gambit_dispersion.wav
+- gambit_duelo.wav
+- gambit_recompensa.wav
+- gambit_renacer.wav
+- gambit_reunion.wav
 
 ## Música
 

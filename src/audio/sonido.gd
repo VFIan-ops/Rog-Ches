@@ -72,7 +72,8 @@ static func montar_indice(dir: String) -> Dictionary:
 	for f: String in ResourceLoader.list_directory(dir):
 		if not f.ends_with(".ogg") and not f.ends_with(".wav"):
 			continue
-		var base: String = f.get_basename()
+		# La firma se queda en el archivo. Las acciones se piden por nombre.
+		var base: String = f.get_basename().trim_prefix("vfian_")
 		var partes: PackedStringArray = base.rsplit("_", true, 1)
 		if partes.size() == 2 and partes[1].is_valid_int():
 			base = partes[0]

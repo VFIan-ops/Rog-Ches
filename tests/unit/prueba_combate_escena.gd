@@ -314,7 +314,7 @@ func prueba_carta_con_objetivo_desde_la_pantalla() -> String:
 func prueba_comprar_sobre_desde_la_tienda() -> String:
 	var esc: Node = _montar()
 	var c: Combate = esc.get("combate")
-	c.economia.oro[Bando.BLANCAS] = 100
+	c.economia.oro[Bando.BLANCAS] = c.tienda.precio_sobre(0)
 	var fila: Node = esc.get_node("HUD/Tienda").find_child("Sobres", true, false)
 	(fila.get_child(0) as Button).pressed.emit()
 	var n: int = c.economia.cartas[Bando.BLANCAS].size()
@@ -322,6 +322,36 @@ func prueba_comprar_sobre_desde_la_tienda() -> String:
 	var dibujo: bool = ranura.textura != null and ranura.modo == "lamina"
 	esc.free()
 	return "bien" if n >= 2 and dibujo else "cartas %d, el primer hueco sin dibujo" % n
+
+
+func prueba_pacto_oscuro_devuelve_el_turno_al_jugador() -> String:
+	var esc: Node = _montar()
+	esc.rival_al_azar = true
+	esc.nueva_partida(Montajes.inicio())
+	var c: Combate = esc.combate
+	c.azar.seed = 7
+	c.economia.oro[Bando.NEGRAS] = 0
+	c.economia.ingreso[Bando.NEGRAS] = 0
+	var turnos: Array[String] = []
+	c.turno_cambiado.connect(func(ronda: int, bando: String) -> void:
+		turnos.append("%s%d" % [bando, ronda]))
+	c.economia.guardar_carta(Bando.BLANCAS, "pacto_oscuro")
+	if not c.usar_carta(0):
+		esc.free()
+		return "no se puede usar Pacto Oscuro"
+	c.terminar_turno()
+	var esperas: Array[Timer] = esc.get("_esperas")
+	# Cada turno de la IA espera una vez antes de preparar y otra antes
+	# de mover su rey. Una espera de mas indica que dos IA siguen a la vez.
+	for i: int in 4:
+		if esperas.size() != 1:
+			var cantidad: int = esperas.size()
+			esc.free()
+			return "hay %d esperas de la IA tras %s" % [cantidad, str(turnos)]
+		esperas[0].timeout.emit()
+	var devolvio_el_turno: bool = turnos == ["negras1", "negras2", "blancas3"] and esperas.is_empty()
+	esc.free()
+	return "bien" if devolvio_el_turno else "turnos despues de Pacto Oscuro: %s" % str(turnos)
 
 
 # Tu sobre se abre en grande: espera el corte, lo partes, salen sus cartas
@@ -356,9 +386,9 @@ func prueba_el_sobre_se_abre_en_grande() -> String:
 	var funda: TextureRect = ap.get_node("Funda")
 	var mat := funda.material as ShaderMaterial
 	var punto: Vector2 = mat.get_shader_parameter("punto")
-	if punto.y <= 0.15 or not ap.has_node("CartasEnLaFunda") or ap.mesa.visible:
+	if punto.y <= 0.15 or ap.mesa.visible:
 		esc.free()
-		return "las cartas deben asomar desde la costura antes de llegar a la mesa"
+		return "el filo no coincide con la costura antes de mostrar las cartas"
 	ap.call("_sacar_cartas")
 	var cartas: int = (ap.mesa.get("_cartas") as Array).size()
 	ap.mesa.lista = true
@@ -449,21 +479,100 @@ func prueba_gelu_marca_sus_casillas_heladas() -> String:
 			frias.assign(casillas))
 	c.terminar_turno()   # negras
 	c.terminar_turno()   # blancas: salta Gelu
-	var marca: Array = []
-	if tab.gambits.has_method("casillas_frias"):
-		marca = tab.gambits.casillas_frias()
+	var marca: Array[Vector2i] = tab.gambits.casillas_frias()
+	var efectos: Dictionary = tab.hielo.get("_casillas")
+	var casillas_animadas: int = 0
+	for efecto: ColorRect in efectos.values():
+		var mat := efecto.material as ShaderMaterial
+		if mat.shader == HieloVista.HIELO_PIEZA and float(mat.get_shader_parameter("opacidad_casilla")) < 0.5:
+			casillas_animadas += 1
 	c.terminar_turno()   # acaba blancas
 	c.terminar_turno()   # acaba negras: empieza el turno blanco y se sueltan
-	var quedan: Array = []
-	if tab.gambits.has_method("casillas_frias"):
-		quedan = tab.gambits.casillas_frias()
+	var quedan: Array[Vector2i] = tab.gambits.casillas_frias()
 	esc.free()
 	if frias.size() != 4:
 		return "Gelu no elige 4 casillas: %s" % str(frias)
 	var faltan: Array = frias.filter(func(c: Vector2i) -> bool: return not c in marca)
 	if marca.size() != frias.size() or not faltan.is_empty():
 		return "Gelu no deja marcadas sus casillas: %s" % str(marca)
+	if casillas_animadas != frias.size():
+		return "Gelu no aplica el efecto de hielo de las piezas a cada casilla"
 	return "bien" if quedan.is_empty() else "las casillas siguen heladas: %s" % str(quedan)
+
+
+func prueba_la_pieza_helada_comparte_el_hielo_de_su_casilla() -> String:
+	var esc: Node = _montar_clasico()
+	var tab: TableroVista = esc.get_node("Tablero")
+	var hielo: HieloVista = tab.hielo
+	var c := Vector2i(2, 1)
+	var p: Pieza = tab.combate.tablero.pieza_en(c)
+	p.congelada = 2
+	hielo._process(0.25)
+	var casillas: Dictionary = hielo.get("_casillas")
+	var efecto: ColorRect = casillas.get(c)
+	var motivo: String = "bien"
+	if efecto == null or (efecto.material as ShaderMaterial).shader != HieloVista.HIELO_PIEZA:
+		motivo = "la pieza congelada no usa el hielo nuevo en su casilla"
+	else:
+		var vacia := c + Vector2i.DOWN
+		hielo.helar_casilla(c)
+		hielo.helar_casilla(vacia)
+		if casillas.get(c) != efecto or hielo.get_child_count() != 2:
+			motivo = "el hielo de zona duplica el efecto que ya cubre la pieza"
+		hielo.deshelar_casilla(c)
+		if casillas.get(c) != efecto:
+			motivo = "la casilla se deshiela mientras su pieza sigue congelada"
+		hielo.helar_casilla(c)
+		p.congelada = 0
+		hielo._process(0.01)
+		if casillas.get(c) != efecto:
+			motivo = "deshelar la pieza quita el efecto de zona que sigue activo"
+		hielo.deshelar_casilla(c)
+		if casillas.has(c):
+			motivo = "la casilla sigue congelada cuando acaban los dos efectos"
+	esc.free()
+	return motivo
+
+
+func prueba_las_bajas_por_efecto_tienen_su_propia_animacion() -> String:
+	var esc: Node = _montar()
+	var t := TableroEstado.new(8, 8)
+	t.colocar(Vector2i(3, 7), "rey", Bando.BLANCAS)
+	t.colocar(Vector2i(3, 0), "rey", Bando.NEGRAS)
+	var envenenada := Vector2i(2, 4)
+	var sangrante := Vector2i(5, 4)
+	var empujada := Vector2i(0, 3)
+	var propia := Vector2i(2, 6)
+	var rival := Vector2i(5, 2)
+	t.colocar(envenenada, "peon", Bando.BLANCAS).veneno = 1
+	var v: Pieza = t.colocar(sangrante, "peon", Bando.NEGRAS)
+	v.veneno = 1
+	v.sangra = true
+	t.colocar(empujada, "peon", Bando.NEGRAS)
+	t.colocar(propia, "peon", Bando.BLANCAS)
+	t.colocar(rival, "peon", Bando.NEGRAS)
+	esc.nueva_partida(t)
+	var c: Combate = esc.combate
+	var vista: TableroVista = esc.tablero
+	Habilidades.pasar_ronda(c)
+	Habilidades.empujar_alrededor(c, Vector2i(1, 3), Bando.BLANCAS)
+	c.economia.guardar_carta(Bando.BLANCAS, "sacrificio_estrategico")
+	var sacrificio: bool = c.usar_carta(0, propia, rival)
+	var motivo: String = "bien"
+	var efectos := {
+		envenenada: "Baja_veneno", sangrante: "Baja_sangrado", empujada: "Baja_caida",
+		propia: "Baja_sacrificio", rival: "Baja_sacrificio",
+	}
+	for casilla: Vector2i in efectos:
+		var centro: Vector2 = vista.origen(casilla) + Vector2.ONE * TableroVista.LADO * 0.5
+		var nombre: String = efectos[casilla]
+		var visible: bool = vista.capa_fx.get_children().any(func(n: Node) -> bool:
+			return n is FxBaja and n.name.begins_with(nombre) and (n as Node2D).position == centro)
+		if t.hay_pieza(casilla) or vista.sprite_en(casilla) != null or not visible:
+			motivo = "falta %s en %s o queda una pieza en su casilla" % [nombre, casilla]
+			break
+	esc.free()
+	return motivo if sacrificio else "no se pudo jugar el sacrificio"
 
 
 # Al usar una carta, algo se ve en el tablero (aunque no cambie ninguna pieza).
@@ -613,9 +722,20 @@ func prueba_la_explosion_parte_la_pieza() -> String:
 		esc.free()
 		return "la explosion no se lleva la pieza"
 	fx._process(FxExplosion.FOGONAZO)
-	var pedazos: int = fx.find_children("*", "Sprite2D", true, false).size() - 1   # y la pieza, que se va
+	var pedazos: Array[Node] = fx.find_children("*", "Polygon2D", false, false)
+	if pedazos.size() != FxExplosion.SEMILLAS.size():
+		esc.free()
+		return "la pieza no se separa en fragmentos poligonales"
+	var pedazo := pedazos[0] as FxExplosion.Pedazo
+	var textura: bool = pedazo.texture == suyo.texture and pedazo.uv.size() == pedazo.polygon.size()
+	fx._process(pedazo.vuelo * 0.45)
+	var despega: bool = pedazo.position.y < pedazo.origen.lerp(pedazo.suelo, 0.45).y
+	fx._process(pedazo.vuelo + FxExplosion.DERRAPE)
+	var aterriza: bool = pedazo.position.is_equal_approx(pedazo.suelo + pedazo.deriva)
+	fx._process(FxExplosion.VIDA)
+	var se_borra: bool = fx.is_queued_for_deletion()
 	esc.free()
-	return "bien" if pedazos == FxExplosion.REJILLA * FxExplosion.REJILLA else "sale en %d pedazos" % pedazos
+	return "bien" if textura and despega and aterriza and se_borra else "los fragmentos no conservan su textura, vuelo o aterrizaje"
 
 
 # Los efectos de cada bando, en la barra: los que acaban antes primero y al

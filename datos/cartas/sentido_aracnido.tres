@@ -10,3 +10,4 @@ rareza = "legendaria"
 duracion = "Permanente"
 texto = "Tus arañas saltan más lejos y su telaraña llega más lejos."
 etiquetas = PackedStringArray("modificador", "arana")
+requiere_piezas = PackedStringArray("arana")

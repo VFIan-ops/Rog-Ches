@@ -152,6 +152,7 @@ func _pestana(p: String, texto: String, icono: Texture2D) -> Button:
 	for estado: String in ["normal", "hover", "pressed", "hover_pressed", "disabled", "focus"]:
 		b.add_theme_stylebox_override(estado, StyleBoxEmpty.new())
 	b.pressed.connect(ver.bind(p))
+	b.pressed.connect(Sonido.efecto.bind("pestana"))
 	b.mouse_entered.connect(func() -> void:
 		_encima_de = p
 		_pintar_pestanas())
@@ -240,6 +241,7 @@ func _x_ranuras() -> float:
 func _plegar_con_clic(e: InputEvent) -> void:
 	var clic := e as InputEventMouseButton
 	if clic != null and clic.pressed and clic.button_index == MOUSE_BUTTON_LEFT:
+		Sonido.efecto("volver", "", 0.65)
 		cerrar()
 
 
@@ -251,7 +253,11 @@ func alternar() -> void:
 
 
 func abrir() -> void:
+	if abierto:
+		return
 	abierto = true
+	Sonido.efecto("boton", "", 0.65)
+	_cajon.create_tween().tween_property(_cajon, "modulate:a", 1.0, 0.12).from(0.6)
 	_cajon.show()
 	_lengueta.hide()
 
@@ -323,10 +329,13 @@ func refrescar() -> void:
 
 func _pulsar(i: int) -> void:
 	if i == seleccion:
+		Sonido.efecto("volver", "", 0.6)
 		soltar()
 		return
 	if not combate.economia.puede_desplegar_mas(bando):
 		aviso.emit("LIMITE DE PIEZAS POR TURNO")
+	else:
+		Sonido.efecto("seleccionar")
 	seleccion = i
 	cerrar()
 	elegido.emit(i)
@@ -354,6 +363,13 @@ func vender(i: int) -> bool:
 # si el cajon esta plegado.
 func destino_cartas() -> Vector2:
 	var donde: Control = _pestanas["cartas"] if _cajon.visible else _cuenta_cartas
+	return donde.get_global_rect().get_center()
+
+
+func destino_piezas(indice: int) -> Vector2:
+	if abierto and pestana == "piezas" and indice >= 0 and indice < _huecos.size():
+		return _huecos[indice].get_global_rect().get_center()
+	var donde: Control = _pestanas["piezas"] if abierto else _cuenta_piezas
 	return donde.get_global_rect().get_center()
 
 

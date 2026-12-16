@@ -16,9 +16,6 @@ extends Control
 #  Si tu rey la mejora (CartaDef.de_rey), lleva el texto de la mejora y pone
 #  MEJORADA al lado de la rareza.
 #
-#  RESUMIDA, para verla en pequeno (la coleccion): solo el marco, la
-#  ilustracion y el nombre debajo, que lo demas no se podria leer.
-#
 #  Se dibuja en coordenadas de una carta de 384x576 y se escala a 'escala'
 #  (0.625 en la carta grande, a la que esta hecha la ilustracion).
 # =========================================================
@@ -27,7 +24,6 @@ const TAM := Vector2(384, 576)
 const ESCALA_ARTE := 0.625
 const LETRA := preload("res://assets/fuentes/rogchess_jersey.ttf")
 const VENTANA := Rect2(37, 128, 310, 265)
-const VENTANA_RESUMIDA := Rect2(37, 37, 310, 265)
 const ARTE_LEGENDARIO := Rect2(20, 20, 344, 536)
 const ESCALON_ARTE_LEGENDARIO := 3.0
 const ORO_SOMBRA := Color("875021")
@@ -37,16 +33,14 @@ const ORO_LUZ := Color("fff0b3")
 const CONTORNO := Color("1b0d17")
 
 var escala: float = ESCALA_ARTE
-var resumida: bool = false
 var id: String = ""
 var _def: CartaDef
 var _arte: Texture2D
 var _emblema: Texture2D
 
 
-func _init(p_escala: float = ESCALA_ARTE, p_resumida: bool = false) -> void:
+func _init(p_escala: float = ESCALA_ARTE) -> void:
 	escala = p_escala
-	resumida = p_resumida
 	custom_minimum_size = (TAM * escala).round()
 	size = custom_minimum_size
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -59,7 +53,7 @@ func poner(p_id: String, rey: String = "") -> void:
 	id = p_id
 	_def = Catalogo.carta(p_id).de_rey(Catalogo.rey(rey))
 	_arte = Arte.carta(p_id)
-	_emblema = Arte.sinergia(rey) if _def.mejorada and not resumida else null
+	_emblema = Arte.sinergia(rey) if _def.mejorada else null
 	queue_redraw()
 
 
@@ -99,11 +93,6 @@ func _dibujar_normal(borde: Rect2) -> void:
 	_placa(borde.grow(-14), 4, Color("2c231e"))
 	_placa(borde.grow(-18), 4, Color("9c8057"))
 	_placa(borde.grow(-21), 3, Color("e8d7b0"))
-	if resumida:
-		_placa(VENTANA_RESUMIDA.grow(4), 3, Color("22191a"))
-		_pintar_ilustracion(VENTANA_RESUMIDA, 2)
-		_texto(_titulo(), Rect2(26, 310, 332, 236), 48, 32, tinta, true)
-		return
 	_placa(Rect2(26, 26, 332, 54), 3, Color("20191a"))
 	_placa(Rect2(29, 29, 326, 44), 2, Color("3c2c27"))
 	_placa(Rect2(26, 81, 332, 39), 2, Color("49352c"))
@@ -115,7 +104,7 @@ func _dibujar_normal(borde: Rect2) -> void:
 	_placa(Rect2(35, 417, 314, 38), 3, Color("271d1a"))
 	_placa(Rect2(38, 420, 308, 31), 2, Color("4b362b"))
 	_texto(_def.duracion_texto().to_upper(), Rect2(44, 420, 296, 31), 15, 11, crema)
-	_texto(tr(_def.texto), Rect2(40, 458, 304, 90), 16, 11, tinta, true)
+	_texto(tr(_def.texto), Rect2(38, 457, 308, 94), 16, 11, tinta, true)
 
 
 func _dibujar_legendaria(borde: Rect2) -> void:
@@ -143,9 +132,6 @@ func _dibujar_legendaria(borde: Rect2) -> void:
 	draw_rect(Rect2(377, 343, 2, 150), ORO_CLARO)
 	_joya(Vector2(TAM.x * 0.5, 9), Vector2(12, 6))
 	_joya(Vector2(TAM.x * 0.5, TAM.y - 9), Vector2(12, 6))
-	if resumida:
-		_texto(_titulo(), Rect2(26, 350, 332, 196), 48, 32, ORO_LUZ, true, 12)
-		return
 	_texto(_titulo(), Rect2(65, 26, 254, 87), 38, 22, ORO_LUZ, true, 6)
 	_rotulo(_rareza(), Rect2(50, 111, 284, 28), 19)
 	_rotulo(_def.duracion_texto().to_upper(), Rect2(35, 428, 314, 28), 18)
@@ -242,18 +228,20 @@ func _rotulo(texto: String, caja: Rect2, puntos: int) -> void:
 		_joya(fin, Vector2(5, 5))
 
 
-# El texto se compone a la medida real (no escalado: se leeria borroso) y
-# baja de tamano hasta caber, sin partir palabras. Devuelve su ancho, en medidas de la carta.
+# Compone a escala de carta para que una miniatura conserve los mismos saltos.
+# Devuelve el ancho en coordenadas del dibujo.
 func _texto(texto: String, caja: Rect2, inicial: int, minimo: int, color: Color, varias_lineas: bool = false, contorno: int = 0) -> float:
-	var real := Rect2(caja.position * escala, caja.size * escala)
-	var parrafo := CaraCarta.componer(texto, real.size, maxi(8, roundi(inicial * escala)), maxi(6 if resumida else 8, roundi(minimo * escala)), varias_lineas)
-	var pos := real.position + Vector2(0, maxf(0.0, (real.size.y - parrafo.get_size().y) * 0.5))
-	draw_set_transform(Vector2.ZERO)
+	var real := Rect2(caja.position * ESCALA_ARTE, caja.size * ESCALA_ARTE)
+	var trazo: int = maxi(1, roundi(contorno * ESCALA_ARTE)) if contorno > 0 else 0
+	var interior: Rect2 = real.grow(-float(trazo + 1))
+	var parrafo := CaraCarta.componer(texto, interior.size, roundi(inicial * ESCALA_ARTE), roundi(minimo * ESCALA_ARTE), varias_lineas)
+	var pos := interior.position + Vector2(0, maxf(0.0, (interior.size.y - parrafo.get_size().y) * 0.5))
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE * escala / ESCALA_ARTE)
 	if contorno > 0:
-		parrafo.draw_outline(get_canvas_item(), pos.round(), maxi(2, roundi(contorno * escala)), CONTORNO)
+		parrafo.draw_outline(get_canvas_item(), pos.round(), trazo, CONTORNO)
 	parrafo.draw(get_canvas_item(), pos.round(), color)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2(escala, escala))
-	return parrafo.get_line_width(0) / escala
+	return parrafo.get_line_width(0) / ESCALA_ARTE
 
 
 static func componer(texto: String, espacio: Vector2, inicial: int, minimo: int, varias_lineas: bool) -> TextParagraph:
@@ -261,10 +249,12 @@ static func componer(texto: String, espacio: Vector2, inicial: int, minimo: int,
 	parrafo.width = espacio.x
 	parrafo.alignment = HORIZONTAL_ALIGNMENT_CENTER
 	parrafo.break_flags = TextServer.BREAK_MANDATORY | (TextServer.BREAK_WORD_BOUND if varias_lineas else 0)
-	for puntos: int in range(inicial, minimo - 1, -1):
+	for puntos: int in range(maxi(inicial, minimo), 0, -1):
 		parrafo.clear()
+		if varias_lineas and puntos < minimo:
+			parrafo.break_flags |= TextServer.BREAK_ADAPTIVE
 		parrafo.add_string(texto, LETRA, puntos, TranslationServer.get_locale())
 		var medida := parrafo.get_size()
-		if (medida.x <= espacio.x and medida.y <= espacio.y) or puntos == minimo:
+		if medida.x <= espacio.x and medida.y <= espacio.y:
 			break
 	return parrafo

@@ -90,6 +90,7 @@ func _embestir(s: Sprite2D, desde: Vector2i, objetivo: Vector2i, clase: int) -> 
 	tw.tween_property(s, "position", casa + atras, carga).set_trans(Tween.TRANS_SINE)
 	tw.tween_property(s, "position", casa + toque, salida).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	tw.tween_callback(func() -> void:
+		Sonido.efecto("capturar")
 		FxTajo.crear(vista.capa_fx, clase, _centro(desde), _centro(objetivo), true)
 		if clase == FxTajo.Tipo.VERDUGO:
 			Fx.temblor(vista, 2.5, 0.10))
@@ -113,6 +114,7 @@ func _disparar(s: Sprite2D, desde: Vector2i, objetivo: Vector2i, vuelo: float) -
 		s.position = casa + atras * (1.0 - smoothstep(0.0, 0.46, v)) - dir * sin(PI * v) * lado * 0.032, 0.0, 1.0, vuelo)
 	tw.tween_callback(func() -> void:
 		s.position = casa
+		Sonido.efecto("capturar")
 		flecha.impactar(true))
 
 

@@ -15,7 +15,7 @@ var _oro: int = 0
 func escuchar(c: Combate) -> void:
 	_oro = int(c.economia.oro[Bando.BLANCAS])
 	c.turno_cambiado.connect(_al_cambiar_turno)
-	c.tablero.pieza_capturada.connect(_al_caer)
+	c.tablero.pieza_capturada.connect(_al_caer.unbind(2))
 	c.economia.oro_cambiado.connect(_al_cambiar_oro)
 	c.carta_usada.connect(_al_usar_carta)
 

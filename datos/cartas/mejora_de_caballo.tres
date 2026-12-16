@@ -10,3 +10,4 @@ rareza = "rara"
 duracion = "Instantáneo"
 texto = "Uno de tus caballos evoluciona."
 etiquetas = PackedStringArray("modificador", "caballo")
+requiere_piezas = PackedStringArray("caballo")

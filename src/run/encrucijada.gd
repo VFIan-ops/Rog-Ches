@@ -96,6 +96,7 @@ func refrescar() -> void:
 	add_child(vista)
 	var coleccion := BotonColeccion.new(BOTON_COLECCION, 7.0)
 	coleccion.run = run
+	coleccion.edita_equipo = run != null and run.partida.is_empty()
 	vista.add_child(coleccion)
 	if vista is VistaJefe and _presentado != run.jefe:
 		_presentado = run.jefe

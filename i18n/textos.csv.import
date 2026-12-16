@@ -6,10 +6,10 @@ uid="uid://btom30yu0u73j"
 
 [deps]
 
-files=["res://i18n/textos.en.translation"]
+files=["res://i18n/textos.en.translation", "res://i18n/textos.fr.translation", "res://i18n/textos.pt.translation", "res://i18n/textos.it.translation", "res://i18n/textos.de.translation", "res://i18n/textos.nl.translation", "res://i18n/textos.sv.translation"]
 
 source_file="res://i18n/textos.csv"
-dest_files=["res://i18n/textos.en.translation"]
+dest_files=["res://i18n/textos.en.translation", "res://i18n/textos.fr.translation", "res://i18n/textos.pt.translation", "res://i18n/textos.it.translation", "res://i18n/textos.de.translation", "res://i18n/textos.nl.translation", "res://i18n/textos.sv.translation"]
 
 [params]
 

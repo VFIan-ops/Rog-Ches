@@ -122,6 +122,11 @@ func _ready() -> void:
 	inventario.aviso.connect(_avisar_error)
 	hud.misiones.aviso.connect(_avisar_error)
 	tienda.aviso.connect(_avisar_error)
+	tienda.pieza_comprada.connect(_al_comprar_pieza)
+	tienda.trueque_realizado.connect(func() -> void:
+		inventario.soltar()
+		tablero.cancelar_seleccion()
+		carta_grande.cerrar_carta())
 	tablero.pieza_seleccionada.connect(func(_c: Vector2i) -> void: Sonido.efecto("seleccionar"))
 	tablero.pieza_quieta.connect(func(_c: Vector2i, motivo: String) -> void: _avisar_error(motivo))
 	tablero.despliegue_cancelado.connect(func() -> void: inventario.soltar())
@@ -199,14 +204,13 @@ func _montar_cartas() -> void:
 	bandeja.encima.connect(func(id: String) -> void: _ficha_de("carta" if id != "" else "", id))
 	bandeja.vendida.connect(func(desde: Vector2) -> void: hud.desde_oro = desde)
 	cartas.elegida.connect(func(i: int) -> void:
+		Sonido.efecto("pestana")
 		inventario.soltar()
 		inventario.cerrar()
 		tablero.preparar_carta(-1)
 		carta_grande.mostrar(combate, cartas.bando, i))
 	carta_grande.usar.connect(_usar_carta)
-	carta_grande.vender.connect(func(i: int) -> void:
-		vender_carta(i)
-		carta_grande.cerrar_carta())
+	carta_grande.vender.connect(vender_carta)
 	tablero.carta_cancelada.connect(func() -> void:
 		combate.economia.apartar_sobrantes(cartas.bando)
 		cartas.refrescar())
@@ -220,6 +224,8 @@ func vender_carta(i: int) -> bool:
 	if combate.acabado or combate.turno.bando != cartas.bando or combate.economia.vender_carta(cartas.bando, i) <= 0:
 		return false
 	hud.desde_oro = carta_grande.get_global_rect().get_center() if carta_grande.visible else inventario.get_global_rect().get_center()
+	tablero.preparar_carta(-1)
+	carta_grande.cerrar_carta()
 	Sonido.efecto("monedas")
 	return true
 
@@ -235,6 +241,7 @@ func _usar_carta(i: int) -> void:
 	var id: String = combate.economia.cartas[combate.turno.bando][i]
 	var pide: String = Cartas.pide(combate, combate.turno.bando, id)
 	if pide != "":
+		Sonido.efecto("seleccionar", "", 0.7)
 		tablero.preparar_carta(i)
 		hud.mensaje("ELIGE UNA CASILLA" if pide == "vacia" else "ELIGE UNA PIEZA", 0.9)
 	else:
@@ -450,6 +457,8 @@ func nueva_partida(montaje: TableroEstado = null) -> void:
 		combate = a_medias["combate"]
 		ia = a_medias["ia"]
 		cuentas = a_medias["cuentas"]
+	if run != null:
+		combate.tienda.rey_del_mazo = run.rey
 	_montar_vistas()
 	if run != null:
 		_vigilar_partida()
@@ -458,11 +467,20 @@ func nueva_partida(montaje: TableroEstado = null) -> void:
 			cuentas = CuentasCombate.new()
 			cuentas.escuchar(combate)
 		combate.empezar()
+		if Debug.activo and Debug.oro_extra > 0 and not modo_tutorial:
+			combate.economia.ganar(Bando.BLANCAS, Debug.oro_extra)
 		_refrescar_gambits()
 		_presentar()
 	else:
 		_refrescar_gambits()
 		_seguir_partida()
+	if Debug.activo and Debug.ganar_al_instante and not modo_tutorial:
+		_ganar_para_pruebas(combate)
+
+
+func _ganar_para_pruebas(este: Combate) -> void:
+	if await _esperar(este, 0.6):
+		este._acabar(Bando.BLANCAS, Combate.MOTIVO_REY_CAIDO)
 
 
 func _crear_combate(montaje: TableroEstado) -> void:
@@ -526,14 +544,13 @@ func _montar_vistas() -> void:
 		add_child(fx_cartas)
 		fx_cartas.sorteo_lanzado.connect(hud.hacer_sitio_al_sorteo)
 	fx_cartas.montar(combate, tablero)
-	hud.montar(combate, run)
+	hud.montar(combate)
 	var t: TableroEstado = combate.tablero
 	hud.centro_tablero = tablero.to_global(Vector2(t.ancho, t.alto) * TableroVista.LADO / 2.0)
 	tienda.montar(combate)
 	inventario.montar(combate)
 	bandeja.montar(combate, tablero.bandos_humanos[0])
 	if cartas != null:
-		cartas.montar(combate)
 		carta_grande.cerrar_carta()
 	combate.sobre_abierto.connect(_al_abrir_sobre)
 	combate.turno_cambiado.connect(func(_n: int, _b: String) -> void:
@@ -672,6 +689,11 @@ func _avisar_error(texto: String) -> void:
 
 
 func _conectar_sonidos() -> void:
+	combate.accion_hecha.connect(func(_desde: Vector2i, _hasta: Vector2i, tipo: String) -> void:
+		if tipo == Habilidades.ENCADENAR:
+			Sonido.efecto("cerrojo")
+		elif tipo == Habilidades.HILOS:
+			Sonido.efecto("susurro"))
 	combate.desplegada.connect(func(_c: Vector2i, p: Pieza) -> void:
 		var def: PiezaDef = Catalogo.pieza(p.tipo)
 		Sonido.efecto("desplegar", def.rareza if def != null else Rareza.COMUN))
@@ -704,8 +726,35 @@ func _al_elegir_inventario(indice: int) -> void:
 		hud.mensaje("ELIGE UNA CASILLA JUNTO A TU REY", 0.8)
 
 
+func _al_comprar_pieza(tipo: String, desde: Vector2) -> void:
+	var color: Color = Rareza.COLOR[Catalogo.pieza(tipo).rareza]
+	var indice: int = combate.economia.inventario[tienda.bando].size() - 1
+	var este: Combate = combate
+	var pieza := Sprite2D.new()
+	pieza.name = "PiezaComprada"
+	pieza.texture = FichaCombate.recortar(TableroVista.textura_de(Pieza.new(tipo, tienda.bando)))
+	pieza.scale = Vector2.ONE * (37.0 / maxf(pieza.texture.get_width(), pieza.texture.get_height()))
+	pieza.position = desde - Vector2(0, 15)
+	pieza.z_index = 5
+	hud.add_child(pieza)
+	var inicio: Vector2 = pieza.position
+	Fx.estallido(hud, desde, color, 12, 90.0)
+	Fx.anillo(hud, desde, color, 25.0, 2.0, 0.3)
+	var viaje := pieza.create_tween()
+	viaje.tween_method(func(t: float) -> void:
+		var destino: Vector2 = inventario.destino_piezas(indice)
+		pieza.position = inicio.lerp(destino, t) - Vector2(0, sin(t * PI) * 55.0),
+		0.0, 1.0, 0.5).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	viaje.parallel().tween_property(pieza, "scale", pieza.scale * 0.55, 0.5)
+	viaje.tween_callback(func() -> void:
+		if este == combate:
+			Fx.anillo(hud, inventario.destino_piezas(indice), color, 22.0, 2.0, 0.3)
+		pieza.queue_free())
+
+
 func _fin_turno() -> void:
 	if combate.turno.bando in tablero.bandos_humanos:
+		Sonido.efecto("boton")
 		combate.terminar_turno()
 
 
@@ -723,8 +772,6 @@ func _al_jugar(_desde: Vector2i, hasta: Vector2i, comida: Pieza) -> void:
 	# La senal llega antes de que Combate cierre el turno por el jaque.
 	if p.bando in combate.jaque_cierra_turno_de and p.bando in tablero.bandos_humanos:
 		hud.mensaje("JAQUE: TERMINA TU TURNO")
-	else:
-		hud.mensaje("JAQUE")
 
 
 # El centro de una casilla en la pantalla.
@@ -774,17 +821,16 @@ func _al_ahogarse(bando: String) -> void:
 
 func _mover_rival() -> void:
 	var este: Combate = combate
-	if not await _esperar(este, maxf(pausa_rival, fx_cartas.tiempo_sorteo())):
+	var ronda: int = este.turno.numero
+	if not await _esperar_rival(este, ronda, maxf(pausa_rival, fx_cartas.tiempo_sorteo())):
 		return
 	ia.comprar(este)
 	ia.comprar_sobre(este)
-	if ia.desplegar(este) > 0 and not await _esperar(este):
+	if ia.desplegar(este) > 0 and not await _esperar_rival(este, ronda):
 		return
-	if not await _cartas_rival(este):
+	if not await _cartas_rival(este, ronda):
 		return
-	while not este.acabado and not este.turno.bando in tablero.bandos_humanos:
-		if not await _esperar(este):
-			return
+	while await _esperar_rival(este, ronda):
 		var j: Array = ia.elegir_jugada(este)
 		if j.is_empty() or not IARival.hacer(este, j):
 			if este.cadena != Vector2i(-1, -1):
@@ -795,7 +841,7 @@ func _mover_rival() -> void:
 
 # Las cartas del rival, de una en una: primero se ensena (AnuncioCarta) y,
 # cuando se ha visto, hace su efecto. false si se acabo la partida.
-func _cartas_rival(este: Combate) -> bool:
+func _cartas_rival(este: Combate, ronda: int) -> bool:
 	var desde: int = 0
 	while true:
 		var e: Array = ia.elegir_carta(este, desde)
@@ -803,15 +849,23 @@ func _cartas_rival(este: Combate) -> bool:
 			return true
 		var id: String = este.economia.cartas[ia.bando][e[0]]
 		anunciar_carta(id)
-		if not await _esperar(este, AnuncioCarta.espera() if pausa_rival > 0.0 else 0.0):
+		if not await _esperar_rival(este, ronda, AnuncioCarta.espera() if pausa_rival > 0.0 else 0.0):
 			return false
 		if este.usar_carta(e[0], e[1], e[2]):
 			desde = e[0]
-			if not await _esperar(este, maxf(pausa_rival, fx_cartas.tiempo_sorteo())):
+			if not await _esperar_rival(este, ronda, maxf(pausa_rival, fx_cartas.tiempo_sorteo())):
 				return false
 		else:
 			desde = e[0] + 1
 	return true
+
+
+# Saltarse el turno humano puede enlazar dos turnos de la IA. La ronda
+# distingue esos dos turnos aunque el bando no llegue a cambiar en pantalla.
+func _esperar_rival(este: Combate, ronda: int, segundos: float = -1.0) -> bool:
+	if este.acabado or este.turno.numero != ronda or este.turno.bando != ia.bando:
+		return false
+	return await _esperar(este, segundos) and este.turno.numero == ronda and este.turno.bando == ia.bando
 
 
 # La carta del rival en grande sobre el tablero.
@@ -938,6 +992,7 @@ func _unhandled_input(ev: InputEvent) -> void:
 func pausar() -> void:
 	if pausa != null:
 		return
+	Sonido.efecto("boton")
 	get_tree().paused = true
 	pausa = CanvasLayer.new()
 	pausa.name = "Pausa"

@@ -11,3 +11,4 @@ duracion = "%d turnos"
 turnos = 3
 texto = "Durante 3 turnos, cada vez que tu bruja captura, revives una pieza tuya."
 etiquetas = PackedStringArray("modificador", "bruja")
+requiere_piezas = PackedStringArray("bruja")

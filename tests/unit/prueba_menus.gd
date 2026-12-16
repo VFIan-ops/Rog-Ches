@@ -166,8 +166,8 @@ func prueba_pantalla_de_coleccion() -> String:
 		var casilla: CaraCarta = rejilla.get_child(0).get_child(0) as CaraCarta
 		if cara == null or cara.id != "duelo" or estado == null or not "Bloqueado" in estado.text:
 			motivo = "la ficha no ensena la carta y que esta bloqueada"
-		elif casilla == null or not casilla.resumida or casilla.id == "":
-			motivo = "las casillas de las cartas no llevan su cara resumida"
+		elif casilla == null or casilla.id == "":
+			motivo = "las casillas de las cartas no llevan su cara"
 		else:
 			c.elegir_pestana("rey")
 			if rejilla.get_child_count() != Catalogo.todos("reyes").size():
@@ -198,9 +198,12 @@ func prueba_carta_cobrada_conserva_su_ficha_y_marca_el_mazo() -> String:
 	c.mostrar(id)
 	var ficha: Node = c.get_node("Ficha")
 	var selector: OptionButton = ficha.get_node_or_null("Sinergias")
+	var miniatura := celda.get_child(0) as CaraCarta
 	var motivo: String = "bien"
-	if celda.has_node("Candado") or not celda.has_node("Visto") or not celda.has_node("Sinergia"):
+	if celda.has_node("Candado") or not celda.has_node("Visto") or not celda.has_node("BrilloSinergia"):
 		motivo = "la carta cobrada no se marca en el mazo con su sinergia"
+	elif miniatura == null or not (miniatura.get("_def") as CartaDef).mejorada:
+		motivo = "la miniatura no muestra la carta mejorada por el rey actual"
 	elif selector == null or selector.get_item_metadata(selector.selected) != "avaro":
 		motivo = "la ficha no selecciona la mejora activa del Avaro"
 	else:
@@ -217,7 +220,7 @@ func prueba_carta_cobrada_conserva_su_ficha_y_marca_el_mazo() -> String:
 	Progreso.comprados["carta"] = ["cura"]
 	_arbol().root.add_child(menu)
 	celda = menu.get_node("Rejilla").get_node(id)
-	if motivo == "bien" and (not celda.has_node("Candado") or celda.has_node("Visto") or celda.has_node("Sinergia")):
+	if motivo == "bien" and (not celda.has_node("Candado") or celda.has_node("Visto") or celda.has_node("BrilloSinergia")):
 		motivo = "en el menú, una carta de la run debe conservar el candado y no llevar marcas del mazo"
 	menu.elegir_rareza(Catalogo.carta("cura").rareza)
 	celda = menu.get_node("Rejilla").get_node("cura")
@@ -326,6 +329,11 @@ func prueba_prepara_el_mazo_y_respeta_sus_cupos() -> String:
 						motivo = "el mazo no vuelve a 20"
 					elif not (rejilla.get_node(nueva) as Node).has_node("Visto"):
 						motivo = "la carta nueva no se marca"
+					else:
+						(rejilla.get_node(fuera) as Button).mouse_entered.emit()
+						var cara: CaraCarta = c.get_node("Ficha/Cara")
+						if cara.id != nueva or c.seleccion != nueva:
+							motivo = "el raton cambia la ficha de la carta fijada"
 	c.free()
 	Coleccion.preparando = false
 	Coleccion.pestana = "rey"
@@ -348,7 +356,7 @@ func prueba_creditos_desde_el_menu() -> String:
 		var texto: String = ""
 		for l: Node in p.find_children("*", "Label", true, false):
 			texto += (l as Label).text + "\n"
-		if not "Jersey" in texto or not "Godot" in texto or not "DeusLower" in texto:
+		if not "Jersey" in texto or not "Godot" in texto or not "DeusLower" in texto or texto.count("VFIan") != PanelCreditos.DESARROLLO.size():
 			motivo = "faltan creditos: %s" % texto
 	m.free()
 	return motivo
@@ -444,16 +452,70 @@ func prueba_la_pausa_es_la_pantalla_de_opciones() -> String:
 	return motivo
 
 
-func prueba_la_placa_del_idioma_da_la_vuelta() -> String:
+func prueba_selector_de_idiomas_en_opciones() -> String:
 	_limpiar()
 	var p := PanelOpciones.new()
 	_arbol().root.add_child(p)
+	var motivo := "bien"
 	(p.find_child("Idioma", true, false) as Button).pressed.emit()
-	var en: bool = TranslationServer.get_locale().begins_with("en")
-	(p.find_child("Idioma", true, false) as Button).pressed.emit()
-	var motivo: String = "bien" if en and TranslationServer.get_locale().begins_with("es") else "la placa no cambia el idioma"
+	var panel := p.get_node("Idiomas") as PanelIdiomas
+	for codigo: String in PanelOpciones.IDIOMAS:
+		var boton := panel.find_child("Idioma_" + codigo, true, false) as Button
+		if boton == null or boton.icon == null or boton.text != PanelOpciones.IDIOMAS[codigo]:
+			motivo = "Falta la bandera o el nombre de " + codigo
+	(panel.find_child("Idioma_fr", true, false) as Button).pressed.emit()
+	if TranslationServer.get_locale() != "fr" or TranslationServer.translate("JUGAR") != "JOUER":
+		motivo = "La selección no muestra la traducción francesa"
+	p.poner_idioma("es")
 	p.free()
 	return motivo
+
+
+func prueba_traducciones_de_todos_los_idiomas() -> String:
+	var archivo := FileAccess.open("res://i18n/textos.csv", FileAccess.READ)
+	var columnas := archivo.get_csv_line()
+	var marcas := RegEx.create_from_string("%[ds%]|[{][a-z_]+[}]")
+	for codigo: String in PanelOpciones.IDIOMAS:
+		if codigo != "es" and (not columnas.has(codigo) or not TranslationServer.get_loaded_locales().has(codigo)):
+			return "Falta el idioma " + codigo
+	while not archivo.eof_reached():
+		var fila := archivo.get_csv_line()
+		if fila.size() == 1 and fila[0] == "":
+			continue
+		if fila.size() != columnas.size():
+			return "Fila incompleta en " + fila[0]
+		var referencia: Array[String] = []
+		for i: int in fila.size():
+			var encontrados: Array[String] = []
+			for marca: RegExMatch in marcas.search_all(fila[i]):
+				encontrados.append(marca.get_string())
+			if i == 0:
+				referencia = encontrados
+			elif fila[i].is_empty() or encontrados != referencia:
+				return "Revisar %s en %s" % [fila[0], columnas[i]]
+	return "bien"
+
+
+func prueba_idioma_primera_visita() -> String:
+	_limpiar()
+	var aj := _arbol().root.get_node("Ajustes")
+	aj.idioma_elegido = false
+	aj.guardar()
+	aj.cargar(aj.ruta)
+	var m: MenuPrincipal = MENU.instantiate()
+	_arbol().root.add_child(m)
+	var selector := m.get_node_or_null("Idiomas") as PanelIdiomas
+	if selector == null or not selector.obligatorio:
+		m.free()
+		return "Falta el selector inicial"
+	(selector.find_child("Idioma_es", true, false) as Button).pressed.emit()
+	m.free()
+	aj.cargar(aj.ruta)
+	m = MENU.instantiate()
+	_arbol().root.add_child(m)
+	var guardado: bool = aj.idioma_elegido and aj.idioma == "es" and not m.has_node("Idiomas")
+	m.free()
+	return "bien" if guardado else "Se vuelve a pedir el idioma tras elegir español"
 
 
 func prueba_barra_de_volumen() -> String:

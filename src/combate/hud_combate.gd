@@ -9,8 +9,8 @@ extends CanvasLayer
 #  En la barra, de izquierda a derecha: la pausa; la pastilla del turno
 #  ("TU TURNO · 3"), marfil en el tuyo y pizarra en el del rival, con una
 #  ficha de cada color; lo que te queda por mover ("mov 1 · infanteria +1");
-#  el boton de la Coleccion; las misiones; cuantas piezas has desplegado y cuantas cartas has usado este turno, de
-#  su limite; y el oro. Cuando solo te queda la infanteria, la pastilla y el
+#  las misiones con su tecla; cuantas piezas has desplegado y cuantas cartas
+#  has usado este turno; y el oro. Cuando solo te queda la infanteria, la pastilla y el
 #  aviso de mover una comun laten.
 # =========================================================
 
@@ -29,7 +29,6 @@ const LATE_PASTILLA := Color(1.35, 1.15, 0.6)
 const LATE_AVISO := Color(1.45, 1.3, 0.85)
 const SEPARA_MONEDA := 12.0          # del centro de la moneda al numero
 const EFECTOS := Vector2(1017, 9)     # los medallones de efectos, en la barra
-const COLECCION := Rect2(718, 8, 26, 26)   # el boton de la Coleccion
 const MISIONES := Vector2(763, 9)     # y el icono de las misiones
 # Las monedas que vuelan al contador cuando ganas oro: como mucho 12, una
 # cada 0,06 s, en arco; la cifra cambia cuando llega la primera.
@@ -49,7 +48,6 @@ const LATE_ORO := 1.35                # lo que crece la moneda del contador al l
 @onready var _oro: Label = %Oro
 var efectos: EfectosBarra
 var misiones: PanelMisiones
-var coleccion: BotonColeccion
 var centro_tablero := Vector2.ZERO    # de donde salen las monedas si no se dice otra cosa
 var desde_oro := Vector2.ZERO         # y de donde salen las proximas (una captura, una venta)
 const MENSAJE_CORTO := 34
@@ -101,8 +99,6 @@ func _ready() -> void:
 	_oro.add_theme_color_override("font_color", ArteCombate.CREMA)
 	_oro.add_theme_color_override("font_outline_color", ArteCombate.SOMBRA)
 	_oro.add_theme_constant_override("outline_size", 3)
-	coleccion = BotonColeccion.new(COLECCION, 2.0, false)
-	get_node("Barra").add_child(coleccion)
 	(%Pausa as TextureButton).pressed.connect(func() -> void: pausa_pulsada.emit())
 	_fin_turno.pressed.connect(func() -> void: fin_turno_pulsado.emit())
 	_mensaje.modulate.a = 0.0
@@ -110,9 +106,8 @@ func _ready() -> void:
 	set_process(false)
 
 
-func montar(c: Combate, run: EstadoRun = null) -> void:
+func montar(c: Combate) -> void:
 	combate = c
-	coleccion.run = run
 	if _tw_hueco_sorteo != null:
 		_tw_hueco_sorteo.kill()
 		_tw_hueco_sorteo = null
@@ -121,7 +116,6 @@ func montar(c: Combate, run: EstadoRun = null) -> void:
 	_oro_visto = -1
 	_partida += 1
 	misiones.montar(c.misiones)
-	(get_node("Barra/SeparadorMisiones") as Control).visible = c.misiones != null
 	c.turno_cambiado.connect(func(_n: int, _b: String) -> void: refrescar())
 	c.jugada_hecha.connect(func(_d: Vector2i, _h: Vector2i, _p: Pieza) -> void: refrescar())
 	c.economia.oro_cambiado.connect(func(_b: String, _o: int) -> void: refrescar())

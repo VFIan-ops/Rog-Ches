@@ -46,7 +46,7 @@ func _montar() -> void:
 	var y := Y_FILAS
 	etiqueta("IDIOMA", y)
 	var codigo: String = TranslationServer.get_locale().left(2)
-	var idioma := placa(String(IDIOMAS.get(codigo, IDIOMAS["es"])), _siguiente_idioma, "Idioma", hueco_valor(y), Ui.ORO)
+	var idioma := placa(String(IDIOMAS.get(codigo, IDIOMAS["es"])), _abrir_idiomas, "Idioma", hueco_valor(y), Ui.ORO)
 	idioma.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED   # cada idioma en el suyo
 	y += ENTRE_FILAS
 	var completa: bool = bool(aj.get("pantalla_completa")) if aj != null else true
@@ -93,10 +93,12 @@ func _interruptor(texto: String, nombre: String, encendido: bool, textos: Array,
 		al_cambiar.call(b.get_meta("encendido")))
 
 
-func _siguiente_idioma() -> void:
-	var codigos: Array = IDIOMAS.keys()
-	var i: int = codigos.find(TranslationServer.get_locale().left(2))
-	poner_idioma(String(codigos[(i + 1) % codigos.size()]))
+func _abrir_idiomas() -> void:
+	var selector := PanelIdiomas.new()
+	selector.elegido.connect(poner_idioma)
+	_raiz.hide()
+	selector.cerrado.connect(func() -> void: _raiz.show())
+	add_child(selector)
 
 
 func poner_idioma(codigo: String) -> void:

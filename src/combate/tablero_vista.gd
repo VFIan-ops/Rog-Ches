@@ -5,8 +5,8 @@ extends Node2D
 #  Dibuja un TableroEstado y recoge los clics. No decide nada: pregunta a
 #  Combate que jugadas valen y le pasa la elegida.
 #
-#  Las casillas, las marcas y la tormenta se pintan en _draw (una llamada,
-#  sin un nodo por casilla); la marca de una jugada ocupa la casilla entera.
+#  Las casillas y la tormenta se pintan en _draw. Las jugadas se animan
+#  en una capa comun entre el terreno y las piezas.
 #  Las piezas son Sprite2D hijos, para poder animarlas; van en un nodo con
 #  y_sort para que, al cruzarse en una animacion, la de delante tape a la de
 #  detras. Cada pieza cabe en su casilla: apoya cerca del borde de abajo y,
@@ -30,22 +30,17 @@ const LADO := 60
 const ESCALA_PIEZA := 0.52          # tamano de las piezas, si caben en su casilla
 const SUELO := 4.0                  # de la base de la pieza al borde de abajo de la casilla
 const TECHO := 2.0                  # lo que queda, como poco, sobre la pieza mas alta
-const ALFA_MARCA := 0.9             # marcas de las jugadas: casi opacas...
-const ALFA_MARCA_TERRENO := 0.6     # ...salvo donde hay terreno, que se tiene que ver
 const DURACION_JUGADA := 0.18
 const SIN_CASILLA := Vector2i(-1, -1)
 
 const TEX_CLARA := preload("res://assets/arte/tablero/casilla_clara.png")
 const TEX_OSCURA := preload("res://assets/arte/tablero/casilla_oscura.png")
-const TEX_MOVER := preload("res://assets/arte/tablero/marca_movimiento.png")
-const TEX_COMER := preload("res://assets/arte/tablero/marca_captura.png")
 const TEX_CRATER := preload("res://assets/arte/tablero/gambit_crater.png")
 
 const COLOR_BLOQUEADA := Color(0.16, 0.08, 0.22, 1.0)   # tormenta: morado oscuro
 const COLOR_AVISO := Color(0.72, 0.45, 1.0)              # el morado de la tormenta
 const COLOR_SELECCION := Color(1.0, 0.85, 0.3)
 const COLOR_ULTIMA := Color(1.0, 0.95, 0.6, 0.18)
-const COLOR_DESPLIEGUE := Color(0.45, 1.0, 0.55)
 const COLOR_SANGRE := Color(0.85, 0.15, 0.15)
 const COLOR_ORO := Color(0.98, 0.8, 0.25)
 const COLOR_RECOMPENSA := Color(0.95, 0.55, 0.15)
@@ -71,13 +66,21 @@ var tex_clara: Texture2D = TEX_CLARA
 var tex_oscura: Texture2D = TEX_OSCURA
 
 var combate: Combate
-var seleccion: Vector2i = SIN_CASILLA
+var seleccion: Vector2i = SIN_CASILLA:
+	set(casilla):
+		if seleccion == casilla:
+			return
+		_elevar(sprite_en(seleccion), false)
+		seleccion = casilla
+		_elevar(sprite_en(seleccion), true)
 var _jugadas: Array[Vector2i] = []
 var _ultima: Array[Vector2i] = []
 var _fotograma_jugada: int = -1   # cuando se movio: el resbalon llega en el mismo
 ## Hueco del inventario que se va a desplegar (-1 = ninguno).
 var despliegue: int = -1
 var _casillas_despliegue: Array[Vector2i] = []
+var _silueta: Texture2D
+var _indicadores: MarcasCasilla
 var _sprites: Dictionary = {}       # Vector2i -> Sprite2D
 var _capa_piezas: Node2D
 var _capa_marcas: Node2D
@@ -90,7 +93,7 @@ var rosa: RosaVista         # el aura de la rosa de los vientos y lo que gira
 var cadenas: CadenasVista   # las del grillete, por detras de las piezas
 var hilos: HilosVista       # los del marionetista y sus carretes, encima
 var golpes: GolpesVista     # los que matan sin moverse: tajos y flechas
-var jaque: JaqueVista       # el marco y la placa del rey en jaque
+var jaque: JaqueVista       # aviso dentro de la casilla del rey
 var _tarde: Dictionary = {}  # casilla -> segundos que tarda en caer la que coman ahi
 var _barajadas: Array[Vector2i] = []   # las que Turbatio quita y pone ahora mismo
 var _bocas: Array[Vector2i] = []       # donde Tabula se traga o devuelve una pieza ahora mismo
@@ -128,6 +131,11 @@ func _ready() -> void:
 	cadenas.name = "Cadenas"
 	cadenas.vista = self
 	add_child(cadenas)
+	_indicadores = MarcasCasilla.new()
+	_indicadores.name = "Jugadas"
+	_indicadores.draw.connect(_dibujar_jugadas)
+	add_child(_indicadores)
+	_indicadores.activar(false)
 	_capa_piezas = Node2D.new()
 	_capa_piezas.name = "Piezas"
 	_capa_piezas.y_sort_enabled = true
@@ -167,6 +175,7 @@ func montar(c: Combate) -> void:
 	_bruma.clear()
 	estados.reiniciar()
 	hielo.reiniciar()
+	c.onda_helada.connect(hielo.onda)
 	rosa.reiniciar()
 	cadenas.reiniciar()
 	hilos.montar(c)
@@ -179,6 +188,8 @@ func montar(c: Combate) -> void:
 	_ultima.clear()
 	despliegue = -1
 	_casillas_despliegue.clear()
+	_silueta = null
+	_indicadores.activar(false)
 	carta = -1
 	_objetivos_carta.clear()
 	for s: Node in _capa_piezas.get_children():
@@ -199,7 +210,7 @@ func montar(c: Combate) -> void:
 	c.estado_cambiado.connect(_repintar)
 	c.accion_hecha.connect(func(_d: Vector2i, _o: Vector2i, _t: String) -> void: _deseleccionar())
 	c.jugada_hecha.connect(_tras_jugada)
-	c.turno_cambiado.connect(func(_n: int, _b: String) -> void: _deseleccionar())
+	c.turno_cambiado.connect(func(_n: int, _b: String) -> void: cancelar_seleccion())
 	c.tormenta.anillo_caido.connect(_al_caer_anillo)
 	c.meteorito.connect(_al_caer_meteorito)
 	c.barajando.connect(_al_barajar)
@@ -270,10 +281,14 @@ func sprite_en(c: Vector2i) -> Sprite2D:
 func preparar_despliegue(indice: int) -> void:
 	despliegue = indice
 	_casillas_despliegue = combate.casillas_despliegue(indice) if (indice >= 0 and combate != null) else ([] as Array[Vector2i])
+	_silueta = null
 	if indice >= 0:
-		seleccion = SIN_CASILLA
-		_jugadas.clear()
-	queue_redraw()
+		_deseleccionar()
+	if not _casillas_despliegue.is_empty():
+		var bando: String = combate.turno.bando
+		var tipo: String = combate.economia.items(bando)[indice]
+		_silueta = textura_de(Pieza.new(tipo, bando))
+	_indicadores.activar(seleccion != SIN_CASILLA or _silueta != null)
 
 
 func casillas_despliegue() -> Array[Vector2i]:
@@ -365,6 +380,7 @@ func pulsar(c: Vector2i) -> void:
 		_acciones = combate.acciones(c)
 		_marioneta = SIN_CASILLA
 		seleccion = c
+		_indicadores.activar(true)
 		pieza_seleccionada.emit(c)
 		_repintar()
 		return
@@ -417,6 +433,7 @@ func _tras_jugada(_d: Vector2i, _h: Vector2i, _p: Pieza) -> void:
 func seguir_cadena() -> void:
 	if combate.cadena != SIN_CASILLA and combate.turno.bando in bandos_humanos:
 		seleccion = combate.cadena
+		_indicadores.activar(true)
 		_jugadas = combate.jugadas(seleccion)
 		_acciones = {}
 		_marioneta = SIN_CASILLA
@@ -427,6 +444,7 @@ func _repintar() -> void:
 	queue_redraw()
 	if _capa_marcas != null:
 		_capa_marcas.queue_redraw()
+		_indicadores.queue_redraw()
 
 
 func _unhandled_input(e: InputEvent) -> void:
@@ -436,6 +454,8 @@ func _unhandled_input(e: InputEvent) -> void:
 			bajo = SIN_CASILLA
 		if bajo != _encima:
 			_encima = bajo
+			if not _jugadas.is_empty() or despliegue >= 0:
+				_indicadores.queue_redraw()
 			encima.emit(bajo)
 		return
 	var b := e as InputEventMouseButton
@@ -455,8 +475,14 @@ func _unhandled_input(e: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 
+func cancelar_seleccion() -> void:
+	preparar_carta(-1)
+	_deseleccionar()
+
+
 func _deseleccionar() -> void:
 	seleccion = SIN_CASILLA
+	_indicadores.activar(_silueta != null)
 	_jugadas.clear()
 	_acciones = {}
 	_marioneta = SIN_CASILLA
@@ -465,7 +491,7 @@ func _deseleccionar() -> void:
 
 func _process(_delta: float) -> void:
 	# Solo hace falta repintar seguido mientras parpadea el aviso de tormenta.
-	if combate != null and (combate.tormenta.activa or carta >= 0 or despliegue >= 0 or _terreno_vivo()):
+	if combate != null and (combate.tormenta.activa or carta >= 0 or _terreno_vivo()):
 		queue_redraw()
 	if _capa_marcas != null:
 		_capa_marcas.queue_redraw()   # los estados siguen a las piezas que se mueven
@@ -546,22 +572,29 @@ func _draw() -> void:
 	for c: Vector2i in _ultima:
 		if not oculta(c):
 			draw_rect(Rect2(origen(c), Vector2(LADO, LADO)), COLOR_ULTIMA)
-	if seleccion != SIN_CASILLA:
-		draw_rect(Rect2(origen(seleccion) + Vector2(2, 2), Vector2(LADO - 4, LADO - 4)), COLOR_SELECCION, false, 3.0)
-	for c: Vector2i in _casillas_despliegue:
-		var r := Rect2(origen(c), Vector2(LADO, LADO))
-		draw_rect(r, Color(COLOR_DESPLIEGUE, 0.22 + latido * 0.3))
-		draw_rect(r.grow(-3), COLOR_DESPLIEGUE, false, 2.0)
 	if _primero_carta != SIN_CASILLA:
 		draw_rect(Rect2(origen(_primero_carta) + Vector2(2, 2), Vector2(LADO - 4, LADO - 4)), COLOR_CARTA, false, 4.0)
 	for c: Vector2i in _objetivos_carta:
 		var r := Rect2(origen(c), Vector2(LADO, LADO))
 		draw_rect(r, Color(COLOR_CARTA, 0.18 + latido * 0.3))
 		draw_rect(r.grow(-3), COLOR_CARTA, false, 2.0)
+
+
+func _dibujar_jugadas() -> void:
+	if _silueta != null:
+		for c: Vector2i in _casillas_despliegue:
+			_indicadores.despliegue(_centro_de(c), _silueta, c == _encima)
+		return
+	if seleccion == SIN_CASILLA:
+		return
+	_indicadores.seleccion(_centro_de(seleccion))
+	var t: TableroEstado = combate.tablero
 	for c: Vector2i in _jugadas:
-		var tex: Texture2D = TEX_COMER if t.hay_pieza(c) and not oculta(c) else TEX_MOVER
-		var alfa: float = ALFA_MARCA_TERRENO if campo.has(c) or Terreno.en_volcan(t, c) else ALFA_MARCA
-		draw_texture_rect(tex, Rect2(origen(c), Vector2(LADO, LADO)), false, Color(1, 1, 1, alfa))
+		var victima: Vector2i = Movimientos.casilla_comida(t, seleccion, c) if _marioneta == SIN_CASILLA else c
+		if t.hay_pieza(victima) and not oculta(victima):
+			_indicadores.captura(_centro_de(c), c == _encima)
+		else:
+			_indicadores.movimiento(_centro_de(c), c == _encima, (c.x + c.y) % 2 == 0)
 
 
 # Estados y acciones, encima de las piezas.
@@ -733,6 +766,7 @@ static func escala_para(tamano_visible: Vector2) -> float:
 # Escala el sprite para que quepa y lo apoya: su origen queda en la base de
 # lo que se ve, en el centro de su caja (asi la y_sort ordena por la base).
 func _encajar(s: Sprite2D) -> void:
+	_parar_elevacion(s)
 	Fx.parar_rebote(s)
 	if s.texture == null:
 		s.offset = Vector2.ZERO
@@ -743,6 +777,29 @@ func _encajar(s: Sprite2D) -> void:
 	s.offset = Vector2(0, s.texture.get_height() / 2.0 - parte.end.y)
 
 
+# El offset deja libres la posicion de la jugada y la escala de los rebotes.
+func _elevar(s: Sprite2D, levantar: bool) -> void:
+	if s == null or s.texture == null:
+		return
+	_parar_elevacion(s)
+	var parte: Rect2 = parte_visible(s.texture)
+	var escala: float = escala_para(parte.size)
+	var altura: float = minf(4.0, LADO - SUELO - parte.size.y * escala)
+	var destino: float = s.texture.get_height() / 2.0 - parte.end.y
+	if levantar:
+		destino -= altura / escala
+	var animacion := s.create_tween()
+	s.set_meta("elevacion", animacion)
+	animacion.tween_property(s, "offset:y", destino, 0.13).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+
+
+func _parar_elevacion(s: Sprite2D) -> void:
+	if s.has_meta("elevacion"):
+		var animacion: Tween = s.get_meta("elevacion")
+		animacion.kill()
+		s.remove_meta("elevacion")
+
+
 # La pieza que coman en 'c' no cae hasta dentro de 'segundos' (le llega una
 # flecha o un tajo: GolpesVista).
 func retrasar_captura(c: Vector2i, segundos: float) -> void:
@@ -750,18 +807,28 @@ func retrasar_captura(c: Vector2i, segundos: float) -> void:
 
 
 # Llega antes que _al_mover: el sprite de 'c' aun es el de la victima.
-func _al_capturar(c: Vector2i, p: Pieza) -> void:
+func _al_capturar(c: Vector2i, p: Pieza, causa: TableroEstado.CausaBaja, direccion: Vector2i) -> void:
 	var comida: Sprite2D = _sprites.get(c, null) as Sprite2D
 	var espera: float = float(_tarde.get(c, 0.0))
 	_tarde.erase(c)
 	if comida == null:
 		return
 	_sprites.erase(c)
+	if p.bando == Bando.NEGRAS and oculta(c):
+		comida.queue_free()
+		return
 	if c in _bocas:
-		if oculta(c):
-			comida.queue_free()
+		FxBoca.crear(gambits, _centro_de(c), comida)
+		return
+	if causa != TableroEstado.CausaBaja.CAPTURA:
+		if _ultima.size() == 2 and _ultima[1] == c and _fotograma_jugada == Engine.get_process_frames():
+			espera = maxf(espera, DURACION_JUGADA)
+		if espera > 0.0:
+			var llegada := comida.create_tween()
+			llegada.tween_interval(espera)
+			llegada.tween_callback(_baja_por_efecto.bind(c, comida, causa, direccion))
 		else:
-			FxBoca.crear(gambits, _centro_de(c), comida)
+			_baja_por_efecto(c, comida, causa, direccion)
 		return
 	var tw_c := comida.create_tween()
 	if espera > 0.0:
@@ -780,6 +847,25 @@ func _al_capturar(c: Vector2i, p: Pieza) -> void:
 		Fx.estallido(capa, centro, color, 18, 240.0)
 		Fx.estallido(capa, centro, COLOR_SANGRE, 8, 180.0)
 		Fx.temblor(self, 4.0, 0.2))
+
+
+func _baja_por_efecto(c: Vector2i, pieza: Sprite2D,
+		causa: TableroEstado.CausaBaja, direccion: Vector2i) -> void:
+	var centro: Vector2 = _centro_de(c)
+	var copia := Sprite2D.new()
+	copia.texture = pieza.texture
+	_encajar(copia)
+	copia.position = _pos_pieza(c) - centro
+	pieza.hide()
+	pieza.queue_free()
+	match causa:
+		TableroEstado.CausaBaja.VENENO:
+			Sonido.efecto("susurro", "", 0.65)
+		TableroEstado.CausaBaja.SANGRADO:
+			Sonido.efecto("latigazo", "", 0.6)
+		TableroEstado.CausaBaja.CAIDA, TableroEstado.CausaBaja.CHOQUE:
+			Sonido.efecto("capturar", "", 0.65)
+	FxBaja.crear(capa_fx, centro, copia, causa, Vector2(direccion).normalized())
 
 
 # Llega antes que _al_capturar: se lleva el sprite para partirlo.
@@ -805,6 +891,7 @@ func _al_explotar(c: Vector2i) -> void:
 		return
 	var s: Sprite2D = _sprites.get(c, null) as Sprite2D
 	_sprites.erase(c)
+	Sonido.efecto("capturar")
 	FxExplosion.crear(capa_fx, _centro_de(c), s)
 	Fx.temblor(self, 8.0, 0.3)
 
@@ -864,6 +951,14 @@ func _por_portal(tw: Tween, s: Sprite2D, entra: Vector2i, sale: Vector2i) -> voi
 func _al_barajar(casillas: Array[Vector2i]) -> void:
 	_barajadas = casillas.duplicate()
 	set_deferred("_barajadas", [] as Array[Vector2i])
+	if casillas.any(func(c: Vector2i) -> bool: return not oculta(c)):
+		Sonido.efecto("gambit_dispersion")
+		var actual: Combate = combate
+		var sonido := create_tween()
+		sonido.tween_interval(FxTeletransporte.SALIDA)
+		sonido.tween_callback(func() -> void:
+			if combate == actual:
+				Sonido.efecto("gambit_reunion"))
 
 
 # Tabula Possesum va a comerse o a devolver la pieza de 'c' (lo dicen

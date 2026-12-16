@@ -18,6 +18,8 @@ uniform float escarcha : hint_range(0.0, 1.0) = 0.85;
 uniform float escala_veta = 13.0;
 uniform float velocidad_brillo = 0.45;
 uniform float borde : hint_range(0.0, 1.0) = 0.55;
+// Las casillas llevan el mismo barrido por encima del dibujo del tablero.
+uniform float opacidad_casilla : hint_range(0.0, 1.0) = 0.0;
 
 float hash12(vec2 p) {
 	return fract(sin(dot(p, vec2(41.3, 289.1))) * 43758.5453);
@@ -70,6 +72,10 @@ void fragment() {
 		float barrido = fract((UV.x + UV.y) * 0.5 - TIME * velocidad_brillo);
 		rgb += smoothstep(0.90, 1.0, barrido) * frente * 0.35;
 
-		COLOR = vec4(rgb, col.a);
+		float alfa = col.a;
+		if (opacidad_casilla > 0.0) {
+			alfa *= frente * opacidad_casilla;
+		}
+		COLOR = vec4(rgb, alfa);
 	}
 }

@@ -77,7 +77,7 @@ func _init(c: Combate, semilla: int = -1) -> void:
 	c.suceso.connect(sumar)
 	c.tienda.vendida.connect(_al_comprar)
 	c.tienda.cambiada.connect(_al_cambiar_tienda)
-	c.tablero.pieza_capturada.connect(_al_perder)
+	c.tablero.pieza_capturada.connect(_al_perder.unbind(2))
 	for i: int in HUECOS:
 		activas.append("")
 		progreso.append(0)

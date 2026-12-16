@@ -32,6 +32,58 @@ func prueba_espacio_pasa_el_turno() -> String:
 	return _acabar(esc, "bien" if esc.combate.turno.bando == Bando.NEGRAS else "ESPACIO no ha pasado el turno")
 
 
+func prueba_pasar_turno_cancela_carta_pendiente() -> String:
+	var esc := _montar()
+	esc.combate.economia.guardar_carta(B, "pieza_clave")
+	esc.tablero.preparar_carta(0)
+	_atajos(esc).atender(KEY_SPACE)
+	var limpia := esc.tablero.carta == -1 and esc.tablero.objetivos_carta().is_empty()
+	return _acabar(esc, "bien" if limpia else "Quedó una carta apuntando en el turno rival")
+
+
+func prueba_trueque_suelta_pieza_y_anima_recompensa() -> String:
+	var esc := _montar()
+	var c := esc.combate
+	c.economia.guardar(B, "caballo")
+	_atajos(esc).atender(KEY_1)
+	if esc.tablero.despliegue != 0:
+		return _acabar(esc, "No se seleccionó el caballo")
+	c.tienda.mercado = true
+	c.tienda.trueque = {"recibes": "reina", "entregas": "caballo", "cuantas": 1}
+	esc.tienda._tapado = false
+	esc.tienda._cambiar_en_mercado()
+	var libre := esc.inventario.seleccion == -1 and esc.tablero.despliegue == -1
+	var recibida := "reina" in c.economia.items(B) and esc.hud.has_node("PiezaComprada")
+	return _acabar(esc, "bien" if libre and recibida else "Trueque sin animación o con selección obsoleta")
+
+
+func prueba_sobre_bloquea_atajos_del_tablero() -> String:
+	var esc := _montar()
+	esc._montar_apertura()
+	var usado := _atajos(esc).atender(KEY_SPACE) or _atajos(esc).atender(KEY_R)
+	return _acabar(esc, "bien" if not usado and esc.combate.turno.bando == B else "Atajo detrás del sobre")
+
+
+func prueba_vender_carta_limpia_objetivo() -> String:
+	var esc := _montar()
+	esc.combate.economia.guardar_carta(B, "pieza_clave")
+	esc.tablero.preparar_carta(0)
+	var vendida := esc.vender_carta(0)
+	return _acabar(esc, "bien" if vendida and esc.tablero.carta == -1 else "Objetivo activo tras vender")
+
+
+func prueba_sonidos_de_inventario_misiones_y_turno() -> String:
+	var esc := _montar()
+	Sonido.pedidos.clear()
+	_atajos(esc).atender(KEY_TAB)
+	_atajos(esc).atender(KEY_TAB)
+	esc.hud.misiones.fijar()
+	esc.hud.misiones.fijar()
+	_atajos(esc).atender(KEY_SPACE)
+	var suenan := Sonido.pedidos.slice(0, 5) == ["boton", "pestana", "boton", "volver", "boton"]
+	return _acabar(esc, "bien" if suenan else "Sonidos de la interfaz: %s" % [Sonido.pedidos])
+
+
 func prueba_r_cambia_la_tienda() -> String:
 	var esc := _montar()
 	var antes: int = esc.combate.economia.oro[B]
@@ -178,6 +230,12 @@ func prueba_las_teclas_se_ven_y_cambian() -> String:
 	for b: Control in otras:
 		if b.get_node_or_null("Tecla") == null:
 			return _acabar(esc, "%s no lleva su tecla" % b.name)
+	var tecla_misiones: Tecla = esc.hud.misiones.get_node_or_null("Tecla")
+	if tecla_misiones == null or tecla_misiones.texto != "M":
+		return _acabar(esc, "Misiones no muestra su tecla")
+	Ajustes.asignar_tecla("misiones", KEY_J)
+	if tecla_misiones.texto != "J" or not _atajos(esc).atender(KEY_J) or not esc.hud.misiones.abierto():
+		return _acabar(esc, "Misiones no refleja o no usa la nueva tecla")
 	var sexta: Tecla = esc.inventario.huecos_de("cartas")[5].get_node("Tecla")
 	return _acabar(esc, "bien" if sexta.texto == "6" else "el sexto hueco dice %s" % sexta.texto)
 

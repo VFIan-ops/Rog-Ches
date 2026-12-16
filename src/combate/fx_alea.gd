@@ -24,10 +24,13 @@ static func crear(padre: Node2D, centro: Vector2, ancho: float, cara: bool, oro_
 	fx._texto = String(TranslationServer.translate("ALEA: CARA, +1 MOVIMIENTO")) if cara else String(TranslationServer.translate("ALEA: CRUZ, -%d DE ORO")) % oro_perdido
 	fx.position = centro
 	padre.add_child(fx, true)
+	Sonido.efecto("moneda_lanzar")
 	return fx
 
 
 func _process(delta: float) -> void:
+	if _edad < GIRO and _edad + delta >= GIRO:
+		Sonido.efecto("moneda_caer")
 	_edad += delta
 	if _edad >= DURACION:
 		queue_free()

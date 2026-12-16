@@ -10,3 +10,4 @@ rareza = "legendaria"
 duracion = "Permanente"
 texto = "Si tu torre bastión empuja una pieza contra algo, la pieza muere."
 etiquetas = PackedStringArray("modificador", "torre_bastion")
+requiere_piezas = PackedStringArray("torre_bastion")

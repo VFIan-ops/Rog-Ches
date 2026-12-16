@@ -76,7 +76,7 @@ func atender(codigo: Key, en_teclado: Key = KEY_NONE) -> bool:
 
 
 func se_puede() -> bool:
-	if escena == null or escena.combate == null or escena.combate.acabado or escena.pausa != null:
+	if escena == null or escena.combate == null or escena.combate.acabado or escena.pausa != null or escena.apertura != null:
 		return false
 	return get_tree().get_nodes_in_group(Guia.GRUPO).is_empty()
 
@@ -94,7 +94,6 @@ func _inventario() -> bool:
 	var inv: PanelInventario = escena.inventario
 	if not inv.abierto:
 		inv.abrir()
-		Sonido.efecto("boton")
 		return true
 	return _pulsar(inv.boton_pestana("cartas" if inv.pestana == "piezas" else "piezas"))
 

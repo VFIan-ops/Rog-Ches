@@ -24,6 +24,8 @@ extends Control
 # =========================================================
 
 signal aviso(texto: String)
+signal pieza_comprada(tipo: String, desde: Vector2)
+signal trueque_realizado
 signal encima(tipo: String, id: String)   # para la ficha; "" = nada
 
 const SIN_ORO := "NO TIENES ORO SUFICIENTE"
@@ -451,17 +453,21 @@ func _comprar(i: int) -> void:
 		elif tipo != "":
 			var r: String = Catalogo.pieza(tipo).rareza
 			Sonido.efecto("comprar", "" if r == Rareza.COMUN else r)
+			pieza_comprada.emit(tipo, _huecos[i].global_position + ASIENTO)
 
 
 func _cambiar_en_mercado() -> void:
 	if combate.turno.bando != bando or _tapado or combate.tienda.trueque.is_empty():
 		return
-	var r: String = Catalogo.pieza(combate.tienda.trueque["recibes"]).rareza
+	var tipo: String = combate.tienda.trueque["recibes"]
+	var r: String = Catalogo.pieza(tipo).rareza
 	var pega: String = combate.cambiar_en_mercado()
 	if pega != "":
 		aviso.emit(pega)
 	else:
+		trueque_realizado.emit()
 		Sonido.efecto("comprar", "" if r == Rareza.COMUN else r)
+		pieza_comprada.emit(tipo, _trueque.global_position + ASIENTO)
 
 
 func _cambiar() -> void:

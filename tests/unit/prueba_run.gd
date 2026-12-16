@@ -409,6 +409,9 @@ func prueba_equipo_inicial() -> String:
 		rarezas_piezas.append(Catalogo.pieza(id).rareza)
 	if rarezas_piezas != [Rareza.COMUN, Rareza.COMUN, Rareza.RARA, Rareza.EPICA, Rareza.LEGENDARIA]:
 		return "rarezas de las piezas sorteadas: %s" % str(rarezas_piezas)
+	for id: String in r.mazo:
+		if not Catalogo.carta(id).encaja_en_equipo(r.piezas, r.rey):
+			return "%s necesita una pieza que no ha salido" % id
 	for rareza: String in Rareza.ORDEN:
 		var m: int = 0
 		for c: String in r.mazo:

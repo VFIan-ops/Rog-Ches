@@ -65,6 +65,7 @@ const PROB_FAVORITA := 0.35
 # que pueden salir en los sobres. Vacio = todo.
 var permitidas: Array[String] = []
 var mazo: Array[String] = []
+var rey_del_mazo: String = ""   # con run, filtra también por sus piezas permitidas
 
 
 func _init(semilla: int = -1) -> void:
@@ -250,7 +251,7 @@ func comprar_sobre(i: int, eco: Economia, bando: String) -> Array[String]:
 		return []
 	if not eco.pagar(bando, precio_sobre(i)):
 		return []
-	var cartas: Array[String] = abrir(sobres[i], rng_sobres, mazo)
+	var cartas: Array[String] = _abrir_para_el_equipo(sobres[i])
 	sobres[i] = ""
 	_entregar(eco, bando, cartas)
 	escaparate_cambiado.emit()
@@ -259,7 +260,7 @@ func comprar_sobre(i: int, eco: Economia, bando: String) -> Array[String]:
 
 # Fortuna: el sobre 'id' (uno al azar, sobre_al_azar), gratis.
 func abrir_sobre_gratis(eco: Economia, bando: String, id: String) -> Array[String]:
-	var cartas: Array[String] = abrir(id, rng_sobres, mazo)
+	var cartas: Array[String] = _abrir_para_el_equipo(id)
 	_entregar(eco, bando, cartas)
 	return cartas
 
@@ -270,24 +271,37 @@ func _entregar(eco: Economia, bando: String, cartas: Array[String]) -> void:
 		eco.guardar_o_apartar(bando, id)
 
 
+func _abrir_para_el_equipo(id: String) -> Array[String]:
+	var equipo: Array[String] = []
+	if rey_del_mazo != "":
+		equipo = permitidas
+	return abrir(id, rng_sobres, mazo, equipo, rey_del_mazo)
+
+
 # Las cartas de un sobre: la primera con su garantia (rareza minima o una
 # de su tema), sin repetir dentro del sobre si se puede. Con 'mazo' (la
 # run) solo salen cartas de ahi; si de ahi no sale nada, cualquiera.
-static func abrir(id: String, dado: RandomNumberGenerator, mazo_permitido: Array[String] = []) -> Array[String]:
+static func abrir(id: String, dado: RandomNumberGenerator, mazo_permitido: Array[String] = [],
+		equipo: Array[String] = [], rey: String = "") -> Array[String]:
 	var s: SobreDef = Catalogo.sobre(id)
 	var out: Array[String] = []
 	if s == null:
 		return out
+	var admisibles: Array[String] = Cartas.IMPLEMENTADAS.filter(
+		func(carta: String) -> bool: return Catalogo.carta(carta).encaja_en_equipo(equipo, rey))
+	var del_mazo: Array[String] = admisibles.filter(func(carta: String) -> bool: return carta in mazo_permitido)
+	if del_mazo.is_empty():
+		del_mazo = admisibles
 	for i: int in s.num_cartas:
-		var carta: String = _sacar_carta(s, dado, s.garantia if i == 0 else "", s.tematico and i == 0, out, mazo_permitido)
-		if carta == "" and not mazo_permitido.is_empty():
-			carta = _sacar_carta(s, dado, s.garantia if i == 0 else "", s.tematico and i == 0, out)
+		var carta: String = _sacar_carta(s, dado, s.garantia if i == 0 else "", s.tematico and i == 0, out, del_mazo)
+		if carta == "" and del_mazo != admisibles:
+			carta = _sacar_carta(s, dado, s.garantia if i == 0 else "", s.tematico and i == 0, out, admisibles)
 		if carta != "":
 			out.append(carta)
 	return out
 
 
-static func _sacar_carta(s: SobreDef, dado: RandomNumberGenerator, minimo: String, de_su_tema: bool, ya: Array[String], mazo_permitido: Array[String] = []) -> String:
+static func _sacar_carta(s: SobreDef, dado: RandomNumberGenerator, minimo: String, de_su_tema: bool, ya: Array[String], admisibles: Array[String]) -> String:
 	var por_rareza: Dictionary = {}
 	var total: float = 0.0
 	for r: String in Rareza.ORDEN:
@@ -298,7 +312,7 @@ static func _sacar_carta(s: SobreDef, dado: RandomNumberGenerator, minimo: Strin
 			continue
 		var lista: Array = []
 		for cd: CartaDef in Catalogo.de_rareza("cartas", r):
-			if not cd.id in Cartas.IMPLEMENTADAS or (not mazo_permitido.is_empty() and not cd.id in mazo_permitido):
+			if not cd.id in admisibles:
 				continue
 			if de_su_tema and not _es_de_su_tema(s, cd):
 				continue
@@ -308,7 +322,7 @@ static func _sacar_carta(s: SobreDef, dado: RandomNumberGenerator, minimo: Strin
 		por_rareza[r] = lista
 		total += maxf(peso, 1.0)
 	if por_rareza.is_empty():
-		return _sacar_carta(s, dado, "", false, ya, mazo_permitido) if (minimo != "" or de_su_tema) else ""
+		return _sacar_carta(s, dado, "", false, ya, admisibles) if (minimo != "" or de_su_tema) else ""
 	var tiro: float = dado.randf() * total
 	var rareza: String = por_rareza.keys().back()
 	for r: String in por_rareza:

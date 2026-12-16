@@ -4,8 +4,8 @@ extends Node2D
 # =========================================================
 #  LO QUE HACEN LOS GAMBITS EN EL TABLERO (dentro de TableroVista, debajo
 #  de las piezas). Escucha Combate.gambit_salta y lanza cada efecto:
-#  FxGambit, FxNevada, FxBoca y FxTandem. Y dibuja lo que se queda:
-#    - Gelu: las 4 casillas que congela llevan su losa de escarcha mientras
+#  FxGambit, HieloVista, FxBoca y FxTandem. Y dibuja lo que se queda:
+#    - Gelu: las 4 casillas que congela llevan su escarcha mientras
 #      dure el hielo (hasta que empieza el siguiente turno de su dueno,
 #      cuando ya han pasado el turno del rival y se deshielan sus piezas).
 #    - las casillas vetadas: las de Sacro con un sello de oro que respira y
@@ -17,23 +17,34 @@ extends Node2D
 
 const SELLO := preload("res://assets/arte/tablero/gambit_sello.png")
 const CORONA := preload("res://assets/arte/tablero/gambit_corona.png")
-const LOSA := preload("res://assets/arte/tablero/hielo.png")
 const ORO := Color("f4bd44")
 const ORO_FILO := Color("67400e")
 const MARFIL := Color("fff0ab")
 const VIOLETA := Color("d84bda")
 const VIOLETA_FILO := Color("3a123f")
 const VIOLETA_LUZ := Color("ffb9fb")
-const HIELO := Color("c9ecff")
-const HIELO_FILO := Color("275d82")
-const HIELO_ALFA := 0.38
 const ENTRA_SELLO := 0.6
 const SE_VA := 0.42
 const PULSO_REX := 0.7      # el destello del ejercito al caer su rey
+const SONIDOS := {
+	"exitum": "gambit_exitum",
+	"fulgur": "gambit_descarga",
+	"gelu": "gambit_gelu",
+	"instabilis": "gambit_instabilis",
+	"mercenarius": "gambit_recompensa",
+	"rex_moritur": "gambit_corona",
+	"sacro": "gambit_consagracion",
+	"tabula_come": "gambit_devorar",
+	"tabula_revive": "gambit_renacer",
+	"tabula_veta": "gambit_bloqueo",
+	"tandem_conatus": "gambit_alianza",
+	"tributo": "monedas",
+	"vidua": "gambit_duelo",
+}
 
 var vista: TableroVista
 var _t: float = 0.0
-var _frias: Dictionary = {}      # bando -> {numero: turno, casillas: {casilla: {edad, salida}}}
+var _frias: Dictionary = {}      # bando -> {numero: turno, casillas: Array[Vector2i]}
 var _vetadas: Dictionary = {}    # casilla -> {tabula, edad, salida (-1 mientras siga)}
 var _de_tabula: Dictionary = {}  # casillas que ha cerrado Tabula (las demas, Sacro)
 var _sin_rey: Dictionary = {}    # bando -> segundos desde que cayo su rey
@@ -76,14 +87,17 @@ func _al_tirar_alea(bando: String, cara: bool, oro_perdido: int) -> void:
 
 
 func _al_saltar(efecto: String, bando: String, casillas: Array[Vector2i]) -> void:
+	if not casillas.is_empty() and SONIDOS.has(efecto):
+		Sonido.efecto(SONIDOS[efecto])
 	if efecto == "tandem_conatus":
 		FxTandem.crear(vista, bando)
 		return
 	if efecto == "gelu":
-		var frias: Dictionary = {}
+		_quitar_gelu(bando, casillas)
+		_frias[bando] = {"numero": vista.combate.turno.numero, "casillas": casillas.duplicate()}
 		for c: Vector2i in casillas:
-			frias[c] = {"edad": 0.0, "salida": -1.0}
-		_frias[bando] = {"numero": vista.combate.turno.numero, "casillas": frias}
+			vista.hielo.helar_casilla(c)
+		return
 	var cobros_visibles: int = 0
 	for c: Vector2i in casillas:
 		if efecto == "tabula_veta":
@@ -102,9 +116,6 @@ func _al_saltar(efecto: String, bando: String, casillas: Array[Vector2i]) -> voi
 			continue
 		var centro: Vector2 = _centro(c)
 		match efecto:
-			"gelu":
-				FxNevada.crear(vista.capa_fx, Rect2(vista.origen(c), Vector2.ONE * TableroVista.LADO))
-				vista.hielo.esperar(c, FxNevada.NIEVA)
 			"fulgur":
 				FxGambit.crear(vista.capa_fx, "rayo", centro, 0, TableroVista.DURACION_JUGADA)
 			"mercenarius":
@@ -147,17 +158,6 @@ func _process(delta: float) -> void:
 				_de_tabula.erase(c)
 	for b: String in _sin_rey:
 		_sin_rey[b] += delta
-	for b: String in _frias.keys():
-		var frias: Dictionary = (_frias[b] as Dictionary)["casillas"]
-		for c: Vector2i in frias.keys():
-			var v: Dictionary = frias[c]
-			v["edad"] = float(v["edad"]) + delta
-			if float(v["salida"]) >= 0.0:
-				v["salida"] = float(v["salida"]) + delta
-				if float(v["salida"]) >= SE_VA:
-					frias.erase(c)
-		if frias.is_empty():
-			_frias.erase(b)
 	queue_redraw()
 	_frente.queue_redraw()
 
@@ -165,14 +165,6 @@ func _process(delta: float) -> void:
 func _draw() -> void:
 	if vista == null or vista.combate == null:
 		return
-	for b: String in _frias:
-		var frias: Dictionary = (_frias[b] as Dictionary)["casillas"]
-		for c: Vector2i in frias:
-			if vista.oculta(c):
-				continue
-			var v: Dictionary = frias[c]
-			var queda: float = 1.0 if float(v["salida"]) < 0.0 else clampf(1.0 - float(v["salida"]) / SE_VA, 0.0, 1.0)
-			_helada(c, float(v["edad"]), queda)
 	for c: Vector2i in _vetadas:
 		var v: Dictionary = _vetadas[c]
 		var queda: float = 1.0 if v.salida < 0.0 else clampf(1.0 - v.salida / SE_VA, 0.0, 1.0)
@@ -192,38 +184,26 @@ func _al_cambiar_turno(numero: int, bando: String) -> void:
 	var hielo: Dictionary = _frias[bando]
 	if numero <= int(hielo["numero"]):
 		return
-	var frias: Dictionary = hielo["casillas"]
-	for c: Vector2i in frias:
-		(frias[c] as Dictionary)["salida"] = 0.0
+	_quitar_gelu(bando)
 
 
-# Las casillas que Gelu deja heladas ahora mismo (sin contar las que se van).
+func _quitar_gelu(bando: String, se_quedan: Array[Vector2i] = []) -> void:
+	if not _frias.has(bando):
+		return
+	var casillas: Array[Vector2i] = _frias[bando]["casillas"]
+	_frias.erase(bando)
+	var otras: Array[Vector2i] = casillas_frias()
+	for c: Vector2i in casillas:
+		if not c in otras and not c in se_quedan:
+			vista.hielo.deshelar_casilla(c)
+
+
+# Las casillas que Gelu deja heladas ahora mismo.
 func casillas_frias() -> Array[Vector2i]:
 	var out: Array[Vector2i] = []
-	for b: String in _frias:
-		var frias: Dictionary = (_frias[b] as Dictionary)["casillas"]
-		for c: Vector2i in frias:
-			if float((frias[c] as Dictionary)["salida"]) < 0.0:
-				out.append(c)
+	for estado: Dictionary in _frias.values():
+		out.append_array(estado["casillas"])
 	return out
-
-
-# ------------------------------------------------------------ Gelu
-
-func _helada(c: Vector2i, edad: float, queda: float) -> void:
-	if vista.hielo.nevando(c):
-		return
-	var lado: float = TableroVista.LADO
-	var centro: Vector2 = _centro(c)
-	var caja := Rect2(centro - Vector2.ONE * lado * 0.5, Vector2.ONE * lado)
-	draw_texture_rect(LOSA, caja, false, Color(1, 1, 1, HIELO_ALFA * queda))
-	var luz: float = (0.72 + 0.12 * sin(edad * TAU / 1.7)) * queda
-	for x: int in [-1, 1]:
-		for y: int in [-1, 1]:
-			var punta: Vector2 = centro + Vector2(x, y) * (lado * 0.5 - 4.0)
-			for trazo: Array in [[HIELO_FILO, 4.0], [HIELO, 2.0]]:
-				draw_line(punta, punta - Vector2(x * 8.0, 0), Color(trazo[0] as Color, luz), trazo[1])
-				draw_line(punta, punta - Vector2(0, y * 8.0), Color(trazo[0] as Color, luz), trazo[1])
 
 
 # ------------------------------------------------------------ Sacro

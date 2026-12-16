@@ -22,10 +22,14 @@ signal teclas_cambiadas
 
 const RUTA := "user://ajustes.cfg"
 var ruta: String = RUTA   # las pruebas guardan en otro (correr_pruebas.gd)
-const IDIOMAS := {"es": "ESPAÑOL", "en": "ENGLISH"}   # cada uno en su idioma
+const IDIOMAS := {
+	"es": "Español", "en": "English", "fr": "Français", "pt": "Português",
+	"it": "Italiano", "de": "Deutsch", "nl": "Nederlands", "sv": "Svenska",
+}
 const IDIOMA_DEFECTO := "es"
 
 var idioma: String = IDIOMA_DEFECTO
+var idioma_elegido: bool = false
 var pantalla_completa: bool = true
 var volumen_efectos: float = 0.8
 var volumen_musica: float = 0.7
@@ -53,8 +57,13 @@ func _ready() -> void:
 
 func cargar(desde: String) -> void:
 	var cfg := ConfigFile.new()
+	idioma_elegido = false
+	idioma = IDIOMA_DEFECTO
 	if cfg.load(desde) == OK:
-		idioma = String(cfg.get_value("general", "idioma", IDIOMA_DEFECTO))
+		var guardado := String(cfg.get_value("general", "idioma", ""))
+		if IDIOMAS.has(guardado):
+			idioma = guardado
+			idioma_elegido = true
 		pantalla_completa = bool(cfg.get_value("general", "pantalla_completa", true))
 		volumen_efectos = clampf(float(cfg.get_value("audio", "efectos", 0.8)), 0.0, 1.0)
 		volumen_musica = clampf(float(cfg.get_value("audio", "musica", 0.7)), 0.0, 1.0)
@@ -147,9 +156,10 @@ func poner_volumen_musica(v: float) -> void:
 
 
 func poner_idioma(codigo: String) -> void:
-	if not IDIOMAS.has(codigo) or codigo == idioma:
+	if not IDIOMAS.has(codigo) or (codigo == idioma and idioma_elegido and TranslationServer.get_locale() == codigo):
 		return
 	idioma = codigo
+	idioma_elegido = true
 	TranslationServer.set_locale(codigo)
 	guardar()
 	idioma_cambiado.emit(codigo)
@@ -157,7 +167,8 @@ func poner_idioma(codigo: String) -> void:
 
 func guardar() -> void:
 	var cfg := ConfigFile.new()
-	cfg.set_value("general", "idioma", idioma)
+	if idioma_elegido:
+		cfg.set_value("general", "idioma", idioma)
 	cfg.set_value("general", "pantalla_completa", pantalla_completa)
 	cfg.set_value("general", "temblor", temblor)
 	cfg.set_value("audio", "efectos", volumen_efectos)

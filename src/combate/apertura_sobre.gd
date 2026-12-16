@@ -4,7 +4,7 @@ extends Control
 # =========================================================
 #  ABRIR UN SOBRE. Al comprarlo vuela de la vitrina al centro de la pantalla
 #  y espera el corte. La estela sigue el ratón. Al cruzar el sobre se
-#  enciende su filo, cae la tapa y las cartas asoman de la funda.
+#  enciende su filo, se apartan las dos mitades y salen las cartas.
 #  Un clic en el sobre, Espacio o Intro cortan por arriba. Luego salen las
 #  cartas una a una, cada una con su onda y su sonido, a la mesa
 #  (MesaCartas), donde se usan, se guardan o se venden. Mientras esta
@@ -22,9 +22,8 @@ const ALTO_SOBRE := 440.0          # casi toda la pantalla: es el momento del so
 const CORTE_MINIMO := 18.0         # una raya mas corta es un clic
 const CORTE_ARRIBA := 0.34
 const PUNTOS_HOJA := 24
-const PAUSA_FILO := [0.18, 0.36, 0.54, 0.756]   # de común a legendaria
-const TIEMPO_TAPA := 0.77
-const TIEMPO_FUNDA := 0.32          # las cartas asoman antes de salir
+const PAUSA_FILO := 0.10
+const SEPARA := 110.0
 const VELO := Color(0.03, 0.02, 0.01, 0.78)
 const LLEGA := 0.45                # de la vitrina al centro
 const PARTE := 0.55                # las dos mitades se separan y se apagan
@@ -48,7 +47,6 @@ var _recorrido: float
 var _entrada := Vector2.ZERO
 var _salida := Vector2.ZERO
 var _tramo_valido := PackedVector2Array()
-var _asoman: Control
 var _boca := Vector2.ZERO
 var _aviso: Label
 var combate: Combate
@@ -263,7 +261,7 @@ func cortar_por_arriba() -> void:
 	cortar(Vector2(_base.position.x - 10.0, y), Vector2(_base.end.x + 10.0, y))
 
 
-# La recta del gesto es la costura. La tapa cae primero y la funda se queda.
+# La recta del gesto es la costura. Las dos mitades se apartan al abrir.
 func cortar(a: Vector2, b: Vector2) -> void:
 	if fase != Fase.ESPERA and fase != Fase.CORTA:
 		return
@@ -281,29 +279,19 @@ func cortar(a: Vector2, b: Vector2) -> void:
 	_boca = (costura[0] + costura[1]) * 0.5
 	var normal := Vector2(-d.y, d.x)
 	var lado_tapa: float = -1.0 if normal.y >= 0.0 else 1.0
-	var hacia_tapa: Vector2 = normal * lado_tapa
-	var pausa: float = PAUSA_FILO[Rareza.indice(_mejor)]
 	var funda: TextureRect = _mitad(normal, -lado_tapa, false)
 	var tapa: TextureRect = _mitad(normal, lado_tapa, true)
 	_sobre.hide()
 	for l: Line2D in [_brillo, _raya]:
 		l.create_tween().tween_property(l, "modulate:a", 0.0, 0.16)
-	_encender_filo(tapa, pausa)
-	_encender_filo(funda, pausa)
-	_dejar_caer_tapa(tapa, hacia_tapa, pausa)
-	_asomar_cartas(hacia_tapa, pausa)
-	var salida: float = pausa + TIEMPO_TAPA + TIEMPO_FUNDA
+	_separar(tapa, normal * lado_tapa, d * lado_tapa, lado_tapa)
+	_separar(funda, -normal * lado_tapa, -d * lado_tapa, -lado_tapa)
+	var salida: float = PAUSA_FILO + PARTE * 0.6
 	if AURA.has(_mejor):
 		_aura(salida)
 	var apertura := create_tween()
 	apertura.tween_interval(salida)
 	apertura.tween_callback(_sacar_cartas)
-	var caer := funda.create_tween()
-	caer.tween_interval(salida + 0.12)
-	caer.tween_property(funda, "position:y", _base.position.y + _base.size.y, PARTE).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	caer.parallel().tween_property(funda, "rotation", -0.16, PARTE)
-	caer.parallel().tween_property(funda, "modulate:a", 0.0, PARTE * 0.7).set_delay(PARTE * 0.3)
-	caer.tween_callback(funda.queue_free)
 
 
 func _mitad(normal: Vector2, lado: float, tapa: bool) -> TextureRect:
@@ -324,51 +312,16 @@ func _mitad(normal: Vector2, lado: float, tapa: bool) -> TextureRect:
 	return mitad
 
 
-func _encender_filo(mitad: TextureRect, pausa: float) -> void:
+func _separar(mitad: TextureRect, fuera: Vector2, direccion: Vector2, giro: float) -> void:
 	var mat := mitad.material as ShaderMaterial
 	var tw := mitad.create_tween()
 	tw.tween_method(func(ancho: float) -> void: mat.set_shader_parameter("ancho_luz", ancho),
-		2.0, 54.0, pausa * 0.55).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
-	tw.tween_interval(pausa * 0.45)
-	tw.tween_method(func(luz: float) -> void: mat.set_shader_parameter("luz", luz), 1.0, 0.0, 0.20)
-
-
-func _dejar_caer_tapa(tapa: TextureRect, hacia: Vector2, pausa: float) -> void:
-	var rebote := tapa.create_tween()
-	rebote.tween_interval(pausa)
-	rebote.tween_property(tapa, "position", _base.position + hacia * 22.0, 0.14).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
-	rebote.tween_property(tapa, "position", _base.position + Vector2(hacia.x * 64.0 + 28.0, _base.size.y * 1.12),
-		TIEMPO_TAPA - 0.14).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	rebote.parallel().tween_property(tapa, "rotation", 0.47 if hacia.x >= 0.0 else -0.47, TIEMPO_TAPA - 0.14)
-	rebote.parallel().tween_property(tapa, "modulate:a", 0.0, 0.24).set_delay(0.39)
-	rebote.tween_callback(tapa.queue_free)
-
-
-func _asomar_cartas(hacia: Vector2, pausa: float) -> void:
-	_asoman = Control.new()
-	_asoman.name = "CartasEnLaFunda"
-	_asoman.position = _base.position
-	_asoman.size = _base.size
-	_asoman.clip_contents = true
-	_asoman.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_asoman.z_index = 1
-	_asoman.modulate.a = 0.0
-	add_child(_asoman)
-	var escala: float = minf(0.48, _base.size.x * 0.62 / CaraCarta.TAM.x)
-	var boca_local: Vector2 = _boca - _base.position
-	for i: int in _ids.size():
-		var carta := CaraCarta.new(escala)
-		carta.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		_asoman.add_child(carta)
-		carta.poner(_ids[i], String(combate.reyes[bando]))
-		var centro: Vector2 = boca_local - hacia * 58.0 + Vector2(i * 19.0 - (_ids.size() - 1) * 9.5, 0)
-		carta.position = centro - carta.size * 0.5
-		var tw := carta.create_tween()
-		tw.tween_interval(pausa + 0.22)
-		tw.tween_property(carta, "position", carta.position + hacia * 48.0, 0.55).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	var muestra := _asoman.create_tween()
-	muestra.tween_interval(pausa + 0.14)
-	muestra.tween_property(_asoman, "modulate:a", 1.0, 0.18)
+		2.0, 40.0, PAUSA_FILO).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	tw.tween_property(mitad, "position", _base.position + fuera * SEPARA + direccion * 12.0, PARTE).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tw.parallel().tween_property(mitad, "rotation", giro * 0.2, PARTE)
+	tw.parallel().tween_property(mitad, "modulate:a", 0.0, PARTE).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tw.parallel().tween_method(func(luz: float) -> void: mat.set_shader_parameter("luz", luz), 1.0, 0.0, 0.18)
+	tw.tween_callback(mitad.queue_free)
 
 
 # Un resplandor del color de la mejor carta que crece, late y estalla.
@@ -410,10 +363,6 @@ func _sacar_cartas() -> void:
 	if fase != Fase.ABRE:
 		return
 	fase = Fase.CARTAS
-	if _asoman != null:
-		_asoman.hide()
-		_asoman.queue_free()
-		_asoman = null
 	if AURA.has(_mejor):
 		var color: Color = Rareza.COLOR[_mejor]
 		Fx.estallido(self, _boca, color, 18 + 10 * Rareza.indice(_mejor), 260.0)

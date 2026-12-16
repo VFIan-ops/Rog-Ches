@@ -12,7 +12,8 @@ const USADOS: Array[String] = ["seleccionar", "mover", "capturar", "coronar", "c
 	"premio", "desbloquear", "jefe_vencido", "guia", "jaque_dado", "jaque_recibido", "boton",
 	"error", "pestana", "volver", "encima", "desplegar_comun", "desplegar_rara", "desplegar_epica",
 	"desplegar_legendaria", "comprar_sobre_comun", "comprar_sobre_rara", "comprar_sobre_epica",
-	"comprar_sobre_legendaria"]
+	"comprar_sobre_legendaria", "mision", "susurro", "latigazo", "galope", "cerrojo",
+	"tambor_horda", "dado_rodar", "moneda_lanzar", "moneda_caer", "desplegar_mapa"]
 
 
 func _montar(montaje: TableroEstado) -> CombateEscena:
@@ -26,11 +27,13 @@ func _montar(montaje: TableroEstado) -> CombateEscena:
 
 func prueba_estan_todos_los_sonidos() -> String:
 	var idx: Dictionary = Sonido.montar_indice("res://assets/audio/sfx")
-	for n: String in USADOS:
+	for n: String in USADOS + GambitsVista.SONIDOS.values() + [
+			"gambit_dispersion", "gambit_reunion"]:
 		if not idx.has(n):
 			return "falta el sonido %s" % n
 		for ruta: String in idx[n]:
-			if not load(ruta) is AudioStream:
+			var pista := load(ruta) as AudioStream
+			if pista == null or pista.get_length() <= 0.0:
 				return "%s no carga" % ruta
 	if (idx["mover"] as Array).size() != 2 or (idx["tormenta"] as Array).size() != 8:
 		return "los numerados no se juntan: %s" % [idx.keys()]

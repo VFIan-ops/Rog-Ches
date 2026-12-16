@@ -191,6 +191,7 @@ static func tras_captura(c: Combate, quien: String, hasta: Vector2i, p: Pieza, c
 	var sigue: bool = t.pieza_en(hasta) == p and not p.es_rey()
 	# Exitum (de la que cae): 1/3 explota la captora y las suyas de al lado
 	if sigue and t.tiene_gambit(capturada.bando, "exitum") and c.azar.randi_range(1, EXITUM_PROB) == 1:
+		c.gambit_salta.emit("exitum", rival, [hasta] as Array[Vector2i])
 		for d: Vector2i in [Vector2i.ZERO] + Movimientos.OCHO:
 			var v2: Pieza = t.pieza_en(hasta + d)
 			if v2 != null and v2.bando == quien and not v2.es_rey() and not v2.es_objeto():
@@ -199,7 +200,8 @@ static func tras_captura(c: Combate, quien: String, hasta: Vector2i, p: Pieza, c
 		return
 	# Instabilis (del rival): 1/3 la captora muere
 	if sigue and t.tiene_gambit(rival, "instabilis") and c.azar.randi_range(1, INSTABILIS_PROB) == 1:
-		t.capturar(hasta)
+		c.gambit_salta.emit("instabilis", rival, [hasta] as Array[Vector2i])
+		t.capturar(hasta, TableroEstado.CausaBaja.INESTABILIDAD)
 		c.aviso.emit("INSTABILIS: LA CAPTORA CAE", rival)
 
 

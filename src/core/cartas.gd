@@ -733,8 +733,8 @@ static func _usar_tanda_3(c: Combate, bando: String, id: String, objetivo: Vecto
 			_cambiar_sitio(t, objetivo, objetivo2)
 			c.aviso.emit("CAMBIAN DE SITIO", bando)
 		"sacrificio_estrategico":
-			t.capturar(objetivo)
-			t.capturar(objetivo2)
+			t.capturar(objetivo, TableroEstado.CausaBaja.SACRIFICIO)
+			t.capturar(objetivo2, TableroEstado.CausaBaja.SACRIFICIO)
 			c.aviso.emit("SACRIFICIO", bando)
 		"ojo_del_vidente":
 			t.mover(objetivo, objetivo2)
@@ -822,12 +822,12 @@ static func tras_jugada(c: Combate, quien: String, hasta: Vector2i, p: Pieza, ca
 			_aparecer(c, quien, [(c.cementerio[quien] as Array).pop_back()])
 		if sigue and _pincha(t, capturada.bando, capturada.tipo) and not p.es_rey() \
 				and c.activo(capturada.bando, "rosas_con_espinas"):
-			t.capturar(hasta)
+			t.capturar(hasta, TableroEstado.CausaBaja.ESPINAS)
 			sigue = false
 			c.aviso.emit("ROSAS CON ESPINAS: ¡SE PINCHA!", capturada.bando)
 		if sigue and not p.es_rey() and c.activo(quien, "rebote"):
 			if not c.mejorada(quien, "rebote") and c.azar.randi_range(1, REBOTE_MUERE) == 1:
-				t.capturar(hasta)
+				t.capturar(hasta, TableroEstado.CausaBaja.INESTABILIDAD)
 				sigue = false
 				c.aviso.emit("REBOTE: TU PIEZA CAE", quien)
 			elif c.azar.randi_range(1, REBOTE_EXTRA) == 1:
@@ -840,7 +840,7 @@ static func tras_jugada(c: Combate, quien: String, hasta: Vector2i, p: Pieza, ca
 		var rey: Vector2i = t.rey_de(defensor)
 		for q: Vector2i in t.casillas_de(quien):
 			if not t.pieza_en(q).es_rey() and Movimientos.ataca(t, q, rey):
-				t.capturar(q)
+				t.capturar(q, TableroEstado.CausaBaja.HECHIZO)
 		(t.efectos[defensor] as Dictionary).erase("ultima_defensa")
 		c.aviso.emit("ÚLTIMA DEFENSA", defensor)
 		c.terminar_turno()
@@ -1124,7 +1124,7 @@ static func _pocion(c: Combate, casilla: Vector2i, p: Pieza, repite: bool) -> vo
 			_cambiar(c, casilla, "reina")
 			texto = "POCIÓN: ¡SE VUELVE REINA!"
 		"muerte":
-			c.tablero.capturar(casilla)
+			c.tablero.capturar(casilla, TableroEstado.CausaBaja.HECHIZO)
 			texto = "POCIÓN: NO LO HA SUPERADO"
 		"evoluciona":
 			evolucionar(c, casilla)

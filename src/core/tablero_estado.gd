@@ -14,8 +14,10 @@ extends RefCounted
 #  volcan, niebla) solo lo usan las reglas: ver Terreno.
 # =========================================================
 
+enum CausaBaja { CAPTURA, VENENO, SANGRADO, CAIDA, CHOQUE, ESPINAS, SACRIFICIO, INESTABILIDAD, HECHIZO }
+
 signal pieza_movida(desde: Vector2i, hasta: Vector2i)
-signal pieza_capturada(casilla: Vector2i, pieza: Pieza)
+signal pieza_capturada(casilla: Vector2i, pieza: Pieza, causa: CausaBaja, direccion: Vector2i)
 signal pieza_puesta(casilla: Vector2i, pieza: Pieza)
 # Quitada sin captura: la tormenta, la retirada... (para que la vista la borre)
 signal pieza_retirada(casilla: Vector2i, pieza: Pieza)
@@ -156,17 +158,17 @@ func mover(desde: Vector2i, hasta: Vector2i) -> Pieza:
 	# La captura se avisa antes que el movimiento: quien escuche aun ve a la
 	# victima en su casilla.
 	if capturada != null:
-		pieza_capturada.emit(hasta, capturada)
+		pieza_capturada.emit(hasta, capturada, CausaBaja.CAPTURA, Vector2i.ZERO)
 	pieza_movida.emit(desde, hasta)
 	return capturada
 
 
 # Una captura que no es en el destino (el peon chino come saltando).
-func capturar(c: Vector2i) -> Pieza:
+func capturar(c: Vector2i, causa: CausaBaja = CausaBaja.CAPTURA, direccion: Vector2i = Vector2i.ZERO) -> Pieza:
 	var p: Pieza = pieza_en(c)
 	if p != null:
 		_piezas.erase(c)
-		pieza_capturada.emit(c, p)
+		pieza_capturada.emit(c, p, causa, direccion)
 	return p
 
 

@@ -5,7 +5,7 @@ extends Button
 #  UNA CASILLA DE LA COLECCION, con el soporte de cada cosa:
 #     rey      placa de madera con su retrato y su nombre
 #     pieza    el marco de su rareza (CasillaRareza)
-#     carta    su cara resumida (CaraCarta)
+#     carta    su cara a escala reducida (CaraCarta)
 #     gambit   un marco cuadrado con su moneda
 #  Lo bloqueado va apagado y con candado; lo que es tuyo para siempre lleva
 #  una banda burdeos en la esquina. marcar() le pone la senal de elegido:
@@ -20,6 +20,8 @@ const TAM := {
 const ESCALA_CARTA := 0.1875
 const MADERA := Color("a58c6b")         # la placa de un rey sin elegir
 const MADERA_LUZ := Color("ffdf95")
+const FILO_SINERGIA := Color("bcf9ed")
+const RESPLANDOR_SINERGIA := Color(0.27, 0.91, 0.85, 0.72)
 const CRECE := 1.07
 
 var tipo: String
@@ -28,7 +30,7 @@ var _madera: CanvasItem
 var _filo: Panel
 
 
-func _init(p_tipo: String, p_id: String, estado: String) -> void:
+func _init(p_tipo: String, p_id: String, estado: String, rey: String = "") -> void:
 	tipo = p_tipo
 	id = p_id
 	name = p_id
@@ -45,7 +47,7 @@ func _init(p_tipo: String, p_id: String, estado: String) -> void:
 		"pieza":
 			_montar_pieza(bloqueada)
 		"carta":
-			_montar_carta(bloqueada)
+			_montar_carta(bloqueada, rey)
 		"gambit":
 			_montar_gambit(bloqueada)
 	if estado == "tuyo" and tipo != "rey":
@@ -58,7 +60,7 @@ func _init(p_tipo: String, p_id: String, estado: String) -> void:
 		if tipo == "rey":
 			caja = Rect2(size.x - 24, 8, 14, 21)
 		elif tipo == "carta":
-			caja.position.y = 17      # sobre la ilustracion, sin tapar el nombre
+			caja.position.y = 36      # sobre la ilustracion, sin tapar el nombre
 		var candado := ArteColeccion.icono(ArteColeccion.CANDADO, caja)
 		candado.name = "Candado"
 		add_child(candado)
@@ -92,12 +94,32 @@ func _montar_pieza(bloqueada: bool) -> void:
 	_montar_filo()
 
 
-func _montar_carta(bloqueada: bool) -> void:
-	var c := CaraCarta.new(ESCALA_CARTA, true)
-	c.poner(id)
+func _montar_carta(bloqueada: bool, rey: String) -> void:
+	var c := CaraCarta.new(ESCALA_CARTA)
+	c.poner(id, rey)
 	c.modulate = ArteColeccion.APAGADO if bloqueada else Color.WHITE
 	add_child(c)
+	if not bloqueada and Catalogo.carta(id).mejora_con(Catalogo.rey(rey)):
+		_montar_brillo_sinergia()
 	_montar_filo()
+
+
+func _montar_brillo_sinergia() -> void:
+	var estilo := StyleBoxFlat.new()
+	estilo.draw_center = false
+	estilo.set_border_width_all(1)
+	estilo.set_corner_radius_all(4)
+	estilo.border_color = FILO_SINERGIA
+	estilo.shadow_color = RESPLANDOR_SINERGIA
+	estilo.shadow_size = 5
+	var brillo := Panel.new()
+	brillo.name = "BrilloSinergia"
+	brillo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	brillo.show_behind_parent = true
+	brillo.position = Vector2(-1, -1)
+	brillo.size = size + Vector2(2, 2)
+	brillo.add_theme_stylebox_override("panel", estilo)
+	add_child(brillo)
 
 
 func _montar_gambit(bloqueada: bool) -> void:
@@ -136,7 +158,7 @@ func marcar(nombre: String, tex: Texture2D) -> void:
 	var marca := ArteColeccion.icono(tex, Rect2(size.x - lado - 6, 6, lado, lado))
 	if tipo == "carta":
 		marca.size = Vector2(20, 20)
-		marca.position = Vector2(46, 7) if nombre == "Visto" else Vector2(7, 37)
+		marca.position = Vector2(45, 24)
 		marca.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	marca.name = nombre
 	add_child(marca)

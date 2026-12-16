@@ -5,7 +5,7 @@ extends Control
 #  LAS MISIONES, en la barra de arriba: su icono y, al pasar el raton, el
 #  cuadro con las tres (lo que piden, lo que pagan y una barra con lo que
 #  llevas). El cuadro se queda abierto hasta que se mira otra cosa
-#  (soltar) o se pulsa el icono o la tecla M (fijar). Un clic en una mision
+#  (soltar) o se pulsa el icono o su tecla asignada (fijar). Un clic en una mision
 #  la cambia por otra pagando: pregunta en la propia placa. La cumplida se
 #  ve un momento, con su barra en verde, y deja su sitio a otra.
 #
@@ -49,6 +49,7 @@ func _ready() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	Tecla.en(self, "misiones", Tecla.IZQUIERDA)
 	mouse_entered.connect(func() -> void:
 		_brillar(true)
 		abrir())
@@ -132,11 +133,12 @@ func soltar() -> void:
 		_cerrar()
 
 
-# La tecla M o un clic en el icono: lo deja fijo, o lo cierra.
+# Su atajo o un clic en el icono: lo deja fijo, o lo cierra.
 func fijar() -> void:
 	if misiones == null:
 		return
 	fijo = not fijo
+	Sonido.efecto("boton" if fijo else "volver", "", 0.65)
 	if fijo:
 		abrir()
 	else:

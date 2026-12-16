@@ -30,6 +30,15 @@ func _ready() -> void:
 	_velo.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_velo)
 	ThemeDB.get_default_theme().merge_with(Ui.tema())
+	if DisplayServer.get_name() != "headless":
+		Input.set_custom_mouse_cursor(preload("res://assets/arte/interfaz/puntero.png"), Input.CURSOR_ARROW, Vector2(1, 1))
+		Input.set_custom_mouse_cursor(preload("res://assets/arte/interfaz/mano.png"), Input.CURSOR_POINTING_HAND, Vector2(10, 1))
+
+
+func _exit_tree() -> void:
+	if DisplayServer.get_name() != "headless":
+		Input.set_custom_mouse_cursor(null, Input.CURSOR_ARROW)
+		Input.set_custom_mouse_cursor(null, Input.CURSOR_POINTING_HAND)
 
 
 func ir_a(ruta: String) -> void:

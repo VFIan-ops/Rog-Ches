@@ -10,3 +10,4 @@ rareza = "rara"
 duracion = "Próximo turno rival"
 texto = "Una torre tuya no puede ser comida en el próximo turno del rival."
 etiquetas = PackedStringArray("proteccion", "torre")
+requiere_piezas = PackedStringArray("torre", "torre_ornamentada", "torre_bastion")

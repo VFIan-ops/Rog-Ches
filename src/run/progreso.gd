@@ -51,7 +51,8 @@ static var guias_vistas: Array[String] = []
 static var rng := RandomNumberGenerator.new()
 
 const VERSION := 1
-static var ruta: String = "user://progreso.save"   # las pruebas usan otra
+const RUTA_NORMAL := "user://progreso.save"
+static var ruta: String = RUTA_NORMAL
 static var cargado: bool = false
 
 
@@ -86,6 +87,17 @@ static func desbloquear_rey(id: String) -> bool:
 		return false
 	reyes_desbloqueados.append(id)
 	return true
+
+
+static func desbloquear_para_pruebas() -> void:
+	for id: String in disponibles("rey"):
+		desbloquear_rey(id)
+	for id: String in Catalogo.todos("piezas"):
+		if not id in comprados["pieza"]:
+			comprados["pieza"].append(id)
+	for tipo: String in ["carta", "gambit"]:
+		comprados[tipo].append_array(disponibles(tipo))
+	ofertas.clear()
 
 
 static func tiene(tipo: String, id: String) -> bool:

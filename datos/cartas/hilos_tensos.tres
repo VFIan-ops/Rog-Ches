@@ -10,3 +10,4 @@ rareza = "rara"
 duracion = "Hasta usar los hilos"
 texto = "Un marionetista tuyo carga sus hilos al instante."
 etiquetas = PackedStringArray("modificador", "marionetista")
+requiere_piezas = PackedStringArray("marionetista")

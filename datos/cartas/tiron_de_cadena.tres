@@ -10,3 +10,4 @@ rareza = "epica"
 duracion = "Instantáneo"
 texto = "Tu grillete captura al instante la pieza que tiene encadenada."
 etiquetas = PackedStringArray("enemigo", "grillete")
+requiere_piezas = PackedStringArray("grillete")

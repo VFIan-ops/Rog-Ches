@@ -11,3 +11,4 @@ duracion = "%d turnos"
 turnos = 4
 texto = "Durante 4 turnos, quien capture a tu Rosa de los Vientos muere."
 etiquetas = PackedStringArray("modificador", "rosa_de_los_vientos")
+requiere_piezas = PackedStringArray("rosa_de_los_vientos")

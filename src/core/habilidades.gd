@@ -73,7 +73,10 @@ static func tras_jugada(c: Combate, desde: Vector2i, hasta: Vector2i, p: Pieza, 
 	match p.tipo:
 		"emperador":
 			# Dominio Imperial: a 2 casillas
-			var heladas: int = congelar_alrededor(c, hasta, p.bando, 2 if c.activo(p.bando, "dominio_imperial") else 1)
+			var radio: int = 2 if c.activo(p.bando, "dominio_imperial") else 1
+			var zona: Array[Vector2i] = _zona_helada(t, hasta, radio)
+			c.onda_helada.emit(hasta, zona.filter(t.transitable))
+			var heladas: int = congelar_alrededor(c, hasta, p.bando, radio)
 			if heladas > 0:
 				c.suceso.emit(p.bando, "congela", heladas)
 		"torre_bastion":
@@ -184,16 +187,21 @@ static func _sangrar_alrededor(c: Combate, centro: Vector2i, bando: String) -> v
 		c.aviso.emit("LA MANADA MUERDE", bando)
 
 
+static func _zona_helada(t: TableroEstado, centro: Vector2i, radio: int) -> Array[Vector2i]:
+	var zona: Array[Vector2i] = []
+	for dy: int in range(-radio, radio + 1):
+		for dx: int in range(-radio, radio + 1):
+			var q: Vector2i = centro + Vector2i(dx, dy)
+			if q != centro and t.dentro(q):
+				zona.append(q)
+	return zona
+
+
 # Devuelve cuantas congela.
 static func congelar_alrededor(c: Combate, centro: Vector2i, bando: String, radio: int = 1) -> int:
 	var n: int = 0
-	var dirs: Array[Vector2i] = []
-	for dy: int in range(-radio, radio + 1):
-		for dx: int in range(-radio, radio + 1):
-			if dx != 0 or dy != 0:
-				dirs.append(Vector2i(dx, dy))
-	for d: Vector2i in dirs:
-		var v: Pieza = c.tablero.pieza_en(centro + d)
+	for q: Vector2i in _zona_helada(c.tablero, centro, radio):
+		var v: Pieza = c.tablero.pieza_en(q)
 		if v == null or v.bando == bando or v.es_rey() or v.tipo == "emperador" or v.inmune:
 			continue
 		v.congelada = maxi(v.congelada, 1)
@@ -214,13 +222,13 @@ static func empujar_alrededor(c: Combate, centro: Vector2i, bando: String, venen
 		var hasta: Vector2i = desde + d
 		if not t.dentro(hasta):
 			if v.bando != bando and not Movimientos.intocable(t, desde):
-				t.capturar(desde)        # se cae del tablero
+				t.capturar(desde, TableroEstado.CausaBaja.CAIDA, d)
 				c.suceso.emit(bando, "empuja_fuera", 1)
 			continue
 		if t.hay_pieza(hasta) or not t.transitable(hasta):
 			# Mejora de Torre Bastion: contra algo, la rival muere
 			if v.bando != bando and not Movimientos.intocable(t, desde) and c.activo(bando, "mejora_de_torre_bastion"):
-				t.capturar(desde)
+				t.capturar(desde, TableroEstado.CausaBaja.CHOQUE, d)
 				c.suceso.emit(bando, "empuja_fuera", 1)
 			continue                     # rebota
 		t.mover(desde, hasta)
@@ -235,6 +243,7 @@ static func empujar_alrededor(c: Combate, centro: Vector2i, bando: String, venen
 static func pasar_ronda(c: Combate) -> int:
 	var t: TableroEstado = c.tablero
 	var muertas: int = 0
+	var bajas_sangrado: int = 0
 	var cambio: bool = false
 	for b: String in [Bando.BLANCAS, Bando.NEGRAS]:
 		for casilla: Vector2i in t.casillas_de(b):
@@ -247,10 +256,16 @@ static func pasar_ronda(c: Combate) -> int:
 				# Carronero: el que tiene la carta cobra por la pieza rival que cae
 				if c.activo(Bando.contrario(p.bando), "carronero"):
 					c.economia.ganar(Bando.contrario(p.bando), Cartas.CARRONERO_ORO)
-				t.capturar(casilla)
+				var causa: TableroEstado.CausaBaja = TableroEstado.CausaBaja.SANGRADO if p.sangra else TableroEstado.CausaBaja.VENENO
+				if p.sangra:
+					bajas_sangrado += 1
+				t.capturar(casilla, causa)
 				muertas += 1
 	if muertas > 0:
-		c.aviso.emit("EL VENENO SE COBRA SU PIEZA", "")
+		var aviso: String = "EL VENENO SE COBRA SU PIEZA"
+		if bajas_sangrado > 0:
+			aviso = "BAJAS POR SANGRADO" if bajas_sangrado == muertas else "BAJAS POR VENENO Y SANGRADO"
+		c.aviso.emit(aviso, "")
 	if cambio:
 		c.estado_cambiado.emit()
 	return muertas

@@ -103,7 +103,11 @@ static func nueva(p_rey: String, semilla: int = -1) -> EstadoRun:
 func _sortear_equipo() -> void:
 	for rareza: String in Rareza.ORDEN:
 		piezas.append_array(_al_azar(_libres("pieza", rareza), int(EQUIPO_INICIAL[rareza])))
-		var sorteadas: Array[String] = _al_azar(_libres("carta", rareza), int(MAZO_INICIAL[rareza]))
+	var disponibles: Array[String] = piezas.duplicate()
+	for id: String in Progreso.comprados["pieza"]:
+		disponibles.append(id)
+	for rareza: String in Rareza.ORDEN:
+		var sorteadas: Array[String] = _al_azar(_libres("carta", rareza, disponibles), int(MAZO_INICIAL[rareza]))
 		cartas.append_array(sorteadas)
 		mazo.append_array(sorteadas)
 
@@ -357,6 +361,16 @@ func marcar_carta(id: String) -> bool:
 	return true
 
 
+# Se aplica al proximo combate. Si baja el cupo, los primeros gambits se
+# quedan equipados y el resto sigue disponible en la coleccion.
+func cambiar_rey(id: String) -> bool:
+	if not activa or not partida.is_empty() or id == rey or not Progreso.tiene("rey", id):
+		return false
+	rey = id
+	equipados.resize(mini(equipados.size(), huecos_gambit()))
+	return true
+
+
 func huecos_gambit() -> int:
 	var def: ReyDef = Catalogo.rey(rey)
 	return Gambits.HUECOS_SOBERANO if def != null and def.pasiva == "tres_gambits" else Gambits.HUECOS
@@ -391,7 +405,7 @@ func marcar_favorita(id: String) -> bool:
 
 
 # Lo que aun no tienes de un tipo y rareza ("" = cualquiera).
-func _libres(tipo: String, rareza: String) -> Array[String]:
+func _libres(tipo: String, rareza: String, equipo: Array[String] = []) -> Array[String]:
 	var out: Array[String] = []
 	match tipo:
 		"pieza":
@@ -401,10 +415,11 @@ func _libres(tipo: String, rareza: String) -> Array[String]:
 						if not id in piezas:
 							out.append(id)
 		"carta":
+			var disponibles: Array[String] = piezas if equipo.is_empty() else equipo
 			for r: String in Rareza.ORDEN:
 				if rareza == "" or r == rareza:
 					for cd: CartaDef in Catalogo.de_rareza("cartas", r):
-						if cd.id in Cartas.IMPLEMENTADAS and not cd.id in cartas:
+						if cd.id in Cartas.IMPLEMENTADAS and not cd.id in cartas and cd.encaja_en_equipo(disponibles, rey):
 							out.append(cd.id)
 		"gambit":
 			for id: String in Gambits.IMPLEMENTADOS:

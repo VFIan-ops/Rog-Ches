@@ -33,6 +33,7 @@ func _ready() -> void:
 	_usar.pressed.connect(func() -> void: usar.emit(indice))
 	_vender.pressed.connect(func() -> void: vender.emit(indice))
 	_cerrar.pressed.connect(cerrar_carta)
+	_cerrar.pressed.connect(Sonido.efecto.bind("volver", "", 0.65))
 	Tecla.en(_usar, "usar", Tecla.DENTRO)
 	Tecla.en(_vender, "vender", Tecla.DENTRO)
 	Tecla.en(_cerrar, "cerrar", Tecla.DENTRO)

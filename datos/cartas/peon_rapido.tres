@@ -10,3 +10,4 @@ duracion = "%d turnos"
 turnos = 3
 texto = "Durante 3 turnos, tus peones pueden avanzar 2 casillas."
 etiquetas = PackedStringArray("movimiento", "peon")
+requiere_piezas = PackedStringArray("peon")

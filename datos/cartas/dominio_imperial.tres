@@ -11,3 +11,4 @@ duracion = "%d turnos"
 turnos = 4
 texto = "Durante 4 turnos, tu emperador congela lo que tenga a 2 casillas."
 etiquetas = PackedStringArray("modificador", "emperador")
+requiere_piezas = PackedStringArray("emperador")

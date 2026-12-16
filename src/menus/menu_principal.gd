@@ -50,6 +50,14 @@ const DURACION := 1.0           # el viaje de cada mitad
 const RETARDO_SUBMENU := 0.5    # deja salir el logo antes de cambiar de botones
 const ESCALA_ENCIMA := 1.06
 
+@export_group("Pruebas en el editor")
+## Acaba los combates con victoria al poco de entrar.
+@export var ganar_al_instante: bool = false
+## Habilita todo el catálogo en el perfil de pruebas.
+@export var desbloquear_todos_los_objetos: bool = false
+## Oro que se añade al empezar un combate nuevo.
+@export_range(0, 1000, 10, "or_greater") var oro_extra_al_empezar: int = 0
+
 var _fondo: TextureRect
 var _t_fondo: float = 0.0
 var _caballo: TextureRect
@@ -64,6 +72,8 @@ var en_submenu: bool = false
 
 
 func _ready() -> void:
+	if ganar_al_instante or desbloquear_todos_los_objetos or oro_extra_al_empezar > 0:
+		Debug.configurar(ganar_al_instante, desbloquear_todos_los_objetos, oro_extra_al_empezar)
 	_fondo = TextureRect.new()
 	_fondo.name = "Fondo"
 	_fondo.texture = FONDOS[0]
@@ -110,6 +120,23 @@ func _ready() -> void:
 	if aj != null:
 		aj.connect("idioma_cambiado", _al_cambiar_idioma)
 	refrescar()
+	if aj != null and not aj.idioma_elegido:
+		_portada.hide()
+		_caballo.hide()
+		_rog.hide()
+		_chess.hide()
+		var selector := PanelIdiomas.new(true)
+		selector.elegido.connect(_primer_idioma)
+		add_child(selector)
+		return
+	_entrar_logo()
+
+
+func _primer_idioma(codigo: String) -> void:
+	Ajustes.poner_idioma(codigo)
+	_caballo.show()
+	_rog.show()
+	_portada.show()
 	_entrar_logo()
 
 
