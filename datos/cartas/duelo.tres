@@ -8,5 +8,5 @@ id = "duelo"
 nombre = "Duelo"
 rareza = "epica"
 duracion = "Instantáneo"
-texto = "Elige una pieza tuya y una rival adyacente, salvo reyes. Moneda: muere una."
+texto = "Elige una pieza tuya y una rival que tenga al lado, salvo los reyes. Una moneda decide cuál de las dos muere."
 etiquetas = PackedStringArray("suerte")

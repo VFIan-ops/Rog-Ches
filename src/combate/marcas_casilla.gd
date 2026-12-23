@@ -17,6 +17,7 @@ var _tiempo: float = 0.0
 var _paso: int = 0
 var _pulso: float = 0.0
 var _halo: Texture2D
+var en_mano: bool = false   # la que se despliega se esta arrastrando
 
 
 func activar(activa: bool) -> void:
@@ -119,7 +120,7 @@ func despliegue(centro: Vector2, textura: Texture2D, encima: bool) -> void:
 	var base: Vector2 = centro + Vector2(0, 23)
 	var elevacion: float = 0 if encima else 3 + roundf(4 * _pulso)
 	var pos: Vector2 = base - Vector2(roundf(tamano.x / 2), tamano.y + elevacion)
-	var tono: Color = Color.WHITE if encima else Color(0.55, 0.92, 1.0, 0.48 + 0.18 * _pulso)
+	var tono: Color = Color.WHITE if encima and not en_mano else Color(0.55, 0.92, 1.0, 0.48 + 0.18 * _pulso)
 	draw_rect(Rect2(base - Vector2(16, 2), Vector2(32, 6)), Color("133650"))
 	draw_rect(Rect2(base - Vector2(14, 0), Vector2(28, 2)), CIELO.lerp(Color.WHITE, _pulso))
 	draw_texture_rect_region(textura, Rect2(pos, tamano), area, tono)

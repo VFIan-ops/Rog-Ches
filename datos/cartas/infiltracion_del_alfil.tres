@@ -8,6 +8,6 @@ id = "infiltracion_del_alfil"
 nombre = "Infiltración del Alfil"
 rareza = "rara"
 duracion = "Este turno"
-texto = "Este turno, tus alfiles atraviesan piezas."
+texto = "Este turno, tus alfiles pueden pasar a través de otras piezas."
 etiquetas = PackedStringArray("movimiento", "alfil")
 requiere_piezas = PackedStringArray("alfil")

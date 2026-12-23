@@ -84,6 +84,7 @@ const CONTACTO := Color(0, 0, 0, 0.55)
 const APAGADO := Color(0.72, 0.7, 0.7)
 # Los letreros, arriba de su balda, y el precio de una oferta.
 const LETRERO := Rect2(0, 1, 88, 12)
+const QUEDAN := Rect2(0, 11, 88, 10)
 const EVENTO := {"caido": ["CAÍDO", Color("ff8a7a")], "desertor": ["DESERTOR", Color("ffb85c")]}
 const COLOR_MERCADO := Color("c9a8ff")
 const COLOR_OFERTA := Color("8cff8c")
@@ -179,6 +180,10 @@ func _montar_trueque() -> void:
 	_capas_de_pie(_trueque, "Pieza")
 	_letrero_en(_trueque)
 	_poner_letrero(_trueque, "MERCADO NEGRO", COLOR_MERCADO)
+	var quedan := ArteCombate.rotulo("", 8)
+	quedan.name = "Quedan"
+	quedan.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_poner_en(quedan, _trueque, QUEDAN)
 	_precio_en(_trueque, CANTO_PIEZAS)
 	var precio: HBoxContainer = _trueque.get_node("Precio")
 	var entrega: TextureRect = precio.get_child(0)
@@ -357,6 +362,8 @@ func _pintar_trueque(mi_turno: bool) -> void:
 	(_trueque.get_node("Precio") as Control).visible = not t.is_empty()
 	_de_pie(_trueque, "Pieza", TableroVista.textura_de(Pieza.new(t["recibes"], bando)) if not t.is_empty() else null, ASIENTO, Vector2.ONE * ESCALA_PIEZA)
 	_trueque.tooltip_text = ""
+	var quedan: int = Mercado.quedan(combate.turno.numero)
+	(_trueque.get_node("Quedan") as Label).text = tr("ÚLTIMO TURNO") if quedan <= 1 else tr("QUEDAN %d TURNOS") % quedan
 	if t.is_empty():
 		return
 	(_trueque.get_node("Precio/Cifra") as Label).text = "%dx" % t["cuantas"]

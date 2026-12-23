@@ -39,7 +39,7 @@ var temblor: bool = true
 const ATAJOS := {
 	"pasar_turno": KEY_SPACE, "cambiar_tienda": KEY_R, "inventario": KEY_TAB,
 	"usar": KEY_A, "vender": KEY_S, "cerrar": KEY_D, "misiones": KEY_M,
-	"bandeja": KEY_B,
+	"bandeja": KEY_B, "registro": KEY_L,
 	"hueco_1": KEY_1, "hueco_2": KEY_2, "hueco_3": KEY_3,
 	"hueco_4": KEY_4, "hueco_5": KEY_5, "hueco_6": KEY_6,
 }

@@ -23,6 +23,7 @@ extends Control
 const COMBATE := "res://src/combate/combate.tscn"
 const COLECCION := "res://src/menus/coleccion.tscn"
 const BOTON_COLECCION := Rect2(908, 40, 48, 48)   # junto a las medallas
+const BOTON_COLECCION_JEFE := Rect2(1088, 16, 48, 48)   # ahi no hay medallas: en la esquina
 const MENU := "res://src/menus/menu_principal.tscn"
 
 const TIPO := {"carta": ["CARTA", "CARTAS"], "pieza": ["PIEZA", "PIEZAS"], "gambit": ["GAMBIT", "GAMBITS"]}
@@ -94,7 +95,7 @@ func refrescar() -> void:
 		vista = VistaCamino.new(self, run)
 	vista.name = "Vista"
 	add_child(vista)
-	var coleccion := BotonColeccion.new(BOTON_COLECCION, 7.0)
+	var coleccion := BotonColeccion.new(BOTON_COLECCION_JEFE if vista is VistaJefe else BOTON_COLECCION, 7.0)
 	coleccion.run = run
 	coleccion.edita_equipo = run != null and run.partida.is_empty()
 	vista.add_child(coleccion)
@@ -265,7 +266,7 @@ static func premio_principal(rec: Dictionary) -> String:
 static func jefe_vencido(run: EstadoRun) -> String:
 	if run == null or run.ultimo.is_empty() or String(run.ultimo["jefe"]) == "":
 		return ""
-	var aviso: String = TranslationServer.translate("HAS VENCIDO A %s") % TranslationServer.translate(Catalogo.rey(String(run.ultimo["jefe"])).nombre).to_upper()
+	var aviso: String = Rivales.has_vencido_a(TranslationServer.translate(Catalogo.rey(String(run.ultimo["jefe"])).nombre))
 	if String(run.ultimo["desbloqueado"]) != "":
 		aviso += ". " + TranslationServer.translate("REY DESBLOQUEADO")
 	if int(run.ultimo.get("medallas", 0)) > 0:

@@ -9,5 +9,5 @@ nombre = "Último Aliento"
 rareza = "epica"
 duracion = "%d turnos"
 turnos = 3
-texto = "Durante 3 turnos, tu primera baja vuelve al inventario o explota (mitad y mitad)."
+texto = "Durante 3 turnos, la primera pieza que pierdas vuelve a tu inventario o explota donde cayó: la mitad de las veces cada cosa."
 etiquetas = PackedStringArray("suerte")

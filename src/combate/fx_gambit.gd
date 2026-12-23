@@ -17,6 +17,7 @@ const ORO_FILO := Color("392010")
 const LETRA := 12
 const VENENO := preload("res://assets/arte/tablero/gambit_toxicum.png")
 const VINDICTA := preload("res://assets/arte/tablero/gambit_vindicta.png")
+const TRAZOS := preload("res://src/combate/trazos_gambit.gd")
 # Tira, lo que dura la tira, lo que dura todo y lo que ocupa en casillas.
 const TIPOS := {
 	"rayo": [preload("res://assets/arte/tablero/gambit_rayo.png"), 0.72, 0.72, 1.0],
@@ -54,12 +55,12 @@ static func crear(capa: Node2D, tipo: String, centro: Vector2, oro: int = 0, ret
 
 
 func _queda() -> float:
-	return float(TIPOS[_tipo][2]) - _t
+	return (float(TIPOS[_tipo][2]) if TIPOS.has(_tipo) else TRAZOS.DURACION) - _t
 
 
 func _process(delta: float) -> void:
 	_t += delta
-	if _t >= float(TIPOS[_tipo][2]):
+	if _queda() <= 0.0:
 		queue_free()
 	else:
 		queue_redraw()
@@ -70,6 +71,7 @@ func _draw() -> void:
 		return
 	match _tipo:
 		"rayo":
+			TRAZOS.descarga(self, _t, _techo)
 			_tira(Vector2.ZERO, 1.0, 1.0)
 		"casco":
 			_casco()
@@ -83,6 +85,8 @@ func _draw() -> void:
 			_tributo()
 		"vindicta":
 			_vindicta()
+		_:
+			TRAZOS.dibujar(self, _tipo, _t / TRAZOS.DURACION)
 	if _oro > 0:
 		_cobro()
 
@@ -106,7 +110,9 @@ func _tributo() -> void:
 	var borde := Rect2(-Vector2.ONE * lado * 0.46, Vector2.ONE * lado * 0.92)
 	var pulso: float = clampf(_t / 0.08, 0.0, 1.0) * _cae(0.56, 0.36)
 	draw_rect(borde, Color(ORO_FILO, pulso), false, 4.0)
-	draw_rect(borde, Color(ORO, pulso), false, 2.0)
+	var celda := Vector2i(position / lado)
+	var tono := ORO if (celda.x + celda.y) % 2 == 0 else Color("cda5ff")
+	draw_rect(borde, Color(tono, pulso), false, 2.0)
 	var tam: Vector2 = Vector2.ONE * lado * float(TIPOS[_tipo][3])
 	var sube: float = minf(lado * 0.5, _techo + lado * 0.18) * clampf(_t / 0.72, 0.0, 1.0)
 	var centro := Vector2(-lado * 0.17, lado * 0.10 - sube)
@@ -114,6 +120,15 @@ func _tributo() -> void:
 
 
 func _vindicta() -> void:
+	# Flechas de movimiento a ambos lados del rey.
+	for signo: int in [-1, 1]:
+		var p := Vector2(signo * 21, 12 - 28 * _t)
+		for i: int in 2:
+			var punta := p + Vector2.DOWN * 8 * i
+			for lado: int in [-1, 1]:
+				var extremo := punta + Vector2(5 * lado, 5)
+				draw_line(punta, extremo, Color(ORO_FILO, 1 - _t * _t), 5)
+				draw_line(punta, extremo, Color(ORO, 1 - _t * _t), 2)
 	var tam: Vector2 = Vector2.ONE * TableroVista.LADO * float(TIPOS[_tipo][3])
 	var altura: float = sin(_t * PI * 0.5) * 45.0
 	var centro := Vector2(0, -minf(8.0 + altura, _techo + 8.0))

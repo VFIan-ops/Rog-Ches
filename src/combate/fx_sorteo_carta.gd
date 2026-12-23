@@ -6,10 +6,11 @@ const MONEDA := preload("res://assets/arte/combate/sorteo_moneda.png")
 const TABLA := preload("res://assets/arte/combate/sorteo_tabla.png")
 const MONEDA_VUELO := 0.74
 const REVELAR := {
-	"cara_o_cruz": 0.94, "dados_del_caos": FxDadoCaos.ASIENTO, "refuerzos_inesperados": 0.78,
+	"cara_o_cruz": 0.94, "fallo_critico": 0.94, "dados_del_caos": FxDadoCaos.ENSENA, "refuerzos_inesperados": 0.78,
 	"pocion_extrana": 0.67, "ruleta_del_destino": 0.96,
 }
-const LECTURA := 0.72
+const MONEDAS: Array[String] = ["cara_o_cruz", "fallo_critico"]
+const LECTURA := 0.95
 const SALIDA := 0.20
 const DADO_COLORES: Array[Color] = [
 	Color("ffd166"), Color("ff9c86"), Color("a6e2ff"), Color("b0f098"), Color("b0f098"), Color("ff9c86"),
@@ -18,27 +19,31 @@ const POCION_COLORES: Array[Color] = [Color("94e4ff"), Color("ffcb65"), Color("f
 const MADERA := Color("21120f")
 const ORO := Color("ffd87a")
 const MORADO := Color("d3a4ff")
+const LETRA_ROTULO := 21
+const LETRA_ROTULO_LARGO := 16   # si no cabe en el ancho de un tablero
+const ANCHO_ROTULO := 440.0
+const SALTA := 0.26               # el rotulo crece de golpe al salir
 
 var carta: String
 var resultado: int
-var _texto: String
 var _peon: Texture2D
 var _edad: float
 var _revela: float
-var _pos_rotulo := Vector2(0, -89)
+var _pos_rotulo := Vector2(0, -101)
+var _rotulo: PanelContainer
 
 
 func configurar(bando: String, id: String, indice: int, texto: String, demora: float) -> void:
 	name = "Sorteo_" + id
 	carta = id
 	resultado = indice
-	_texto = tr(texto)
 	_edad = -demora
 	_revela = float(REVELAR[id])
 	if id == "refuerzos_inesperados":
 		_peon = TableroVista.textura_de(Pieza.new("peon", bando))
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	z_index = 2
+	_montar_rotulo(tr(texto))
 
 
 func rotulo_en(donde: Vector2) -> void:
@@ -61,16 +66,16 @@ func _process(delta: float) -> void:
 		Fx.estallido(self, Vector2.ZERO, tinte, 22, 126.0)
 		Sonido.efecto("desbloquear", "", 0.55)
 	if antes <= 0.0 and _edad > 0.0:
-		match carta:
-			"cara_o_cruz":
-				Sonido.efecto("moneda_lanzar")
-			"dados_del_caos":
-				Sonido.efecto("dado_rodar")
-	if carta == "cara_o_cruz" and antes < MONEDA_VUELO and _edad >= MONEDA_VUELO:
+		if carta in MONEDAS:
+			Sonido.efecto("moneda_lanzar")
+		elif carta == "dados_del_caos":
+			Sonido.efecto("dado_rodar")
+	if carta in MONEDAS and antes < MONEDA_VUELO and _edad >= MONEDA_VUELO:
 		Sonido.efecto("moneda_caer")
 	if tiempo_restante() == 0.0:
 		queue_free()
 		return
+	_mover_rotulo()
 	modulate.a = minf(clampf(_edad / 0.12, 0.0, 1.0), tiempo_restante() / SALIDA)
 	queue_redraw()
 
@@ -78,25 +83,33 @@ func _process(delta: float) -> void:
 func _draw() -> void:
 	if _edad <= 0.0:
 		return
-	var color: Color = ORO
 	match carta:
-		"cara_o_cruz":
+		"cara_o_cruz", "fallo_critico":
 			_moneda()
-			color = ORO if resultado == 0 else Color("ffaf90")
 		"dados_del_caos":
+			draw_set_transform(FxDadoCaos.temblor(_edad))
 			_tabla()
-			FxDadoCaos.pintar(self, _edad, resultado)
-			color = DADO_COLORES[resultado]
+			FxDadoCaos.pintar(self, _edad, resultado, DADO_COLORES[resultado])
 		"refuerzos_inesperados":
 			_medidor()
 		"pocion_extrana":
 			_pocion()
-			color = POCION_COLORES[resultado]
 		"ruleta_del_destino":
 			_ruleta()
-			color = MORADO
-	if _edad >= _revela:
-		_rotulo(color)
+
+
+# El color del resultado: el del marco y las letras de su rotulo.
+func _color() -> Color:
+	match carta:
+		"cara_o_cruz", "fallo_critico":
+			return ORO if resultado == 0 else Color("ffaf90")
+		"dados_del_caos":
+			return DADO_COLORES[resultado]
+		"pocion_extrana":
+			return POCION_COLORES[resultado]
+		"ruleta_del_destino":
+			return MORADO
+	return ORO
 
 
 func _tabla() -> void:
@@ -228,10 +241,43 @@ func _ruleta() -> void:
 	draw_colored_polygon(PackedVector2Array([Vector2(-7, -75), Vector2(7, -75), Vector2(0, -59)]), ORO)
 
 
-func _rotulo(color: Color) -> void:
-	var font: Font = ArteCombate.FUENTE
-	var ancho: float = font.get_string_size(_texto, HORIZONTAL_ALIGNMENT_LEFT, -1, 17).x + 30.0
-	var caja := Rect2(_pos_rotulo - Vector2(ancho * 0.5, 12), Vector2(ancho, 27))
-	draw_rect(caja, MADERA)
-	draw_rect(caja, color, false, 2.0)
-	draw_string(font, caja.position + Vector2(0, 18), _texto, HORIZONTAL_ALIGNMENT_CENTER, ancho, 17, color)
+# Lo que ha salido, en una placa sobre el sorteo.
+func _montar_rotulo(texto: String) -> void:
+	var color: Color = _color()
+	var fuente: Font = ArteCombate.FUENTE
+	var letra: int = LETRA_ROTULO
+	if fuente.get_string_size(texto, HORIZONTAL_ALIGNMENT_LEFT, -1, letra).x > ANCHO_ROTULO:
+		letra = LETRA_ROTULO_LARGO
+	_rotulo = PanelContainer.new()
+	_rotulo.name = "Rotulo"
+	_rotulo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_rotulo.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	_rotulo.visible = false
+	var caja := StyleBoxFlat.new()
+	caja.bg_color = MADERA
+	caja.border_color = color
+	caja.set_border_width_all(2)
+	caja.set_corner_radius_all(3)
+	caja.shadow_color = Color(0, 0, 0, 0.45)
+	caja.shadow_size = 4
+	caja.shadow_offset = Vector2(0, 3)
+	caja.content_margin_left = 16
+	caja.content_margin_right = 16
+	caja.content_margin_top = 4
+	caja.content_margin_bottom = 5
+	_rotulo.add_theme_stylebox_override("panel", caja)
+	var letrero: Label = ArteCombate.rotulo(texto, letra, color.lerp(Color.WHITE, 0.35), 3, true)
+	letrero.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_rotulo.add_child(letrero)
+	add_child(_rotulo)
+
+
+# Sale al revelarse, creciendo un poco mas de la cuenta.
+func _mover_rotulo() -> void:
+	_rotulo.visible = _edad >= _revela
+	if not _rotulo.visible:
+		return
+	var k: float = clampf((_edad - _revela) / SALTA, 0.0, 1.0)
+	_rotulo.pivot_offset = _rotulo.size / 2.0
+	_rotulo.position = (_pos_rotulo - _rotulo.size / 2.0).round()
+	_rotulo.scale = Vector2.ONE * (lerpf(0.5, 1.0, k) + 0.22 * sin(k * PI))

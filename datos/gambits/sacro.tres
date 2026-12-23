@@ -6,5 +6,5 @@
 script = ExtResource("1_ec5m5")
 id = "sacro"
 nombre = "Sacro"
-descripcion = "Donde capturas una pieza, el rival no puede pisar esa casilla el turno siguiente."
+descripcion = "Cuando capturas una pieza, el rival no puede pisar esa casilla en su próximo turno."
 precio = 50

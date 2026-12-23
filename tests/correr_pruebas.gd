@@ -2,6 +2,8 @@ extends SceneTree
 
 # Lanza todas las pruebas de tests/unit en headless.
 #   godot --headless --path . --script tests/correr_pruebas.gd
+# Con "-- 2/6" corre solo la segunda de seis partes (reparte los ficheros):
+# para lanzarlas a la vez, cada proceso necesita su carpeta de usuario.
 # Cada prueba es un .gd con funciones prueba_*() que devuelven "bien" si va
 # bien o el motivo del fallo. "bien" y no "": una funcion -> String que se
 # rompe a mitad (error de script) devuelve "" sin avisar, y con "" como
@@ -34,9 +36,7 @@ func _initialize() -> void:
 	Guia.activas = false
 	var fallos: int = 0
 	var total: int = 0
-	for fichero: String in DirAccess.get_files_at(CARPETA):
-		if not fichero.ends_with(".gd"):
-			continue
+	for fichero: String in _ficheros():
 		var script: GDScript = load(CARPETA.path_join(fichero))
 		var prueba: Object = script.new()
 		for m: Dictionary in script.get_script_method_list():
@@ -61,3 +61,20 @@ func _initialize() -> void:
 	DirAccess.remove_absolute("user://pruebas_ajustes.cfg")
 	print(">> RESULTADO: bien" if fallos == 0 else ">> RESULTADO: MAL en %d" % fallos)
 	quit(0 if fallos == 0 else 1)
+
+
+# Los de esta parte (todos, si no se pide ninguna).
+func _ficheros() -> Array[String]:
+	var parte: PackedStringArray = ["1", "1"]
+	for arg: String in OS.get_cmdline_user_args():
+		if arg.count("/") == 1:
+			parte = arg.split("/")
+	var out: Array[String] = []
+	var n: int = 0
+	for fichero: String in DirAccess.get_files_at(CARPETA):
+		if not fichero.ends_with(".gd"):
+			continue
+		if n % maxi(int(parte[1]), 1) == int(parte[0]) - 1:
+			out.append(fichero)
+		n += 1
+	return out

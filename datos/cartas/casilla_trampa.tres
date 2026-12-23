@@ -9,5 +9,5 @@ nombre = "Veneno Lento"
 rareza = "rara"
 duracion = "%d turnos"
 turnos = 5
-texto = "Envenena una pieza rival: muere pasados 5 turnos si no la curan."
+texto = "Envenena una pieza rival: morirá dentro de 5 turnos si no la curan."
 etiquetas = PackedStringArray("tablero")

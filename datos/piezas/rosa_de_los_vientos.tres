@@ -6,7 +6,7 @@
 script = ExtResource("1_hbhbn")
 id = "rosa_de_los_vientos"
 nombre = "Rosa de los Vientos"
-descripcion = "Se mueve hasta 2 casillas en cualquier dirección. Las piezas a su lado, tuyas y rivales, cambian recto por diagonal."
+descripcion = "Se mueve hasta 2 casillas en cualquier dirección. A las piezas de al lado, tuyas y rivales, les gira el movimiento: lo que hacían en recto lo hacen en diagonal, y al revés."
 rareza = "epica"
 precio = 60
 valor = 10

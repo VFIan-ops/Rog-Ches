@@ -19,7 +19,7 @@ const CARTAS := {
 	"casilla_trampa": ["veneno", "calavera", "cambio", 1],
 	"cazarrecompensas": ["marca", "diana", "cambio", 1],
 	"congelacion_absoluta": ["hielo", "copo", "cambio", 1],
-	"contagio": ["veneno", "plaga", "rival", 3],
+	"contagio": ["veneno", "plaga", "cambio", 3],
 	"cura": ["cura", "cruz", "cambio", 1],
 	"cura_mas": ["cura", "cruz", "cambio", 2],
 	"cura_mas_mas": ["cura", "escudo", "aliados", 3],

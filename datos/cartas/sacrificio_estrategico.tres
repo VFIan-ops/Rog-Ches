@@ -8,5 +8,5 @@ id = "sacrificio_estrategico"
 nombre = "Sacrificio Estratégico"
 rareza = "epica"
 duracion = "Instantáneo"
-texto = "Sacrifica una pieza tuya para eliminar una rival de igual o menor rareza."
+texto = "Sacrifica una pieza tuya para eliminar una rival de la misma rareza o de una peor."
 etiquetas = PackedStringArray("enemigo")

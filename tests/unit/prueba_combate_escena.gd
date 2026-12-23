@@ -727,9 +727,8 @@ func prueba_las_placas_de_estado() -> String:
 	p.veneno = 2
 	p.sangra = true
 	p.congelada = 1
-	p.bomba = 3
 	var lista: Array = EstadosVista.de(p)
-	return "bien" if lista == [["sangrado", 2], ["hielo", 1], ["bomba", 3]] else "placas %s" % [lista]
+	return "bien" if lista == [["sangrado", 2], ["hielo", 1]] else "placas %s" % [lista]
 
 
 # La boca de Tabula se queda el sprite de la que se come.
@@ -857,8 +856,11 @@ func prueba_el_cajon_del_inventario() -> String:
 			c.economia.oro[Bando.BLANCAS] = 100
 			(esc.get_node("%Hueco0") as Button).pressed.emit()
 			(esc.get_node("%Inv0") as Button).pressed.emit()
-			if inv.abierto:
-				motivo = "al elegir una pieza el cajon no se pliega"
+			if not inv.abierto or inv.seleccion != 0:
+				motivo = "al elegir una pieza el cajon se pliega"
+			var casillas: Rect2 = Disposicion.TABLERO
+			if casillas.intersects((inv.get_node("Cajon") as Control).get_global_rect()):
+				motivo = "el cajon abierto tapa casillas"
 	esc.free()
 	return motivo
 
@@ -968,3 +970,37 @@ func prueba_al_coronar_la_pieza_cabe() -> String:
 	var escala: float = s.scale.x
 	esc.free()
 	return "bien" if ok else "el arconte coronado tiene escala %.3f (quiere %.3f)" % [escala, quiere]
+
+
+func prueba_la_bomba_va_atada_a_su_pieza() -> String:
+	var esc: Node = _montar_clasico()
+	var tab: TableroVista = esc.get("tablero")
+	var c: Combate = esc.get("combate")
+	c.tablero.pieza_en(Vector2i(0, 7)).bomba = 2
+	c.estado_cambiado.emit()
+	var placas: Array = EstadosVista.de(c.tablero.pieza_en(Vector2i(0, 7)))
+	var bien: bool = tab.bombas != null and placas.is_empty()
+	esc.free()
+	return "bien" if bien else "la bomba sigue siendo una placa: %s" % [placas]
+
+
+func prueba_la_ficha_del_lobo_segun_la_manada() -> String:
+	var esc: Node = _montar()
+	var t := TableroEstado.new()
+	t.colocar(Vector2i(4, 7), "rey", Bando.BLANCAS)
+	t.colocar(Vector2i(4, 0), "rey", Bando.NEGRAS)
+	t.colocar(Vector2i(0, 7), "lobo", Bando.BLANCAS)
+	esc.call("nueva_partida", t)
+	var tab: TableroVista = esc.get("tablero")
+	var texto: Label = (esc.get("ficha") as FichaCombate).get_node("Descripcion")
+	var vistos: Array[String] = []
+	for i: int in FichaCombate.LOBO.size():
+		if i > 0:
+			t.colocar(Vector2i(i, 7), "lobo", Bando.BLANCAS)
+		tab.encima.emit(Vector2i(0, 7))
+		vistos.append(texto.text)
+	esc.free()
+	for i: int in vistos.size():
+		if not vistos[i].begins_with(FichaCombate.LOBO[i]):
+			return "con %d lobos la ficha dice '%s'" % [i + 1, vistos[i]]
+	return "bien"

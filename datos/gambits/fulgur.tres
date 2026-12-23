@@ -6,5 +6,5 @@
 script = ExtResource("1_k243l")
 id = "fulgur"
 nombre = "Fulgur"
-descripcion = "Al capturar, 1/2 de ganar un movimiento extra; 1/4 para el siguiente (limite 2)."
+descripcion = "Al capturar, 1 de cada 2 veces ganas un movimiento más. El segundo del turno sale 1 de cada 4 veces, y no hay un tercero."
 precio = 35

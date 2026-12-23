@@ -6,5 +6,5 @@
 script = ExtResource("1_w5peo")
 id = "gelu"
 nombre = "Gelu"
-descripcion = "Cada 3 turnos congela 4 casillas al azar, nunca sobre tus piezas."
+descripcion = "Cada 3 turnos se hielan 4 casillas al azar, nunca las de tus piezas, y las rivales que estén en ellas se congelan."
 precio = 30

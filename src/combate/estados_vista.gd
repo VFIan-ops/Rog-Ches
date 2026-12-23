@@ -8,7 +8,6 @@ extends Node2D
 #  apiladas hacia arriba:
 #     veneno      frasco verde        sangrado   gota roja
 #     hielo       copo azul           maldicion  ojo morado
-#     bomba       bomba naranja
 #  Cuando el numero baja, la placa se ilumina. En el ultimo turno del veneno
 #  y del sangrado sale una calavera roja: muere al pasar la ronda.
 #  Ademas, el veneno tine la pieza de verde y le pone un charco con
@@ -27,7 +26,7 @@ const C_VENENO := Color("85cb41")
 const TINTE := {"veneno": Color(0.74, 1.0, 0.66), "sangrado": Color(1.0, 0.72, 0.72)}
 const ESTILO := {
 	"veneno": Color("7be05a"), "sangrado": Color("f36672"), "hielo": Color("8fdcff"),
-	"maldicion": Color("c77dff"), "bomba": Color("ffa25a"),
+	"maldicion": Color("c77dff"),
 }
 const ALTO := 12.0
 const ANCHO := 24.0
@@ -60,8 +59,6 @@ static func de(p: Pieza) -> Array:
 		out.append(["hielo", p.congelada])
 	if p.maldita > 0:
 		out.append(["maldicion", p.maldita])
-	if p.bomba > 0:
-		out.append(["bomba", p.bomba])
 	return out
 
 
@@ -282,10 +279,6 @@ func _icono(id: String, c: Vector2, s: float, col: Color) -> void:
 			draw_colored_polygon(PackedVector2Array([c + Vector2(-s * 0.6, 0), c + Vector2(0, -s * 0.35),
 				c + Vector2(s * 0.6, 0), c + Vector2(0, s * 0.35)]), col)
 			draw_rect(Rect2(c - Vector2(s * 0.16, s * 0.16), Vector2(s * 0.32, s * 0.32)), hueco)
-		"bomba":
-			# bola con mecha
-			draw_circle(c + Vector2(-s * 0.08, s * 0.12), s * 0.42, col)
-			draw_line(c + Vector2(s * 0.18, -s * 0.2), c + Vector2(s * 0.42, -s * 0.5), col, maxf(1.0, s * 0.14))
 		_:
 			draw_rect(Rect2(c - Vector2(s * 0.3, s * 0.3), Vector2(s * 0.6, s * 0.6)), col)
 

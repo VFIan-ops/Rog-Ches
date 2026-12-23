@@ -14,6 +14,8 @@ var sentido: int
 var origen: Vector2
 var cantidad: int
 var compacto: bool
+var premio: Texture2D
+var rotulo := ""
 
 
 func iniciar(id: String, destino: Vector2, desde: Vector2, direccion: int, cambio_oro: int, grupo: bool, retraso: float) -> void:
@@ -26,6 +28,8 @@ func iniciar(id: String, destino: Vector2, desde: Vector2, direccion: int, cambi
 	origen = desde - destino
 	sentido = direccion
 	cantidad = cambio_oro
+	if familia == "oro" and cantidad != 0:
+		rotulo = "%+d" % cantidad
 	compacto = grupo
 	if cantidad < 0:
 		luz = Color("ff7459")
@@ -46,6 +50,8 @@ func _avanzar(progreso: float) -> void:
 
 func _draw() -> void:
 	var centro := Vector2(0, -18.0 - 12.0 * smoothstep(0.1, 0.85, t))
+	if position.y < TableroVista.LADO:
+		centro.y *= -1
 	var escala := 2 if compacto else 3
 	var pulso := sin(t * PI)
 	match familia:
@@ -59,6 +65,8 @@ func _draw() -> void:
 			_conjuro()
 		"hielo", "sangre", "veneno":
 			_lluvia()
+			if familia == "hielo":
+				_escarcha()
 		"golpe", "corte", "peligro":
 			_impacto()
 		"paso", "hilo":
@@ -69,12 +77,17 @@ func _draw() -> void:
 		centro.y += 5.0 * sin(TAU * t)
 	if familia == "peligro":
 		centro.x += roundf(3.0 * sin(36 * t) * pulso)
-	if familia == "oro" and cantidad != 0:
-		var s := "%+d" % cantidad
+	if not rotulo.is_empty():
 		var pos := centro + Vector2(-32, 5)
-		draw_string_outline(ArteCombate.FUENTE, pos, s, HORIZONTAL_ALIGNMENT_CENTER, 64, 21, 5, TINTA)
-		draw_string(ArteCombate.FUENTE, pos, s, HORIZONTAL_ALIGNMENT_CENTER, 64, 21, luz)
-		centro.x -= 27
+		draw_string_outline(ArteCombate.FUENTE, pos, rotulo, HORIZONTAL_ALIGNMENT_CENTER, 64, 21, 5, TINTA)
+		draw_string(ArteCombate.FUENTE, pos, rotulo, HORIZONTAL_ALIGNMENT_CENTER, 64, 21, luz)
+		centro.x += 33 if position.x < TableroVista.LADO else -33
+	if premio != null and t > 0.29:
+		var lado := 40.0 * smoothstep(0.29, 0.43, t)
+		draw_texture_rect(premio, Rect2(centro - Vector2.ONE * lado / 2, Vector2.ONE * lado), false)
+		return
+	if compacto and familia == "hielo":
+		return
 	_icono(centro.round(), escala)
 
 
@@ -115,6 +128,15 @@ func _estelas(direccion: int) -> void:
 
 
 func _surtidor() -> void:
+	if familia == "revivir":
+		for i: int in 5:
+			var alto := (16 + 34 * sin(PI * (i + 1) / 6)) * sin(PI * t)
+			draw_rect(Rect2((i - 2) * 9 - 4, 22 - alto, 8, alto), Color(luz, 0.28))
+	elif familia == "ascenso":
+		for lado: int in [-1, 1]:
+			var y := 27 - 43 * smoothstep(0, 0.75, t)
+			for j: int in 5:
+				draw_rect(Rect2(lado * (10 + 3 * j) - 2, y + j * 3, 5, 6), luz)
 	for i: int in 10 + fuerza * 2:
 		var f := fmod(t * 1.2 + i * 0.31, 1.0)
 		var a := i * 2.4 + t * 5
@@ -159,20 +181,58 @@ func _lluvia() -> void:
 			draw_rect(Rect2(p, Vector2(3, 3)), Color.WHITE)
 
 
+func _escarcha() -> void:
+	var altura := sin(PI * minf(t * 1.15, 1.0))
+	if altura < 0.02:
+		return
+	for i: int in 6:
+		var x := i * 10 - 25
+		var punta := Vector2(x + 4, 28 - (12 + (i * 13) % 23) * altura)
+		var base := Vector2(x, 28)
+		draw_colored_polygon(PackedVector2Array([base + Vector2.LEFT * 6, punta, base + Vector2.RIGHT * 6]), Color(luz, 0.62))
+		draw_line(base + Vector2.LEFT * 5, punta, BLANCO, 2)
+
+
 func _impacto() -> void:
 	for i: int in 10:
 		var dir := Vector2.from_angle(TAU * i / 10 + 0.2)
 		var r := 8 + 30 * (1.0 - pow(1.0 - t, 4.0))
 		draw_line(dir * r, dir * (r + 10 * (1 - t)), luz, 3)
-	if familia == "corte" and t < 0.52:
-		var p := Vector2(1, -1) * lerpf(-22, 22, t / 0.52)
-		draw_line(p, p + Vector2(-17, 17), luz, 6)
-		draw_line(p, p + Vector2(-17, 17), BLANCO, 2)
+	if familia == "corte":
+		var garras := emblema == "garra"
+		for i: int in (3 if garras else 2):
+			var f := clampf((t - i * 0.11) * 2.4, 0, 1)
+			var dir := Vector2(1 if garras or i == 0 else -1, -1)
+			var offset := Vector2((i - 1) * 9, 0) if garras else Vector2.ZERO
+			var p := dir * lerpf(-22, 22, f) + offset
+			draw_line(p, p - dir * 17, Color(luz, sin(PI * f)), 6)
+			draw_line(p, p - dir * 17, Color(BLANCO, sin(PI * f)), 2)
 	if familia == "peligro":
 		draw_arc(Vector2.ZERO, 21, -PI / 2, TAU * t - PI / 2, 26, luz, 3)
+		if emblema == "bomba":
+			for i: int in 5:
+				var f := fmod(t * 3 + i * 0.2, 1.0)
+				var chispa := Vector2(12, -16) + Vector2.from_angle(i * 1.25) * f * 18
+				draw_rect(Rect2(chispa.round(), Vector2.ONE * 3), Color("ffda56"))
 
 
 func _enlace() -> void:
+	if emblema == "red":
+		var r := 31 * smoothstep(0.0, 0.36, t)
+		for i: int in 8:
+			var a := Vector2.from_angle(i * PI / 4) * r
+			var b := a.rotated(PI / 4)
+			draw_line(Vector2.ZERO, a, luz, 1)
+			for n: int in range(1, 4):
+				draw_line(a * n / 3.0, b * n / 3.0, BLANCO, 1)
+		return
+	if familia == "hilo" and emblema == "estrella":
+		for i: int in [-1, 0, 1]:
+			var y := -31 + sin(TAU * t + i) * 6
+			var extremo := Vector2(21 * i, 10 + y * 0.3)
+			draw_line(Vector2(i * 12, y), extremo, luz, 2)
+			draw_circle(extremo, 3, BLANCO)
+		return
 	if origen.length() > 0:
 		for i: int in 9:
 			var f := fmod(i / 9.0 + t * 1.6, 1.0)

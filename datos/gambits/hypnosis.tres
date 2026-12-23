@@ -6,5 +6,5 @@
 script = ExtResource("1_i7duk")
 id = "hypnosis"
 nombre = "Hypnosis"
-descripcion = "Las piezas muestran una apariencia falsa."
+descripcion = "Tus piezas se disfrazan: el rival las ve como si fueran otras y no sabe cuál es cuál."
 precio = 40

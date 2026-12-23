@@ -7,5 +7,5 @@ script = ExtResource("1_e3j17")
 id = "saqueo"
 nombre = "Saqueo"
 duracion = "Instantáneo"
-texto = "Moneda: o robas de 10 a 20 de oro al rival, o pierdes de 1 a 5."
+texto = "Lanza una moneda. Cara: robas de 10 a 20 de oro al rival. Cruz: pierdes de 1 a 5."
 etiquetas = PackedStringArray("economia")

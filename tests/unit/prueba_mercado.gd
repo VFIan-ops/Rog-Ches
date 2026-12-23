@@ -51,22 +51,22 @@ func prueba_las_bajas_duran_una_ronda() -> String:
 	return "bien" if (c.bajas_ronda[N] as Array).is_empty() else "la baja sigue apuntada"
 
 
-func prueba_abre_dos_rondas_de_cada_cinco() -> String:
+func prueba_abre_cuatro_rondas_de_cada_seis() -> String:
 	var abiertos: Array[int] = []
 	for turno: int in range(1, 16):
 		if Mercado.toca(turno):
 			abiertos.append(turno)
-	return "bien" if abiertos == ([4, 5, 9, 10, 14, 15] as Array[int]) else "abre en %s" % [abiertos]
+	return "bien" if abiertos == ([4, 5, 6, 7, 10, 11, 12, 13] as Array[int]) else "abre en %s" % [abiertos]
 
 
 func prueba_abre_con_un_trueque_y_se_cierra() -> String:
 	var c := _combate()
-	for turno: int in [4, 5, 6]:
+	for turno: int in [4, 5, 6, 7, 8]:
 		c.turno.numero = turno
 		Mercado.al_empezar_turno(c)
-		if c.tienda.mercado != (turno < 6):
+		if c.tienda.mercado != (turno < 8):
 			return "en el turno %d, mercado %s" % [turno, c.tienda.mercado]
-		if turno < 6 and c.tienda.trueque.is_empty():
+		if turno < 8 and c.tienda.trueque.is_empty():
 			return "sin trueque en el turno %d" % turno
 	return "bien" if c.tienda.trueque.is_empty() else "se cierra con el trueque puesto"
 
@@ -128,3 +128,26 @@ func prueba_sin_piezas_o_sin_hueco_no_se_cambia() -> String:
 	if c.cambiar_en_mercado() != "INVENTARIO LLENO":
 		return "deja cambiar con el inventario lleno"
 	return "bien" if c.tablero.hay_pieza(Vector2i(0, 5)) else "se queda las piezas sin dar nada"
+
+
+func prueba_dice_cuantos_turnos_le_quedan() -> String:
+	var quedan: Array[int] = []
+	for turno: int in [4, 5, 6, 7]:
+		quedan.append(Mercado.quedan(turno))
+	return "bien" if quedan == ([4, 3, 2, 1] as Array[int]) else "quedan %s" % [quedan]
+
+
+# Con una reina, el arconte sale en uno de cada dos mercados.
+func prueba_el_arconte_se_puede_conseguir() -> String:
+	var sale: int = 0
+	for semilla: int in 60:
+		var c := Combate.new(Montajes.inicio())
+		c.tienda = Tienda.new(semilla)
+		c.empezar()
+		c.economia.guardar(B, "reina")
+		var t: Dictionary = Mercado.buscar(c)
+		if t["recibes"] == "arconte" and t["entregas"] == "reina":
+			sale += 1
+			if t["cuantas"] != 1:
+				return "pide %d reinas" % t["cuantas"]
+	return "bien" if sale >= 15 else "sale %d de 60 veces" % sale

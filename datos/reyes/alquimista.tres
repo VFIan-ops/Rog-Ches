@@ -10,7 +10,7 @@ nivel = 1
 coleccion = "alquimia"
 movimiento_txt = "Una casilla en las 8 direcciones."
 pasiva = "evolucion_gratis"
-pasiva_txt = "Una evolución gratis cada 5 turnos."
+pasiva_txt = "Cada 5 turnos, su pieza de menos valor evoluciona gratis."
 oro_inicial = 12
 oro_turno = 13
 sinergia_nombre = "Azar"
@@ -28,12 +28,12 @@ sinergia_cartas = {
 }
 sinergia_textos = {
 "dados_del_caos": ["Instantáneo", 0, "Tira un dado: ganas 10 de oro, pierdes 5, congelas una pieza rival, mueves 1 o 2 veces más o pierdes el turno. Si sale perder, se repite."],
-"cara_o_cruz": ["Instantáneo", 0, "Moneda. Cara: mueves 2 veces más. Cruz: se acaba tu turno. Si sale cruz, se repite."],
-"fallo_critico": ["Instantáneo", 0, "Moneda: o el rival pierde su turno, o explota una pieza tuya. Si sale lo malo, se repite."],
-"golpe_fortuito": ["Instantáneo", 0, "Explota una pieza al azar (nunca un rey): 2 de cada 3 veces del rival. Si sale una tuya, se repite."],
+"cara_o_cruz": ["Instantáneo", 0, "Lanza una moneda. Cara: mueves 2 veces más. Cruz: se acaba tu turno. Si sale cruz, se repite una vez."],
+"fallo_critico": ["Instantáneo", 0, "Lanza una moneda. Cara: el rival pierde su próximo turno. Cruz: explota una pieza tuya al azar. Si sale cruz, se repite una vez."],
+"golpe_fortuito": ["Instantáneo", 0, "Explota una pieza al azar, nunca un rey. 2 de cada 3 veces es del rival. Si sale una tuya, se repite una vez."],
 "ejercito_aleatorio": ["Instantáneo", 0, "Aparecen 2 piezas al azar, de rara a legendaria."],
 "inversion_dudosa": ["Instantáneo", 0, "Recibes una pieza al azar, de rara a legendaria."],
 "pocion_extrana": ["Instantáneo", 0, "Tu pieza bebe la poción: evoluciona, se vuelve reina, se congela o muere. Si sale congelar o morir, se repite."],
-"herencia_maldita": ["Hasta que pierdas", 0, "Ganas de 40 a 80 de oro. Cada turno, moneda: lo doblas o pierdes todo tu oro. Si sale perder, se repite."],
+"herencia_maldita": ["Hasta que pierdas", 0, "Ganas de 40 a 80 de oro. Desde entonces, cada turno se lanza una moneda. Cara: se dobla todo tu oro. Cruz: lo pierdes todo y se acaba. Si sale cruz, se repite una vez."],
 "mejora_aleatoria": ["Instantáneo", 0, "Eliges una pieza tuya y evoluciona."]
 }

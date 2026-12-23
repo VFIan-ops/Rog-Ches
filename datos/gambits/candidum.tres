@@ -6,5 +6,5 @@
 script = ExtResource("1_52277")
 id = "candidum"
 nombre = "Candidum"
-descripcion = "Obtienes 1 de oro por cada pieza que termine el turno en una casilla blanca."
+descripcion = "Al empezar tu turno, ganas 1 de oro por cada pieza tuya que esté en una casilla clara."
 precio = 20

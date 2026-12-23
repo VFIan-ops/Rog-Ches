@@ -176,10 +176,13 @@ static func tras_captura(c: Combate, quien: String, hasta: Vector2i, p: Pieza, c
 		t.vetadas[rival] = lista
 		c.gambit_salta.emit("sacro", quien, [hasta] as Array[Vector2i])
 	if t.tiene_gambit(quien, "sanguis"):
+		var heridas: Array[Vector2i] = []
 		for d: Vector2i in Movimientos.OCHO:
 			var v: Pieza = t.pieza_en(hasta + d)
-			if v != null and v.bando == rival:
-				Habilidades.sangrar(v)
+			if v != null and v.bando == rival and Habilidades.sangrar(v):
+				heridas.append(hasta + d)
+		if not heridas.is_empty():
+			c.gambit_salta.emit("sanguis", quien, heridas)
 		c.estado_cambiado.emit()
 	if t.tiene_gambit(quien, "fulgur") and int(c.fulgur[quien]) < 2:
 		var prob: int = 2 if int(c.fulgur[quien]) == 0 else 4

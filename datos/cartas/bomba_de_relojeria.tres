@@ -9,5 +9,5 @@ nombre = "Bomba de Relojería"
 rareza = "rara"
 duracion = "%d turnos"
 turnos = 3
-texto = "Pega una bomba a una pieza de tu zona de despliegue. Mueren ella y las adyacentes, salvo reyes."
+texto = "Pega una bomba a una pieza tuya que esté en tu zona de despliegue. A los 3 turnos explota: mueren ella y las que tenga al lado, salvo los reyes."
 etiquetas = PackedStringArray("enemigo")

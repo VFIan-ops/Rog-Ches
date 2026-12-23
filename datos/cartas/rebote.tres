@@ -9,5 +9,5 @@ nombre = "Rebote"
 rareza = "rara"
 duracion = "%d turnos"
 turnos = 3
-texto = "Durante 3 turnos, al capturar: 1 de cada 3 veces mueves otra vez y 1 de cada 5 tu pieza muere."
+texto = "Durante 3 turnos, cada vez que captures: 1 de cada 3 veces mueves otra vez, pero 1 de cada 5 veces muere la pieza que ha capturado."
 etiquetas = PackedStringArray("suerte")

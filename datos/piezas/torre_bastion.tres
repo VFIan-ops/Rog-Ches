@@ -6,7 +6,7 @@
 script = ExtResource("1_88kd0")
 id = "torre_bastion"
 nombre = "Torre Bastión"
-descripcion = "Se desliza en línea recta. Al moverse, empuja 1 casilla a las piezas adyacentes."
+descripcion = "Se desliza en línea recta. Al moverse, empuja 1 casilla a las piezas de al lado, y las rivales que se salen del tablero mueren."
 rareza = "legendaria"
 precio = 90
 valor = 12

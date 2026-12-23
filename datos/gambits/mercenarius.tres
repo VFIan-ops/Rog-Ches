@@ -6,5 +6,5 @@
 script = ExtResource("1_y0gjb")
 id = "mercenarius"
 nombre = "Mercenarius"
-descripcion = "Obtienes 20 monedas por cada captura."
+descripcion = "Ganas 20 de oro cada vez que capturas."
 precio = 30

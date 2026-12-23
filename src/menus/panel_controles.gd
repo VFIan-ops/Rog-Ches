@@ -20,6 +20,7 @@ const TEXTOS := {
 	"cerrar": "CERRAR LA CARTA ABIERTA",
 	"misiones": "FIJAR EL CUADRO DE MISIONES",
 	"bandeja": "ABRIR O RECOGER LA BANDEJA",
+	"registro": "ABRIR Y CERRAR EL REGISTRO",
 }
 const HUECO := "ELEGIR UN HUECO DEL INVENTARIO"
 const FIJOS := [
@@ -29,11 +30,11 @@ const FIJOS := [
 # Las dos columnas: donde empiezan y lo ancho de su texto. La placa de la
 # tecla va detras.
 const COLUMNAS: Array[Vector2] = [Vector2(56, 420), Vector2(636, 330)]
-const POR_COLUMNA := 7   # las acciones; los huecos van en la otra
+const POR_COLUMNA := 8   # las acciones; en la otra, la ultima y los huecos
 const PLACA_TECLA := Vector2(120, 40)
 const ENTRE_TEXTO_Y_PLACA := 10.0
 const Y_FILAS := 124.0
-const ENTRE_FILAS := 48.0
+const ENTRE_FILAS := 43.0
 const LETRA := 18
 const LETRA_MINIMA := 12
 const Y_PIE := 548.0

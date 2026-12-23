@@ -6,16 +6,8 @@ signal sorteo_lanzado(duracion: float)
 # =========================================================
 #  LO QUE SE VE AL USAR UNA CARTA (la tuya o la del rival). Antes de que
 #  haga su efecto (Combate.carta_por_usar) se apunta como esta cada pieza;
-#  despues (carta_usada) se compara y cada cambio tiene su animacion, en el
-#  color de la clase de la carta:
-#     pieza nueva          columna de luz y onda (Refuerzos, Hermandad...)
-#     cambia de sitio      onda en la salida y en la llegada
-#     cambia de tipo       onda y chispas de oro (Caballo Torre...)
-#     se congela           destello de hielo; veneno, sangre, maldicion,
-#                          bomba, escudo, oro... cada uno con su color
-#     se cura              chispas blancas
-#     desaparece           se deshace en chispas
-#  Las casillas que pide la carta se marcan al lanzarla. Si no cambia
+#  después (carta_usada) se compara y el motivo de la carta sigue los
+#  cambios. Los sorteos esperan al resultado antes de mostrarlos. Si no cambia
 #  ninguna pieza, el motivo se dibuja sobre el rey o las unidades que
 #  reciben la habilidad. Lo escondido por la niebla no se enseña.
 # =========================================================
@@ -69,6 +61,10 @@ func _al_sortear(bando: String, id: String, resultado: int, texto: String, casil
 		fx.rotulo_en(Vector2(centro.x - fx.position.x, -61.0 if casilla.y > 0 else 64.0))
 	_sorteo = fx
 	vista.capa_fx.add_child(fx, true)
+	if id == "pocion_extrana":
+		vista.retrasar_cambios(casilla, fx.tiempo_hasta_revelar())
+	if id == "fallo_critico":
+		vista.retrasar_explosiones(fx.tiempo_hasta_revelar())
 	sorteo_lanzado.emit(fx.tiempo_restante())
 
 
@@ -126,11 +122,17 @@ func _al_usar(bando: String, id: String) -> void:
 					_luego(revelar + paso * CASCADA, [_deshacer.bind(c2, color)])
 				paso += 1
 	if id == "impulso_tactico":
+		var indicadas := false
 		for q: Vector2i in combate.tablero.casillas_de(bando):
 			if not vista.oculta(q) and not combate.jugadas(q).is_empty():
+				indicadas = true
 				var flechas := Ascenso.new()
 				vista.capa_fx.add_child(flechas)
 				flechas.iniciar(_centro(q), true, Bando.adelante(bando).y)
+		if not indicadas:
+			_representar(bando, id, cambios)
+	elif id == "fallo_critico":
+		_luego(revelar, [_representar.bind(bando, id, cambios)])
 	elif not con_sorteo and id != "evolucion":
 		_representar(bando, id, cambios)
 	_antes = {}
@@ -260,6 +262,10 @@ func _representar(bando: String, id: String, cambios: Dictionary[Vector2i, Vecto
 	match destino:
 		"cambio":
 			sitios.assign(cambios.keys())
+			if id == "contagio" and sitios.is_empty():
+				for q: Vector2i in tablero.casillas_de(rival):
+					if tablero.pieza_en(q).veneno > 0:
+						sitios.append(q)
 			if sitios.is_empty():
 				sitios.assign(_objetivos)
 		"propio":
@@ -283,6 +289,7 @@ func _representar(bando: String, id: String, cambios: Dictionary[Vector2i, Vecto
 				if p.es_objeto():
 					continue
 				if destino == "aliados" or destino == p.tipo \
+						or (id == "rosas_con_espinas" and p.tipo == "arana" and combate.mejorada(bando, id)) \
 						or (destino == "caballos" and Turno.es_caballo(p.tipo)) \
 						or (destino == "comun" and Turno.es_comun(p.tipo)):
 					sitios.append(q)
@@ -293,6 +300,10 @@ func _representar(bando: String, id: String, cambios: Dictionary[Vector2i, Vecto
 	for q: Vector2i in sitios:
 		if not tablero.dentro(q) or vista.oculta(q):
 			continue
+		# La cruz partida de Vulnus ya avisa de que la herida persiste.
+		var pieza := tablero.pieza_en(q)
+		if id.begins_with("cura") and pieza != null and pieza.sangra and tablero.tiene_gambit(rival, "vulnus"):
+			continue
 		var desde: Vector2i = cambios.get(q, q)
 		if id == "tiron_de_cadena" and not _objetivos.is_empty():
 			desde = _objetivos[0]
@@ -300,6 +311,18 @@ func _representar(bando: String, id: String, cambios: Dictionary[Vector2i, Vecto
 			desde = q
 		var efecto := Hechizo.new()
 		vista.capa_fx.add_child(efecto)
-		efecto.iniciar(id, _centro(q), _centro(desde), Bando.adelante(bando).y,
+		var motivo := id
+		if id == "contagio" and tablero.pieza_en(q).sangra:
+			motivo = "sangria"
+		elif id == "fallo_critico" and cambios.is_empty():
+			motivo = "prioridad_alterada"
+		elif id == "inversion_dudosa" and bando == Bando.BLANCAS:
+			var tipo: String = combate.economia.items(bando).back()
+			efecto.premio = TableroVista.textura_de(Pieza.new(tipo, bando))
+		elif id == "broche_del_constructor":
+			efecto.rotulo = "-%d" % Cartas.rebaja_broche(combate, bando)
+		elif Cartas.DESCUENTOS.has(id):
+			efecto.rotulo = "-%d%%" % roundi(Cartas.DESCUENTOS[id] * 100)
+		efecto.iniciar(motivo, _centro(q), _centro(desde), Bando.adelante(bando).y,
 			diferencia if paso == 0 else 0, sitios.size() > 2, minf(paso * 0.045, 0.33))
 		paso += 1

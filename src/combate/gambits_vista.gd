@@ -1,6 +1,8 @@
 class_name GambitsVista
 extends Node2D
 
+signal activado(bando: String, id: String)
+
 # =========================================================
 #  LO QUE HACEN LOS GAMBITS EN EL TABLERO (dentro de TableroVista, debajo
 #  de las piezas). Escucha Combate.gambit_salta y lanza cada efecto:
@@ -30,16 +32,21 @@ const SONIDOS := {
 	"exitum": "gambit_exitum",
 	"fulgur": "gambit_descarga",
 	"gelu": "gambit_gelu",
+	"hypnosis": "gambit_hypnosis",
 	"instabilis": "gambit_instabilis",
 	"mercenarius": "gambit_recompensa",
 	"rex_moritur": "gambit_corona",
 	"sacro": "gambit_consagracion",
+	"sanguis": "gambit_sanguis",
 	"tabula_come": "gambit_devorar",
 	"tabula_revive": "gambit_renacer",
 	"tabula_veta": "gambit_bloqueo",
 	"tandem_conatus": "gambit_alianza",
+	"toxicum": "gambit_toxicum",
 	"tributo": "monedas",
 	"vidua": "gambit_duelo",
+	"vindicta": "gambit_vindicta",
+	"vulnus": "gambit_vulnus",
 }
 
 var vista: TableroVista
@@ -49,6 +56,7 @@ var _vetadas: Dictionary = {}    # casilla -> {tabula, edad, salida (-1 mientras
 var _de_tabula: Dictionary = {}  # casillas que ha cerrado Tabula (las demas, Sacro)
 var _sin_rey: Dictionary = {}    # bando -> segundos desde que cayo su rey
 var _frente: Node2D              # la corona, por encima de las piezas
+var _ultimo_sonido: Dictionary = {}
 
 
 func _ready() -> void:
@@ -61,6 +69,7 @@ func _ready() -> void:
 
 
 func montar(c: Combate) -> void:
+	_ultimo_sonido.clear()
 	_frias.clear()
 	_vetadas.clear()
 	_de_tabula.clear()
@@ -69,12 +78,14 @@ func montar(c: Combate) -> void:
 		if n != _frente:
 			n.queue_free()
 	c.gambit_salta.connect(_al_saltar)
+	c.tablero.sangrado_persistente.connect(_al_resistir_cura)
 	c.alea_tirada.connect(_al_tirar_alea)
 	if not c.turno_cambiado.is_connected(_al_cambiar_turno):
 		c.turno_cambiado.connect(_al_cambiar_turno)
 
 
 func _al_tirar_alea(bando: String, cara: bool, oro_perdido: int) -> void:
+	activado.emit(bando, "alea")
 	var rey: Vector2i = vista.combate.tablero.rey_de(bando)
 	var tamano: Vector2 = vista.tamano()
 	var direccion: float = -1.0 if bando == Bando.BLANCAS else 1.0
@@ -86,9 +97,33 @@ func _al_tirar_alea(bando: String, cara: bool, oro_perdido: int) -> void:
 	FxAlea.crear(vista.capa_fx, centro, tamano.x, cara, oro_perdido)
 
 
+func _al_resistir_cura(c: Vector2i, bando: String) -> void:
+	if vista.combate.tablero.dentro(c) and not vista.oculta(c):
+		_al_saltar("vulnus", bando, [c] as Array[Vector2i])
+
+
+func disfrazar(c: Vector2i, p: Pieza) -> void:
+	if not p.es_rey() and not p.es_objeto() and vista.combate.tablero.tiene_gambit(p.bando, "hypnosis") and not vista.oculta(c):
+		_al_saltar("hypnosis", p.bando, [c] as Array[Vector2i])
+
+
 func _al_saltar(efecto: String, bando: String, casillas: Array[Vector2i]) -> void:
-	if not casillas.is_empty() and SONIDOS.has(efecto):
-		Sonido.efecto(SONIDOS[efecto])
+	if casillas.is_empty():
+		return
+	if efecto == "tributo":
+		var pagos: Dictionary = {}
+		for q: Vector2i in casillas:
+			pagos["candidum" if (q.x + q.y) % 2 == 0 else "nigrum"] = true
+		for id: String in pagos:
+			activado.emit(bando, id)
+	else:
+		activado.emit(bando, "tabula_possesum" if efecto.begins_with("tabula_") else efecto)
+	# Una curación múltiple o varias bajas simultáneas solo suenan una vez.
+	var fotograma := Engine.get_process_frames()
+	if SONIDOS.has(efecto) and _ultimo_sonido.get(efecto, -1) != fotograma:
+		_ultimo_sonido[efecto] = fotograma
+		var volumen := 0.62 if efecto in ["exitum", "rex_moritur"] else 1.0
+		Sonido.efecto(SONIDOS[efecto], "", volumen)
 	if efecto == "tandem_conatus":
 		FxTandem.crear(vista, bando)
 		return
@@ -97,6 +132,8 @@ func _al_saltar(efecto: String, bando: String, casillas: Array[Vector2i]) -> voi
 		_frias[bando] = {"numero": vista.combate.turno.numero, "casillas": casillas.duplicate()}
 		for c: Vector2i in casillas:
 			vista.hielo.helar_casilla(c)
+			if not vista.oculta(c):
+				FxGambit.crear(vista.capa_fx, "gelu", _centro(c))
 		return
 	var cobros_visibles: int = 0
 	for c: Vector2i in casillas:
@@ -116,6 +153,10 @@ func _al_saltar(efecto: String, bando: String, casillas: Array[Vector2i]) -> voi
 			continue
 		var centro: Vector2 = _centro(c)
 		match efecto:
+			"sanguis", "exitum", "instabilis":
+				FxGambit.crear(vista.capa_fx, efecto, centro, 0, TableroVista.DURACION_JUGADA)
+			"vulnus", "hypnosis":
+				FxGambit.crear(vista.capa_fx, efecto, centro)
 			"fulgur":
 				FxGambit.crear(vista.capa_fx, "rayo", centro, 0, TableroVista.DURACION_JUGADA)
 			"mercenarius":
@@ -131,6 +172,10 @@ func _al_saltar(efecto: String, bando: String, casillas: Array[Vector2i]) -> voi
 				cobros_visibles += 1
 			"vindicta":
 				FxGambit.crear(vista.capa_fx, "vindicta", centro)
+
+
+func sonando_exitum() -> bool:
+	return _ultimo_sonido.get("exitum", -1) == Engine.get_process_frames()
 
 
 func _centro(c: Vector2i) -> Vector2:

@@ -6,5 +6,5 @@
 script = ExtResource("1_vojjg")
 id = "turbatio"
 nombre = "Turbatio"
-descripcion = "Cada 5 turnos baraja entre si las posiciones de las piezas del rival."
+descripcion = "Cada 5 turnos, las piezas del rival se cambian de sitio entre ellas al azar."
 precio = 35

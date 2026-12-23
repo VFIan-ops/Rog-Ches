@@ -4,28 +4,32 @@ extends Control
 # =========================================================
 #  EL INVENTARIO, bajo el tablero: una pestana plegada (la flecha,
 #  "Inventario", cuantas piezas y cartas llevas y su tecla) que al pulsarla,
-#  o con la tecla (AtajosCombate), se abre en el cajon: sale de ella hacia
-#  arriba, del mismo ancho, y tapa el borde de abajo del tablero.
+#  o con la tecla (AtajosCombate), se abre en el cajon: todo en una fila,
+#  bajo la ultima fila de casillas, sin tapar ninguna.
 #
-#  En la cabecera del cajon, la flecha y el titulo (pulsarlos lo pliega),
-#  VENDER y las pestanas Piezas y Cartas; debajo, seis ranuras en fila. En
-#  Piezas, pulsar una la elige para desplegar (el tablero marca donde puede
-#  ir y VENDER la vende; volver a pulsarla la suelta); Cartas es
-#  PanelCartas. Al elegir algo se pliega, para que se vea el tablero. Cada
-#  ranura lleva dibujada su tecla (1..6).
+#  A la izquierda del cajon, la flecha con el titulo (pulsarlos lo pliega) y
+#  VENDER; en medio, seis ranuras; a la derecha, las pestanas Piezas y
+#  Cartas, una sobre otra. En Piezas, pulsar una la elige para desplegar (el
+#  tablero marca donde puede ir y VENDER la vende; volver a pulsarla la
+#  suelta) y tambien se puede arrastrar hasta su casilla (ArrastrePieza);
+#  Cartas es PanelCartas. Cada ranura lleva dibujada su tecla (1..6).
 # =========================================================
 
 signal elegido(indice: int)   # -1 = nada
+signal apretada(indice: int)  # el raton baja sobre una pieza: puede ser un arrastre
 signal aviso(texto: String)
 signal encima(tipo: String, id: String)   # para la ficha; "" = nada
 signal vendida(desde: Vector2)              # de donde salen las monedas
 
 const PESTANA := preload("res://assets/arte/combate/pestana.png")
-const CABECERA_Y := 10.0          # bajo el filo dorado de la placa
-const CABECERA_ALTO := 28.0
-const PESTANAS_X: Array[float] = [205.0, 100.0]   # centros de Piezas y Cartas, desde la derecha
-const VENDER := Rect2(118, 11, 122, 26)
-const HUECO_RANURAS := 8.0
+const CUENTAS_X: Array[float] = [277.0, 382.0]   # lo que llevas de cada, en la pestana plegada
+# Dentro del cajon.
+const TITULO := Rect2(8, 5, 122, 26)
+const VENDER := Rect2(8, 33, 122, 26)
+const RANURAS := Vector2(136, 6)
+const HUECO_RANURAS := 3.0
+const PESTANAS := Vector2(588, 5)     # la de Piezas; la de Cartas, debajo
+const PESTANAS_PASO := 28.0
 const APAGADA := Color(0.45, 0.45, 0.45)   # la pestana que no se ve
 const ENCIMA := Color(0.7, 0.7, 0.7)       # esa misma, con el raton encima
 const ELEGIDA := Color(1.0, 0.9, 0.5)
@@ -72,8 +76,8 @@ func _montar_lengueta() -> void:
 	_poner_en(_lengueta, self, Rect2(Vector2.ZERO, size))
 	_lengueta.add_child(PanelInventario._flecha(true, Vector2(16, size.y / 2.0)))
 	_poner_en(_rotulo("Inventario"), _lengueta, Rect2(30, 0, 120, size.y))
-	_cuenta_piezas = _cuenta(ArteCombate.ICONO_PIEZA, size.x - PESTANAS_X[0] - 18.0)
-	_cuenta_cartas = _cuenta(ArteCombate.ICONO_CARTA, size.x - PESTANAS_X[1] - 18.0)
+	_cuenta_piezas = _cuenta(ArteCombate.ICONO_PIEZA, CUENTAS_X[0])
+	_cuenta_cartas = _cuenta(ArteCombate.ICONO_CARTA, CUENTAS_X[1])
 	var tecla := Tecla.new("inventario")
 	_lengueta.add_child(tecla)
 	tecla.position = Vector2(size.x - 18.0 - tecla.size.x, roundf((size.y - tecla.size.y) / 2.0))
@@ -92,16 +96,15 @@ func _montar_cajon() -> void:
 	_cajon = Panel.new()
 	_cajon.name = "Cajon"
 	_cajon.mouse_filter = Control.MOUSE_FILTER_STOP
-	_cajon.add_theme_stylebox_override("panel", ArteCombate.placa(Disposicion.CAJON_ALTO))
-	_poner_en(_cajon, self, Rect2(0, size.y - Disposicion.CAJON_ALTO, size.x, Disposicion.CAJON_ALTO))
-	var medio: float = CABECERA_Y + CABECERA_ALTO / 2.0
-	_cajon.add_child(PanelInventario._flecha(false, Vector2(16, medio)))
-	_poner_en(_rotulo("Inventario"), _cajon, Rect2(30, CABECERA_Y, 140, CABECERA_ALTO))
+	_cajon.add_theme_stylebox_override("panel", ArteCombate.placa(Disposicion.CAJON.size.y))
+	_poner_en(_cajon, self, Rect2(Disposicion.CAJON.position - position, Disposicion.CAJON.size))
+	_cajon.add_child(PanelInventario._flecha(false, Vector2(TITULO.position.x + 14.0, TITULO.get_center().y)))
+	_poner_en(_rotulo("Inventario"), _cajon, TITULO.grow_individual(-28, 0, 0, 0))
 	var plegar := Control.new()
 	plegar.name = "Plegar"
 	plegar.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	plegar.gui_input.connect(_plegar_con_clic)
-	_poner_en(plegar, _cajon, Rect2(0, 0, VENDER.position.x - 4.0, CABECERA_Y + CABECERA_ALTO))
+	_poner_en(plegar, _cajon, TITULO)
 	_vender = Button.new()
 	_vender.name = "Vender"
 	_vender.focus_mode = Control.FOCUS_NONE
@@ -113,17 +116,16 @@ func _montar_cajon() -> void:
 	for i: int in 2:
 		var p: String = ["piezas", "cartas"][i]
 		var b := _pestana(p, ["Piezas", "Cartas"][i], iconos[i])
-		var centro := Vector2(size.x - PESTANAS_X[i], medio)
-		_poner_en(b, _cajon, Rect2((centro - PESTANA.get_size() / 2.0).round(), PESTANA.get_size()))
+		_poner_en(b, _cajon, Rect2(PESTANAS + Vector2(0, i * PESTANAS_PASO), PESTANA.get_size()))
 		b.get_node("Fila").size = PESTANA.get_size()
-	var arriba: float = CABECERA_Y + CABECERA_ALTO + 3.0
 	_fila_piezas = HBoxContainer.new()
 	_fila_piezas.name = "Piezas"
 	_fila_piezas.add_theme_constant_override("separation", int(HUECO_RANURAS))
-	_poner_en(_fila_piezas, _cajon, Rect2(_x_ranuras(), arriba, 0, 0))
+	_poner_en(_fila_piezas, _cajon, Rect2(RANURAS, Vector2.ZERO))
 	for i: int in Economia.HUECOS:
 		var b := RanuraInventario.boton("Inv%d" % i)
 		b.pressed.connect(_pulsar.bind(i))
+		b.button_down.connect(func() -> void: apretada.emit(i))
 		b.mouse_entered.connect(func() -> void:
 			if combate != null and i < combate.economia.items(bando).size():
 				encima.emit("pieza", String(combate.economia.items(bando)[i])))
@@ -134,7 +136,7 @@ func _montar_cajon() -> void:
 	cartas = PanelCartas.new()
 	cartas.add_theme_constant_override("separation", int(HUECO_RANURAS))
 	cartas.encima.connect(func(id: String) -> void: encima.emit("carta" if id != "" else "", id))
-	_poner_en(cartas, _cajon, Rect2(_x_ranuras(), arriba, 0, 0))
+	_poner_en(cartas, _cajon, Rect2(RANURAS, Vector2.ZERO))
 	# los de la escena los buscan con %Inv0, %Vender
 	for n: Node in _huecos + [_vender]:
 		if owner != null:
@@ -232,12 +234,6 @@ func _poner_en(n: Control, padre: Node, r: Rect2) -> void:
 		n.size = r.size
 
 
-# Las seis ranuras, centradas en el cajon.
-func _x_ranuras() -> float:
-	var ancho: float = Economia.HUECOS * RanuraInventario.TAM.x + (Economia.HUECOS - 1) * HUECO_RANURAS
-	return roundf((size.x - ancho) / 2.0)
-
-
 func _plegar_con_clic(e: InputEvent) -> void:
 	var clic := e as InputEventMouseButton
 	if clic != null and clic.pressed and clic.button_index == MOUSE_BUTTON_LEFT:
@@ -331,15 +327,39 @@ func _pulsar(i: int) -> void:
 	if i == seleccion:
 		Sonido.efecto("volver", "", 0.6)
 		soltar()
-		return
+	else:
+		elegir(i)
+
+
+# Elige la pieza de la ranura i para desplegarla, en tu turno.
+func elegir(i: int) -> bool:
+	if combate == null or combate.acabado or combate.turno.bando != bando or i >= combate.economia.items(bando).size():
+		return false
+	if i == seleccion:
+		return true
 	if not combate.economia.puede_desplegar_mas(bando):
 		aviso.emit("LIMITE DE PIEZAS POR TURNO")
 	else:
 		Sonido.efecto("seleccionar")
 	seleccion = i
-	cerrar()
 	elegido.emit(i)
 	refrescar()
+	return true
+
+
+func textura_de(i: int) -> Texture2D:
+	return (_huecos[i].get_node("Ranura") as RanuraInventario).textura
+
+
+func rareza_de(i: int) -> String:
+	var def: PiezaDef = Catalogo.pieza(String(combate.economia.items(bando)[i]))
+	return def.rareza if def != null else Rareza.COMUN
+
+
+# La de ese hueco va en la mano (-1: ninguna): en la ranura queda su silueta.
+func en_mano(i: int) -> void:
+	for j: int in _huecos.size():
+		(_huecos[j].get_node("Ranura") as RanuraInventario).en_mano = j == i
 
 
 func _vender_elegida() -> void:

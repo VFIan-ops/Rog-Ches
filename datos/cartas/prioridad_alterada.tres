@@ -8,5 +8,5 @@ id = "prioridad_alterada"
 nombre = "Prioridad Alterada"
 rareza = "rara"
 duracion = "Próximo turno rival"
-texto = "En su próximo turno, el rival solo puede mover su última pieza movida, salvo para salvar al rey."
+texto = "En su próximo turno, el rival solo puede mover la última pieza que movió, salvo si tiene que salvar a su rey."
 etiquetas = PackedStringArray("enemigo")

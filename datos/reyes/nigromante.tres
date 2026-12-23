@@ -10,7 +10,7 @@ nivel = 1
 coleccion = "nigromancia"
 movimiento_txt = "Una casilla en las 8 direcciones."
 pasiva = "revivir_peon"
-pasiva_txt = "Cada segunda pieza que pierdes vuelve como peón."
+pasiva_txt = "De cada 2 piezas que pierdes, una vuelve como peón."
 oro_inicial = 12
 oro_turno = 13
 sinergia_nombre = "Cementerio"
@@ -25,7 +25,7 @@ sinergia_cartas = {
 sinergia_textos = {
 "lazaro": ["Instantáneo", 0, "Revive hasta tus 2 últimas piezas destruidas."],
 "nigromancia": ["%d turnos", 5, "Durante 5 turnos, cada vez que tu bruja captura, revives una pieza tuya."],
-"ultimo_aliento": ["%d turnos", 5, "Durante 5 turnos, tu primera baja vuelve al inventario o explota (mitad y mitad)."],
+"ultimo_aliento": ["%d turnos", 5, "Durante 5 turnos, la primera pieza que pierdas vuelve a tu inventario o explota donde cayó: la mitad de las veces cada cosa."],
 "pacto_oscuro": ["Siguiente turno", 0, "Recibes una pieza legendaria y revives tu última pieza destruida, pero pierdes tu próximo turno."],
 "la_marcha_de_los_caidos": ["Instantáneo", 0, "Vuelven tus piezas muertas, todas las que quepan, y alzas una del cementerio rival para ti."]
 }

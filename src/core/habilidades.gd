@@ -319,9 +319,15 @@ static func encadenada(t: TableroEstado, p: Pieza) -> bool:
 # encadenada, no se ha desplegado ahora y queda movimiento para su tipo)
 static func puede_actuar(c: Combate, p: Pieza) -> bool:
 	return p != null and not c.acabado and p.bando == c.turno.bando and p.congelada <= 0 \
-		and not encadenada(c.tablero, p) and not p.recien_desplegada and c.turno.puede_mover_tipo(p.tipo) \
+		and not encadenada(c.tablero, p) and not _recien_llegada(c, p) and c.turno.puede_mover_tipo(p.tipo) \
 		and not (c.activo(p.bando, "asalto_coordinado") and p in c.movidas_turno) \
 		and not Cartas.frenada(c, p)
+
+
+# Desplegada este turno, asi que aun no se mueve (salvo una comun con el Toque
+# de Corneta).
+static func _recien_llegada(c: Combate, p: Pieza) -> bool:
+	return p.recien_desplegada and not (c.turno.corneta and Turno.es_comun(p.tipo))
 
 
 # Por que no puede hacer nada ahora la pieza p del bando que juega ("" =
@@ -333,7 +339,7 @@ static func por_que_quieta(c: Combate, p: Pieza) -> String:
 		return "ESTA PIEZA ESTÁ CONGELADA"
 	if encadenada(c.tablero, p):
 		return "ESTA PIEZA ESTÁ ENCADENADA"
-	if p.recien_desplegada:
+	if _recien_llegada(c, p):
 		return "ESTA PIEZA NO PUEDE MOVERSE EL MISMO TURNO EN QUE SE DESPLIEGA"
 	if not c.turno.puede_mover_tipo(p.tipo):
 		if Turno.es_comun(p.tipo):

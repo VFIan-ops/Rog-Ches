@@ -126,8 +126,14 @@ static func al_empezar_turno(c: Combate, bando: String) -> void:
 					c.aviso.emit(tr_fmt("CARGA: +%d MOVIMIENTOS DE CABALLO", k), bando)
 					c.rey_actua.emit(bando, SIN_CASILLA)
 		"evolucion_gratis":
-			if n % EVOLUCION_CADA == 0 and evolucionar_menor(c, bando):
-				c.rey_actua.emit(bando, SIN_CASILLA)
+			# si ese turno no hay a quien evolucionar, la guarda para el siguiente
+			if n % EVOLUCION_CADA == 0:
+				c.evolucion_guardada[bando] = true
+			if c.evolucion_guardada[bando]:
+				var donde: Vector2i = evolucionar_menor(c, bando)
+				if donde != SIN_CASILLA:
+					c.evolucion_guardada[bando] = false
+					c.rey_actua.emit(bando, donde)
 	if cambio:
 		c.estado_cambiado.emit()
 
@@ -140,7 +146,7 @@ static func medidor(c: Combate, bando: String) -> Array:
 		"carga":
 			return [n % CARGA_CADA, CARGA_CADA]
 		"evolucion_gratis":
-			return [n % EVOLUCION_CADA, EVOLUCION_CADA]
+			return [EVOLUCION_CADA if c.evolucion_guardada[bando] else n % EVOLUCION_CADA, EVOLUCION_CADA]
 		"sed_de_sangre":
 			return [int(c.capturas_rey[bando]) % SED_CAPTURAS, SED_CAPTURAS]
 		"revivir_peon":
@@ -169,8 +175,9 @@ static func _proteger_al_azar(c: Combate, bando: String) -> bool:
 	return true
 
 
-# La pieza de menos valor que pueda evolucionar (empate: al azar).
-static func evolucionar_menor(c: Combate, bando: String) -> bool:
+# Evoluciona la pieza de menos valor que pueda (empate: al azar). Devuelve
+# donde esta, o SIN_CASILLA si no hay ninguna.
+static func evolucionar_menor(c: Combate, bando: String) -> Vector2i:
 	var t: TableroEstado = c.tablero
 	var mejores: Array[Vector2i] = []
 	var minimo: int = 1 << 30
@@ -186,7 +193,7 @@ static func evolucionar_menor(c: Combate, bando: String) -> bool:
 		elif v == minimo:
 			mejores.append(casilla)
 	if mejores.is_empty():
-		return false
+		return SIN_CASILLA
 	mejores.sort()
 	var donde: Vector2i = mejores[c.azar.randi_range(0, mejores.size() - 1)]
 	var pieza: Pieza = t.pieza_en(donde)
@@ -197,7 +204,7 @@ static func evolucionar_menor(c: Combate, bando: String) -> bool:
 	pieza.capturas = 0
 	c.cambiada.emit(donde, pieza)
 	c.aviso.emit("ALQUIMIA: UNA PIEZA EVOLUCIONA", bando)
-	return true
+	return donde
 
 
 # ------------------------------------------------------------ al jugar

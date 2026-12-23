@@ -6,6 +6,7 @@ extends Control
 #  (Economia.bandeja). A la derecha del tablero, bajo los gambits del rival:
 #  apiladas en pequeno, con el borde de cada una a la vista para contarlas
 #  de un vistazo, y en abanico con el raton encima. Solo se ve si hay alguna.
+#  VENDER va arriba: el cajon del inventario, abierto, le tapa el pie.
 #
 #     clic (o la tecla B)  salen a la mesa en grande (MesaCartas), para
 #                          usarlas, guardarlas o venderlas una a una
@@ -46,7 +47,7 @@ func _ready() -> void:
 	_vender.add_theme_font_size_override("font_size", 12)
 	ArteCombate.boton_placa(_vender, ALTO_BOTON)
 	add_child(_vender)
-	_vender.position = Vector2(0, size.y - ALTO_BOTON)
+	_vender.position = Vector2(0, 16)
 	_vender.size = Vector2(size.x, ALTO_BOTON)
 	_vender.pressed.connect(_vender_todas)
 	hide()
@@ -90,7 +91,7 @@ func refrescar() -> void:
 	_colocar(false)
 
 
-# Dentro del hueco de arriba (encima del boton), pegadas a la izquierda; con
+# En lo que queda bajo el boton, pegadas a la izquierda; con
 # el raton encima se abren lo que quepa.
 func _colocar(animar: bool) -> void:
 	var n: int = _caras.size()
@@ -102,7 +103,7 @@ func _colocar(animar: bool) -> void:
 	var ancho: float = lado.x + paso * (n - 1)
 	var x0: float = (size.x - ancho) / 2.0
 	for i: int in n:
-		var sitio := Vector2(x0 + paso * i, size.y - ALTO_BOTON - 4.0 - lado.y)
+		var sitio := Vector2(x0 + paso * i, size.y - lado.y)
 		if animar:
 			_caras[i].create_tween().tween_property(_caras[i], "position", sitio, 0.12)
 		else:

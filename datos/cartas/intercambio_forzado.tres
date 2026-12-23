@@ -8,5 +8,5 @@ id = "intercambio_forzado"
 nombre = "Intercambio Forzado"
 rareza = "epica"
 duracion = "Instantáneo"
-texto = "Cambia de sitio una pieza rival con una tuya de igual o mayor rareza."
+texto = "Una pieza rival y una tuya se cambian el sitio. La tuya tiene que ser de la misma rareza o de una mejor."
 etiquetas = PackedStringArray("enemigo")

@@ -26,6 +26,6 @@ sinergia_textos = {
 "peloton_peon": ["Instantáneo", 0, "Aparecen 4 peones en fila, en tu fila de salida."],
 "hermandad": ["Instantáneo", 0, "Aparecen 3 asesinos junto a tu rey."],
 "refuerzos_inesperados": ["Instantáneo", 0, "Aparecen de 1 a 5 piezas comunes al azar."],
-"mercenarios": ["%d turnos", 4, "Hasta 4 asesinos a 1 de oro, durante 4 turnos. Por cada captura de uno, ganas 5 de oro."],
+"mercenarios": ["%d turnos", 4, "Llegan hasta 4 asesinos junto a tu rey, a 1 de oro cada uno, y se van a los 4 turnos. Cada captura suya te da 5 de oro."],
 "peon_rapido": ["%d turnos", 5, "Durante 5 turnos, tus peones pueden avanzar 2 casillas."]
 }

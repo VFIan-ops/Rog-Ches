@@ -23,6 +23,6 @@ sinergia_cartas = {
 }
 sinergia_textos = {
 "congelacion_absoluta": ["%d turnos", 3, "Congela una pieza rival durante sus 3 próximos turnos."],
-"dominio_imperial": ["Permanente", 0, "Tu emperador congela lo que tenga a 2 casillas el resto del combate."],
+"dominio_imperial": ["Permanente", 0, "El resto del combate, cuando tu emperador se mueve congela a las rivales que tenga a 2 casillas o menos."],
 "regla_flexible": ["%d turnos", 2, "Durante 2 turnos, tus piezas también pueden moverse como el rey."]
 }

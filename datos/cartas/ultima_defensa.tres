@@ -8,5 +8,5 @@ id = "ultima_defensa"
 nombre = "Última Defensa"
 rareza = "legendaria"
 duracion = "Próximo turno rival"
-texto = "Si el rival da jaque en su próximo turno, pierde esa pieza y su turno termina."
+texto = "Si el rival te da jaque en su próximo turno, muere la pieza que te lo da y se acaba su turno."
 etiquetas = PackedStringArray("proteccion", "rey")

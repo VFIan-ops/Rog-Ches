@@ -136,6 +136,8 @@ func _mirar_sala(esc: CombateEscena, id: String) -> String:
 		return "el objeto de la mesa no es el que toca"
 	if esc.hud.find_child("Medidor_negras", true, false) != null and not id in SIN_OBJETO:
 		return "el medidor tapa el objeto"
+	if MedidorPasiva.REYES.has(id) and not id in SIN_OBJETO and esc.hud.find_child("Cuenta_negras", true, false) == null:
+		return "no se ve la cuenta de su pasiva"
 	if esc.ambiente.atrezo != null:
 		esc.combate.rey_actua.emit(N, esc.combate.tablero.rey_de(N))
 		if not esc.ambiente.atrezo.animando():
@@ -211,3 +213,39 @@ func prueba_el_cartel_del_camino_abre_su_ficha() -> String:
 	esc.free()
 	_limpiar()
 	return motivo
+
+
+# El Alquimista evoluciona una pieza cada 5 turnos y, si ese turno no tiene
+# ninguna que pueda, la guarda para cuando la tenga.
+func prueba_el_alquimista_evoluciona_y_guarda() -> String:
+	for con_pieza: bool in [true, false]:
+		var t := TableroEstado.new()
+		t.colocar(Vector2i(4, 7), "rey", B)
+		t.colocar(Vector2i(4, 0), "rey", N)
+		if con_pieza:
+			t.colocar(Vector2i(0, 0), "peon", N)
+		var c := Combate.new(t)
+		c.poner_rey(N, "alquimista")
+		c.empezar()
+		for i: int in 10:
+			c.terminar_turno()
+		if con_pieza:
+			if t.pieza_en(Vector2i(0, 0)).tipo == "peon":
+				return "a los 5 turnos no evoluciona"
+			continue
+		var cuenta: Array = Reyes.medidor(c, N)
+		if cuenta[0] != cuenta[1]:
+			return "sin a quien evolucionar, su cuenta no se queda llena: %s" % [cuenta]
+		t.colocar(Vector2i(0, 0), "peon", N)
+		c.terminar_turno()
+		c.terminar_turno()
+		if t.pieza_en(Vector2i(0, 0)).tipo == "peon":
+			return "la evolucion guardada se pierde"
+	return "bien"
+
+
+func prueba_has_vencido_al_o_a_la() -> String:
+	for caso: Array in [["El Verdugo", "HAS VENCIDO AL VERDUGO"], ["La Horda", "HAS VENCIDO A LA HORDA"], ["Rey Avaro", "HAS VENCIDO AL REY AVARO"]]:
+		if Rivales.has_vencido_a(caso[0]) != caso[1]:
+			return Rivales.has_vencido_a(caso[0])
+	return "bien"

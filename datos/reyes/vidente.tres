@@ -23,5 +23,5 @@ sinergia_cartas = {
 }
 sinergia_textos = {
 "campo_encantado": ["%d turnos", 5, "Durante 5 turnos, las piezas rivales no pueden moverse en diagonal."],
-"prioridad_alterada": ["%d turnos", 2, "En sus 2 próximos turnos, el rival solo puede mover su última pieza movida, salvo para salvar al rey."]
+"prioridad_alterada": ["%d turnos", 2, "En sus 2 próximos turnos, el rival solo puede mover la última pieza que movió, salvo si tiene que salvar a su rey."]
 }

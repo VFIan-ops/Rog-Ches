@@ -8,5 +8,5 @@ id = "golpe_fortuito"
 nombre = "Golpe Fortuito"
 rareza = "rara"
 duracion = "Instantáneo"
-texto = "Explota una pieza al azar (nunca un rey): 2 de cada 3 veces del rival, 1 de cada 3 tuya."
+texto = "Explota una pieza al azar, nunca un rey. 2 de cada 3 veces es del rival y 1 de cada 3 es tuya."
 etiquetas = PackedStringArray("suerte")

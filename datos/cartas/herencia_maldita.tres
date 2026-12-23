@@ -8,5 +8,5 @@ id = "herencia_maldita"
 nombre = "Herencia Maldita"
 rareza = "legendaria"
 duracion = "Hasta que pierdas"
-texto = "Ganas de 40 a 80 de oro. Cada turno, moneda: lo doblas o pierdes todo tu oro."
+texto = "Ganas de 40 a 80 de oro. Desde entonces, cada turno se lanza una moneda. Cara: se dobla todo tu oro. Cruz: lo pierdes todo y se acaba."
 etiquetas = PackedStringArray("economia", "suerte")

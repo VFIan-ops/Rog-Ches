@@ -46,6 +46,7 @@ static func cargar(d: Dictionary) -> Dictionary:
 	var c := Combate.new(TableroEstado.new(d["ancho"], d["alto"]))
 	if d["misiones"]:
 		c.misiones = Misiones.new(c)
+	c.registro = Registro.new(c)
 	var ia := IARival.new(d["dificultad"])
 	ia.preparar(c)
 	var cuentas := CuentasCombate.new()
@@ -66,6 +67,8 @@ static func _objetos(c: Combate, ia: IARival, cuentas: CuentasCombate) -> Dictio
 		"economia": c.economia, "tienda": c.tienda, "ia": ia, "tienda_rival": ia.tienda}
 	if c.misiones != null:
 		out["misiones"] = c.misiones
+	if c.registro != null:
+		out["registro"] = c.registro
 	if cuentas != null:
 		out["cuentas"] = cuentas
 	return out

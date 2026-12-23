@@ -30,7 +30,7 @@ const LECCIONES: Array[String] = ["rey", "comprar", "desplegar", "infanteria", "
 const TEXTOS := {
 	"rey": "EMPIEZAS SOLO CON TU REY, ABAJO. PULSA SOBRE ÉL Y MUÉVELO A UNA CASILLA MARCADA.",
 	"comprar": "TODO LO DEMÁS SE COMPRA CON ORO. PULSA UNA PIEZA DE LA TIENDA (ARRIBA A LA DERECHA) PARA COMPRARLA.",
-	"desplegar": "LO COMPRADO VA A TU INVENTARIO: ÁBRELO BAJO EL TABLERO (O CON SU TECLA), PULSA LA PIEZA Y LUEGO UNA CASILLA JUNTO A TU REY.",
+	"desplegar": "LO COMPRADO VA A TU INVENTARIO, BAJO EL TABLERO. ÁBRELO Y ARRASTRA LA PIEZA A UNA CASILLA JUNTO A TU REY, O PULSA LA PIEZA Y LUEGO LA CASILLA.",
 	"infanteria": "CADA TURNO TIENES UN MOVIMIENTO NORMAL Y OTRO DE INFANTERÍA, SOLO PARA PIEZAS COMUNES COMO EL PEÓN. MUEVE EL PEÓN Y TAMBIÉN EL REY.",
 	"capturar": "PARA CAPTURAR, MUEVE A LA CASILLA DE UNA PIEZA RIVAL. CÓMETE EL CABALLO NEGRO CON TU TORRE.",
 	"mate": "GANAS CON JAQUE MATE: EL REY RIVAL ATACADO Y SIN ESCAPATORIA. DA MATE CON TU REINA.",
@@ -98,7 +98,7 @@ var escena: CombateEscena
 var paso: int = 0
 var acabado: bool = false
 var _esperando: bool = false
-var _capa: CanvasLayer
+var _capa: Control
 var _titulo: Label
 var _texto: Label
 var _final: Control = null
@@ -120,11 +120,14 @@ func _ready() -> void:
 	for n: Node in escena.hud.get_children():
 		if n.name == "Reyes" or String(n.name).begins_with("Gambits_"):
 			n.hide()
-	# la leccion va en una placa encima de la ficha
-	_capa = CanvasLayer.new()
+	# la leccion va en una placa encima de la ficha y debajo de las cartas y
+	# los sobres que se abren en grande
+	_capa = Control.new()
 	_capa.name = "TutorialCapa"
-	_capa.layer = 5
-	add_child(_capa)
+	_capa.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_capa.size = Disposicion.PANTALLA
+	escena.hud.add_child(_capa)
+	escena.hud.move_child(_capa, escena.carta_grande.get_index())
 	var r: Rect2 = Disposicion.FICHA
 	var placa: Control = ArteCombate.placa_madera(r.size)
 	placa.position = r.position

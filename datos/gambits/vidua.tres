@@ -6,5 +6,5 @@
 script = ExtResource("1_won3t")
 id = "vidua"
 nombre = "Vidua"
-descripcion = "Obtienes 15 monedas por cada pieza perdida."
+descripcion = "Ganas 15 de oro por cada pieza que pierdes."
 precio = 45

@@ -19,6 +19,10 @@ config/features=PackedStringArray("4.5", "GL Compatibility")
 run/max_fps=60
 config/icon="res://assets/arte/interfaz/icono.png"
 
+[audio]
+
+general/default_playback_type.web=0
+
 [autoload]
 
 Debug="*res://src/autoload/debug.gd"

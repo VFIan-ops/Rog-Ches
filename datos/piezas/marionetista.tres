@@ -6,7 +6,7 @@
 script = ExtResource("1_j051b")
 id = "marionetista"
 nombre = "Marionetista"
-descripcion = "Se mueve 1 casilla en cualquier dirección. Hilos: cada 3 turnos, en vez de moverse, puede mover una pieza rival a 2 casillas o menos (nunca el rey) como si fuera tuya, incluso para que se coma a una de las suyas."
+descripcion = "Se mueve 1 casilla en cualquier dirección. Hilos: cada 3 turnos, en vez de moverse, puede mover como si fuera tuya a una rival que tenga a 2 casillas o menos, nunca al rey. Puede hacer que se coma a una de las suyas."
 rareza = "legendaria"
 precio = 95
 valor = 13

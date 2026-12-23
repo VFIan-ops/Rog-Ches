@@ -27,5 +27,5 @@ sinergia_textos = {
 "casilla_trampa": ["%d turnos", 5, "Envenena las piezas rivales de 3x3 casillas: mueren pasados 5 turnos si no las curan."],
 "muralla_china": ["Instantáneo", 0, "Aparecen 3 peones chinos junto a tu rey."],
 "broche_del_constructor": ["Permanente", 0, "Todo en la tienda cuesta 5 de oro menos el resto del combate. Se acumula."],
-"ultima_defensa": ["%d turnos", 2, "Si el rival da jaque en sus 2 próximos turnos, pierde esa pieza y su turno termina."]
+"ultima_defensa": ["%d turnos", 2, "Si el rival te da jaque en sus 2 próximos turnos, muere la pieza que te lo da y se acaba su turno."]
 }

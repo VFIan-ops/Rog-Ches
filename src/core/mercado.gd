@@ -11,15 +11,19 @@ extends RefCounted
 #    VALOR_MIN de lo que recibes.
 #  - Puede dar las piezas que la tienda no vende nunca (los caballos
 #    evolucionados y el arconte), ademas de las de tu equipo.
-#  - Sale el trueque que menos oro cueste completar con lo que ya tienes.
+#  - Sale el trueque que menos oro cueste completar con lo que ya tienes. Pero
+#    si puedes pagar el arconte (una reina, o dos epicas iguales de las que ya
+#    tengas una), ARCONTE_PROB de las veces sale el.
 #  - Se paga con piezas del inventario y, si faltan, con las del tablero, las
 #    mas atrasadas primero. No cuentan como bajas.
 #  - Cambiar el escaparate no lo toca.
 # =========================================================
 
 const PRIMERO := 4
-const CADA := 5
-const DURA := 2
+const CADA := 6
+const DURA := 4
+const ARCONTE := "arconte"
+const ARCONTE_PROB := 0.5
 const PIEZAS_MAX := 2
 const VALOR_MIN := 0.55
 # Una salida para las comunes aunque tu equipo solo tenga piezas caras.
@@ -30,6 +34,11 @@ static func toca(turno: int) -> bool:
 	return turno >= PRIMERO and (turno - PRIMERO) % CADA < DURA
 
 
+# Los turnos tuyos que le quedan abierto, contando este (0 = cerrado).
+static func quedan(turno: int) -> int:
+	return DURA - (turno - PRIMERO) % CADA if toca(turno) else 0
+
+
 # Al empezar el turno del jugador. true si acaba de abrir.
 static func al_empezar_turno(c: Combate) -> bool:
 	if not toca(c.turno.numero):
@@ -38,7 +47,9 @@ static func al_empezar_turno(c: Combate) -> bool:
 		return false
 	if c.tienda.mercado:
 		return false
-	c.tienda.trueque = buscar(c)
+	var por_arconte: Dictionary = buscar_arconte(c)
+	var toca_arconte: bool = not por_arconte.is_empty() and c.tienda.rng_eventos.randf() < ARCONTE_PROB
+	c.tienda.trueque = por_arconte if toca_arconte else buscar(c)
 	c.tienda.mercado = not c.tienda.trueque.is_empty()
 	return c.tienda.mercado
 
@@ -76,10 +87,28 @@ static func buscar(c: Combate) -> Dictionary:
 	return {} if mejores.is_empty() else mejores[c.tienda.rng_eventos.randi_range(0, mejores.size() - 1)]
 
 
+# El trueque por el arconte que menos te falta por completar; {} si no tienes
+# nada con que pagarlo o lo que falta no sale en tu tienda.
+static func buscar_arconte(c: Combate) -> Dictionary:
+	var tengo: Dictionary = piezas_propias(c)
+	var equipo: Array[String] = _equipo(c.tienda)
+	var mejor: Dictionary = {}
+	var faltan_mejor: int = PIEZAS_MAX
+	for entregas: String in tengo:
+		var n: int = cuantas(ARCONTE, entregas)
+		var faltan: int = maxi(n - int(tengo[entregas]), 0)
+		if n > 0 and faltan < faltan_mejor and (faltan == 0 or entregas in equipo):
+			faltan_mejor = faltan
+			mejor = {"recibes": ARCONTE, "entregas": entregas, "cuantas": n}
+	return mejor
+
+
 # Cuantas 'entregas' hay que dar por una 'recibes' (0 = ese trueque no vale).
 static func cuantas(recibes: String, entregas: String) -> int:
 	var r: PiezaDef = Catalogo.pieza(recibes)
 	var e: PiezaDef = Catalogo.pieza(entregas)
+	if recibes == ARCONTE and entregas == "reina":
+		return 1   # la reina evoluciona en arconte
 	if Rareza.indice(e.rareza) + 1 != Rareza.indice(r.rareza):
 		return 0
 	var n: int = 1 if e.precio >= r.precio else PIEZAS_MAX

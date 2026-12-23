@@ -67,6 +67,8 @@ var lados_marco := Vector2(131, 665):
 var _paleta: Array[Color] = []
 var _huecos: Array[TextureButton] = []
 var _brillo: Array[float] = []   # de 0 (apagada) a 1 (encendida), por hueco
+const DURACION_PULSO := 0.78
+var _pulsos: Dictionary[String, float] = {}
 var _encima: int = -1
 var _ids: Array = []
 var _anulados: Array = []
@@ -148,6 +150,7 @@ func poner(ids: Array, huecos: int, anulados: Array) -> void:
 			moneda.position = (CENTRO_HUECO - moneda.size / 2.0).round()
 			moneda.pivot_offset = moneda.size / 2.0
 		moneda.modulate = APAGADO if id in anulados else Color.WHITE
+		moneda.scale = Vector2.ONE
 	queue_redraw()
 	_halo.queue_redraw()
 
@@ -214,6 +217,16 @@ func _contador(centro: Vector2, n: int) -> void:
 func _dibujar_halo() -> void:
 	var tex: Texture2D = RANURA[bando]
 	for i: int in _huecos.size():
+		var pulso := _pulso(i)
+		if pulso > 0.0:
+			var centro := _esquina(i) + CENTRO_HUECO
+			var tono := Color("ffce54") if bando == Bando.BLANCAS else Color("cda5ff")
+			var avance := 1.0 - float(_pulsos[_id(i)]) / DURACION_PULSO
+			for j: int in 6:
+				var dir := Vector2.from_angle(PI / 6 + j * PI / 3)
+				var p := centro + dir * (18 + 13 * avance)
+				_halo.draw_line(p, p + dir * 6 * pulso, Color(tono, pulso), 2)
+			_halo.draw_texture(HALO, centro - HALO.get_size() * 0.5, Color(tono, pulso))
 		if _huecos[i].visible and _brillo[i] > 0.0:
 			var donde: Vector2 = _esquina(i) - (HALO.get_size() - tex.get_size()) / 2.0
 			_halo.draw_texture(HALO, donde, Color(_paleta[5], 0.9 * ease(_brillo[i], -2.0)))
@@ -276,6 +289,23 @@ func _linea(b: float) -> Array[Color]:
 
 # ------------------------------------------------------------ raton
 
+# Los efectos del primer turno llegan antes de que se llenen los huecos.
+# Guardamos el id para que el destello siga al emblema correcto.
+func activar(id: String) -> void:
+	_pulsos[id] = DURACION_PULSO
+	set_process(true)
+
+
+func apagar() -> void:
+	_pulsos.clear()
+	set_process(true)
+
+
+func _pulso(i: int) -> float:
+	var queda: float = _pulsos.get(_id(i), 0.0)
+	return smoothstep(0.0, 0.66, queda) * smoothstep(0.0, 0.10, DURACION_PULSO - queda)
+
+
 func _entrar(i: int) -> void:
 	_encima = i
 	set_process(true)
@@ -292,12 +322,20 @@ func _salir(i: int) -> void:
 # Enciende poco a poco la ranura con el raton encima (si lleva gambit, o si
 # se puede elegir uno) y apaga las demas.
 func _process(delta: float) -> void:
-	var quieto: bool = true
+	for id: String in _pulsos.keys():
+		_pulsos[id] -= delta
+		if _pulsos[id] <= 0.0:
+			_pulsos.erase(id)
+	var quieto: bool = _pulsos.is_empty()
 	for i: int in _huecos.size():
 		var meta: float = 1.0 if i == _encima and (_id(i) != "" or elegible) else 0.0
 		_brillo[i] = move_toward(_brillo[i], meta, delta / ENCENDIDO)
 		quieto = quieto and _brillo[i] == meta
-		(_huecos[i].get_node("Moneda") as TextureRect).scale = Vector2.ONE * (1.0 + CRECE * ease(_brillo[i], -2.0))
+		var moneda := _huecos[i].get_node("Moneda") as TextureRect
+		var pulso := _pulso(i)
+		moneda.scale = Vector2.ONE * (1.0 + CRECE * ease(_brillo[i], -2.0) + pulso * 0.17)
+		var luz := 1.0 + 0.48 * pulso
+		moneda.self_modulate = Color(luz, luz, luz)
 	queue_redraw()
 	_halo.queue_redraw()
 	if quieto:

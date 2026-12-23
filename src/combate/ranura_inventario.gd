@@ -10,12 +10,19 @@ extends Control
 # =========================================================
 
 const MARCO := preload("res://assets/arte/combate/ranura_inventario.png")
-const TAM := Vector2(70, 61)
-const FONDO := Rect2(4, 4, 62, 53)   # lo oscuro de dentro del marco
+const ESQUINA := 12                  # del marco: lo de en medio se estira
+const TAM := Vector2(70, 52)
+const FONDO := Rect2(4, 4, 62, 44)   # lo oscuro de dentro del marco
 const ESCALA_PIEZA := 0.37
+
+static var _estilo: StyleBoxTexture
 
 var textura: Texture2D = null
 var modo: String = "pieza"   # "pieza" o "lamina" (la ilustracion de una carta)
+var en_mano: bool = false:   # se la estan llevando: solo su silueta
+	set(v):
+		en_mano = v
+		queue_redraw()
 
 
 func _init() -> void:
@@ -33,15 +40,24 @@ func poner(p_textura: Texture2D, p_modo: String = "pieza") -> void:
 
 
 func _draw() -> void:
-	draw_texture(MARCO, Vector2.ZERO)
+	draw_style_box(_marco(), Rect2(Vector2.ZERO, TAM))
 	if textura == null:
 		return
 	if modo == "lamina":
 		draw_texture_rect_region(textura, FONDO, CasillaRareza.cubrir(textura.get_size(), FONDO.size))
 		return
 	var visto: Rect2 = TableroVista.parte_visible(textura)
-	var tam: Vector2 = visto.size * ESCALA_PIEZA
-	draw_texture_rect_region(textura, Rect2((FONDO.get_center() - tam / 2.0).round(), tam), visto)
+	var tam: Vector2 = visto.size * minf(ESCALA_PIEZA, (FONDO.size.y - 2.0) / visto.size.y)
+	draw_texture_rect_region(textura, Rect2((FONDO.get_center() - tam / 2.0).round(), tam), visto,
+		FxArrastreSuelo.SILUETA if en_mano else Color.WHITE)
+
+
+static func _marco() -> StyleBoxTexture:
+	if _estilo == null:
+		_estilo = StyleBoxTexture.new()
+		_estilo.texture = MARCO
+		_estilo.set_texture_margin_all(ESQUINA)
+	return _estilo
 
 
 # Un boton sin dibujo propio con una ranura dentro ("Ranura").

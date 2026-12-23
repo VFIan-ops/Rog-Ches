@@ -105,6 +105,7 @@ const OBJETIVO := {
 
 # Al azar, salvo que tu rey las mejore: entonces eliges tu la pieza.
 const ELIGE_MEJORADA: Array[String] = ["evolucion", "mejora_aleatoria", "mejora_de_caballo"]
+const DESCUENTOS := {"regateador_magistral": 0.5, "gran_regateador": 0.4, "buen_regateador": 0.25}
 
 # Los turnos que dura cada carta: [normal, con la mejora de tu rey]. 0 =
 # este turno; -1 = siempre. Cuentan al empezar los turnos de su bando.
@@ -125,6 +126,7 @@ const SEGUNDO: Array[String] = [
 # Para la IA: en estas, la primera pieza (la suya) mejor la que menos vale.
 const IA_BARATA: Array[String] = ["duelo", "sacrificio_estrategico"]
 
+const SE_REPITE := "AZAR: SE REPITE LA TIRADA"
 const CARA_MOVIMIENTOS := 2
 const DADOS_CARAS: Array[String] = ["oro", "sin_oro", "congelar", "movimiento", "movimientos", "turno"]
 const DADOS_MALOS: Array[String] = ["sin_oro", "turno"]
@@ -134,6 +136,10 @@ const REFUERZOS_MAX := 5
 const SUPER_TURNO_EXTRAS := 2          # mueves 3 veces: el normal y 2 mas
 const TESORO := 30
 const POCION_HIELO := 3
+const POCION_TEXTOS := {
+	"hielo": "POCIÓN: SE CONGELA", "reina": "POCIÓN: ¡SE VUELVE REINA!",
+	"muerte": "POCIÓN: LA PIEZA MUERE", "evoluciona": "POCIÓN: EVOLUCIONA",
+}
 const TRAMPA_RONDAS := 5
 const BROCHE_REBAJA := 3
 const BROCHE_MEJORADO := 5
@@ -322,6 +328,23 @@ static func puede_usar(c: Combate, bando: String, id: String) -> String:
 	return ""
 
 
+# Por que esa casilla no vale como primera para la carta, cuando la regla no
+# se ve en el tablero ("" si no hay nada que explicar).
+static func por_que_no_vale(c: Combate, bando: String, id: String, casilla: Vector2i) -> String:
+	var p: Pieza = c.tablero.pieza_en(casilla)
+	if p == null or p.es_rey() or p.es_objeto() or p.bando != (bando if pide(c, bando, id) == "propia" else Bando.contrario(bando)):
+		return ""
+	match id:
+		"intercambio_forzado":
+			for q: Vector2i in _no_reyes(c.tablero, bando):
+				if _rareza(c.tablero.pieza_en(q)) + _margen(c, bando, id) >= _rareza(p):
+					return "ESE CAMBIO TE DEJARÍA EN JAQUE"
+			return "PARA CAMBIAR ESA NECESITAS UNA PIEZA TUYA DE SU RAREZA O MEJOR"
+		"sacrificio_estrategico":
+			return "NO HAY PIEZA RIVAL DE ESA RAREZA O MENOS"
+	return ""
+
+
 # Segunda casilla de las cartas de SEGUNDO, ya elegida la primera.
 static func objetivos2(c: Combate, bando: String, id: String, primero: Vector2i) -> Array[Vector2i]:
 	var out: Array[Vector2i] = []
@@ -406,7 +429,7 @@ static func usar(c: Combate, bando: String, id: String, objetivo: Vector2i = Vec
 				eco.pagar(bando, pierde)
 				c.aviso.emit(Reyes.tr_fmt("SAQUEO FALLIDO: PIERDES %d DE ORO", pierde), bando)
 		"cara_o_cruz":
-			var cara: bool = _moneda(c, mejor)
+			var cara: bool = _moneda(c, bando, id, mejor)
 			if cara:
 				c.turno.dar_extras(CARA_MOVIMIENTOS)
 			else:
@@ -436,11 +459,8 @@ static func usar(c: Combate, bando: String, id: String, objetivo: Vector2i = Vec
 			c.turno.extras_caballo += k
 			c.aviso.emit(Reyes.tr_fmt("CARGA: +%d MOVIMIENTOS DE CABALLO", k), bando)
 		"toque_de_corneta":
-			c.turno.infanteria_libre = true
-			for casilla: Vector2i in t.casillas_de(bando):
-				var q: Pieza = t.pieza_en(casilla)
-				if Turno.es_comun(q.tipo):
-					q.recien_desplegada = false
+			c.turno.dar_infanteria()
+			c.turno.corneta = true
 			c.aviso.emit("TOQUE DE CORNETA: +1 INFANTERÍA", bando)
 		"marcha_forzada":
 			for casilla: Vector2i in _peones(t, bando):
@@ -695,14 +715,15 @@ static func _usar_tanda_2(c: Combate, bando: String, id: String, objetivo: Vecto
 			c.turnos_perdidos[bando] = int(c.turnos_perdidos[bando]) + 1
 			c.aviso.emit("PACTO OSCURO: PIERDES TU PRÓXIMO TURNO", bando)
 		"fallo_critico":
-			if _moneda(c, mejor):
+			# la moneda antes que la explosion, que espera a que caiga
+			if _moneda(c, bando, id, mejor):
+				c.carta_sorteada.emit(bando, id, 0, "CARA: EL RIVAL PIERDE SU TURNO", Reyes.SIN_CASILLA)
 				c.turnos_perdidos[rival] = int(c.turnos_perdidos[rival]) + 1
-				c.aviso.emit("FALLO CRÍTICO: EL RIVAL PIERDE SU TURNO", bando)
 			else:
+				c.carta_sorteada.emit(bando, id, 1, "CRUZ: EXPLOTA UNA PIEZA TUYA", Reyes.SIN_CASILLA)
 				var mias: Array[Vector2i] = _no_reyes(t, bando)
 				if not mias.is_empty():
 					t.explotar(mias[c.azar.randi_range(0, mias.size() - 1)])
-				c.aviso.emit("FALLO CRÍTICO: ¡EXPLOTA UNA PIEZA TUYA!", bando)
 		"ventisca":
 			var n2: int = 0
 			for q: Vector2i in t.casillas_de(rival):
@@ -914,7 +935,7 @@ static func al_empezar_turno(c: Combate, bando: String) -> void:
 	if de_oro > 0:
 		eco.ganar(bando, PIEZA_CLAVE_ORO * de_oro * (2 if c.mejorada(bando, "pieza_clave") else 1))
 	if c.activo(bando, "herencia_maldita") and int(c.turnos_propios[bando]) > 1:
-		if _moneda(c, c.mejorada(bando, "herencia_maldita")):
+		if _moneda(c, bando, "", c.mejorada(bando, "herencia_maldita")):
 			eco.ganar(bando, int(eco.oro[bando]))
 			c.aviso.emit("HERENCIA: ¡DOBLAS TU ORO!", bando)
 		else:
@@ -997,7 +1018,10 @@ static func herida(t: TableroEstado, p: Pieza) -> bool:
 
 static func curar(t: TableroEstado, p: Pieza) -> void:
 	# Vulnus: el sangrado del rival no se cura
-	if not (p.sangra and t.tiene_gambit(Bando.contrario(p.bando), "vulnus")):
+	var rival := Bando.contrario(p.bando)
+	if p.sangra and t.tiene_gambit(rival, "vulnus"):
+		t.sangrado_persistente.emit(t.casilla_de(p), rival)
+	else:
 		p.veneno = 0
 		p.sangra = false
 	p.congelada = 0
@@ -1018,10 +1042,16 @@ static func _cerca(t: TableroEstado, centro: Vector2i, radio: int, bando: String
 
 # ------------------------------------------------------------ ayudas
 
-# Cara o cruz. Con 'repite' (la mejora del Alquimista), la cruz se tira otra
-# vez.
-static func _moneda(c: Combate, repite: bool) -> bool:
-	return c.azar.randi_range(0, 1) == 0 or (repite and c.azar.randi_range(0, 1) == 0)
+# Cara o cruz. Con 'repite' (la mejora del rey), la cruz se tira otra vez, y
+# se ven las dos tiradas si 'id' es una carta que ensena la moneda.
+static func _moneda(c: Combate, bando: String, id: String, repite: bool) -> bool:
+	if c.azar.randi_range(0, 1) == 0:
+		return true
+	if not repite:
+		return false
+	if id != "":
+		c.carta_sorteada.emit(bando, id, 1, SE_REPITE, Reyes.SIN_CASILLA)
+	return c.azar.randi_range(0, 1) == 0
 
 
 static func _sin_comunes() -> Array[String]:
@@ -1073,6 +1103,7 @@ static func _revivir(c: Combate, bando: String, n: int) -> void:
 static func _dado(c: Combate, bando: String, repite: bool) -> void:
 	var cara: String = DADOS_CARAS[c.azar.randi_range(0, DADOS_CARAS.size() - 1)]
 	if repite and cara in DADOS_MALOS:
+		c.carta_sorteada.emit(bando, "dados_del_caos", DADOS_CARAS.find(cara), SE_REPITE, Reyes.SIN_CASILLA)
 		cara = DADOS_CARAS[c.azar.randi_range(0, DADOS_CARAS.size() - 1)]
 	var eco: Economia = c.economia
 	var texto: String
@@ -1112,24 +1143,24 @@ static func _pocion(c: Combate, casilla: Vector2i, p: Pieza, repite: bool) -> vo
 		opciones.append("evoluciona")
 	var sale: String = opciones[c.azar.randi_range(0, opciones.size() - 1)]
 	if repite and sale in ["hielo", "muerte"]:
+		c.carta_sorteada.emit(p.bando, "pocion_extrana", opciones.find(sale), SE_REPITE, casilla)
 		sale = opciones[c.azar.randi_range(0, opciones.size() - 1)]
-	var texto: String
+	var texto: String = POCION_TEXTOS[sale]
+	if sale == "hielo" and p.inmune:
+		texto = "ESA PIEZA ES INMUNE"
+	# antes que el efecto, que no se ve hasta que el frasco se abre
+	c.carta_sorteada.emit(p.bando, "pocion_extrana", opciones.find(sale), texto, casilla)
 	match sale:
 		"hielo":
 			if not p.inmune:
 				p.congelada = maxi(p.congelada, POCION_HIELO)
 			c.estado_cambiado.emit()
-			texto = "ESA PIEZA ES INMUNE" if p.inmune else "POCIÓN: SE CONGELA"
 		"reina":
 			_cambiar(c, casilla, "reina")
-			texto = "POCIÓN: ¡SE VUELVE REINA!"
 		"muerte":
 			c.tablero.capturar(casilla, TableroEstado.CausaBaja.HECHIZO)
-			texto = "POCIÓN: NO LO HA SUPERADO"
 		"evoluciona":
 			evolucionar(c, casilla)
-			texto = "POCIÓN: EVOLUCIONA"
-	c.carta_sorteada.emit(p.bando, "pocion_extrana", opciones.find(sale), texto, casilla)
 
 
 static func _cambiar(c: Combate, casilla: Vector2i, tipo: String) -> void:

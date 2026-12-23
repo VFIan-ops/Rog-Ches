@@ -2,7 +2,10 @@ class_name RosaVista
 extends Node2D
 
 # =========================================================
-#  LA ROSA DE LOS VIENTOS (dentro de TableroVista):
+#  ALCANCES EN EL TABLERO. La Rosa de los Vientos y los objetos comparten
+#  el borde animado. Los objetos distinguen ambos bandos y solo marcan
+#  con su sello las casillas libres y las piezas a las que pueden ayudar.
+#  LA ROSA DE LOS VIENTOS:
 #   - su aura: las casillas de alrededor de cada rosa, en turquesa, con el
 #     borde latiendo y un aspa en la esquina. Va debajo de las piezas; si hay
 #     varias rosas juntas, es una sola mancha
@@ -25,6 +28,16 @@ const ASPA := [
 	"..xxxxx..", ".xfffffx.", "xfcfffcfx", "xffcfcffx", "xfffcfffx",
 	"xffcfcffx", "xfcfffcfx", ".xfffffx.", "..xxxxx..",
 ]
+const ESCUDO := [
+	"xxxxxxx", "xcccccx", "xcfffcx", "xcfffcx", ".xcfcx.", "..xcx..", "...x...",
+]
+const CURA := [
+	"..xxx..", "..xcx..", "xxxcxxx", "xcccccx", "xxxcxxx", "..xcx..", "..xxx..",
+]
+const PROTECCION := Color("58acff")
+const PROTECCION_RIVAL := Color("ff835c")
+const SANACION := Color("78f774")
+const SANACION_RIVAL := Color("ec9aff")
 const CAMBIO := 0.7          # lo que dura cada cara de la chapa
 const VUELTA := 0.6          # lo que tardan las flechas
 const RADIO := 24.0
@@ -36,6 +49,10 @@ var _cruz: Texture2D
 var _aspa: Texture2D
 var _frente: Node2D
 var _aura: Dictionary = {}      # casilla -> true
+var _totems := {Bando.BLANCAS: {}, Bando.NEGRAS: {}}
+var _fuentes := {Bando.BLANCAS: {}, Bando.NEGRAS: {}}
+var _escudo: Texture2D
+var _cura: Texture2D
 var _giradas: Dictionary = {}   # Pieza -> true, las que giran ahora
 var _vueltas: Array = []        # [Pieza, vida, sentido]
 
@@ -43,6 +60,9 @@ var _vueltas: Array = []        # [Pieza, vida, sentido]
 func _ready() -> void:
 	_cruz = Pixeles.sello(CRUZ, COLORES)
 	_aspa = Pixeles.sello(ASPA, COLORES)
+	var paleta := {"x": Color("211824"), "f": Color("88a5c4"), "c": Color.WHITE}
+	_escudo = Pixeles.sello(ESCUDO, paleta)
+	_cura = Pixeles.sello(CURA, paleta)
 	_frente = Node2D.new()
 	_frente.name = "Frente"
 	_frente.z_index = 1   # encima de las piezas
@@ -52,7 +72,7 @@ func _ready() -> void:
 
 func reiniciar() -> void:
 	_t = 0.0
-	_aura.clear()
+	_limpiar_areas()
 	_giradas.clear()
 	_vueltas.clear()
 
@@ -78,14 +98,18 @@ func _process(delta: float) -> void:
 func _mirar() -> void:
 	var t: TableroEstado = vista.combate.tablero
 	var ahora: Dictionary = {}
-	_aura.clear()
+	_limpiar_areas()
 	for b: String in [Bando.BLANCAS, Bando.NEGRAS]:
 		for c: Vector2i in t.casillas_de(b):
 			if vista.oculta(c):
 				continue
 			var p: Pieza = t.pieza_en(c)
 			if p.tipo == "rosa_de_los_vientos":
-				_rodear(t, c)
+				_rodear(t, c, _aura)
+			elif p.tipo == "totem":
+				_rodear(t, c, _totems[b])
+			elif p.tipo == "fuente":
+				_rodear(t, c, _fuentes[b])
 			if Movimientos.esta_girada(t, c):
 				ahora[p] = true
 				if not _giradas.has(p):
@@ -96,29 +120,62 @@ func _mirar() -> void:
 	_giradas = ahora
 
 
-func _rodear(t: TableroEstado, rosa: Vector2i) -> void:
-	_aura[rosa] = true
+func _limpiar_areas() -> void:
+	_aura.clear()
+	for b: String in _totems:
+		_totems[b].clear()
+		_fuentes[b].clear()
+
+
+func _rodear(t: TableroEstado, centro: Vector2i, zona: Dictionary) -> void:
+	zona[centro] = true
 	for d: Vector2i in Movimientos.OCHO:
-		if t.dentro(rosa + d) and not t.esta_bloqueada(rosa + d):
-			_aura[rosa + d] = true
+		var c := centro + d
+		if t.transitable(c) and not vista.oculta(c):
+			zona[c] = true
 
 
 # ------------------------------------------------------------ dibujo
 
 func _draw() -> void:
-	var lado: float = TableroVista.LADO
 	var pulso: float = 0.75 + 0.25 * sin(_t * 2.5)
-	for c: Vector2i in _aura:
+	var bordes: Dictionary[Vector2i, int] = {}
+	_dibujar_zona(_aura, COLOR, pulso, bordes)
+	for b: String in _totems:
+		var propia := b == Bando.BLANCAS
+		_dibujar_zona(_totems[b], PROTECCION if propia else PROTECCION_RIVAL, pulso, bordes, b, _escudo)
+		_dibujar_zona(_fuentes[b], SANACION if propia else SANACION_RIVAL, pulso, bordes, b, _cura)
+
+
+func _dibujar_zona(zona: Dictionary, color: Color, pulso: float,
+		bordes: Dictionary[Vector2i, int], bando := "", sello: Texture2D = null) -> void:
+	var lado: float = TableroVista.LADO
+	for c: Vector2i in zona:
 		var r := Rect2(vista.origen(c), Vector2(lado, lado))
-		draw_rect(r, Color(COLOR, 0.20 * pulso))
+		draw_rect(r, Color(color, 0.20 * pulso))
 		# el borde, solo por fuera de la mancha
 		for d: Vector2i in Movimientos.RECTAS:
-			if _aura.has(c + d):
+			if zona.has(c + d):
 				continue
 			var ancho := Vector2(lado if d.x == 0 else PX, lado if d.y == 0 else PX)
 			var esquina := Vector2(lado - PX if d.x > 0 else 0.0, lado - PX if d.y > 0 else 0.0)
-			draw_rect(Rect2(r.position + esquina, ancho), Color(COLOR, 0.95 * pulso))
-		if vista.combate.tablero.hay_pieza(c):
+			# Cada lado compartido se dibuja un píxel más adentro.
+			var clave := c * 3 + d
+			var margen := PX * int(bordes.get(clave, 0))
+			bordes[clave] = int(bordes.get(clave, 0)) + 1
+			draw_rect(Rect2(r.position + esquina - Vector2(d) * margen, ancho), Color(color, 0.95 * pulso))
+		var pieza := vista.combate.tablero.pieza_en(c)
+		if sello != null:
+			if pieza == null or (pieza.bando == bando and not pieza.es_objeto()):
+				var doble: bool = sello == _cura and _totems[bando].has(c)
+				var pos := Vector2(26 if doble else 10, 10 if bando == Bando.BLANCAS else 48)
+				if pieza != null:
+					pos = Vector2(10, 28 if doble else 10)
+					if pieza.de_oro:
+						pos.y += 18
+				Pixeles.estampar(self, sello, r.position + pos, PX, Color(color, 0.65 + pulso * 0.35))
+			continue
+		if pieza != null:
 			continue
 		for i: int in range(-2, 3):
 			for s: int in ([1, -1] if i != 0 else [1]):

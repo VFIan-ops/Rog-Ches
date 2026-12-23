@@ -371,3 +371,73 @@ func prueba_el_rival_elige_carta_sin_gastarla() -> String:
 	if e.size() != 3 or (c.economia.cartas[N] as Array).size() != 1:
 		return "elige %s" % [e]
 	return "bien" if c.usar_carta(e[0], e[1], e[2]) and (c.economia.cartas[N] as Array).is_empty() else "no se usa"
+
+
+func prueba_corneta_da_infanteria_este_turno() -> String:
+	for gastada: bool in [false, true]:
+		var t := TableroEstado.new()
+		t.colocar(Vector2i(4, 7), "rey", Bando.BLANCAS)
+		t.colocar(Vector2i(4, 0), "rey", Bando.NEGRAS)
+		for x: int in 3:
+			t.colocar(Vector2i(x, 6), "peon", Bando.BLANCAS)
+		var c := Combate.new(t)
+		c.empezar()
+		var tocan: int = 2
+		if gastada:
+			c.jugar(Vector2i(0, 6), Vector2i(0, 5))
+			tocan = 1
+		c.economia.guardar_carta(Bando.BLANCAS, "toque_de_corneta")
+		if not c.usar_carta(0):
+			return "no se puede usar"
+		var movidos: int = 0
+		for x: int in 3:
+			if c.turno.bando == Bando.BLANCAS and c.jugar(Vector2i(x, 5 if x == 0 and gastada else 6), Vector2i(x, 4 if x == 0 and gastada else 5)):
+				movidos += 1
+		if movidos != tocan:
+			return "con la infanteria %s mueve %d comunes" % ["gastada" if gastada else "sin gastar", movidos]
+	return "bien"
+
+
+func prueba_corneta_vale_para_las_que_despliegas_despues() -> String:
+	var c := Combate.new(Montajes.inicio())
+	c.empezar()
+	c.economia.guardar(Bando.BLANCAS, "abanderado")
+	c.economia.guardar_carta(Bando.BLANCAS, "toque_de_corneta")
+	c.usar_carta(0)
+	var donde: Vector2i = c.casillas_despliegue(0)[0]
+	c.desplegar(0, donde)
+	return "bien" if Habilidades.por_que_quieta(c, c.tablero.pieza_en(donde)) == "" else "la recien desplegada no se mueve"
+
+
+# Con la sinergia de Azar se ven las dos tiradas: la mala y la que vale.
+func prueba_la_tirada_repetida_se_ensena() -> String:
+	var dobles: int = 0
+	for semilla: int in 40:
+		var c := Combate.new(Montajes.inicio())
+		c.azar.seed = semilla
+		c.poner_rey(Bando.BLANCAS, "alquimista")
+		c.empezar()
+		c.tablero.colocar(Vector2i(0, 7), "torre", Bando.BLANCAS)
+		var tiradas: Array[String] = []
+		c.carta_sorteada.connect(func(_b: String, _id: String, _r: int, texto: String, _c: Vector2i) -> void: tiradas.append(texto))
+		c.economia.guardar_carta(Bando.BLANCAS, "pocion_extrana")
+		c.usar_carta(0, Vector2i(0, 7))
+		if tiradas.size() == 2 and tiradas[0] == Cartas.SE_REPITE:
+			dobles += 1
+		elif tiradas.size() != 1:
+			return "ensena %s" % [tiradas]
+	return "bien" if dobles > 5 else "solo se repite %d de 40" % dobles
+
+
+func prueba_el_intercambio_dice_por_que_no() -> String:
+	var t := TableroEstado.new()
+	t.colocar(Vector2i(4, 7), "rey", Bando.BLANCAS)
+	t.colocar(Vector2i(4, 0), "rey", Bando.NEGRAS)
+	t.colocar(Vector2i(0, 6), "peon", Bando.BLANCAS)
+	t.colocar(Vector2i(7, 2), "reina", Bando.NEGRAS)
+	t.colocar(Vector2i(6, 2), "peon", Bando.NEGRAS)
+	var c := Combate.new(t)
+	c.empezar()
+	if Cartas.por_que_no_vale(c, Bando.BLANCAS, "intercambio_forzado", Vector2i(7, 2)) == "":
+		return "no dice nada de la reina"
+	return "bien" if Vector2i(6, 2) in Cartas.objetivos(c, Bando.BLANCAS, "intercambio_forzado") else "no deja con la de su rareza"

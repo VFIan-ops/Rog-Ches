@@ -8,5 +8,5 @@ id = "cura_mas"
 nombre = "Cura+"
 rareza = "epica"
 duracion = "Instantáneo"
-texto = "Quita veneno, hielo, maldición y cadenas a una pieza tuya y a tus piezas a 2 casillas. También les devuelve las diagonales."
+texto = "Como Cura, pero para una pieza tuya y todas las tuyas que tenga a 2 casillas o menos."
 etiquetas = PackedStringArray("proteccion")

@@ -8,6 +8,6 @@ id = "mejora_de_pegaso"
 nombre = "Mejora de Pegaso"
 rareza = "epica"
 duracion = "Permanente"
-texto = "Tus pegasos ganan un salto largo: 3 casillas y 1 de lado."
+texto = "Tus pegasos también pueden saltar en una L más larga: 3 casillas y 1 de lado."
 etiquetas = PackedStringArray("modificador", "pegaso")
 requiere_piezas = PackedStringArray("pegaso")

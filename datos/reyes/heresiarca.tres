@@ -11,7 +11,7 @@ coleccion = "videncia"
 movimiento = "alfil3"
 movimiento_txt = "Hasta 3 casillas en diagonal."
 pasiva = "alfiles_fantasma"
-pasiva_txt = "Tus alfiles atraviesan piezas."
+pasiva_txt = "Tus alfiles pueden pasar a través de otras piezas."
 oro_inicial = 10
 oro_turno = 12
 sinergia_nombre = "Herejía"
@@ -21,6 +21,6 @@ sinergia_cartas = {
 "silencio_de_guerra": "Dura 3 turnos."
 }
 sinergia_textos = {
-"infiltracion_del_alfil": ["Este turno", 0, "Este turno, tus alfiles, baby alfiles y emperadores atraviesan piezas."],
+"infiltracion_del_alfil": ["Este turno", 0, "Este turno, tus alfiles, baby alfiles y emperadores pueden pasar a través de otras piezas."],
 "silencio_de_guerra": ["%d turnos", 3, "El rival no puede usar cartas en sus 3 próximos turnos."]
 }

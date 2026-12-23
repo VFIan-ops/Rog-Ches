@@ -6,5 +6,5 @@
 script = ExtResource("1_w6imi")
 id = "tabula_possesum"
 nombre = "Tabula Possesum"
-descripcion = "El tablero se pone de tu lado: cada 3 turnos devora una pieza rival, bloquea casillas al rival o revive una pieza tuya en el tablero."
+descripcion = "El tablero está de tu parte. Cada 3 turnos hace una de estas cosas: devora una pieza rival, le cierra casillas al rival o te devuelve una pieza muerta."
 precio = 55

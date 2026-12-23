@@ -156,6 +156,18 @@ const COFRE_MEDALLAS := {"comun": 1, "rara": 2, "epica": 3, "legendaria": 5}
 const JEFE_MEDALLAS := 7
 
 
+# "HAS VENCIDO A LA HORDA", "HAS VENCIDO AL VERDUGO": el nombre viene ya
+# traducido y en castellano lleva su articulo.
+static func has_vencido_a(nombre: String) -> String:
+	var quien: String = nombre.to_upper()
+	if TranslationServer.get_locale().begins_with("es"):
+		if quien.begins_with("EL "):
+			return "HAS VENCIDO AL " + quien.trim_prefix("EL ")
+		if quien.begins_with("REY "):
+			return "HAS VENCIDO AL " + quien
+	return TranslationServer.translate("HAS VENCIDO A %s") % quien
+
+
 # La receta del premio de un rival, ya con su tipo y, si es cofre, sus huecos.
 static func rodar_recompensa(def: Dictionary, amenaza: int, rng: RandomNumberGenerator) -> Dictionary:
 	var tabla: Array = RECOMPENSAS[clampi(amenaza, 1, 3)]

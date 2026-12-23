@@ -12,7 +12,7 @@ movimiento = "pegaso"
 movimiento_txt = "Una casilla en las 8 direcciones.
 Si captura, gana un movimiento."
 pasiva = "caballos_evolucionados"
-pasiva_txt = "Tus caballos salen ya evolucionados."
+pasiva_txt = "Los caballos que despliegas se convierten al salir en una de sus versiones mejores, al azar."
 oro_inicial = 10
 oro_turno = 12
 sinergia_nombre = "Galope"
@@ -22,6 +22,6 @@ sinergia_cartas = {
 "rebote": "Sin el 1/5 de morir."
 }
 sinergia_textos = {
-"rebote": ["%d turnos", 3, "Durante 3 turnos, al capturar: 1 de cada 3 veces mueves otra vez."],
+"rebote": ["%d turnos", 3, "Durante 3 turnos, cada vez que captures: 1 de cada 3 veces mueves otra vez."],
 "pocion_de_velocidad": ["%d turnos", 3, "Durante 3 turnos, tus piezas avanzan 1 casilla más hacia delante."]
 }

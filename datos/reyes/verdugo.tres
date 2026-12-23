@@ -24,6 +24,6 @@ sinergia_cartas = {
 }
 sinergia_textos = {
 "mal_de_ojo": ["%d turnos", 6, "Maldice una pieza rival durante 6 turnos: 1 de cada 3 veces, falla al moverse."],
-"sacrificio_estrategico": ["Instantáneo", 0, "Sacrifica una pieza tuya para eliminar una rival de su rareza, una más o menor."],
-"intercambio_forzado": ["Instantáneo", 0, "Cambia de sitio una pieza rival con una tuya de su rareza, una menos o mayor."]
+"sacrificio_estrategico": ["Instantáneo", 0, "Sacrifica una pieza tuya para eliminar una rival que sea, como mucho, una rareza mejor."],
+"intercambio_forzado": ["Instantáneo", 0, "Una pieza rival y una tuya se cambian el sitio. La tuya puede ser hasta una rareza peor que la suya."]
 }

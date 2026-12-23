@@ -207,3 +207,17 @@ func prueba_combate_de_la_run_ensena_su_guia() -> String:
 	esc.free()
 	_limpiar()
 	return motivo
+
+
+# Las cartas de un sobre se ven por encima del cartel de la leccion.
+func prueba_el_cartel_queda_bajo_los_sobres() -> String:
+	var tut: Tutorial = TUTORIAL.instantiate()
+	_arbol().root.add_child(tut)
+	var esc: CombateEscena = tut.escena
+	esc._montar_apertura()
+	var cartel: Node = esc.hud.get_node("TutorialCapa")
+	var bien: bool = cartel.get_index() < esc.apertura.get_index() and cartel.get_index() < esc.carta_grande.get_index() \
+		and cartel.get_index() > esc.ficha.get_index()
+	tut.free()
+	_limpiar()
+	return "bien" if bien else "el cartel tapa las cartas"

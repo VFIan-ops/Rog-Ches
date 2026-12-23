@@ -6,7 +6,7 @@
 script = ExtResource("1_c052u")
 id = "arana"
 nombre = "Araña"
-descripcion = "Se mueve a las casillas adyacentes o a 2 casillas en diagonal. Envenena a las piezas rivales que entran en las casillas que amenaza."
+descripcion = "Se mueve a una casilla de al lado o a 2 en diagonal. Las rivales que entran en una casilla que amenaza quedan envenenadas."
 rareza = "epica"
 precio = 60
 valor = 9

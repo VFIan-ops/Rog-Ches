@@ -9,6 +9,8 @@ extends RefCounted
 #  - El movimiento de INFANTERIA, gratis, solo para piezas comunes. Con un
 #    solo movimiento nadie gastaria el suyo en una comun; y las comunes no
 #    pueden usar el normal para que no haya turnos con dos jugadas de comunes.
+#    El Toque de Corneta da otro mas ese turno y deja moverse a las comunes
+#    que se acaban de desplegar.
 #  - Movimientos EXTRA de cartas y reyes, que valen para cualquier pieza.
 #  - Extras DE CABALLO (Rey Caballero, la carga): solo para caballos.
 #
@@ -24,6 +26,8 @@ var normales_por_turno: int = 1
 var normales: int = 0
 var extras: int = 0
 var infanteria_libre: bool = false
+var extras_infanteria: int = 0   # solo mientras infanteria_libre: se gastan antes
+var corneta: bool = false        # las comunes recien desplegadas pueden moverse
 var extras_caballo: int = 0
 
 
@@ -55,7 +59,9 @@ static func es_caballo(tipo: String) -> bool:
 func gastar(tipo: String) -> void:
 	assert(puede_mover_tipo(tipo), "no queda movimiento para %s" % tipo)
 	if es_comun(tipo):
-		if infanteria_libre:
+		if extras_infanteria > 0:
+			extras_infanteria -= 1
+		elif infanteria_libre:
 			infanteria_libre = false
 		else:
 			extras -= 1
@@ -69,6 +75,14 @@ func gastar(tipo: String) -> void:
 
 func dar_extras(n: int = 1) -> void:
 	extras += n
+
+
+# Un movimiento de infanteria de mas, tanto si ya se ha gastado el del turno
+# como si no.
+func dar_infanteria() -> void:
+	if infanteria_libre:
+		extras_infanteria += 1
+	infanteria_libre = true
 
 
 # ¿Queda algo que se pueda usar DE VERDAD en este tablero? Si no, el turno
@@ -101,4 +115,6 @@ func _reponer() -> void:
 	normales = normales_por_turno
 	extras = 0
 	extras_caballo = 0
+	extras_infanteria = 0
+	corneta = false
 	infanteria_libre = true

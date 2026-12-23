@@ -7,5 +7,5 @@ script = ExtResource("1_hvl2g")
 id = "cura"
 nombre = "Cura"
 duracion = "Instantáneo"
-texto = "Quita veneno, hielo, maldición y cadenas a una pieza tuya. También le devuelve las diagonales."
+texto = "Cura una pieza tuya: le quita el veneno, el hielo, la maldición y las cadenas, y puede volver a moverse en diagonal si se lo habían prohibido."
 etiquetas = PackedStringArray("proteccion")

@@ -12,9 +12,9 @@ extends Node
 #     1..6      el hueco N del inventario, de la pestana que este puesta
 #     A         USAR la carta que esta en grande
 #     S         VENDER lo que tengas bajo el raton en el inventario abierto;
-#               si no, la carta en grande o la pieza elegida (aunque el
-#               cajon se haya plegado al elegirla)
+#               si no, la carta en grande o la pieza elegida
 #     D         CERRAR la carta que esta en grande
+#     M  B  L   las misiones, la bandeja y el registro
 #
 #  Las teclas son las de Ajustes (se cambian en Opciones > CONTROLES) y se
 #  ven dibujadas en cada boton (Tecla): las pone cada panel al montarse.
@@ -64,6 +64,11 @@ func atender(codigo: Key, en_teclado: Key = KEY_NONE) -> bool:
 				return false
 			escena.hud.misiones.fijar()
 			return true
+		"registro":
+			if escena.combate.registro == null:
+				return false
+			escena.hud.registro.alternar()
+			return true
 		"bandeja":
 			return escena.bandeja.abrir()
 		"usar":
@@ -98,8 +103,7 @@ func _inventario() -> bool:
 	return _pulsar(inv.boton_pestana("cartas" if inv.pestana == "piezas" else "piezas"))
 
 
-# El hueco n de la pestana puesta. Vale con el cajon plegado: elegir algo
-# lo pliega igual.
+# El hueco n de la pestana puesta. Vale con el cajon plegado.
 func _hueco(n: int) -> bool:
 	var huecos: Array[Button] = escena.inventario.huecos_de(escena.inventario.pestana)
 	if n < 0 or n >= huecos.size() or huecos[n].disabled:

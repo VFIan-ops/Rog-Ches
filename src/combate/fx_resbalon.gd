@@ -28,7 +28,7 @@ var _parado: bool = false
 var _ultimo := Vector2.ZERO
 
 
-# 'desde' y 'hasta' son donde apoya la pieza (TableroVista._pos_pieza);
+# 'desde' y 'hasta' son donde apoya la pieza (TableroVista.pos_pieza);
 # empieza tras 'retraso' (lo que tarda en llegar al hielo).
 static func crear(capa: Node2D, s: Sprite2D, desde: Vector2, hasta: Vector2, retraso: float) -> FxResbalon:
 	var fx := FxResbalon.new()

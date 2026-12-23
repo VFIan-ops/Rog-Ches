@@ -6,5 +6,5 @@
 script = ExtResource("1_ujk00")
 id = "rex_moritur"
 nombre = "Rex Moritur"
-descripcion = "Tu rey se puede capturar: ya no pierdes por jaque mate. Para vencerte hay que comerse TODAS tus piezas. Si cae tu rey, tus piezas suben un nivel y ganas un movimiento extra."
+descripcion = "No pierdes por jaque mate: tienen que comerse a tu rey y a TODAS tus piezas. Cuando cae tu rey, las demás evolucionan y mueves una vez más."
 precio = 60

@@ -7,5 +7,5 @@ script = ExtResource("1_v4omw")
 id = "fallo_critico"
 nombre = "Fallo Crítico"
 duracion = "Instantáneo"
-texto = "Moneda: o el rival pierde su turno, o explota una pieza tuya."
+texto = "Lanza una moneda. Cara: el rival pierde su próximo turno. Cruz: explota una pieza tuya al azar."
 etiquetas = PackedStringArray("suerte")

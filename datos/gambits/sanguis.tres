@@ -6,5 +6,5 @@
 script = ExtResource("1_md0mo")
 id = "sanguis"
 nombre = "Sanguis"
-descripcion = "Al capturar, las piezas rivales adyacentes a la casilla de captura sangran."
+descripcion = "Cuando capturas una pieza, las rivales que hubiera a su lado empiezan a sangrar."
 precio = 50

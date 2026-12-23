@@ -22,13 +22,13 @@ const FICHA := Rect2(818, 318, 322, 266)
 const PASAR := Rect2(940, 596, 200, 36)
 # Las cartas que no caben: a la derecha del tablero, bajo los gambits rivales.
 const BANDEJA := Rect2(670, 466, 142, 130)
-# La pestana del inventario y, abierto, su cajon: sale de ella hacia arriba
-# y la tapa.
+# La pestana del inventario y, abierto, su cajon: mas ancho, la tapa y llega
+# justo hasta la ultima fila de casillas.
 const PESTANA := Rect2(150, 600, 500, 34)
-const CAJON_ALTO := 116.0
+const CAJON := Rect2(50, 570, 692, 64)
 const INFO := Rect2(8, 54, 116, 116)
 # Abajo a la izquierda, el terreno y el tablero (partida libre).
-const CAMPO := Rect2(8, 482, 116, 110)
+const CAMPO := Rect2(8, 464, 116, 110)
 # Centro de cada columna de gambits y del hueco de cada ranura, en el centro
 # de un tablon de la mesa: con dos huecos van en los dos de abajo; con tres
 # (el Soberano), en los tres.

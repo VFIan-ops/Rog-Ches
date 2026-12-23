@@ -23,6 +23,7 @@ signal pieza_puesta(casilla: Vector2i, pieza: Pieza)
 signal pieza_retirada(casilla: Vector2i, pieza: Pieza)
 # Algo explota en esa casilla, justo antes de que caiga la pieza que tenga.
 signal explosion(casilla: Vector2i)
+signal sangrado_persistente(casilla: Vector2i, bando_vulnus: String)
 
 # El terreno que corta el paso.
 const NO_SE_PISA: Array[String] = ["muro", "agua"]

@@ -9,6 +9,6 @@ nombre = "Dominio Imperial"
 rareza = "legendaria"
 duracion = "%d turnos"
 turnos = 4
-texto = "Durante 4 turnos, tu emperador congela lo que tenga a 2 casillas."
+texto = "Durante 4 turnos, cuando tu emperador se mueve congela a las rivales que tenga a 2 casillas o menos, en vez de solo a las de al lado."
 etiquetas = PackedStringArray("modificador", "emperador")
 requiere_piezas = PackedStringArray("emperador")

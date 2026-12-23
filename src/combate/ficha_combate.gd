@@ -15,11 +15,26 @@ extends Control
 #  como se escriben, no en mayusculas.
 # =========================================================
 
+signal mostrada              # ensena otra cosa, o nada
+
 const HUNDIDO := Color("1e0f07")
 const HUNDIDO_FILO := Color("8a6a2e")
 const MUEVE := Color("5bb84a")
 const CAPTURA := Color("d2433a")
 const LADO_REJILLA := 7
+# Lo que hace un lobo segun los que haya de su bando (de 1 a 4), y lo que
+# ganaria con otro.
+const LOBO: Array[String] = [
+	"Se mueve y captura a 1 casilla en línea recta.",
+	"Se mueve y captura a 1 casilla en cualquier dirección.",
+	"Se mueve y captura a 1 casilla en cualquier dirección. Al moverse, los enemigos de alrededor sangran.",
+	"Se mueve y captura a 1 casilla en cualquier dirección o saltando 2 en diagonal. Al moverse, los enemigos de alrededor sangran.",
+]
+const LOBO_OTRO: Array[String] = [
+	"Con otro lobo: también en diagonal.",
+	"Con otro lobo: al moverse, los enemigos de alrededor sangran.",
+	"Con otro lobo: también salta 2 casillas en diagonal.",
+]
 
 const ICONO := Rect2(12, 12, 34, 34)
 const ICONO_LADO := 28.0
@@ -31,7 +46,9 @@ const LEYENDA_Y := 186.0
 const SINERGIA := Rect2(278, 12, 32, 32)
 const TEXTO := Rect2(140, 62, 170, 194)
 const TEXTO_ANCHO := Rect2(12, 62, 298, 194)
+const INTERLINEA := 3
 
+var sin_nada: bool = true    # el raton no esta sobre nada que explicar
 var _icono: TextureRect
 var _nombre: Label
 var _rareza: Label
@@ -103,7 +120,6 @@ func _ready() -> void:
 	_texto = ArteCombate.rotulo("", 10, ArteCombate.CREMA, 0, true)
 	_texto.name = "Descripcion"
 	_texto.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_texto.add_theme_constant_override("line_spacing", 3)
 	_texto.clip_text = true
 	_poner_en(_texto, TEXTO)
 	vacia()
@@ -131,7 +147,7 @@ static func caja_hundida() -> StyleBoxFlat:
 # Sin nada encima: como usarla.
 func vacia() -> void:
 	_rejilla.piezas([], [])
-	_poner(null, tr("FICHA"), "", Color.WHITE, "Pasa el ratón por una pieza o un gambit para ver qué hace.", true)
+	_poner(null, tr("FICHA"), "", Color.WHITE, "Pasa el ratón por una pieza o un gambit para ver qué hace.", true, true)
 
 
 # 'girada': la tiene al lado una rosa de los vientos, y se ensena como se
@@ -156,6 +172,21 @@ func pieza(tipo: String, bando: String = Bando.BLANCAS, id_rey: String = "", gir
 		_poner(tex, tr(def.nombre), tr("Girada por la rosa"), RosaVista.COLOR, "Junto a una rosa de los vientos, lo recto pasa a diagonal y lo diagonal a recto.", true)
 		return
 	_poner(tex, tr(def.nombre), tr(Rareza.NOMBRE[def.rareza]), Rareza.COLOR[def.rareza], tr(def.descripcion), true)
+
+
+# Un lobo del tablero, con lo que hace ahora: depende de los que haya de su
+# bando ('manada').
+func lobo(p: Pieza, manada: int) -> void:
+	var nivel: int = clampi(manada, 1, LOBO.size())
+	var trayectorias: Array = FichaCombate.patron(p.tipo, null, false, nivel, p.alfa)
+	_rejilla.piezas(trayectorias[0], trayectorias[1])
+	var parrafos: PackedStringArray = [tr(LOBO[nivel - 1])]
+	if p.alfa:
+		parrafos.append(tr("Es el Lobo Alfa: donde andaba 1 casilla, anda hasta 2."))
+	if nivel < LOBO.size():
+		parrafos.append(tr(LOBO_OTRO[nivel - 1]))
+	_poner(TableroVista.textura_de(p), tr(Catalogo.pieza(p.tipo).nombre), tr("Manada: nivel %d de %d") % [nivel, LOBO.size()],
+		TableroVista.COLOR_ZARPAZO[nivel], "\n\n".join(parrafos), true)
 
 
 func sobre(id: String, nombre: String, rareza: String, tex: Texture2D) -> void:
@@ -187,6 +218,7 @@ func gambit(id: String, anulado: bool = false) -> void:
 		_rejilla.visible = false
 		_texto.position = TEXTO.position
 		_texto.size = TEXTO.size
+		_apretar()
 		_demo.id = id
 		_demo.visible = true   # al verse empieza (DemoGambit)
 
@@ -196,7 +228,8 @@ func terreno(id: String) -> void:
 	_poner(null, Terreno.nombre(id, false), tr("Terreno"), ArteCombate.ORO, Terreno.texto(id), false)
 
 
-func _poner(tex: Texture2D, nombre: String, rareza: String, color: Color, texto: String, con_rejilla: bool) -> void:
+func _poner(tex: Texture2D, nombre: String, rareza: String, color: Color, texto: String, con_rejilla: bool,
+		nada: bool = false) -> void:
 	_icono.texture = FichaCombate.recortar(tex)
 	_nombre.text = nombre
 	_rareza.text = rareza
@@ -209,6 +242,17 @@ func _poner(tex: Texture2D, nombre: String, rareza: String, color: Color, texto:
 	var caja: Rect2 = TEXTO if con_rejilla else TEXTO_ANCHO
 	_texto.position = caja.position
 	_texto.size = caja.size
+	_apretar()
+	sin_nada = nada
+	mostrada.emit()
+
+
+# Un texto que no cabe junta sus lineas antes que perder la ultima.
+func _apretar() -> void:
+	for entre: int in range(INTERLINEA, -3, -1):
+		_texto.add_theme_constant_override("line_spacing", entre)
+		if _texto.get_line_count() <= _texto.get_visible_line_count():
+			return
 
 
 # Lo que se ve de un dibujo, sin su margen transparente, para que llene el
@@ -226,21 +270,26 @@ static func recortar(tex: Texture2D) -> Texture2D:
 # 7x7: [mueve, captura]. Para capturar se llena el resto de peones rivales;
 # en rojo solo va donde captura sin poder moverse (el peon, en diagonal).
 # Un rey se mueve segun su clase: se pasa su ReyDef. 'girada', como si
-# tuviera al lado una rosa de los vientos.
-static func patron(tipo: String, rey: ReyDef = null, girada: bool = false) -> Array:
+# tuviera al lado una rosa de los vientos. 'manada' y 'alfa', para el lobo.
+static func patron(tipo: String, rey: ReyDef = null, girada: bool = false, manada: int = 1, alfa: bool = false) -> Array:
 	var centro := Vector2i.ONE * floori(LADO_REJILLA / 2.0)
 	var vacio := TableroEstado.new(LADO_REJILLA, LADO_REJILLA)
 	vacio.poner_rey(Bando.BLANCAS, rey)
-	vacio.colocar(centro, tipo, Bando.BLANCAS)
+	vacio.colocar(centro, tipo, Bando.BLANCAS).alfa = alfa
+	var esquinas: Array[Vector2i] = [Vector2i.ZERO, Vector2i(LADO_REJILLA - 1, 0), Vector2i(0, LADO_REJILLA - 1)]
+	for i: int in manada - 1:
+		vacio.colocar(esquinas[i], tipo, Bando.BLANCAS)   # alli no estorban
 	var jugadas: Callable = func(t: TableroEstado) -> Array[Vector2i]:
 		return Movimientos.pseudo_girada(t, centro, t.pieza_en(centro)) if girada else Movimientos.pseudo(t, centro)
 	var mueve: Array[Vector2i] = jugadas.call(vacio)
 	var lleno := TableroEstado.new(LADO_REJILLA, LADO_REJILLA)
 	lleno.poner_rey(Bando.BLANCAS, rey)
-	lleno.colocar(centro, tipo, Bando.BLANCAS)
+	lleno.colocar(centro, tipo, Bando.BLANCAS).alfa = alfa
+	for i: int in manada - 1:
+		lleno.colocar(esquinas[i], tipo, Bando.BLANCAS)
 	for x: int in LADO_REJILLA:
 		for y: int in LADO_REJILLA:
-			if Vector2i(x, y) != centro:
+			if not lleno.hay_pieza(Vector2i(x, y)):
 				lleno.colocar(Vector2i(x, y), "peon", Bando.NEGRAS)
 	var captura: Array[Vector2i] = []
 	for c: Vector2i in jugadas.call(lleno):

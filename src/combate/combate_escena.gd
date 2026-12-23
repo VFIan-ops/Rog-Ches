@@ -155,6 +155,9 @@ func _ready() -> void:
 		add_child(ambiente)
 		move_child(ambiente, marco.get_index())
 	add_child(AtajosCombate.new(self))
+	var arrastre := ArrastrePieza.new(tablero, inventario)
+	arrastre.cogida.connect(hud.callar)   # con ella en la mano sobra "elige una casilla"
+	hud.add_child(arrastre)
 	nueva_partida()
 
 
@@ -170,7 +173,11 @@ func _conectar_ficha() -> void:
 			ficha.vacia()
 		else:
 			hud.misiones.soltar()
-			ficha.pieza(p.tipo, p.bando, String(combate.reyes[p.bando]) if p.es_rey() else "", Movimientos.esta_girada(combate.tablero, c)))
+			var girada: bool = Movimientos.esta_girada(combate.tablero, c)
+			if p.tipo == "lobo" and not girada:
+				ficha.lobo(p, Movimientos.manada(combate.tablero, p.bando))
+			else:
+				ficha.pieza(p.tipo, p.bando, String(combate.reyes[p.bando]) if p.es_rey() else "", girada))
 	tienda.encima.connect(_ficha_de)
 	inventario.encima.connect(_ficha_de)
 	inventario.vendida.connect(func(desde: Vector2) -> void: hud.desde_oro = desde)
@@ -204,7 +211,7 @@ func _montar_cartas() -> void:
 	bandeja.position = Disposicion.BANDEJA.position
 	bandeja.size = Disposicion.BANDEJA.size
 	hud.add_child(bandeja)
-	hud.move_child(bandeja, carta_grande.get_index())
+	hud.move_child(bandeja, inventario.get_index())   # el cajon abierto, por encima
 	bandeja.abierta.connect(_sacar_bandeja)
 	bandeja.encima.connect(func(id: String) -> void: _ficha_de("carta" if id != "" else "", id))
 	bandeja.vendida.connect(func(desde: Vector2) -> void: hud.desde_oro = desde)
@@ -219,6 +226,7 @@ func _montar_cartas() -> void:
 	tablero.carta_cancelada.connect(func() -> void:
 		combate.economia.apartar_sobrantes(cartas.bando)
 		cartas.refrescar())
+	tablero.carta_no_vale.connect(_avisar_error)
 	tablero.carta_pide_segundo.connect(func() -> void:
 		var id2: String = combate.economia.cartas[combate.turno.bando][tablero.carta]
 		hud.mensaje("ELIGE A DÓNDE VA" if id2 == "ojo_del_vidente" else "ELIGE LA SEGUNDA PIEZA", 0.9))
@@ -337,6 +345,7 @@ func _columna_info(nombre: String) -> VBoxContainer:
 
 # Los huecos de la mesa, a cada lado del tablero.
 func _montar_gambits() -> void:
+	tablero.gambits.activado.connect(_activar_emblema)
 	for b: String in [Bando.BLANCAS, Bando.NEGRAS]:
 		var g := GambitsMesa.new(b)
 		g.elegido.connect(_al_elegir_gambit.bind(b))
@@ -347,6 +356,10 @@ func _montar_gambits() -> void:
 				ficha.gambit(id, anulado))
 		_poner_bajo_los_carteles(g)
 		gambits[b] = g
+
+
+func _activar_emblema(bando: String, id: String) -> void:
+	(gambits[bando] as GambitsMesa).activar(id)
 
 
 func _al_elegir_gambit(hueco: int, id: String, b: String) -> void:
@@ -481,6 +494,8 @@ func nueva_partida(montaje: TableroEstado = null) -> void:
 	if run != null:
 		combate.tienda.rey_del_mazo = run.rey
 	_montar_vistas()
+	for columna: GambitsMesa in gambits.values():
+		columna.apagar()
 	if run != null:
 		_vigilar_partida()
 	if a_medias.is_empty():
@@ -491,6 +506,10 @@ func nueva_partida(montaje: TableroEstado = null) -> void:
 		if Debug.activo and Debug.oro_extra > 0 and not modo_tutorial:
 			combate.economia.ganar(Bando.BLANCAS, Debug.oro_extra)
 		_refrescar_gambits()
+		for b: String in gambits:
+			if combate.tablero.tiene_gambit(b, "hypnosis"):
+				for q: Vector2i in combate.tablero.casillas_de(b):
+					tablero.gambits.disfrazar(q, combate.tablero.pieza_en(q))
 		_presentar()
 	else:
 		_refrescar_gambits()
@@ -532,6 +551,7 @@ func _crear_combate(montaje: TableroEstado) -> void:
 		combate.tienda.permitidas.assign(piezas_tienda)
 	if not modo_tutorial:
 		combate.misiones = Misiones.new(combate)
+		combate.registro = Registro.new(combate)
 	ia.preparar(combate)
 	combate.poner_rey(Bando.BLANCAS, rb)
 	# el rival estandar se queda con el oro de la dificultad; un jefe, con el suyo
@@ -678,16 +698,15 @@ func _seguir_partida() -> void:
 		_al_cambiar_turno(combate.turno.numero, combate.turno.bando)
 
 
-# El de cada rey que cuenta algo. El del rival, solo si no lleva su objeto
-# en ese sitio de la mesa.
+# El de cada rey que cuenta algo. Si el jefe lleva su objeto en ese sitio de
+# la mesa, solo la cuenta, debajo.
 func _montar_medidores(reyes: Dictionary) -> void:
 	for m: MedidorPasiva in medidores:
 		m.queue_free()
 	medidores.clear()
 	for b: String in reyes:
-		if b == Bando.NEGRAS and ambiente != null and ambiente.atrezo != null:
-			continue
-		var m := MedidorPasiva.crear(String(reyes[b]), b)
+		var con_objeto: bool = b == Bando.NEGRAS and ambiente != null and ambiente.atrezo != null
+		var m := MedidorPasiva.crear(String(reyes[b]), b, con_objeto)
 		if m != null:
 			_poner_bajo_los_carteles(m)
 			m.montar(combate)
@@ -978,14 +997,14 @@ func _textos_final(ganador: String, motivo: String) -> Dictionary:
 	else:
 		t["estado"] = "HAS GANADO" if ganador in tablero.bandos_humanos else "HAS PERDIDO"
 	if run != null:
-		var rival: String = tr(String(run.rival["nombre"])).to_upper()
+		var nombre: String = tr(String(run.rival["nombre"]))
 		if ganador == "":
 			t["boton"] = "SEGUIR"
 		elif ganador == Bando.BLANCAS:
-			t["detalle"] = tr("HAS VENCIDO A %s") % rival
+			t["detalle"] = Rivales.has_vencido_a(nombre)
 			t["boton"] = "SEGUIR" if es_jefe() else "RECOGER RECOMPENSA"
 		else:
-			t["detalle"] = tr("RIVAL ALCANZADO: %s") % rival
+			t["detalle"] = tr("RIVAL ALCANZADO: %s") % nombre.to_upper()
 			t["boton"] = "VER RESUMEN"
 	for k: String in t:
 		t[k] = tr(t[k])

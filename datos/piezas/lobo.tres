@@ -6,6 +6,6 @@
 script = ExtResource("1_77t6b")
 id = "lobo"
 nombre = "Lobo"
-descripcion = "Mejora con cada lobo tuyo en el tablero. 1: se mueve y captura 1 casilla en recto. 2: también en diagonal. 3: al moverse, los enemigos de alrededor sangran. 4: además salta 2 en diagonal."
+descripcion = "Cuantos más lobos tengas en el tablero, mejor es cada uno. Con 1: anda 1 casilla en recto. Con 2: también en diagonal. Con 3: al moverse, los enemigos de alrededor sangran. Con 4: además salta 2 en diagonal."
 precio = 10
 valor = 4

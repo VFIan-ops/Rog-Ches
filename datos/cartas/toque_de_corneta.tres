@@ -7,5 +7,5 @@ script = ExtResource("1_4dok6")
 id = "toque_de_corneta"
 nombre = "Toque de Corneta"
 duracion = "Este turno"
-texto = "Ganas un movimiento de infantería. Tus comunes recién desplegadas pueden moverse."
+texto = "Este turno mueves una pieza común más, y las comunes que acabas de desplegar también pueden moverse."
 etiquetas = PackedStringArray("movimiento")

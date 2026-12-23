@@ -8,5 +8,5 @@ id = "mercenarios"
 nombre = "Mercenarios"
 duracion = "%d turnos"
 turnos = 4
-texto = "Hasta 3 asesinos a 1 de oro, durante 4 turnos. Por cada captura de uno, ganas 5 de oro."
+texto = "Llegan hasta 3 asesinos junto a tu rey, a 1 de oro cada uno, y se van a los 4 turnos. Cada captura suya te da 5 de oro."
 etiquetas = PackedStringArray("ejercito", "asesino")

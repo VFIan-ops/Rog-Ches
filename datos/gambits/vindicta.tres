@@ -6,5 +6,5 @@
 script = ExtResource("1_fvmic")
 id = "vindicta"
 nombre = "Vindicta"
-descripcion = "Si te capturan una pieza, tu proximo turno tienes +1 movimiento (no acumula)."
+descripcion = "Si te capturan una pieza, en tu próximo turno mueves una vez más. Solo una, aunque pierdas varias."
 precio = 55

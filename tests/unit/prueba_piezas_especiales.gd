@@ -197,6 +197,48 @@ func prueba_el_tablero_marca_lo_que_gira_la_rosa() -> String:
 	return "bien" if antes == 0 and giradas == [torre] else "marca %d antes y %d con la rosa (solo gira la torre)" % [antes, giradas.size()]
 
 
+func prueba_alcance_de_fuente_y_totem() -> String:
+	var t := _tablero()
+	t.colocar(Vector2i(3, 3), "fuente", B)
+	t.colocar(Vector2i(5, 3), "totem", B)
+	t.colocar(Vector2i(4, 3), "caballo", B)
+	t.colocar(Vector2i(0, 0), "totem", N)
+	var vista := TableroVista.new()
+	(Engine.get_main_loop() as SceneTree).root.add_child(vista)
+	vista.montar(Combate.new(t))
+	var zona := vista.rosa
+	zona._process(0.1)
+	var comun := Vector2i(4, 3)
+	var correcto: bool = zona._fuentes[B].size() == 9 and zona._totems[B].size() == 9 \
+			and zona._totems[N].size() == 4 and zona._fuentes[N].is_empty() \
+			and zona._fuentes[B].has(comun) and zona._totems[B].has(comun)
+	t.quitar(Vector2i(5, 3))
+	t.bloquear(Vector2i(2, 2))
+	t.terreno[Vector2i(2, 3)] = "muro"
+	t.huecos[Vector2i(2, 4)] = true
+	zona._process(0.1)
+	var actualizado: bool = zona._totems[B].is_empty() and zona._fuentes[B].size() == 6 \
+			and zona._fuentes[B].has(comun)
+	vista.free()
+	return "bien" if correcto and actualizado else "alcance incorrecto al solapar o retirar objetos"
+
+
+func prueba_la_niebla_oculta_los_objetos_y_sus_auras() -> String:
+	var t := _tablero()
+	t.colocar(Vector2i(3, 2), "totem", N)
+	t.colocar(Vector2i(5, 2), "fuente", N)
+	t.niebla[Vector2i(3, 2)] = true
+	t.niebla[Vector2i(4, 2)] = true
+	var vista := TableroVista.new()
+	(Engine.get_main_loop() as SceneTree).root.add_child(vista)
+	vista.montar(Combate.new(t))
+	vista.rosa._process(0.1)
+	var oculto: bool = vista.rosa._totems[N].is_empty() and vista.rosa._fuentes[N].size() == 8 \
+			and not vista.rosa._fuentes[N].has(Vector2i(4, 2))
+	vista.free()
+	return "bien" if oculto else "la zona de un objeto revela casillas tapadas"
+
+
 func prueba_caballos_evolucionados() -> String:
 	var t := _tablero()
 	t.colocar(Vector2i(3, 4), "caballo_torre", B)

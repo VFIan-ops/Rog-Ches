@@ -8,5 +8,5 @@ id = "contagio"
 nombre = "Contagio"
 rareza = "rara"
 duracion = "Instantáneo"
-texto = "Las rivales envenenadas o sangrando contagian a las que tengan al lado."
+texto = "Cada rival envenenada o que sangra se lo contagia a las rivales que tenga al lado."
 etiquetas = PackedStringArray("enemigo")

@@ -8,6 +8,9 @@ extends Control
 #  Nigromante. Al llenarse se enciende y se vacia; el de la sed de sangre
 #  manda ademas un hilo hasta los movimientos de la barra.
 #
+#  Encima pone de quien es: TU REY o RIVAL. Un jefe con su objeto en ese
+#  sitio de la mesa lleva solo la cuenta, debajo de el (bajo_objeto).
+#
 #  El del Caballero es una herradura (MedidorHerradura): solo cambia la forma.
 # =========================================================
 
@@ -27,13 +30,18 @@ const REYES := {
 		"metal": Color("4f3f66"), "filo": Color("9c88bf"), "texto": Color("eadcff"), "hueco": Color("2a1f3d"),
 		"hondo": Color("5a3596"), "fondo": Color("1c152b"), "sombra": Color("0c0814")},
 }
-const CENTRO := {"blancas": Vector2(70, 190), "negras": Vector2(739, 158)}
+const CENTRO := {"blancas": Vector2(70, 204), "negras": Vector2(739, 172)}
 const A_MOVIMIENTOS := Vector2(262, 28)      # donde dice la barra los movimientos
-const ROTULO := Rect2(-47, -58, 94, 22)
+const ROTULO := Rect2(-47, -70, 94, 33)
 const DEPOSITO := Rect2(-23, -38, 46, 83)
 const LECTURA := Rect2(-25, 41, 50, 20)
+# Sin deposito, bajo el objeto del jefe: el rotulo y la cuenta.
+const CENTRO_OBJETO := Vector2(739, 214)
+const ROTULO_OBJETO := Rect2(-47, -10, 94, 20)
+const LECTURA_OBJETO := Rect2(-25, 13, 50, 20)
 
 var bando: String
+var bajo_objeto: bool = false
 var combate: Combate
 var _p: Dictionary
 var _total: int = 1
@@ -44,13 +52,14 @@ var _edad: float = INF       # desde que salto la pasiva
 
 
 # El medidor de ese rey, o null si su pasiva no cuenta nada.
-static func crear(rey: String, p_bando: String) -> MedidorPasiva:
+static func crear(rey: String, p_bando: String, p_bajo_objeto: bool = false) -> MedidorPasiva:
 	if not REYES.has(rey):
 		return null
-	var m: MedidorPasiva = MedidorHerradura.new() if rey == "caballeria" else MedidorPasiva.new()
+	var m: MedidorPasiva = MedidorHerradura.new() if rey == "caballeria" and not p_bajo_objeto else MedidorPasiva.new()
+	m.bajo_objeto = p_bajo_objeto
 	m.bando = p_bando
 	m._p = REYES[rey]
-	m.name = "Medidor_" + p_bando
+	m.name = ("Cuenta_" if p_bajo_objeto else "Medidor_") + p_bando
 	return m
 
 
@@ -109,18 +118,31 @@ func _pulso() -> float:
 
 
 func _centro() -> Vector2:
-	return CENTRO[bando]
+	return CENTRO_OBJETO if bajo_objeto else CENTRO[bando]
 
 
 func _draw() -> void:
 	if combate == null:
 		return
 	var pulso: float = _pulso()
-	_deposito(pulso)
-	_texto(ROTULO, tr(_p["rotulo"]), 9, pulso)
-	_texto(LECTURA, "%d/%d" % [_total if _edad < _tiempos().x else _cargas, _total], 11, pulso)
-	if _p["enlace"] and _edad != INF:
+	if bajo_objeto:
+		_texto(ROTULO_OBJETO, tr(_p["rotulo"]), 9, pulso)
+	else:
+		_deposito(pulso)
+		_rotulo(pulso)
+	_texto(LECTURA_OBJETO if bajo_objeto else LECTURA, "%d/%d" % [_total if _edad < _tiempos().x else _cargas, _total], 11, pulso)
+	if _p["enlace"] and not bajo_objeto and _edad != INF:
 		_enlace()
+
+
+# De quien es y, debajo, que cuenta.
+func _rotulo(pulso: float) -> void:
+	var caja := Rect2(ROTULO.position + _centro(), ROTULO.size)
+	_placa(caja, pulso)
+	draw_string(FUENTE, caja.position + Vector2(0, 13), tr("TU REY" if bando == Bando.BLANCAS else "RIVAL"),
+		HORIZONTAL_ALIGNMENT_CENTER, caja.size.x, 10, _p["brillo"])
+	draw_string(FUENTE, caja.position + Vector2(0, 26), tr(_p["rotulo"]),
+		HORIZONTAL_ALIGNMENT_CENTER, caja.size.x, 9, Color(_p["texto"]).lerp(_p["brillo"], pulso))
 
 
 func _texto(caja: Rect2, texto: String, tam: int, pulso: float) -> void:

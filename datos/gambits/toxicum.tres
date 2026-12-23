@@ -6,5 +6,5 @@
 script = ExtResource("1_ync5l")
 id = "toxicum"
 nombre = "Toxicum"
-descripcion = "Cada 5 turnos sortea 6 casillas sin piezas tuyas y envenena a las rivales que estén en ellas."
+descripcion = "Cada 5 turnos salen 6 casillas al azar, nunca las de tus piezas, y las rivales que estén en ellas quedan envenenadas."
 precio = 40

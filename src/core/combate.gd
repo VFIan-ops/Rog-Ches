@@ -85,6 +85,8 @@ var cadena: Vector2i = Vector2i(-1, -1)
 # pasivas. Lo que hace cada uno esta en Reyes.
 var reyes: Dictionary = {Bando.BLANCAS: "estandar", Bando.NEGRAS: "estandar"}
 var turnos_propios: Dictionary = {Bando.BLANCAS: 0, Bando.NEGRAS: 0}
+# El Alquimista: le toca evolucionar una pieza y aun no tenia ninguna que pudiera.
+var evolucion_guardada: Dictionary = {Bando.BLANCAS: false, Bando.NEGRAS: false}
 var capturas_rey: Dictionary = {Bando.BLANCAS: 0, Bando.NEGRAS: 0}   # Verdugo
 var bajas_rey: Dictionary = {Bando.BLANCAS: 0, Bando.NEGRAS: 0}      # Nigromante
 var ultimo_ataque_rey: Dictionary = {}                                # Verdugo, Vidente
@@ -128,6 +130,7 @@ var eventos_tienda: bool = true
 var turnos_perdidos: Dictionary = {Bando.BLANCAS: 0, Bando.NEGRAS: 0}
 var tienda_rival: Tienda = null
 var misiones: Misiones = null   # las del jugador (null: sin misiones)
+var registro: Registro = null   # lo que va pasando (null: no se apunta)
 
 var acabado: bool = false
 var ganador: String = ""   # "" con tablas
@@ -216,12 +219,9 @@ func _acabar_efectos_del_turno(bando: String) -> void:
 func _actualizar_tienda(bando: String) -> void:
 	var td: Tienda = tienda_de(bando)
 	var d: float = 0.0
-	if activo(bando, "regateador_magistral"):
-		d = 0.5
-	elif activo(bando, "gran_regateador"):
-		d = 0.4
-	elif activo(bando, "buen_regateador"):
-		d = 0.25
+	for id: String in Cartas.DESCUENTOS:
+		if activo(bando, id):
+			d = maxf(d, Cartas.DESCUENTOS[id])
 	td.descuento = d
 	td.rebaja = Cartas.rebaja_broche(self, bando)
 	td.escaparate_cambiado.emit()
