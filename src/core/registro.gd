@@ -101,7 +101,7 @@ func _al_mover(desde: Vector2i, hasta: Vector2i) -> void:
 	if p.bando == Bando.NEGRAS and _oculta(desde) and _oculta(hasta) and presa.is_empty():
 		_apuntar(_tr(NIEBLA), "")
 		return
-	var texto: String = "%s %s → %s" % [_nombre(p), nombre_casilla(desde), nombre_casilla(hasta)]
+	var texto: String = "%s %s > %s" % [_nombre(p), nombre_casilla(desde), nombre_casilla(hasta)]
 	if not presa.is_empty():
 		texto += ": " + _tr("captura %s") % presa["nombre"]
 	_apuntar(texto, p.bando)

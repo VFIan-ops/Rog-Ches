@@ -28,7 +28,7 @@ func prueba_apunta_jugadas_y_capturas() -> String:
 	var c := _combate()
 	c.jugar(Vector2i(0, 7), Vector2i(0, 3))
 	var ultima: Dictionary = c.registro.lineas.back()
-	if ultima["texto"] != "Torre A1 → A5: captura Peón" or ultima["de"] != B:
+	if ultima["texto"] != "Torre A1 > A5: captura Peón" or ultima["de"] != B:
 		return "apunta %s" % ultima
 	return "bien"
 
@@ -38,7 +38,7 @@ func prueba_dice_de_que_cae_una_pieza() -> String:
 	c.tablero.capturar(Vector2i(0, 3), TableroEstado.CausaBaja.VENENO)
 	c.tablero.explotar(Vector2i(0, 7))
 	c.tablero.mover(Vector2i(4, 7), Vector2i(4, 6))
-	var esperado: Array = ["Peón A5: veneno", "Torre A1: explosión", "Rey E1 → E2"]
+	var esperado: Array = ["Peón A5: veneno", "Torre A1: explosión", "Rey E1 > E2"]
 	var hay: Array = _textos(c).slice(-3)
 	return "bien" if hay == esperado else "apunta %s" % [hay]
 
@@ -70,7 +70,7 @@ func prueba_las_disfrazadas_no_tienen_nombre() -> String:
 	var c := _combate()
 	c.poner_gambits(N, ["hypnosis"])
 	c.tablero.mover(Vector2i(0, 3), Vector2i(0, 4))
-	return "bien" if _textos(c).back() == "Pieza A5 → A4" else "apunta %s" % _textos(c).back()
+	return "bien" if _textos(c).back() == "Pieza A5 > A4" else "apunta %s" % _textos(c).back()
 
 
 func prueba_no_crece_sin_fin() -> String:

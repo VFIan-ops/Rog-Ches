@@ -71,3 +71,30 @@ func prueba_traduccion_inglesa() -> String:
 	if t != "Royal Treasure":
 		return "Tesoro Real en ingles sale '%s'" % t
 	return "bien" if n == "Pawn" else "Peon en ingles sale '%s'" % n
+
+
+# En la web no hay fuentes del sistema: un simbolo que no este en la del juego
+# sale como un cuadrado.
+func prueba_la_fuente_tiene_todos_los_simbolos() -> String:
+	var fuente: FontFile = (load("res://assets/fuentes/rogchess_jersey.ttf") as FontFile).duplicate()
+	fuente.allow_system_fallback = false
+	var cadenas := RegEx.create_from_string("\"([^\"\\n]*)\"")
+	for ruta: String in _ficheros_con_texto("res://src") + _ficheros_con_texto("res://datos") + ["res://i18n/textos.csv"]:
+		var texto: String = FileAccess.get_file_as_string(ruta)
+		if ruta.ends_with(".gd"):
+			texto = "".join(cadenas.search_all(texto).map(func(m: RegExMatch) -> String: return m.get_string(1)))
+		for i: int in texto.length():
+			var codigo: int = texto.unicode_at(i)
+			if codigo >= 32 and not fuente.has_char(codigo):
+				return "%s usa '%s' (U+%X), que no esta en la fuente" % [ruta, char(codigo), codigo]
+	return "bien"
+
+
+func _ficheros_con_texto(carpeta: String) -> Array:
+	var out: Array = []
+	for f: String in DirAccess.get_files_at(carpeta):
+		if f.get_extension() in ["gd", "tres", "tscn"]:
+			out.append(carpeta.path_join(f))
+	for d: String in DirAccess.get_directories_at(carpeta):
+		out.append_array(_ficheros_con_texto(carpeta.path_join(d)))
+	return out

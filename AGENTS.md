@@ -456,7 +456,9 @@ Project, licencia SIL OFL 1.1 en `assets/fuentes/OFL.txt`) con el
 `unitsPerEm` cambiado de 1400 a 890, para que se lea a los tamaños del
 juego, y la familia renombrada; los contornos son los originales
 (`assets/fuentes/LEEME.md`). Se importa **sin antialiasing**, para que se
-vea nítida como el pixel art.
+vea nítida como el pixel art. En la web no hay fuentes del sistema que la
+suplan: un símbolo que no tenga (la flecha →, por ejemplo) sale como un
+cuadrado; lo vigila `prueba_la_fuente_tiene_todos_los_simbolos`.
 
 ### Menús
 
